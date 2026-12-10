@@ -13,7 +13,8 @@
     "deploy": "cf deploy",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --local"
   },
   "dependencies": {
     "arctic": "^3.7.0",
