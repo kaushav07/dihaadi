@@ -67,3 +67,5 @@ CI runs all four on every pull request; it must be green before merging.
 6. Run `npm test`. `src/shared/schema/companies.test.ts` checks the file against the schema.
 
 Roles and Skills work the same way in `data/roles/` and `data/skills/`: a Role's Skills and every Work Item's Skills must exist in `data/skills/`.
+
+Backgrounds live in `data/backgrounds/`: `degrees.json` (starting Skill levels by Skill id, bank balance in whole rupees) and `college-tiers.json` (bonus levels and rupees on top). Every Skill id must exist in `data/skills/`.

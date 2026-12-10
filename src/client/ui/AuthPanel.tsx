@@ -13,7 +13,7 @@ const ERRORS: Record<string, string> = {
 };
 
 /** Sign in, link a second provider, sign out. */
-export function AuthPanel() {
+export function AuthPanel({ onPlayerChange }: { onPlayerChange?: (playerId: string | null) => void }) {
   const [config, setConfig] = useState<AuthConfig | null>(null);
   const [player, setPlayer] = useState<Player | null | undefined>(undefined);
   const [error] = useState(() => new URLSearchParams(location.search).get("auth_error"));
@@ -41,6 +41,10 @@ export function AuthPanel() {
     await fetch("/api/auth/logout", { method: "POST" });
     setPlayer(null);
   }
+
+  useEffect(() => {
+    if (player !== undefined) onPlayerChange?.(player?.id ?? null);
+  }, [player, onPlayerChange]);
 
   if (player === undefined) return null;
   const providers = (Object.keys(LABELS) as Provider[]).filter((p) => !player?.providers.includes(p));

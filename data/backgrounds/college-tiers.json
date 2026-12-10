@@ -1,0 +1,26 @@
+[
+  {
+    "id": "tier-1",
+    "name": "Tier-1",
+    "label": "Tier-1 (the brand does the interviewing)",
+    "description": "IIT, NIT or BITS. Recruiters read the logo, not the CV.",
+    "skillBonus": 2,
+    "bankBonus": 4000
+  },
+  {
+    "id": "tier-2",
+    "name": "Tier-2",
+    "label": "Tier-2 (placement cell sends a polite email)",
+    "description": "A respectable university with a respectable canteen.",
+    "skillBonus": 1,
+    "bankBonus": 2000
+  },
+  {
+    "id": "tier-3",
+    "name": "Tier-3",
+    "label": "Tier-3 (the degree is a formality, the hustle is real)",
+    "description": "Admission was easy. Everything after that is on you.",
+    "skillBonus": 0,
+    "bankBonus": 0
+  }
+]
