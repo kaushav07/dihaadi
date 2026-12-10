@@ -14,6 +14,8 @@ export const npcLinesSchema = z.object({
   residential: z.record(idSchema, npcCharacterSchema),
   office: z.record(idSchema, npcCharacterSchema),
   station: z.record(idSchema, npcCharacterSchema),
+  /** People inside Outlets and offices, and shoppers in the market strip. */
+  venue: z.record(idSchema, npcCharacterSchema),
 });
 
 export type NpcCharacter = z.infer<typeof npcCharacterSchema>;
