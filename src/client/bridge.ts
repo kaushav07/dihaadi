@@ -32,6 +32,10 @@ export type BridgeEvents = {
   "scene:changed": string;
   /** UI to game: show the NCR Map (the Map tab). */
   "nav:map": undefined;
+  /** Game to UI: someone (or a signboard) in the street says something; `lines` are shown one page at a time. */
+  "dialogue:open": { name: string; lines: string[] };
+  /** UI to game: the Player read the last page, so the street can move again. */
+  "dialogue:closed": undefined;
 };
 
 type Handler<T> = (payload: T) => void;
