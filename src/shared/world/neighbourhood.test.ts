@@ -95,6 +95,13 @@ describe("generateNeighbourhood", () => {
     expect(station.npcs.length).toBeGreaterThan(2);
   });
 
+  it("names a hub's first towers after the Companies with offices there", () => {
+    const hub = generateNeighbourhood({ kind: "hub", id: "udyog-vihar" }, { name: "Udyog Vihar" });
+    const towers = hub.doors.filter((d) => d.target === "interior").map((d) => d.label);
+    expect(towers).toContain("Macrosoft");
+    expect(towers.filter((l) => l.startsWith("Udyog Vihar Tower")).length).toBeGreaterThan(0);
+  });
+
   it("puts a door for each Outlet on a market strip below the base layout", () => {
     const cp = generateNeighbourhood({ kind: "hub", id: "connaught-place" });
     expect(cp.outlets.length).toBeGreaterThan(0);
