@@ -128,6 +128,10 @@ _Avoid_: Timing, shift (except for one shift inside a schedule)
 A stylised map of real Delhi NCR hubs (Cyber City, Noida Sector 62, Connaught Place and others) joined by the Delhi Metro.
 _Avoid_: Open world, city
 
+**Neighbourhood**:
+The walkable outdoor street around a place (the Player's Home Area, an office hub or a metro station), generated from the place's id so it looks the same for everyone; doors lead into Home, offices and stations, and people in it talk.
+_Avoid_: Overworld, level, zone
+
 **Shared World**:
 The single world all Players live in at the same moment on one World Clock; Players can meet on the NCR Map and work at the same Company, but there are no co-op missions, PvP or chat rooms.
 _Avoid_: Multiplayer, server, MMO
