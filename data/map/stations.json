@@ -173,5 +173,225 @@
     "name": "Shaheed Sthal",
     "x": 765,
     "y": 210
+  },
+  {
+    "id": "samaypur-badli",
+    "name": "Samaypur Badli",
+    "x": 369,
+    "y": 90
+  },
+  {
+    "id": "rohini-sector-18-19",
+    "name": "Rohini Sector 18, 19",
+    "x": 371,
+    "y": 100
+  },
+  {
+    "id": "haiderpur-badli-mor",
+    "name": "Haiderpur Badli Mor",
+    "x": 384,
+    "y": 114
+  },
+  {
+    "id": "jahangirpuri",
+    "name": "Jahangirpuri",
+    "x": 404,
+    "y": 120
+  },
+  {
+    "id": "adarsh-nagar",
+    "name": "Adarsh Nagar",
+    "x": 415,
+    "y": 136
+  },
+  {
+    "id": "azadpur",
+    "name": "Azadpur",
+    "x": 429,
+    "y": 151
+  },
+  {
+    "id": "model-town",
+    "name": "Model Town",
+    "x": 448,
+    "y": 158
+  },
+  {
+    "id": "gtb-nagar",
+    "name": "GTB Nagar",
+    "x": 466,
+    "y": 165
+  },
+  {
+    "id": "vishwa-vidyalaya",
+    "name": "Vishwa Vidyalaya",
+    "x": 478,
+    "y": 170
+  },
+  {
+    "id": "vidhan-sabha",
+    "name": "Vidhan Sabha",
+    "x": 488,
+    "y": 185
+  },
+  {
+    "id": "civil-lines",
+    "name": "Civil Lines",
+    "x": 493,
+    "y": 200
+  },
+  {
+    "id": "chandni-chowk",
+    "name": "Chandni Chowk",
+    "x": 500,
+    "y": 230
+  },
+  {
+    "id": "chawri-bazaar",
+    "name": "Chawri Bazaar",
+    "x": 495,
+    "y": 245
+  },
+  {
+    "id": "new-delhi",
+    "name": "New Delhi",
+    "x": 490,
+    "y": 254
+  },
+  {
+    "id": "rajiv-chowk",
+    "name": "Rajiv Chowk",
+    "aliases": ["Connaught Place"],
+    "x": 485,
+    "y": 272
+  },
+  {
+    "id": "patel-chowk",
+    "name": "Patel Chowk",
+    "x": 477,
+    "y": 288
+  },
+  {
+    "id": "central-secretariat",
+    "name": "Central Secretariat",
+    "x": 475,
+    "y": 299
+  },
+  {
+    "id": "seva-teerth",
+    "name": "Seva Teerth",
+    "aliases": ["Udyog Bhawan"],
+    "x": 474,
+    "y": 310
+  },
+  {
+    "id": "lok-kalyan-marg",
+    "name": "Lok Kalyan Marg",
+    "aliases": ["Race Course"],
+    "x": 473,
+    "y": 329
+  },
+  {
+    "id": "jor-bagh",
+    "name": "Jor Bagh",
+    "x": 475,
+    "y": 347
+  },
+  {
+    "id": "dilli-haat-ina",
+    "name": "Dilli Haat - INA",
+    "x": 470,
+    "y": 367
+  },
+  {
+    "id": "aiims",
+    "name": "AIIMS",
+    "x": 468,
+    "y": 379
+  },
+  {
+    "id": "green-park",
+    "name": "Green Park",
+    "x": 467,
+    "y": 393
+  },
+  {
+    "id": "hauz-khas",
+    "name": "Hauz Khas",
+    "x": 467,
+    "y": 416
+  },
+  {
+    "id": "malviya-nagar",
+    "name": "Malviya Nagar",
+    "x": 464,
+    "y": 440
+  },
+  {
+    "id": "saket",
+    "name": "Saket",
+    "x": 460,
+    "y": 454
+  },
+  {
+    "id": "qutab-minar",
+    "name": "Qutab Minar",
+    "x": 438,
+    "y": 466
+  },
+  {
+    "id": "chhatarpur",
+    "name": "Chhatarpur",
+    "x": 421,
+    "y": 477
+  },
+  {
+    "id": "sultanpur",
+    "name": "Sultanpur",
+    "x": 401,
+    "y": 489
+  },
+  {
+    "id": "ghitorni",
+    "name": "Ghitorni",
+    "x": 384,
+    "y": 498
+  },
+  {
+    "id": "arjan-garh",
+    "name": "Arjan Garh",
+    "x": 351,
+    "y": 519
+  },
+  {
+    "id": "guru-dronacharya",
+    "name": "Guru Dronacharya",
+    "x": 317,
+    "y": 517
+  },
+  {
+    "id": "sikanderpur",
+    "name": "Sikanderpur",
+    "x": 304,
+    "y": 518
+  },
+  {
+    "id": "mg-road",
+    "name": "MG Road",
+    "x": 285,
+    "y": 521
+  },
+  {
+    "id": "iffco-chowk",
+    "name": "IFFCO Chowk",
+    "x": 275,
+    "y": 532
+  },
+  {
+    "id": "millennium-city-centre-gurugram",
+    "name": "Millennium City Centre Gurugram",
+    "aliases": ["HUDA City Centre"],
+    "x": 275,
+    "y": 554
   }
 ]
