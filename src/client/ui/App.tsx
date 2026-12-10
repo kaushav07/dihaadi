@@ -7,6 +7,7 @@ import { Dialogue } from "./Dialogue";
 import { Hud } from "./Hud";
 import { APP_TITLES, Laptop, type LaptopApp } from "./Laptop";
 import { LifeSummary, StartLifeCard, useLife } from "./LifePanel";
+import { MapBoard } from "./MapBoard";
 import { useUnreadCount } from "./Messages";
 import { Panel } from "./Panel";
 import { type Tab, TabBar } from "./TabBar";
@@ -34,6 +35,8 @@ export function App({ bridge }: { bridge: Bridge }) {
 
   return (
     <>
+      {/* First, so the top bar, tab bar and trip sheet sit over the map. */}
+      {scene === "map" && <MapBoard bridge={bridge} />}
       <WorldResting />
       {auth.player === null && <SignInSplash auth={auth} />}
       {auth.player && (

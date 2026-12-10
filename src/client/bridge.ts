@@ -8,6 +8,12 @@ export type TravelChoice = {
   here: boolean;
   /** Null when no trip can be planned (signed out, no Life, or travelling). */
   plan: { fare: number; minutes: number; interchanges: number; hops: number; lineNames: string[] } | null;
+  /** The metro lines at the place, for coloured chips. */
+  lines?: { name: string; colour: string }[];
+  /** Names of a few Outlets in the place's neighbourhood. */
+  outlets?: string[];
+  /** The place is in a city the Player has not been to yet. */
+  newCity?: boolean;
 };
 
 /** Events passing between the Phaser game and the Preact UI. Add new ones here. */
@@ -16,6 +22,8 @@ export type BridgeEvents = {
   "map:select": TravelChoice;
   /** UI to game: go into the place the Player is at. */
   "map:enter": Place;
+  /** UI to game: the trip sheet was closed without travelling, so the map drops its preview. */
+  "map:deselect": undefined;
   /** UI to game: the server accepted a trip; the map shows it until arrival. */
   "travel:started": LocationView;
   /** Anything that changed the Life (a fare paid): panels showing it should reload. */

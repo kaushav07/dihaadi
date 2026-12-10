@@ -1,0 +1,483 @@
+/*
+ * The diorama NCR Map ("Delhi Diorama" skin): sandstone city islands over a dusk sea, real
+ * metro line colours, a marigold accent. `--n` (0 day to 1 night) tints everything from the
+ * World Clock. Sizes that must stay readable at any zoom come from MapBoard as `--pin`
+ * (pin scale), `--ls` (label scale), `--lw` (line width), `--lm` (landmark scale) and
+ * `--cl` (city name scale), all in map units.
+ */
+.map-board {
+  --n: 0.2;
+  --sea1: #1d6f79;
+  --sea2: #1a2f6b;
+  --land: #f2d3a0;
+  --land2: #e8bf80;
+  --edge: #a8683f;
+  --edge2: #7b4526;
+  --tree: #5fa44f;
+  --casing: #fff8ea;
+  --lab: #2a1d10;
+  --labbg: rgb(255 248 234 / 0.92);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(
+    120% 90% at 50% 45%,
+    color-mix(in srgb, var(--sea1), #05061a calc(var(--n) * 72%)),
+    color-mix(in srgb, var(--sea2), #05061a calc(var(--n) * 70%))
+  );
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.mb-stars {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  opacity: calc(var(--n) - 0.3);
+  pointer-events: none;
+  box-shadow:
+    8vw 12vh #fff,
+    17vw 31vh #fff,
+    23vw 8vh #fff,
+    31vw 22vh #fff,
+    42vw 14vh #fff,
+    48vw 37vh #fff,
+    56vw 6vh #fff,
+    63vw 27vh #fff,
+    71vw 11vh #fff,
+    79vw 33vh #fff,
+    86vw 19vh #fff,
+    93vw 9vh #fff,
+    5vw 52vh #fff,
+    14vw 71vh #fff,
+    27vw 63vh #fff,
+    36vw 84vh #fff,
+    52vw 76vh #fff,
+    61vw 58vh #fff,
+    74vw 88vh #fff,
+    83vw 66vh #fff,
+    95vw 79vh #fff,
+    3vw 93vh #fff,
+    44vw 49vh #fff,
+    90vw 46vh #fff;
+}
+.mb-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  font-family: var(--font-body, Nunito, system-ui, sans-serif);
+}
+.mb-svg:active {
+  cursor: grabbing;
+}
+
+/* ---- Islands ---- */
+.mb-board {
+  animation: mb-bob 5s ease-in-out infinite;
+}
+@keyframes mb-bob {
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+.mb-isle-edge2 {
+  fill: color-mix(in srgb, var(--edge2), #0b0c20 calc(var(--n) * 55%));
+}
+.mb-isle-edge {
+  fill: color-mix(in srgb, var(--edge), #0b0c20 calc(var(--n) * 55%));
+}
+.mb-isle-top {
+  fill: color-mix(in srgb, var(--land), #1d2148 calc(var(--n) * 58%));
+  stroke: color-mix(in srgb, var(--land2), #fff 30%);
+  stroke-width: 2;
+}
+.mb-isle-shine {
+  fill: url(#mb-shine);
+  opacity: 0.45;
+  pointer-events: none;
+}
+.mb-tree {
+  fill: color-mix(in srgb, var(--tree), #0b0c20 calc(var(--n) * 50%));
+}
+.mb-city {
+  font:
+    400 26px var(--font-display, "Lilita One"),
+    sans-serif;
+  fill: color-mix(in srgb, var(--land), #fff 20%);
+  opacity: 0.55;
+  letter-spacing: 1px;
+  transform: scale(var(--cl, 1));
+  paint-order: stroke;
+  stroke: rgb(0 0 0 / 0.25);
+  stroke-width: 3px;
+}
+.mb-river {
+  fill: none;
+  stroke: color-mix(in srgb, #49b6d6, #0b1640 calc(var(--n) * 45%));
+  stroke-width: 13;
+  stroke-linecap: round;
+  opacity: 0.95;
+}
+
+/* ---- Metro lines ---- */
+.mb-casing {
+  fill: none;
+  stroke: var(--casing);
+  stroke-width: calc(var(--lw, 4) * 1px + var(--lw, 4) * 0.7px);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mb-line {
+  fill: none;
+  stroke-width: calc(var(--lw, 4) * 1px);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mb-route {
+  fill: none;
+  stroke: #fff;
+  stroke-width: calc(var(--lw, 4) * 0.7px);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  filter: drop-shadow(0 0 2px rgb(0 0 0 / 0.6));
+  pointer-events: none;
+}
+
+/* ---- Pins ---- */
+.mb-pin {
+  transform: scale(var(--pin, 1));
+  transition: transform 0.25s cubic-bezier(0.34, 1.8, 0.64, 1);
+}
+.mb-sel .mb-pin {
+  transform: scale(calc(var(--pin, 1) * 1.8));
+}
+.mb-dot {
+  fill: #fff;
+  stroke-width: 3;
+}
+.mb-dot-x {
+  stroke: #1b1b2f;
+}
+.mb-hub-body {
+  fill: #f4a261;
+  stroke: #1b1b2f;
+  stroke-width: 2;
+}
+.mb-hub-handle {
+  fill: none;
+  stroke: #1b1b2f;
+  stroke-width: 2;
+}
+.mb-hub .mb-pin {
+  transform: scale(calc(var(--pin, 1) * 1.15));
+}
+.mb-hub.mb-sel .mb-pin {
+  transform: scale(calc(var(--pin, 1) * 1.9));
+}
+.mb-home-pin {
+  transform: scale(calc(var(--pin, 1) * 1.3));
+}
+.mb-home.mb-sel .mb-home-pin {
+  transform: scale(calc(var(--pin, 1) * 1.8));
+}
+.mb-home-pin path {
+  fill: var(--gold, #ffb703);
+  stroke: #000;
+  stroke-width: 2.5;
+}
+.mb-home-pin text {
+  font:
+    400 13px var(--font-display, "Lilita One"),
+    sans-serif;
+  fill: #000;
+}
+.mb-you-ring {
+  fill: none;
+  stroke: #57d8f0;
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mb-ring 1.6s ease-out infinite;
+}
+@keyframes mb-ring {
+  from {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+.mb-hop {
+  animation: mb-hop 0.38s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+@keyframes mb-hop {
+  50% {
+    transform: scale(calc(var(--pin, 1) * 1.6)) translateY(-4px);
+  }
+}
+.mb-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+}
+
+.mb-target {
+  pointer-events: none;
+}
+.mb-target circle {
+  fill: none;
+  stroke: var(--gold, #ffb703);
+  stroke-width: 3.5;
+  filter: drop-shadow(0 0 2px #000);
+}
+
+/* ---- Labels ---- */
+.mb-lab {
+  pointer-events: none;
+}
+.mb-lab text {
+  transform: scale(var(--ls, 1));
+  font-size: 12px;
+  font-weight: 900;
+  fill: var(--lab);
+  paint-order: stroke;
+  stroke: var(--labbg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.mb-lab-hub text {
+  fill: #7a3300;
+}
+.mb-lab-home text {
+  fill: #5a3300;
+  font-size: 13px;
+}
+.tier0 .mb-lab.t1,
+.tier0 .mb-lab.t2,
+.tier1 .mb-lab.t2 {
+  display: none;
+}
+
+/* ---- Landmarks ---- */
+.mb-lm {
+  cursor: pointer;
+}
+.mb-lm-scale {
+  transform: scale(var(--lm, 1));
+}
+.mb-lm-art {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.mb-win {
+  fill: #ffd96b;
+  opacity: calc(var(--n) * 1.2);
+}
+.mb-squash {
+  animation: mb-squash 0.45s cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+@keyframes mb-squash {
+  30% {
+    transform: scale(1.25, 0.75);
+  }
+  60% {
+    transform: scale(0.9, 1.15);
+  }
+}
+
+/* ---- Ambient life ---- */
+.mb-amb,
+.mb-ambient,
+.mb-clouds,
+.mb-fog {
+  pointer-events: none;
+}
+.mb-amb-art {
+  transform: scale(calc(var(--pin, 1) * 1.1));
+}
+.mb-kite {
+  animation: mb-kite 6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+@keyframes mb-kite {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(-8deg);
+  }
+  50% {
+    transform: translate(10px, -8px) rotate(10deg);
+  }
+}
+.mb-bird {
+  animation: mb-flap 0.5s steps(2) infinite;
+}
+@keyframes mb-flap {
+  50% {
+    transform: scaleY(0.4);
+  }
+}
+.mb-cloud {
+  fill: #fff;
+  opacity: 0.13;
+  animation: mb-drift 90s linear infinite;
+}
+.mb-cloud-b {
+  animation-duration: 120s;
+  animation-delay: -50s;
+}
+.mb-cloud-c {
+  animation-duration: 105s;
+  animation-delay: -80s;
+}
+@keyframes mb-drift {
+  from {
+    transform: translateX(-200px);
+  }
+  to {
+    transform: translateX(1200px);
+  }
+}
+
+/* ---- Fog of war ---- */
+.mb-fog-city circle {
+  fill: color-mix(in srgb, #eef0ff, #2a2f5a calc(var(--n) * 50%));
+  opacity: 0.86;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mb-fog-text {
+  font:
+    400 15px var(--font-display, "Lilita One"),
+    sans-serif;
+  fill: #6a6f9a;
+  transform: scale(var(--cl, 1));
+}
+.mb-blow circle {
+  animation: mb-blow 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  animation-delay: calc(var(--i) * 30ms);
+}
+.mb-blow text {
+  animation: mb-fade 0.4s ease-out forwards;
+}
+@keyframes mb-blow {
+  to {
+    transform: translate(var(--dx), var(--dy)) scale(1.7);
+    opacity: 0;
+  }
+}
+@keyframes mb-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---- Train ---- */
+.mb-train {
+  pointer-events: none;
+}
+.mb-train-body {
+  transform: scale(calc(var(--pin, 1) * 1.15));
+}
+
+/* ---- Screen-space overlay ---- */
+.mb-recentre {
+  position: absolute;
+  right: 14px;
+  bottom: 112px;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+#ui .mb-recentre {
+  border: 3px solid var(--line, #000);
+  background: var(--gold, #ffb703);
+  box-shadow:
+    inset 0 -4px 0 #c27c00,
+    0 4px 0 var(--line, #000);
+}
+.mb-status {
+  position: absolute;
+  left: 50%;
+  top: 76px;
+  transform: translateX(-50%);
+  margin: 0;
+  max-width: calc(100% - 32px);
+  padding: 7px 14px;
+  border: 3px solid var(--line, #000);
+  border-radius: 999px;
+  background: rgb(19 11 43 / 0.92);
+  color: var(--ink, #fff6e0);
+  font:
+    800 13px var(--font-body, Nunito),
+    sans-serif;
+  text-align: center;
+  pointer-events: none;
+}
+.mb-stamp {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  white-space: nowrap;
+}
+.mb-stamp b {
+  display: block;
+  font:
+    400 clamp(34px, 7vw, 58px) / 1 var(--font-display, "Lilita One"),
+    sans-serif;
+  color: var(--gold, #ffb703);
+  -webkit-text-stroke: 3px #000;
+  paint-order: stroke fill;
+  text-shadow: 0 5px 0 #000;
+}
+.mb-stamp span {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 3px 12px;
+  border: 3px solid #000;
+  border-radius: 12px;
+  background: #fff7e6;
+  color: #22170b;
+  font:
+    400 20px var(--font-display, "Lilita One"),
+    sans-serif;
+}
+.mb-credit {
+  position: absolute;
+  right: 8px;
+  bottom: 100px;
+  margin: 0;
+  font-size: 10px;
+  color: rgb(255 255 255 / 0.45);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mb-board,
+  .mb-cloud,
+  .mb-kite,
+  .mb-bird,
+  .mb-you-ring {
+    animation: none;
+  }
+  .mb-pin {
+    transition: none;
+  }
+}
