@@ -87,6 +87,8 @@ describe("GET /me", () => {
       id: "p1",
       name: "Asha",
       avatarUrl: null,
+      counts: { connections: 0, followers: 0 },
+      relationship: null,
       headline: { text: "Fresher | Open to opportunities", templateId: null, values: {} },
       currentJob: null,
       tenure: { totalDays: 0, label: "Fresher" },
@@ -181,7 +183,18 @@ describe("GET /players/:id", () => {
       headline: { templateId: "aspiring" },
     });
     expect(Object.keys(view).sort()).toEqual(
-      ["achievements", "avatarUrl", "currentJob", "headline", "id", "name", "skills", "tenure"].sort(),
+      [
+        "achievements",
+        "avatarUrl",
+        "counts",
+        "currentJob",
+        "headline",
+        "id",
+        "name",
+        "relationship",
+        "skills",
+        "tenure",
+      ].sort(),
     );
   });
 
