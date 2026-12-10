@@ -1,0 +1,117 @@
+import { Hono } from "hono";
+import { z } from "zod";
+import {
+  achievements,
+  computeTenure,
+  DEFAULT_HEADLINE,
+  headlineTemplates,
+  renderHeadline,
+  templateSlots,
+} from "../../shared/linkedout";
+import { skills } from "../../shared/skills";
+import { requirePlayer, type SessionDeps } from "../auth/require-player";
+import { asciiLower, linkedoutStore, SEARCH_PAGE_SIZE } from "./store";
+
+const SetHeadlineBody = z.object({
+  templateId: z.string(),
+  values: z.record(z.string(), z.string()),
+});
+
+const SearchQuery = z.object({
+  q: z.string().trim().min(1).max(40),
+  /** A cursor from a previous page's `nextCursor`. */
+  after: z.string().max(200).optional(),
+});
+
+const Cursor = z.tuple([z.string(), z.string()]);
+
+function parseCursor(raw: string) {
+  try {
+    return Cursor.safeParse(JSON.parse(raw));
+  } catch {
+    return { success: false as const };
+  }
+}
+
+/** LinkedOut: the signed-in Player's profile (CV), other Players' profiles, and name search. */
+export function linkedoutRoutes(deps: SessionDeps) {
+  const app = new Hono<{ Bindings: Env; Variables: { playerId: string } }>();
+  app.use(requirePlayer(deps));
+
+  async function profileView(c: { env: Env }, playerId: string) {
+    const parts = await linkedoutStore(deps.db(c.env)).getProfile(playerId);
+    if (!parts) return null;
+    const choice = parts.headline;
+    return {
+      id: parts.player.id,
+      name: parts.player.name,
+      avatarUrl: parts.player.avatarUrl,
+      headline: {
+        text: (choice && renderHeadline(choice)) ?? DEFAULT_HEADLINE,
+        templateId: choice?.templateId ?? null,
+        values: choice?.values ?? {},
+      },
+      // Seam for #17: the Player's current Job, once Jobs exist.
+      currentJob: null,
+      tenure: computeTenure(),
+      skills: skills
+        .filter((s) => parts.skills[s.id] !== undefined)
+        .map((s) => ({ id: s.id, name: s.name, level: parts.skills[s.id] as number, maxLevel: s.maxLevel }))
+        .sort((a, b) => b.level - a.level || a.name.localeCompare(b.name)),
+      achievements: parts.achievements.flatMap((a) => {
+        const def = achievements.find((d) => d.id === a.achievementId);
+        return def ? [{ id: def.id, name: def.name, description: def.description, earnedAt: a.earnedAt }] : [];
+      }),
+    };
+  }
+
+  app.get("/me", async (c) => {
+    const view = await profileView(c, c.get("playerId"));
+    return view ? c.json(view) : c.json({ error: "not_found" }, 404);
+  });
+
+  app.patch("/me", async (c) => {
+    const body = SetHeadlineBody.safeParse(await c.req.json().catch(() => null));
+    if (!body.success) return c.json({ error: "invalid_body" }, 400);
+    const template = headlineTemplates.find((t) => t.id === body.data.templateId);
+    if (!template) return c.json({ error: "unknown_template" }, 400);
+    // Keep only the slots this template uses.
+    const values = Object.fromEntries(
+      templateSlots(template).flatMap((slot) => {
+        const value = body.data.values[slot];
+        return value === undefined ? [] : [[slot, value]];
+      }),
+    );
+    const choice = { templateId: template.id, values };
+    if (renderHeadline(choice) === null) return c.json({ error: "invalid_headline" }, 400);
+
+    const playerId = c.get("playerId");
+    await linkedoutStore(deps.db(c.env)).setHeadline(playerId, choice, new Date(deps.now()));
+    const view = await profileView(c, playerId);
+    return view ? c.json(view) : c.json({ error: "not_found" }, 404);
+  });
+
+  app.get("/search", async (c) => {
+    const query = SearchQuery.safeParse(c.req.query());
+    if (!query.success) return c.json({ error: "invalid_query" }, 400);
+    let after: { lowerName: string; id: string } | undefined;
+    if (query.data.after !== undefined) {
+      const cursor = parseCursor(query.data.after);
+      if (!cursor.success) return c.json({ error: "invalid_cursor" }, 400);
+      after = { lowerName: cursor.data[0], id: cursor.data[1] };
+    }
+
+    const rows = await linkedoutStore(deps.db(c.env)).searchByName(query.data.q, after);
+    const hits = rows.slice(0, SEARCH_PAGE_SIZE);
+    const last = hits.at(-1);
+    const nextCursor = rows.length > SEARCH_PAGE_SIZE && last ? JSON.stringify([asciiLower(last.name), last.id]) : null;
+    return c.json({ players: hits, nextCursor });
+  });
+
+  app.get("/players/:id", async (c) => {
+    const view = await profileView(c, c.req.param("id"));
+    return view ? c.json(view) : c.json({ error: "not_found" }, 404);
+  });
+
+  return app;
+}
