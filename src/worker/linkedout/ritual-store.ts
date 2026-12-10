@@ -46,10 +46,7 @@ export function ritualStore(db: Db) {
 
     /** Idempotent: endorsing twice keeps one row and writes nothing the second time. */
     async endorse(endorserId: string, playerId: string, skillId: string, now: Date): Promise<void> {
-      await db
-        .insert(endorsements)
-        .values({ endorserId, playerId, skillId, createdAt: now })
-        .onConflictDoNothing();
+      await db.insert(endorsements).values({ endorserId, playerId, skillId, createdAt: now }).onConflictDoNothing();
     },
 
     async unendorse(endorserId: string, playerId: string, skillId: string): Promise<void> {
