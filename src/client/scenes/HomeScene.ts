@@ -2,11 +2,16 @@ import Phaser from "phaser";
 import { ASSETS, LAYERS } from "../game/assets";
 import { WALK_SPEED } from "../game/constants";
 import { type Direction, directionFromVelocity } from "../game/direction";
-import { integerZoom } from "../game/grid";
+import { integerZoom, pixelToTile, type Tile, tileCenter } from "../game/grid";
+import { findPath } from "../game/pathfinding";
+
+type MapLayer = NonNullable<ReturnType<Phaser.Tilemaps.Tilemap["createLayer"]>>;
 
 export class HomeScene extends Phaser.Scene {
   private map!: Phaser.Tilemaps.Tilemap;
   private avatar!: Phaser.Physics.Arcade.Sprite;
+  private walls!: MapLayer;
+  private furniture!: MapLayer;
   private keys!: {
     cursors: Phaser.Types.Input.Keyboard.CursorKeys;
     w: Phaser.Input.Keyboard.Key;
@@ -16,6 +21,9 @@ export class HomeScene extends Phaser.Scene {
   };
 
   private facing: Direction = "down";
+  /** Remaining tiles of a click/tap-to-move route. */
+  private path: Tile[] = [];
+  private onArrive: (() => void) | null = null;
 
   constructor() {
     super("home");
@@ -35,8 +43,10 @@ export class HomeScene extends Phaser.Scene {
     // A small body at the feet lets the avatar slide along walls without catching on corners.
     this.avatar.body?.setSize(10, 8).setOffset(3, 8);
 
+    if (!walls || !furniture) throw new Error("Home map needs walls and furniture layers");
+    this.walls = walls;
+    this.furniture = furniture;
     for (const layer of [walls, furniture]) {
-      if (!layer) continue;
       layer.setCollisionByExclusion([-1]);
       this.physics.add.collider(this.avatar, layer);
     }
@@ -53,6 +63,11 @@ export class HomeScene extends Phaser.Scene {
       d: kb.addKey("D"),
     };
 
+    this.input.on(Phaser.Input.Events.POINTER_DOWN, this.onPointerDown, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
+      this.input.off(Phaser.Input.Events.POINTER_DOWN, this.onPointerDown, this),
+    );
+
     this.fitCamera();
     this.scale.on(Phaser.Scale.Events.RESIZE, this.fitCamera, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
@@ -64,9 +79,72 @@ export class HomeScene extends Phaser.Scene {
     const { cursors, w, a, s, d } = this.keys;
     const dx = Number(cursors.right.isDown || d.isDown) - Number(cursors.left.isDown || a.isDown);
     const dy = Number(cursors.down.isDown || s.isDown) - Number(cursors.up.isDown || w.isDown);
-    this.avatar.setVelocity(dx, dy);
+    if (dx !== 0 || dy !== 0) {
+      this.cancelRoute();
+      this.avatar.setVelocity(dx, dy);
+    } else {
+      this.followRoute();
+    }
     this.avatar.body?.velocity.normalize().scale(WALK_SPEED);
     this.animate();
+  }
+
+  private isBlocked = (x: number, y: number): boolean => this.walls.hasTileAt(x, y) || this.furniture.hasTileAt(x, y);
+
+  private avatarTile(): Tile {
+    const c = this.avatar.body?.center ?? this.avatar;
+    return pixelToTile(c.x, c.y);
+  }
+
+  private cancelRoute(): void {
+    this.path = [];
+    this.onArrive = null;
+  }
+
+  private walkTo(target: Tile, onArrive: (() => void) | null = null): void {
+    const path = findPath(
+      { width: this.map.width, height: this.map.height, isBlocked: this.isBlocked },
+      this.avatarTile(),
+      target,
+    );
+    this.path = path ?? [];
+    this.onArrive = path ? onArrive : null;
+    if (path && path.length === 0) this.finishRoute();
+  }
+
+  private finishRoute(): void {
+    const done = this.onArrive;
+    this.cancelRoute();
+    done?.();
+  }
+
+  /** Steer the avatar toward the next tile centre on the route. */
+  private followRoute(): void {
+    const next = this.path[0];
+    const body = this.avatar.body;
+    if (!next || !body) {
+      this.avatar.setVelocity(0, 0);
+      return;
+    }
+    const goal = tileCenter(next);
+    const dx = goal.x - body.center.x;
+    const dy = goal.y - body.center.y;
+    if (Math.hypot(dx, dy) < 1.5) {
+      this.path.shift();
+      if (this.path.length === 0) {
+        this.avatar.setVelocity(0, 0);
+        this.finishRoute();
+        return;
+      }
+      this.followRoute();
+      return;
+    }
+    this.avatar.setVelocity(dx, dy);
+  }
+
+  private onPointerDown(pointer: Phaser.Input.Pointer): void {
+    const world = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+    this.walkTo(pixelToTile(world.x, world.y));
   }
 
   /** Sheet rows are down, left, right, up; frame 0 of each row is the idle pose. */
