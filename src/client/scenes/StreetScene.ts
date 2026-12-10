@@ -18,7 +18,7 @@ import {
 } from "../../shared/world/neighbourhood";
 import { npcCharacter, npcLines } from "../../shared/world/npc-lines";
 import { T } from "../../shared/world/tiles";
-import type { Bridge } from "../bridge";
+import type { Bridge, BridgeEvents } from "../bridge";
 import { ASSETS } from "../game/assets";
 import { STEP_MS, TILE_SIZE, UI_BOTTOM, UI_TOP } from "../game/constants";
 import { type Direction, directionFromVelocity } from "../game/direction";
@@ -27,6 +27,7 @@ import { findPath } from "../game/pathfinding";
 import { placeName } from "../game/places";
 import { worldHour } from "../game/world-hour";
 import { roomZoom, streetZoom } from "../game/zoom";
+import { reducedMotion } from "../juice";
 import { toast } from "../toasts";
 import { AVATAR_ROWS } from "./RoomScene";
 import { goTo } from "./transition";
@@ -215,6 +216,12 @@ export class StreetScene extends Phaser.Scene {
   /** Doorways stay clear of wandering people. */
   private doorFronts = new Set<number>();
   private breath: Phaser.Tweens.Tween | null = null;
+  /** The overlay layer, so a parked auto can be lifted off it when it drives away. */
+  private decoLayer: Phaser.Tilemaps.TilemapLayer | null = null;
+  /** The front tile of each parked auto; an auto's index here is its driver's number. */
+  private autos: GridTile[] = [];
+  /** The auto the Player is talking to, if any. */
+  private hailed: number | null = null;
   private keys!: {
     cursors: Phaser.Types.Input.Keyboard.CursorKeys;
     w: Phaser.Input.Keyboard.Key;
@@ -310,6 +317,8 @@ export class StreetScene extends Phaser.Scene {
     this.drawMap();
     this.drawLabels();
     this.doorFronts = new Set(this.hood.doors.map((d) => this.key(doorFront(d))));
+    this.autos = this.findAutos();
+    this.hailed = null;
 
     const door = arrival.door === undefined ? undefined : this.hood.doors[arrival.door];
     this.tile = door ? doorFront(door) : this.hood.spawn;
@@ -342,6 +351,7 @@ export class StreetScene extends Phaser.Scene {
       }),
       this.bridge.on("nav:map", () => this.leave("map")),
       this.bridge.on("dialogue:closed", () => this.onDialogueClosed()),
+      this.bridge.on("ride:started", (ride) => this.rideOff(ride)),
     ];
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       for (const off of offs) off();
@@ -401,6 +411,7 @@ export class StreetScene extends Phaser.Scene {
       const layer = map.createBlankLayer(`layer-${depth}`, tileset);
       if (!layer) throw new Error("Could not create a street layer");
       layer.setDepth(depth * 2);
+      if (data === n.deco) this.decoLayer = layer;
       for (let y = 0; y < n.height; y++)
         for (let x = 0; x < n.width; x++) {
           const id = data[y * n.width + x] ?? EMPTY;
@@ -559,6 +570,11 @@ export class StreetScene extends Phaser.Scene {
         this.talkTo(across);
         return;
       }
+    }
+    const auto = this.autoAt(ahead);
+    if (auto !== -1) {
+      this.hail(auto);
+      return;
     }
     const sign = this.hood.signs.find((s) => sameTile(s.tile, ahead));
     if (sign) {
@@ -766,12 +782,99 @@ export class StreetScene extends Phaser.Scene {
 
   private onDialogueClosed(): void {
     this.dialogueOpen = false;
+    this.hailed = null;
     this.talkCooldownUntil = this.time.now + 250;
     if (this.talkingTo) {
       this.talkingTo.talking = false;
       this.talkingTo.nextAt = this.time.now + 1500;
       this.talkingTo = null;
     }
+  }
+
+  // ---- Autos ----
+
+  /** Parked autos are two overlay tiles, front on the left. */
+  private findAutos(): GridTile[] {
+    const out: GridTile[] = [];
+    this.hood.deco.forEach((id, i) => {
+      if (id === T.autoFront) out.push({ x: i % this.hood.width, y: Math.floor(i / this.hood.width) });
+    });
+    return out;
+  }
+
+  /** The driver's number of the auto on this tile, or -1. */
+  private autoAt(t: GridTile): number {
+    return this.autos.findIndex((a) => a.y === t.y && (a.x === t.x || a.x + 1 === t.x));
+  }
+
+  /** "Bhaiya, chaloge?" The UI does the talking and the haggling. */
+  private hail(driver: number): void {
+    this.hailed = driver;
+    this.dialogueOpen = true;
+    this.idle();
+    this.bridge.emit("auto:hail", { driver });
+  }
+
+  /**
+   * The fare is paid: the Player gets in, the auto bumps off down the road with a honk, and the
+   * wipe opens on the destination's street. A Ubar booked on the phone pops up beside the Player first.
+   */
+  private rideOff(ride: BridgeEvents["ride:started"]): void {
+    if (this.leaving) return;
+    this.leaving = true;
+    this.cancelRoute();
+    this.idle();
+    const arrive = () => goTo(this, "street", { place: ride.to, areaId: ride.areaId } satisfies StreetData);
+    toast(ride.mode === "ubar" ? "Your Ubar is here. Driver: 4.9★ (self-rated)" : "Peeeee! Peep-peep!", "gold", "📯");
+    const parked = this.hailed === null ? undefined : this.autos[this.hailed];
+    if (reducedMotion() || this.fitsWholeMap()) {
+      arrive();
+      return;
+    }
+    const at = parked ? tileCenter(parked) : { x: this.avatar.x - TILE_SIZE / 2, y: this.avatar.y };
+    const auto = this.add.container(at.x, at.y).setDepth(30);
+    auto.add([
+      this.add.image(0, 0, ASSETS.tileset, tileFrame(this, T.autoFront)),
+      this.add.image(TILE_SIZE, 0, ASSETS.tileset, tileFrame(this, T.autoBack)),
+    ]);
+    if (parked) {
+      this.decoLayer?.removeTileAt(parked.x, parked.y);
+      this.decoLayer?.removeTileAt(parked.x + 1, parked.y);
+    } else {
+      auto.setScale(0.2);
+      this.tweens.add({ targets: auto, scale: 1, duration: 260, ease: "Back.easeOut" });
+    }
+    // The Player climbs in.
+    this.pauseBreath();
+    this.tweens.add({
+      targets: this.avatar,
+      x: at.x + TILE_SIZE / 2,
+      y: at.y - 2,
+      alpha: 0,
+      duration: 320,
+      delay: 260,
+      ease: "Quad.easeIn",
+    });
+    this.cameras.main.startFollow(auto, true, 0.1, 0.1);
+    // Bumps on the road, and puffs of smoke from the back.
+    this.tweens.add({ targets: auto, y: at.y - 1.5, duration: 90, yoyo: true, repeat: -1, delay: 600 });
+    this.time.addEvent({
+      delay: 140,
+      repeat: 12,
+      startAt: -560,
+      callback: () => {
+        const puff = this.add.circle(auto.x + TILE_SIZE + 6, auto.y + 4, 2.5, 0xdcd6c8, 0.8).setDepth(29);
+        this.tweens.add({ targets: puff, x: puff.x + 6, y: puff.y - 6, scale: 2.4, alpha: 0, duration: 600 });
+      },
+    });
+    this.tweens.add({
+      targets: auto,
+      x: at.x - TILE_SIZE * 16,
+      duration: 1500,
+      delay: 650,
+      ease: "Quad.easeIn",
+      onComplete: arrive,
+    });
   }
 
   // ---- Leaving ----

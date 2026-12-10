@@ -1,15 +1,20 @@
 import { useEffect, useState } from "preact/hooks";
 import { apiFetch } from "../api";
 import type { Bridge } from "../bridge";
-import { AccountActions, SignInSplash, useAuth } from "./AuthPanel";
+import { AccountActions, type Auth, SignInSplash, useAuth } from "./AuthPanel";
+import { AutoRide } from "./AutoRide";
 import { CheckIn } from "./CheckIn";
 import { Dialogue } from "./Dialogue";
 import { Hud } from "./Hud";
 import { APP_TITLES, Laptop, type LaptopApp } from "./Laptop";
-import { LifeSummary, StartLifeCard, useLife } from "./LifePanel";
+import { type Life, LifeSummary, StartLifeCard, useLife } from "./LifePanel";
 import { MapBoard } from "./MapBoard";
 import { useUnreadCount } from "./Messages";
 import { Panel } from "./Panel";
+import type { PhoneApp } from "./phone/apps";
+import { Phone } from "./phone/Phone";
+import { type PhoneDeps, PhoneScreen } from "./phone/PhoneScreens";
+import { usePhoneLife } from "./phone/usePhoneLife";
 import { type Tab, TabBar } from "./TabBar";
 import { Toasts } from "./Toasts";
 import { TravelPanel } from "./TravelPanel";
@@ -54,43 +59,96 @@ export function App({ bridge }: { bridge: Bridge }) {
   );
 }
 
-function SignedIn(props: { bridge: Bridge; auth: ReturnType<typeof useAuth>; name: string; scene: string }) {
-  const { bridge, auth, name, scene } = props;
-  const [life, setLife] = useLife(bridge);
-  const [overlay, setOverlay] = useState<Overlay>(null);
-  const [unread] = useUnreadCount();
-
-  // The laptop at Home opens LinkedOut.
-  useEffect(() => bridge.on("laptop:open", () => setOverlay("linkedout")), [bridge]);
-
-  const open = (next: Overlay) => {
-    setOverlay(next);
-    bridge.emit(next ? "panel:opened" : "panel:closed", undefined);
-  };
-
-  const onTab = (tab: Tab) => {
-    if (tab === "world") open(null);
-    else if (tab === "map") {
-      open(null);
-      bridge.emit("nav:map", undefined);
-    } else open(tab);
-  };
-
+function SignedIn(props: { bridge: Bridge; auth: Auth; name: string; scene: string }) {
+  const [life, setLife] = useLife(props.bridge);
   if (life === undefined) return null;
   if (life === null)
     return (
       <>
         <div class="scrim" />
-        <StartLifeCard bridge={bridge} onCreated={setLife} />
+        <StartLifeCard bridge={props.bridge} onCreated={setLife} />
       </>
     );
+  return <Playing {...props} life={life} setLife={setLife} />;
+}
 
-  const current: Tab = overlay && overlay !== "profile" ? overlay : scene === "map" ? "map" : "world";
+/** Tabs that open an app on the phone. */
+const PHONE_TABS: Partial<Record<Tab, PhoneApp>> = { linkedout: "linkedout", work: "work", payslips: "paisa" };
+
+function Playing(props: {
+  bridge: Bridge;
+  auth: Auth;
+  name: string;
+  scene: string;
+  life: Life;
+  setLife: (life: Life | null) => void;
+}) {
+  const { bridge, auth, name, scene, life, setLife } = props;
+  const [overlay, setOverlay] = useState<Overlay>(null);
+  /** The phone: put away (null), on its home screen, or in an app. */
+  const [phone, setPhone] = useState<PhoneApp | "home" | null>(null);
+  const [unread] = useUnreadCount();
+  const phoneLife = usePhoneLife(bridge, life, name);
+
+  // The laptop at Home opens LinkedOut on the laptop, not the phone.
+  useEffect(
+    () =>
+      bridge.on("laptop:open", () => {
+        setPhone(null);
+        setOverlay("linkedout");
+      }),
+    [bridge],
+  );
+
+  const covered = (on: boolean) => bridge.emit(on ? "panel:opened" : "panel:closed", undefined);
+
+  const open = (next: Overlay) => {
+    setPhone(null);
+    setOverlay(next);
+    covered(next !== null);
+  };
+
+  const openPhone = (app: PhoneApp | "home" | null) => {
+    if (app === "maaps") {
+      // Maaps is the NCR Map itself.
+      setPhone(null);
+      covered(false);
+      bridge.emit("nav:map", undefined);
+      return;
+    }
+    setOverlay(null);
+    setPhone(app);
+    covered(app !== null);
+  };
+
+  const onTab = (tab: Tab) => {
+    const app = PHONE_TABS[tab];
+    if (app) openPhone(app);
+    else if (tab === "world") open(null);
+    else if (tab === "map") {
+      open(null);
+      bridge.emit("nav:map", undefined);
+    }
+  };
+
+  const phoneTab = (Object.keys(PHONE_TABS) as Tab[]).find((t) => PHONE_TABS[t] === phone);
+  const current: Tab = phoneTab ?? (overlay && overlay !== "profile" ? overlay : scene === "map" ? "map" : "world");
+  const badges = { whatsupp: phoneLife.unread.size, linkedout: unread };
+  const deps: PhoneDeps = {
+    bridge,
+    auth,
+    life,
+    phone: phoneLife,
+    onErased: () => setLife(null),
+    close: () => openPhone(null),
+  };
   return (
     <>
       <CheckIn bridge={bridge} />
       <Hud name={name} balance={life.bankBalance} onProfile={() => open("profile")} />
-      {overlay && <button type="button" class="scrim" aria-label="Close" onClick={() => open(null)} />}
+      {(overlay || phone) && (
+        <button type="button" class="scrim" aria-label="Close" onClick={() => (phone ? openPhone(null) : open(null))} />
+      )}
       {overlay === "profile" && (
         <Panel title="Your Life" onClose={() => open(null)}>
           <LifeSummary life={life} onErased={() => setLife(null)} />
@@ -103,6 +161,26 @@ function SignedIn(props: { bridge: Bridge; auth: ReturnType<typeof useAuth>; nam
         </Panel>
       )}
       <TabBar current={current} unread={unread} onTab={onTab} />
+      {!phone && (
+        <button
+          type="button"
+          class="phone-fab"
+          aria-label="Phone"
+          data-buzz={phoneLife.unread.size > 0}
+          onClick={() => openPhone("home")}
+        >
+          <span class="phone-fab-screen" aria-hidden="true">
+            📱
+          </span>
+          {phoneLife.unread.size > 0 && <span class="phone-badge">{phoneLife.unread.size}</span>}
+        </button>
+      )}
+      {phone && (
+        <Phone app={phone} badges={badges} onOpen={openPhone} onClose={() => openPhone(null)}>
+          {phone !== "home" && <PhoneScreen app={phone} deps={deps} />}
+        </Phone>
+      )}
+      <AutoRide bridge={bridge} areaId={life.areaId} />
     </>
   );
 }

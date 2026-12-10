@@ -1,0 +1,78 @@
+import type { Bridge } from "../../bridge";
+import type { Auth } from "../AuthPanel";
+import { AccountActions } from "../AuthPanel";
+import { Laptop } from "../Laptop";
+import { type Life, LifeSummary } from "../LifePanel";
+import { BATTERY, CARRIER, type PhoneApp } from "./apps";
+import { CalendarApp } from "./CalendarApp";
+import { Instaglam } from "./Instaglam";
+import { Ubar } from "./Ubar";
+import type { PhoneLife } from "./usePhoneLife";
+import { WhatsUpp } from "./WhatsUpp";
+import { Zwiggy } from "./Zwiggy";
+
+export type PhoneDeps = {
+  bridge: Bridge;
+  auth: Auth;
+  life: Life;
+  phone: PhoneLife;
+  onErased: () => void;
+  /** Put the phone away (an app that hands over to the game, like Ubar after booking). */
+  close: () => void;
+};
+
+/** What an open app shows inside the phone. Maaps never shows: it opens the NCR Map instead. */
+export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
+  switch (app) {
+    case "whatsupp":
+      return <WhatsUpp phone={deps.phone} />;
+    case "instaglam":
+      return <Instaglam />;
+    case "linkedout":
+      return <Laptop bridge={deps.bridge} app="linkedout" />;
+    case "work":
+      return <Laptop bridge={deps.bridge} app="work" />;
+    case "paisa":
+      return (
+        <>
+          <div class="phone-card phone-card-paisa">
+            <strong>UPI ID: {deps.auth.player?.name.toLowerCase().replace(/\s+/g, ".") ?? "you"}@paisa</strong>
+            <small>Scratch card won: ₹0. Better luck next time!</small>
+          </div>
+          <Laptop bridge={deps.bridge} app="payslips" />
+        </>
+      );
+    case "zwiggy":
+      return <Zwiggy bridge={deps.bridge} />;
+    case "ubar":
+      return <Ubar bridge={deps.bridge} areaId={deps.life.areaId} close={deps.close} />;
+    case "calendar":
+      return <CalendarApp />;
+    case "settings":
+      return (
+        <div class="laptop">
+          <ul class="phone-settings">
+            <li>
+              🔋 Battery{" "}
+              <span>
+                {BATTERY}% (it has always been {BATTERY}%)
+              </span>
+            </li>
+            <li>
+              💾 Storage <span>99% full of Good Morning forwards</span>
+            </li>
+            <li>
+              ⬆️ Software update <span>Remind me tomorrow (forever)</span>
+            </li>
+            <li>
+              📶 Network <span>{CARRIER}, one bar, full confidence</span>
+            </li>
+          </ul>
+          <LifeSummary life={deps.life} onErased={deps.onErased} />
+          <AccountActions auth={deps.auth} />
+        </div>
+      );
+    default:
+      return <p class="phone-soon">Installing… 99% (since 2019)</p>;
+  }
+}
