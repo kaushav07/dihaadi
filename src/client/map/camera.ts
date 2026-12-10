@@ -83,7 +83,14 @@ export function settled(a: Camera, b: Camera): boolean {
  * as you zoom in but never vanish when zoomed out, and lines stay chunky. `tier` says which
  * labels show: 0 cities only, 1 interchanges and hubs too, 2 every station.
  */
-export function sizes(s: number): { pin: number; label: number; line: number; tier: 0 | 1 | 2 } {
+export function sizes(s: number): {
+  pin: number;
+  label: number;
+  line: number;
+  landmark: number;
+  city: number;
+  tier: 0 | 1 | 2;
+} {
   const pinPx = Math.min(9, Math.max(2.6, 1.9 * s));
   const linePx = Math.min(10, Math.max(2.6, 1.7 * s));
   return {
@@ -92,6 +99,10 @@ export function sizes(s: number): { pin: number; label: number; line: number; ti
     // Labels are drawn at 12px, so this keeps them 12px on screen.
     label: 1 / s,
     line: linePx / s,
+    // Landmarks and city names are drawn in map units; these keep them from shrinking to
+    // specks zoomed out or filling the screen zoomed in.
+    landmark: Math.min(1.4, Math.max(0.5, 1.2 / s)),
+    city: Math.min(1.5, Math.max(0.4, 1 / s)),
     tier: s >= 2.6 ? 2 : s >= 1.25 ? 1 : 0,
   };
 }
