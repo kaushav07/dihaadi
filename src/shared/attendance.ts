@@ -252,4 +252,7 @@ export type CheckInSummary = {
     months: MonthAttendance[];
     leaveBalance: LeaveBalance;
   } | null;
+  /** Game months settled by this Check-in (pay day and rent), oldest first. */
+  settled: { month: string; inHand: number; rent: number; balanceAfter: number }[];
+  bankBalance: number;
 };
