@@ -100,7 +100,11 @@ export function postRoutes(deps: SessionDeps & { newId: () => string }) {
   app.get("/players/:id/posts", async (c) => {
     const cursor = cursorOf(c.req.query());
     if (cursor === null) return c.json({ error: "invalid_cursor" }, 400);
-    return c.json(pageBody(await postStore(deps.db(c.env)).byAuthor(c.req.param("id"), c.get("playerId"), cursor)));
+    return c.json(
+      pageBody(
+        await postStore(deps.db(c.env)).byAuthor(c.req.param("id"), c.get("playerId"), new Date(deps.now()), cursor),
+      ),
+    );
   });
 
   return app;
