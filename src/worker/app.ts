@@ -10,6 +10,7 @@ import { handleError } from "./limits";
 import { linkedoutRoutes } from "./linkedout/routes";
 import { locationRoutes } from "./location/routes";
 import { payRoutes } from "./pay/routes";
+import { rideRoutes } from "./ride/routes";
 import { workRoutes } from "./work/routes";
 
 /** The part of a Presence Durable Object stub the API uses. */
@@ -67,6 +68,7 @@ export function createApp(deps: Deps) {
   app.route("/jobs", jobsRoutes(deps));
   app.route("/check-in", checkInRoutes(deps));
   app.route("/pay", payRoutes(deps));
+  app.route("/ride", rideRoutes(deps));
   app.route("/work", workRoutes(deps));
 
   // Live Players at a location (office or metro station) over a WebSocket.
