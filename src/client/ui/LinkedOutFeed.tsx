@@ -9,6 +9,8 @@ type PostItem = {
   own: boolean;
   createdAt: number;
   reactions: { counts: Record<string, number>; mine: string | null };
+  /** Written by a Scripted Character: it cannot be reacted to. */
+  scripted?: boolean;
 };
 type PostPage = { items: PostItem[]; nextCursor: string | null };
 
@@ -189,16 +191,22 @@ function PostCard(props: { post: PostItem; onOpen: (id: string) => void; onChang
         <button type="button" class="lo-link" onClick={() => props.onOpen(post.author.id)}>
           {post.author.name}
         </button>{" "}
+        {post.scripted && (
+          <span class="lo-scripted" title="A Scripted Character: a game-controlled person, not a real Player">
+            Scripted
+          </span>
+        )}{" "}
         <span class="lo-muted">{new Date(post.createdAt).toLocaleString()}</span>
       </header>
       <p>{post.text}</p>
       <div class="lo-reactions">
-        {reactions.map((r) => (
-          <button type="button" key={r.id} aria-pressed={post.reactions.mine === r.id} onClick={() => react(r.id)}>
-            {r.label}
-            {post.reactions.counts[r.id] ? ` ${post.reactions.counts[r.id]}` : ""}
-          </button>
-        ))}
+        {!post.scripted &&
+          reactions.map((r) => (
+            <button type="button" key={r.id} aria-pressed={post.reactions.mine === r.id} onClick={() => react(r.id)}>
+              {r.label}
+              {post.reactions.counts[r.id] ? ` ${post.reactions.counts[r.id]}` : ""}
+            </button>
+          ))}
         {post.own && (
           <button type="button" class="lo-delete" onClick={remove}>
             Delete
