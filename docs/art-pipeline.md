@@ -19,6 +19,7 @@ Match `docs/design/art-style-reference.png`: bright, saturated colours, a dark 1
 | Tileset image (4 columns, 16px tiles)          | `public/assets/placeholder/tileset.png` |
 | Avatar sheet (3 columns x 4 rows, 16px frames) | `public/assets/placeholder/avatar.png`  |
 | NPC sheets (six avatar-style sheets in a row)  | `public/assets/placeholder/npcs.png`    |
+| Brand emblems (8 columns, 16px frames)         | `public/assets/placeholder/emblems.png` |
 | Home room map (Tiled JSON)                     | `public/assets/maps/home-room.json`     |
 | Asset keys                                     | `src/client/game/assets.ts`             |
 | Loading                                        | `src/client/scenes/BootScene.ts`        |
@@ -85,6 +86,8 @@ Ids 104-127 furnish the generated offices.
 \* Overlay tiles: transparent around the object, painted on top of a ground or wall tile.
 
 Avatar sheet rows are down, left, right, up. In each row, frame 0 is the idle pose and frames 1 and 2 are the walk steps. `npcs.png` holds six sheets in the same layout side by side (aunty, uncle, office guy, security guard, student, office woman), so it is 18 frames wide.
+
+`emblems.png` holds original 16x16 pixel badges that evoke a brand (yellow arches on red, a domino tile, a striped bucket), never a copy of a real logo. Frames follow `data/world/emblems.json`: brands, then the parody Companies, then one icon per Outlet kind, which is what any other Outlet shows. `src/shared/world/emblems.ts` matches names to frames. To add a brand, append its id to `brands` (that shifts the Company and kind frames, which are looked up by id, so nothing else changes) and add a painter in `scripts/placeholder-emblems.mjs`.
 
 ## Swapping in the official pack
 
