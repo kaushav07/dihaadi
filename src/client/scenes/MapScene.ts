@@ -78,11 +78,18 @@ export class MapScene extends Phaser.Scene {
     this.you = this.add.circle(0, 0, 6, COLOURS.you).setStrokeStyle(2, 0x1b1b2f).setDepth(8).setVisible(false);
     this.tweens.add({ targets: this.you, scale: 1.4, yoyo: true, repeat: -1, duration: 600 });
 
-    this.status = this.fixedText(12, 12, "Loading the NCR Map…", 14);
-    this.fixedText(12, 34, "Click a hub or station to travel · drag to pan · scroll to zoom", 11).setColor("#a9b0c3");
+    // Status sits bottom-left, clear of the sign-in and Life panels along the top.
+    this.status = this.fixedText(0, 0, "Loading the NCR Map…", 14).setOrigin(0, 1);
+    const hint = this.fixedText(0, 0, "Click a hub or station to travel · drag to pan · scroll to zoom", 11)
+      .setColor("#a9b0c3")
+      .setOrigin(0, 1);
     this.tooltip = this.fixedText(0, 0, "", 12).setBackgroundColor("#2b2d42").setPadding(4, 2).setVisible(false);
     const credit = this.fixedText(0, 0, "© OpenStreetMap contributors", 10).setColor("#7d8597").setOrigin(1, 1);
-    const placeCredit = () => credit.setPosition(this.scale.width - 8, this.scale.height - 8);
+    const placeCredit = () => {
+      credit.setPosition(this.scale.width - 8, this.scale.height - 8);
+      hint.setPosition(12, this.scale.height - 8);
+      this.status.setPosition(12, this.scale.height - 26);
+    };
     placeCredit();
 
     this.fit();
@@ -209,7 +216,7 @@ export class MapScene extends Phaser.Scene {
         .text(p.x, p.y, city.name.toUpperCase(), {
           fontFamily: "system-ui, sans-serif",
           fontSize: `${Math.round(Math.max(14, 22 * this.zoom))}px`,
-          color: "#262b40",
+          color: "#22273a",
           fontStyle: "bold",
         })
         .setOrigin(0.5);
