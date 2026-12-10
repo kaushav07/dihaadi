@@ -180,9 +180,7 @@ export function marketHeight(market: Market): number {
 }
 
 function stallQueueLength(market: Market): number {
-  const n = market.stalls
-    .filter((s) => !NOT_STALLS.has(s.type))
-    .reduce((sum, s) => sum + Math.min(s.count, 8), 0);
+  const n = market.stalls.filter((s) => !NOT_STALLS.has(s.type)).reduce((sum, s) => sum + Math.min(s.count, 8), 0);
   return Math.min(n, MAX_STALLS);
 }
 
