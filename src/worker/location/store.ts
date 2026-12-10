@@ -23,34 +23,34 @@ export function locationStore(db: Db) {
     },
 
     /**
-     * Takes the fare from the Life's bank balance if it covers it.
-     * Returns the new balance, or null if the Player cannot pay.
+     * Pays the fare and starts the trip as one atomic D1 batch, or does neither.
+     *
+     * The first statement takes the fare from the Life's bank balance only if it covers
+     * it and the Player is not already on a trip at `departsAt`. The second records the
+     * trip only if the first changed a row (`changes()`), so two simultaneous requests
+     * cannot both pay or both start a trip: the loser changes nothing.
+     * Returns the new balance, or null if nothing happened (the caller works out why).
      */
-    async payFare(playerId: string, fare: number): Promise<number | null> {
-      const rows = await db
-        .update(lives)
-        .set({ bankBalance: sql`${lives.bankBalance} - ${fare}` })
-        .where(and(eq(lives.playerId, playerId), gte(lives.bankBalance, fare)))
-        .returning({ bankBalance: lives.bankBalance });
-      return rows[0]?.bankBalance ?? null;
-    },
-
-    /** Records a trip; the Player is at `to` once `arrivesAt` has passed. */
-    async startTrip(
+    async startTripPaid(
       playerId: string,
       trip: { from: Place; to: Place; departsAt: number; arrivesAt: number; fare: number },
-    ): Promise<void> {
-      const values = {
-        place: placeKey(trip.to),
-        tripFrom: placeKey(trip.from),
-        departsAt: new Date(trip.departsAt),
-        arrivesAt: new Date(trip.arrivesAt),
-        fare: trip.fare,
-      };
-      await db
-        .insert(playerLocations)
-        .values({ playerId, ...values })
-        .onConflictDoUpdate({ target: playerLocations.playerId, set: values });
+    ): Promise<number | null> {
+      const inTransit = sql`exists (select 1 from ${playerLocations}
+        where ${playerLocations.playerId} = ${playerId}
+        and ${playerLocations.tripFrom} is not null
+        and ${playerLocations.arrivesAt} > ${trip.departsAt})`;
+      const charge = db
+        .update(lives)
+        .set({ bankBalance: sql`${lives.bankBalance} - ${trip.fare}` })
+        .where(and(eq(lives.playerId, playerId), gte(lives.bankBalance, trip.fare), sql`not ${inTransit}`))
+        .returning({ bankBalance: lives.bankBalance });
+      const record = db.run(sql`insert into player_locations (player_id, place, trip_from, departs_at, arrives_at, fare)
+        select ${playerId}, ${placeKey(trip.to)}, ${placeKey(trip.from)}, ${trip.departsAt}, ${trip.arrivesAt}, ${trip.fare}
+        where changes() > 0
+        on conflict (player_id) do update set place = excluded.place, trip_from = excluded.trip_from,
+          departs_at = excluded.departs_at, arrives_at = excluded.arrives_at, fare = excluded.fare`);
+      const [paid] = (await db.batch([charge, record])) as [{ bankBalance: number }[], unknown];
+      return paid[0]?.bankBalance ?? null;
     },
   };
 }

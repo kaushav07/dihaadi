@@ -43,11 +43,6 @@ export function locationRoutes(deps: SessionDeps) {
     if (typeof plan === "string") return c.json({ error: plan }, 400);
     if (life.bankBalance < plan.fare) return c.json({ error: "insufficient_funds", fare: plan.fare }, 402);
 
-    // D1 has no transactions: the balance check is repeated inside the UPDATE, so a
-    // concurrent spend can never take the balance below zero.
-    const bankBalance = plan.fare > 0 ? await store.payFare(playerId, plan.fare) : life.bankBalance;
-    if (bankBalance === null) return c.json({ error: "insufficient_funds", fare: plan.fare }, 402);
-
     const trip = {
       from: here.place,
       to: body.data.to,
@@ -55,7 +50,14 @@ export function locationRoutes(deps: SessionDeps) {
       arrivesAt: arrivalTime(now, plan.minutes),
       fare: plan.fare,
     };
-    await store.startTrip(playerId, trip);
+    // One atomic batch: pay and start the trip, or neither (see startTripPaid).
+    const bankBalance = await store.startTripPaid(playerId, trip);
+    if (bankBalance === null) {
+      // Lost a race. Work out why: another trip got in first, or the money went.
+      const nowHere = await store.get(playerId, now);
+      if (nowHere.trip) return c.json({ error: "in_transit" }, 409);
+      return c.json({ error: "insufficient_funds", fare: plan.fare }, 402);
+    }
     return c.json({ place: trip.to, trip, now, route: plan.route, minutes: plan.minutes, bankBalance }, 201);
   });
 
