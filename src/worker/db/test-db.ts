@@ -16,12 +16,12 @@ export function createTestDb(): Db {
   const files = readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql"));
   for (const file of files.sort()) sqlite.exec(readFileSync(join(MIGRATIONS, file), "utf8"));
 
-  const exec = (sql: string, params: unknown[], method: "run" | "all" | "values" | "get") => {
+  const run = (sql: string, params: unknown[], method: "run" | "all" | "values" | "get") => {
     const stmt = sqlite.prepare(sql);
     const args = params as SQLInputValue[];
     if (method === "run") {
       stmt.run(...args);
-      return { rows: [] as unknown[] };
+      return { rows: [] };
     }
     stmt.setReturnArrays(true);
     // drizzle treats `rows: undefined` as "no row".
@@ -30,18 +30,17 @@ export function createTestDb(): Db {
   };
 
   return drizzle(
-    async (sql, params, method) => exec(sql, params, method),
-    // Like D1's batch: one transaction, rolled back if any statement throws. It runs
-    // synchronously, so nothing else can interleave, as on D1.
+    async (sql, params, method) => run(sql, params, method),
+    // Like D1's batch: every statement or none.
     async (queries) => {
       sqlite.exec("BEGIN");
       try {
-        const results = queries.map((q) => exec(q.sql, q.params, q.method));
+        const results = queries.map((q) => run(q.sql, q.params, q.method));
         sqlite.exec("COMMIT");
         return results;
-      } catch (err) {
+      } catch (e) {
         sqlite.exec("ROLLBACK");
-        throw err;
+        throw e;
       }
     },
     { schema },

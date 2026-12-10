@@ -3,6 +3,7 @@ import cities from "../../../data/map/cities.json";
 import { collegeTiers, degrees } from "../../shared/backgrounds";
 import { START_OVER_PHRASE } from "../../shared/life";
 import type { Area, City } from "../../shared/schema/map";
+import { formatLevel } from "../../shared/skill-level";
 import type { Bridge } from "../bridge";
 
 const areaFiles = import.meta.glob<Area[]>("../../../data/map/areas/*.json", { eager: true, import: "default" });
@@ -41,7 +42,16 @@ export function LifePanel({ bridge }: { bridge: Bridge }) {
   if (life === undefined) return null;
   return (
     <div class="life-panel">
-      {life ? <LifeSummary life={life} onErased={() => setLife(null)} /> : <StartLife onCreated={setLife} />}
+      {life ? (
+        <LifeSummary life={life} onErased={() => setLife(null)} />
+      ) : (
+        <StartLife
+          onCreated={(created) => {
+            setLife(created);
+            bridge.emit("life:started", undefined);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -153,7 +163,7 @@ function LifeSummary({ life, onErased }: { life: Life; onErased: () => void }) {
         Single room in {area?.name ?? life.areaId}, {city?.name ?? life.cityId}
       </p>
       <p>Bank balance: {rupees(life.bankBalance)}</p>
-      <p>Top skills: {topSkills.map(([id, level]) => `${titleCase(id)} ${level}`).join(", ")}</p>
+      <p>Top skills: {topSkills.map(([id, level]) => `${titleCase(id)} ${formatLevel(level)}`).join(", ")}</p>
       {!confirming && (
         <button type="button" onClick={() => setConfirming(true)}>
           Start over
