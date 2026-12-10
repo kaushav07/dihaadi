@@ -81,13 +81,22 @@ export const YAMUNA: readonly Point[] = [
  * Where a city's name goes: in the sea just below or above its island, whichever side is
  * further from the other cities' places, so Ghaziabad's name never lands on Noida.
  */
-export function labelSpot(b: { minX: number; minY: number; maxX: number; maxY: number }, foreign: Point[]): Point {
+export function labelSpot(
+  b: { minX: number; minY: number; maxX: number; maxY: number },
+  foreign: Point[],
+  halfWidth = 0,
+): Point {
   const cx = (b.minX + b.maxX) / 2;
   const spots = [
     { x: cx, y: b.maxY + 30 },
     { x: cx, y: b.minY - 12 },
   ];
-  const room = (p: Point) => Math.min(99, ...foreign.map((f) => Math.hypot(f.x - p.x, f.y - p.y)));
+  // Measured at both ends of the name as well as its middle.
+  const room = (p: Point) =>
+    Math.min(
+      99,
+      ...[-halfWidth, 0, halfWidth].flatMap((dx) => foreign.map((f) => Math.hypot(f.x - p.x - dx, f.y - p.y))),
+    );
   return spots.reduce((best, p) => (room(p) > room(best) + 10 ? p : best));
 }
 
@@ -138,7 +147,7 @@ export function buildBoard(map: Pick<NcrMap, "cities" | "stations" | "areas" | "
       path: closedCurve(outline),
       outline,
       centre: centroid(pts),
-      label: labelSpot(b, foreign),
+      label: labelSpot(b, foreign, city.name.length * 8),
       trees,
       fog,
     };
