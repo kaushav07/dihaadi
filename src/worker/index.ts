@@ -1,5 +1,5 @@
 import { exports } from "cloudflare:workers";
-import { createApp } from "./app";
+import { createApp, identifyFromQuery } from "./app";
 import type { Presence } from "./presence";
 
 export { Presence } from "./presence";
@@ -10,6 +10,7 @@ const presence = exports.Presence as unknown as DurableObjectNamespace<Presence>
 
 const app = createApp({
   presence: (location) => presence.getByName(location),
+  identify: identifyFromQuery,
 });
 
 export default {
