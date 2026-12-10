@@ -231,6 +231,16 @@
   pointer-events: none;
 }
 
+.mb-target {
+  pointer-events: none;
+}
+.mb-target circle {
+  fill: none;
+  stroke: var(--gold, #ffb703);
+  stroke-width: 3.5;
+  filter: drop-shadow(0 0 2px #000);
+}
+
 /* ---- Labels ---- */
 .mb-lab {
   pointer-events: none;
@@ -342,7 +352,7 @@
 /* ---- Fog of war ---- */
 .mb-fog-city circle {
   fill: color-mix(in srgb, #eef0ff, #2a2f5a calc(var(--n) * 50%));
-  opacity: 0.94;
+  opacity: 0.86;
   transform-box: fill-box;
   transform-origin: center;
 }
