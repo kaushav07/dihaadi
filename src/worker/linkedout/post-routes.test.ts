@@ -58,6 +58,7 @@ type Post = {
   id: string;
   text: string;
   author: { id: string; name: string };
+  own: boolean;
   createdAt: number;
   reactions: { counts: Record<string, number>; mine: string | null };
 };
@@ -97,6 +98,7 @@ describe("creating posts", () => {
     const body = (await res.json()) as Post;
     expect(body.text).toBe("Unpopular opinion: Work from office builds culture (and traffic). Thoughts?");
     expect(body.author.id).toBe(asha.id);
+    expect(body.own).toBe(true);
     expect(body.reactions).toEqual({ counts: {}, mine: null });
   });
 

@@ -24,6 +24,8 @@ export type PostView = {
   templateId: string;
   values: Record<string, string>;
   text: string;
+  /** The viewer wrote it, so they can delete it. */
+  own: boolean;
   createdAt: number;
   reactions: { counts: Record<string, number>; mine: string | null };
 };
@@ -66,6 +68,7 @@ export function postStore(db: Db) {
           templateId: r.templateId,
           values: r.slotValues,
           text,
+          own: r.authorId === me,
           createdAt: r.createdAt.getTime(),
           reactions: { counts, mine: mine.find((m) => m.postId === r.id)?.kind ?? null },
         },
