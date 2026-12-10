@@ -688,5 +688,47 @@
     "name": "Dwarka Sector 21",
     "x": 255,
     "y": 403
+  },
+  {
+    "id": "laxmi-nagar",
+    "name": "Laxmi Nagar",
+    "x": 568,
+    "y": 275
+  },
+  {
+    "id": "nirman-vihar",
+    "name": "Nirman Vihar",
+    "x": 581,
+    "y": 266
+  },
+  {
+    "id": "preet-vihar",
+    "name": "Preet Vihar",
+    "x": 593,
+    "y": 258
+  },
+  {
+    "id": "karkarduma",
+    "name": "Karkarduma",
+    "x": 608,
+    "y": 246
+  },
+  {
+    "id": "anand-vihar",
+    "name": "Anand Vihar",
+    "x": 623,
+    "y": 249
+  },
+  {
+    "id": "kaushambi",
+    "name": "Kaushambi",
+    "x": 635,
+    "y": 251
+  },
+  {
+    "id": "vaishali",
+    "name": "Vaishali",
+    "x": 656,
+    "y": 244
   }
 ]
