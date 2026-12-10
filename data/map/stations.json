@@ -1,0 +1,177 @@
+[
+  {
+    "id": "rithala",
+    "name": "Rithala",
+    "x": 324,
+    "y": 129
+  },
+  {
+    "id": "rohini-west",
+    "name": "Rohini West",
+    "x": 336,
+    "y": 138
+  },
+  {
+    "id": "rohini-east",
+    "name": "Rohini East",
+    "x": 351,
+    "y": 150
+  },
+  {
+    "id": "madhuban-chowk",
+    "name": "Madhuban Chowk",
+    "aliases": ["Pitampura"],
+    "x": 360,
+    "y": 157
+  },
+  {
+    "id": "kohat-enclave",
+    "name": "Kohat Enclave",
+    "x": 372,
+    "y": 166
+  },
+  {
+    "id": "netaji-subhash-place",
+    "name": "Netaji Subhash Place",
+    "x": 389,
+    "y": 169
+  },
+  {
+    "id": "keshav-puram",
+    "name": "Keshav Puram",
+    "x": 402,
+    "y": 180
+  },
+  {
+    "id": "kanhaiya-nagar",
+    "name": "Kanhaiya Nagar",
+    "x": 407,
+    "y": 191
+  },
+  {
+    "id": "inderlok",
+    "name": "Inderlok",
+    "x": 415,
+    "y": 205
+  },
+  {
+    "id": "shastri-nagar",
+    "name": "Shastri Nagar",
+    "x": 431,
+    "y": 211
+  },
+  {
+    "id": "pratap-nagar",
+    "name": "Pratap Nagar",
+    "x": 455,
+    "y": 217
+  },
+  {
+    "id": "pul-bangash",
+    "name": "Pul Bangash",
+    "x": 468,
+    "y": 217
+  },
+  {
+    "id": "tis-hazari",
+    "name": "Tis Hazari",
+    "x": 481,
+    "y": 216
+  },
+  {
+    "id": "kashmere-gate",
+    "name": "Kashmere Gate",
+    "x": 497,
+    "y": 215
+  },
+  {
+    "id": "shastri-park",
+    "name": "Shastri Park",
+    "x": 529,
+    "y": 214
+  },
+  {
+    "id": "seelampur",
+    "name": "Seelampur",
+    "x": 552,
+    "y": 211
+  },
+  {
+    "id": "welcome",
+    "name": "Welcome",
+    "x": 568,
+    "y": 208
+  },
+  {
+    "id": "shahdara",
+    "name": "Shahdara",
+    "x": 585,
+    "y": 206
+  },
+  {
+    "id": "mansarovar-park",
+    "name": "Mansarovar Park",
+    "x": 601,
+    "y": 202
+  },
+  {
+    "id": "jhilmil",
+    "name": "Jhilmil",
+    "x": 617,
+    "y": 202
+  },
+  {
+    "id": "dilshad-garden",
+    "name": "Dilshad Garden",
+    "x": 631,
+    "y": 202
+  },
+  {
+    "id": "shaheed-nagar",
+    "name": "Shaheed Nagar",
+    "x": 648,
+    "y": 200
+  },
+  {
+    "id": "raj-bagh",
+    "name": "Raj Bagh",
+    "x": 667,
+    "y": 200
+  },
+  {
+    "id": "rajendra-nagar",
+    "name": "Rajendra Nagar",
+    "x": 683,
+    "y": 199
+  },
+  {
+    "id": "shyam-park",
+    "name": "Shyam Park",
+    "x": 700,
+    "y": 198
+  },
+  {
+    "id": "mohan-nagar",
+    "name": "Mohan Nagar",
+    "x": 720,
+    "y": 197
+  },
+  {
+    "id": "arthala",
+    "name": "Arthala",
+    "x": 731,
+    "y": 200
+  },
+  {
+    "id": "hindon-river",
+    "name": "Hindon River",
+    "x": 752,
+    "y": 206
+  },
+  {
+    "id": "shaheed-sthal",
+    "name": "Shaheed Sthal",
+    "x": 765,
+    "y": 210
+  }
+]
