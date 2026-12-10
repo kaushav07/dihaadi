@@ -20,3 +20,33 @@ body {
 #ui > * {
   pointer-events: auto;
 }
+.auth-panel {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.6);
+  font-size: 14px;
+}
+.auth-panel p {
+  margin: 0;
+}
+.auth-button,
+.auth-panel button {
+  padding: 6px 10px;
+  border: 1px solid #f4f1de;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.auth-button[aria-disabled="true"] {
+  opacity: 0.4;
+  pointer-events: none;
+}
