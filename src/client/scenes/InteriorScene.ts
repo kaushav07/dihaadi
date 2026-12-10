@@ -5,15 +5,18 @@ import { placeName } from "../game/places";
 import { RemotePlayers } from "../game/remote-players";
 import { PresenceClient } from "../net/presence";
 import { RoomScene } from "./RoomScene";
+import type { StreetData } from "./StreetScene";
 import { goTo } from "./transition";
 
 /**
  * Inside an office hub or a metro station. Every hub shares one template map and
  * every station another (v0.1). Other Players here are shown live; the exit leads
- * back to the NCR Map.
+ * out to the place's street.
  */
 export class InteriorScene extends RoomScene {
   private place!: Place;
+  /** The street door the Player came in by, so leaving puts them back outside it. */
+  private door: number | undefined;
   private presence: PresenceClient | null = null;
   private remotes!: RemotePlayers;
 
@@ -21,8 +24,9 @@ export class InteriorScene extends RoomScene {
     super("interior");
   }
 
-  init(data: { place: Place }): void {
+  init(data: { place: Place; door?: number }): void {
     this.place = data.place;
+    this.door = data.door;
   }
 
   protected mapKey(): string {
@@ -30,7 +34,9 @@ export class InteriorScene extends RoomScene {
   }
 
   protected setupRoom(): void {
-    this.addInteractable("exit", () => goTo(this, "map"));
+    this.addInteractable("exit", () =>
+      goTo(this, "street", { place: this.place, door: this.door } satisfies StreetData),
+    );
 
     // The name sits on the top wall, in world space, so it scales with the room.
     this.add
