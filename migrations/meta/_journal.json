@@ -78,6 +78,13 @@
       "when": 1796901593231,
       "tag": "0010_check_in",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1796901750853,
+      "tag": "0011_pay",
+      "breakpoints": true
     }
   ]
 }

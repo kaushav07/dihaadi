@@ -35,6 +35,8 @@ export const attendance = sqliteTable("attendance", {
   casualLeft: integer("casual_left").notNull(),
   sickLeft: integer("sick_left").notNull(),
   earnedLeft: integer("earned_left").notNull(),
+  /** The game year the Leave Balance belongs to; the next year's allowance accrues on its first workday. */
+  leaveYear: integer("leave_year").notNull().default(0),
 });
 
 /** Totals of resolved workdays per Player per game month ("YYYY-MM"). */

@@ -20,7 +20,7 @@ Each call resolves every workday of the current Job whose shift started between 
 
 1. Its real day has a Check-in: **present**, with any unplayed work done at an average level.
 2. Otherwise it uses the Leave Balance: **casual first, then earned, then sick**. Sick goes last because it is the one HR asks a certificate for.
-3. With no leave left, it is **unpaid** (deducted from salary on payday, #21).
+3. With no leave left, it is **unpaid** (deducted from salary on pay day, see [pay](pay.md)).
 
 A Player with no Job loses nothing.
 
@@ -30,7 +30,7 @@ Workdays come from the Job's Work Schedule snapshot (`src/shared/attendance.ts`)
 - Rotational week-offs give `offDaysPerWeek` consecutive days off each Monday-based week. The first off day moves one weekday later every week, offset per Player (`rosterSeed`) so a Company's Players are not all off together.
 - With `shiftRotation: "weekly"` the Player moves to the next shift every Monday.
 
-The starting Leave Balance is the Company's yearly allowance, taken when the Job starts.
+The starting Leave Balance is the Company's yearly allowance, taken when the Job starts; it accrues again each game year ([pay](pay.md)).
 
 ## What is stored
 
