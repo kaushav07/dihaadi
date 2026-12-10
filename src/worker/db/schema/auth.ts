@@ -1,4 +1,4 @@
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 /** A Player: one person with one Life, however many sign-in providers they link. */
 export const players = sqliteTable("players", {
@@ -7,3 +7,21 @@ export const players = sqliteTable("players", {
   avatarUrl: text("avatar_url"),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
 });
+
+/** A sign-in identity at a provider. Each one belongs to exactly one Player. */
+export const oauthAccounts = sqliteTable(
+  "oauth_accounts",
+  {
+    provider: text("provider", { enum: ["github", "google", "dev"] }).notNull(),
+    providerUserId: text("provider_user_id").notNull(),
+    playerId: text("player_id")
+      .notNull()
+      .references(() => players.id, { onDelete: "cascade" }),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.provider, t.providerUserId] }),
+    // A Player links at most one account per provider.
+    uniqueIndex("oauth_accounts_player_provider").on(t.playerId, t.provider),
+  ],
+);
