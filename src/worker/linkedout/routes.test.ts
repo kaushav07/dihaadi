@@ -111,6 +111,7 @@ describe("GET /me", () => {
       counts: { connections: 0, followers: 0 },
       relationship: null,
       headline: { text: "Fresher | Open to opportunities", templateId: null, values: {} },
+      scripted: null,
       currentJob: null,
       tenure: { totalDays: 0, months: 0, label: "Fresher", byCompany: {} },
       skills: [],
@@ -199,6 +200,7 @@ describe("GET /players/:id", () => {
     expect(view).toMatchObject({
       id: "p1",
       name: "Asha",
+      scripted: null,
       currentJob: null,
       tenure: { label: "Fresher" },
       headline: { templateId: "aspiring" },
@@ -213,6 +215,7 @@ describe("GET /players/:id", () => {
         "id",
         "name",
         "relationship",
+        "scripted",
         "skills",
         "tenure",
       ].sort(),
