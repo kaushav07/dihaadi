@@ -172,7 +172,7 @@ export type MarketOptions = {
 
 /** How many stall pairs a market gets for its stall count. */
 function pairsFor(count: number): number {
-  return Math.min(4, Math.max(2, Math.ceil(count / 18)));
+  return Math.min(4, Math.max(2, Math.ceil(count / 24)));
 }
 
 export function marketHeight(market: Market): number {
