@@ -10,7 +10,7 @@ const SHOW_MS = 2200;
 
 /** The people who shout: hawkers and shopkeepers standing at their stalls with lines of their own. */
 export function shouters(npcs: StreetNpc[]): StreetNpc[] {
-  return npcs.filter((n) => !n.wander && n.lines && n.lines.length > 0);
+  return npcs.filter((n) => !n.wander && n.lines && n.lines.length > 0 && n.lineSetId !== "zone.guide");
 }
 
 /**
