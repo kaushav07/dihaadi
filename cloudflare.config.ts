@@ -14,7 +14,7 @@ export default defineConfig(({ mode }) => ({
       // Placeholder id for local dev; the real database is created with deploys in #2.
       DB: bindings.d1({
         name: "dihaadi",
-        id: "00000000-0000-0000-0000-000000000000",
+        id: "00000000-0000-4000-8000-000000000000",
       }),
       // OAuth app credentials (docs/setup-oauth.md). Locally they come from .dev.vars.
       GITHUB_CLIENT_ID: bindings.secret(),
