@@ -1,4 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
+import { formatLevel } from "../../shared/skill-level";
 import { apiFetch } from "../api";
 import "./Rituals.css";
 
@@ -76,7 +77,7 @@ export function SkillList(props: { playerId: string; skills: ProfileSkill[]; can
       <ul class="lo-list">
         {skills.map((s) => (
           <li key={s.id}>
-            {s.name} <span class="lo-muted">level {s.level}</span>
+            {s.name} <span class="lo-muted">level {formatLevel(s.level)}</span>
             {s.endorsements > 0 && (
               <span class="lo-muted">
                 {" "}

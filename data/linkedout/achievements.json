@@ -23,5 +23,10 @@
     "id": "production-hero",
     "name": "Fixed production at 3 AM",
     "description": "Saved the release and got a thank-you emoji."
+  },
+  {
+    "id": "flawless-delivery",
+    "name": "Zero bugs, allegedly",
+    "description": "Delivered a Work Item so clean QA asked who you really are."
   }
 ]
