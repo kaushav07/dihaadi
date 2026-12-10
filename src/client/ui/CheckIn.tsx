@@ -4,10 +4,12 @@ import { apiFetch } from "../api";
 import type { Bridge } from "../bridge";
 import { Panel } from "./Panel";
 
+const rupees = (n: number) => `${n < 0 ? "-" : ""}₹${Math.abs(n).toLocaleString("en-IN")}`;
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /** Whether a summary has anything worth a "While you were away" screen. */
 export function worthShowing(s: CheckInSummary): boolean {
+  if (s.settled.length > 0) return true;
   if (!s.firstToday || s.lastVisit === null) return false;
   if (!s.job) return s.daysAway > 0;
   const r = s.job.resolved;
@@ -32,6 +34,8 @@ export function CheckIn({ bridge }: { bridge: Bridge }) {
         if (!res.ok) return;
         const s = (await res.json()) as CheckInSummary;
         if (worthShowing(s)) setSummary(s);
+        // Pay day and rent changed the bank balance.
+        if (s.settled.length > 0) bridge.emit("life:changed", undefined);
       } finally {
         busy = false;
       }
@@ -62,12 +66,14 @@ function AwaySummary({ summary }: { summary: CheckInSummary }) {
   const { job } = summary;
   return (
     <div class="away">
-      <p>
-        Last seen {summary.lastVisit}. You were gone {plural(summary.daysAway, "real day")}, which is{" "}
-        {plural(summary.daysAway, "game month")}.
-      </p>
-      {!job && <p>No Job, so nothing was lost. Nobody noticed. Nobody ever does.</p>}
-      {job && (
+      {summary.daysAway > 0 && (
+        <p>
+          Last seen {summary.lastVisit}. You were gone {plural(summary.daysAway, "real day")}, which is{" "}
+          {plural(summary.daysAway, "game month")}.
+        </p>
+      )}
+      {!job && summary.daysAway > 0 && <p>No Job, so nothing was lost. Nobody noticed. Nobody ever does.</p>}
+      {job && Object.values(job.resolved).some((n) => n > 0) && (
         <>
           <p>
             {job.title} at {job.companyName}:
@@ -85,6 +91,23 @@ function AwaySummary({ summary }: { summary: CheckInSummary }) {
             Leave Balance left: {job.leaveBalance.casual} casual, {job.leaveBalance.earned} earned,{" "}
             {job.leaveBalance.sick} sick
           </p>
+        </>
+      )}
+      {summary.settled.length > 0 && (
+        <>
+          <p>Month end came and went:</p>
+          <ul class="away-list">
+            {summary.settled.map((s) => (
+              <li key={s.month}>
+                {s.month}: In-hand {rupees(s.inHand)}, rent {rupees(s.rent)}
+              </li>
+            ))}
+          </ul>
+          <p class={summary.bankBalance < 0 ? "away-unpaid" : undefined}>
+            Bank balance: {rupees(summary.bankBalance)}
+            {summary.bankBalance < 0 && ". Overdrawn. Even the metro card is judging you."}
+          </p>
+          <p class="away-balance">Payslips are on the laptop.</p>
         </>
       )}
     </div>
