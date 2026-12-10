@@ -1,0 +1,108 @@
+{
+  "riderLines": [
+    "Your rider is 2 km away. He has been 2 km away for 40 minutes.",
+    "Rider ne location share ki hai: 'Bhaiya gate pe aao.' Kaunsa gate? Sab gate.",
+    "Rider called. You said 'haan bhaiya'. He said 'haan'. Call ended. Nobody learnt anything.",
+    "Your rider is waiting for another order. Your food is enjoying the ride.",
+    "Rider is near your location. Rider is also near everyone's location.",
+    "Order picked up. Rider has stopped for chai. Respect."
+  ],
+  "deliveredLines": [
+    "Delivered! Khana thoda thanda hai, pyaar garam hai.",
+    "Delivered. The extra chutney was forgotten, as is tradition.",
+    "Delivered! Rate your rider: he waved.",
+    "Delivered. You ordered a 'medium' spicy. Your tongue disagrees."
+  ],
+  "items": [
+    {
+      "id": "chole-bhature",
+      "name": "Chole Bhature (2 pc)",
+      "outlet": "Sitaram-ish Diwan Chand",
+      "price": 180,
+      "emoji": "🫓",
+      "minutes": 35,
+      "tag": "Bestseller in Paharganj"
+    },
+    {
+      "id": "butter-chicken",
+      "name": "Butter Chicken + 2 Naan",
+      "outlet": "Moti Mahal-ish Deluxe",
+      "price": 420,
+      "emoji": "🍗",
+      "minutes": 45,
+      "tag": "Invented here (they say)"
+    },
+    {
+      "id": "momos",
+      "name": "Steamed Momos (8 pc)",
+      "outlet": "Lajpat Nagar Momo Stall",
+      "price": 90,
+      "emoji": "🥟",
+      "minutes": 25,
+      "tag": "Red chutney: lethal"
+    },
+    {
+      "id": "rajma-chawal",
+      "name": "Rajma Chawal",
+      "outlet": "Ghar Jaisa Khana (it is not)",
+      "price": 140,
+      "emoji": "🍛",
+      "minutes": 30,
+      "tag": "Mummy rates it 3/10"
+    },
+    {
+      "id": "pizza",
+      "name": "Farmhouse Pizza (Regular)",
+      "outlet": "Pizza Pehle",
+      "price": 299,
+      "emoji": "🍕",
+      "minutes": 30,
+      "tag": "30 min ya free* (*conditions apply)"
+    },
+    {
+      "id": "biryani",
+      "name": "Chicken Biryani",
+      "outlet": "Biryani By Kilo Grams",
+      "price": 350,
+      "emoji": "🍲",
+      "minutes": 50,
+      "tag": "Comes in a handi you will keep forever"
+    },
+    {
+      "id": "maggi",
+      "name": "Masala Maggi",
+      "outlet": "PG Ka Canteen",
+      "price": 60,
+      "emoji": "🍜",
+      "minutes": 20,
+      "tag": "2 minute noodles, 20 minute delivery"
+    },
+    {
+      "id": "cold-coffee",
+      "name": "Cold Coffee (Extra Ice Cream)",
+      "outlet": "Starbox Coffee",
+      "price": 260,
+      "emoji": "🥤",
+      "minutes": 25,
+      "tag": "Your name will be spelt wrong"
+    },
+    {
+      "id": "thali",
+      "name": "Executive Veg Thali",
+      "outlet": "Haldiraam Bhawan",
+      "price": 240,
+      "emoji": "🍱",
+      "minutes": 35,
+      "tag": "Executive because it costs more"
+    },
+    {
+      "id": "jalebi",
+      "name": "Garam Jalebi (250 g)",
+      "outlet": "Old Famous Jalebi Wala",
+      "price": 110,
+      "emoji": "🍩",
+      "minutes": 30,
+      "tag": "Will not be garam"
+    }
+  ]
+}
