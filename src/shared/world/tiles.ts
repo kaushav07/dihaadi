@@ -197,6 +197,114 @@ export const T = {
   cafeteriaTable: 126,
   /** Overlay. */
   visitorSofa: 127,
+  // Ids 128-143 are left free for other work; 144 onward: markets and landmarks (zones).
+  /** Overlay: a market stall, goods on a table under a striped awning, in five colours. */
+  stallRed: 144,
+  /** Overlay. */
+  stallBlue: 145,
+  /** Overlay. */
+  stallYellow: 146,
+  /** Overlay. */
+  stallGreen: 147,
+  /** Overlay. */
+  stallPink: 148,
+  /** Overlay. */
+  clothesRack: 149,
+  /** Overlay. */
+  shoePile: 150,
+  /** Overlay. */
+  jewelleryTray: 151,
+  /** Overlay. */
+  chaatCart: 152,
+  /** Overlay. */
+  momoSteamer: 153,
+  /** Overlay. */
+  juiceCart: 154,
+  /** Overlay. */
+  bookPile: 155,
+  /** Overlay. */
+  spiceSacks: 156,
+  /** Overlay. */
+  phoneCoverBoard: 157,
+  /** Overlay: a blue tarp stretched over a stall. */
+  tarpRoof: 158,
+  /** Overlay: a yellow and black police barricade. */
+  crowdBarrier: 159,
+  /** Overlay. */
+  cycleRickshaw: 160,
+  /** Dusty, worn market paving. */
+  marketFloor: 161,
+  /** Overlay. */
+  utensilStack: 162,
+  /** Overlay: marigold garlands hanging. */
+  garlandStall: 163,
+  /** Overlay: earphones, chargers and cables. */
+  gadgetTable: 164,
+  /** Overlay: rugs, brass and little Buddhas. */
+  handicraftStall: 165,
+  /** Overlay. */
+  sweetsCounter: 166,
+  /** Overlay. */
+  chaiCart: 167,
+  sandstoneWall: 168,
+  /** Crenellated top of a fort wall. */
+  rampart: 169,
+  marbleWall: 170,
+  dome: 171,
+  /** Overlay, in a wall. */
+  archway: 172,
+  /** Overlay. */
+  ruinPillar: 173,
+  /** A charbagh water channel; nobody walks in it. */
+  waterChannel: 174,
+  /** Overlay. */
+  fountain: 175,
+  gravelPath: 176,
+  dirtTrail: 177,
+  /** Walkable, Pokemon-route tall grass. */
+  tallGrass: 178,
+  /** Overlay. */
+  rock: 179,
+  /** A wall of thick canopy. */
+  denseTrees: 180,
+  /** A rocky ledge on a hill. */
+  ledge: 181,
+  /** Deep water; nobody walks in it. */
+  lakeWater: 182,
+  /** Overlay, on water. */
+  boat: 183,
+  jetty: 184,
+  /** Overlay. */
+  reeds: 185,
+  ghatSteps: 186,
+  templeWall: 187,
+  /** A temple spire, as roof. */
+  shikhara: 188,
+  goldDome: 189,
+  churchWall: 190,
+  /** Overlay. */
+  shoeStand: 191,
+  /** Overlay. */
+  langarCounter: 192,
+  /** Overlay. */
+  iceCreamCart: 193,
+  /** Overlay. */
+  balloons: 194,
+  picnicMat: 195,
+  pylon: 196,
+  bridgeDeck: 197,
+  /** Overlay. */
+  railing: 198,
+  /** Overlay. */
+  eternalFlame: 199,
+  /** Overlay: an open arch in the boundary wall, the way into a zone or out of one. */
+  zoneGate: 200,
+  hedge: 201,
+  /** Mowed lawn in stripes. */
+  lawn: 202,
+  /** Overlay. */
+  statue: 203,
+  sandstoneFloor: 204,
 } as const;
 
 /** Sheets in npcs.png, left to right. */
@@ -207,7 +315,20 @@ export const NPC_SPRITES = {
   guard: 3,
   student: 4,
   officeWoman: 5,
+  // Sheets 6 and 7 are left blank for other work.
+  hawker: 8,
+  tourist: 9,
+  jogger: 10,
+  priest: 11,
+  peacock: 12,
+  monkey: 13,
+  nilgai: 14,
+  deer: 15,
+  duck: 16,
+  dog: 17,
+  cow: 18,
+  kid: 19,
 } as const;
 
 /** How many sheets npcs.png holds. */
-export const NPC_SPRITE_COUNT = 6;
+export const NPC_SPRITE_COUNT = 20;

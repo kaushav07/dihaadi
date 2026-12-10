@@ -1,0 +1,102 @@
+import { useEffect, useState } from "preact/hooks";
+import { daysInMonth, realToGame } from "../../../shared/clock";
+import { roomRent } from "../../../shared/payroll";
+import { HOME, type Place } from "../../../shared/travel";
+import { hourOf } from "../../../shared/world/hours";
+import { apiFetch } from "../../api";
+import type { Bridge } from "../../bridge";
+import { placeName } from "../../game/places";
+import { fetchLocation } from "../../net/api";
+import type { Life } from "../LifePanel";
+import { type ChatContext, lastMessageKey, visibleChats, whatsupp } from "./content";
+
+const SEEN_KEY = "dihaadi.whatsupp.seen";
+
+function readSeen(): Set<string> {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) ?? "[]") as string[]);
+  } catch {
+    return new Set();
+  }
+}
+
+function writeSeen(seen: Set<string>): void {
+  try {
+    localStorage.setItem(SEEN_KEY, JSON.stringify([...seen].slice(-100)));
+  } catch {
+    // Private mode: chats just stay unread for this visit.
+  }
+}
+
+type Facts = { company: string | null; inHand: number | null; place: Place | null };
+
+/**
+ * What the phone's chats react to (the Job, the latest payslip, where the Player is, the World
+ * Clock), reloaded when the Life changes and every game hour or so, plus which chats have
+ * something unread.
+ */
+export function usePhoneLife(bridge: Bridge, life: Life, name: string) {
+  const [facts, setFacts] = useState<Facts>({ company: null, inHand: null, place: null });
+  const [now, setNow] = useState(() => Date.now());
+  const [seen, setSeen] = useState(readSeen);
+
+  useEffect(() => {
+    let live = true;
+    const load = async () => {
+      const [job, pay, where] = await Promise.all([
+        apiFetch("/api/jobs/current").then((r) => (r.ok ? r.json() : null)) as Promise<{
+          job: { companyName: string } | null;
+        } | null>,
+        apiFetch("/api/pay").then((r) => (r.ok ? r.json() : null)) as Promise<{
+          payslips: { inHand: number }[];
+        } | null>,
+        fetchLocation(),
+      ]);
+      if (!live) return;
+      const paid = pay?.payslips.find((p) => p.inHand > 0);
+      setFacts({
+        company: job?.job?.companyName ?? null,
+        inHand: paid?.inHand ?? null,
+        place: where?.location.place ?? HOME,
+      });
+      setNow(Date.now());
+    };
+    void load().catch(() => {});
+    const id = setInterval(() => void load().catch(() => {}), 120_000);
+    const off = bridge.on("life:changed", () => void load().catch(() => {}));
+    return () => {
+      live = false;
+      clearInterval(id);
+      off();
+    };
+  }, [bridge]);
+
+  const t = realToGame(now);
+  const place = facts.place ?? HOME;
+  const ctx: ChatContext = {
+    name,
+    company: facts.company,
+    place: placeName(place, life.areaId).replace(/ metro station$/, ""),
+    atHome: place.kind === "home",
+    balance: life.bankBalance,
+    rent: roomRent(life.cityId),
+    inHand: facts.inHand,
+    hour: hourOf(t),
+    day: t.day,
+    daysInMonth: daysInMonth(t.year, t.month),
+  };
+  const chats = visibleChats(whatsupp.chats, ctx);
+  const unread = chats.filter((c) => c.messages.at(-1)?.from === "them" && !seen.has(lastMessageKey(c)));
+
+  const markRead = (chatId: string) => {
+    const chat = chats.find((c) => c.id === chatId);
+    if (!chat) return;
+    const next = new Set(seen).add(lastMessageKey(chat));
+    setSeen(next);
+    writeSeen(next);
+  };
+
+  return { ctx, chats, unread: new Set(unread.map((c) => c.id)), markRead };
+}
+
+export type PhoneLife = ReturnType<typeof usePhoneLife>;

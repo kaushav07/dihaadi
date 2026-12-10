@@ -1,0 +1,37 @@
+{
+  "names": ["Pappu", "Ramesh Bhaiya", "Sardar ji", "Munna", "Ustaad", "Lallan", "Bittu", "Chhotu"],
+  "greet": ["Kahan jaana hai?", "Haan ji, kidhar?", "Bolo bolo, kahan chalna hai?", "Baitho. Kahan?"],
+  "ask": [
+    "{place}? ₹{fare} lagega.",
+    "{place}... udhar traffic bahut hai. ₹{fare}.",
+    "₹{fare}. Fixed rate. Meter? Kaunsa meter?",
+    "{place}? Khaali wapas aana padega. ₹{fare}."
+  ],
+  "night": ["Raat ka time hai, dedh guna lagega.", "Itni raat ko? Night charge lagega bhaiya."],
+  "haggle": [
+    "Bhaiya thoda kam karo?",
+    "Meter se chalo na!",
+    "Roz jaata hoon, thoda kam?",
+    "Itna? Bus mein ₹20 lagte hain!"
+  ],
+  "agreed": [
+    "Chalo theek hai, ₹{fare}. Aap bhi kya yaad karoge.",
+    "Accha ₹{fare}. Last hai. Baitho jaldi.",
+    "₹{fare}. Bohni ka time hai, chalo."
+  ],
+  "meterKharab": [
+    "Meter kharab hai bhaiya. ₹{fare} hi lagega.",
+    "Meter? Woh toh 2019 se kharab hai. ₹{fare}.",
+    "CNG ka rate dekha hai? ₹{fare}, isse kam nahi."
+  ],
+  "refused": [
+    "Nahi jaana. Udhar se sawari nahi milti.",
+    "Itne mein? Bus le lo bhaiya.",
+    "Rehne do. Lunch ka time ho gaya.",
+    "Aap koi aur auto dekh lo."
+  ],
+  "busy": ["Aap toh pehle se raaste mein ho, bhaiya!"],
+  "nowhere": ["Yahan se kahin nahi jaata main. Metro le lo."],
+  "broke": ["Paise nahi hain? Paidal jao, sehat banegi."],
+  "off": ["Chalo, pakad ke baithna!", "Haan, chalo. Gaana laga doon?"]
+}
