@@ -1,0 +1,111 @@
+import { describe, expect, it } from "vitest";
+import { ncrMap } from "../map";
+import {
+  doorFront,
+  generateNeighbourhood,
+  type Neighbourhood,
+  reachableFrom,
+  type StreetPlace,
+  themeOf,
+} from "./neighbourhood";
+
+const at = (n: Neighbourhood, t: { x: number; y: number }) => t.y * n.width + t.x;
+
+/** Checks the rules every neighbourhood must keep, and returns the reachable set. */
+function expectPlayable(n: Neighbourhood, label: string): void {
+  const size = n.width * n.height;
+  expect(n.ground, label).toHaveLength(size);
+  expect(n.build, label).toHaveLength(size);
+  expect(n.deco, label).toHaveLength(size);
+  expect(n.collide, label).toHaveLength(size);
+  expect(n.collide[at(n, n.spawn)], `${label}: spawn blocked`).toBe(false);
+  // The edge is solid all round.
+  for (let x = 0; x < n.width; x++) {
+    expect(n.collide[at(n, { x, y: 0 })], label).toBe(true);
+    expect(n.collide[at(n, { x, y: n.height - 1 })], label).toBe(true);
+  }
+  for (let y = 0; y < n.height; y++) {
+    expect(n.collide[at(n, { x: 0, y })], label).toBe(true);
+    expect(n.collide[at(n, { x: n.width - 1, y })], label).toBe(true);
+  }
+  const reach = reachableFrom(n, n.spawn);
+  for (const door of n.doors) {
+    expect(n.collide[at(n, door.tile)], `${label}: door ${door.label} should be solid`).toBe(true);
+    expect(reach.has(at(n, doorFront(door))), `${label}: door ${door.label} unreachable`).toBe(true);
+  }
+  const taken = new Set<number>();
+  for (const npc of n.npcs) {
+    const k = at(n, npc.tile);
+    expect(reach.has(k), `${label}: ${npc.lineSetId} at ${npc.tile.x},${npc.tile.y} unreachable`).toBe(true);
+    expect(taken.has(k), `${label}: two NPCs on one tile`).toBe(false);
+    expect(k === at(n, n.spawn), `${label}: NPC on the spawn`).toBe(false);
+    taken.add(k);
+  }
+  for (const door of n.doors) expect(taken.has(at(n, doorFront(door))), `${label}: NPC in a doorway`).toBe(false);
+}
+
+describe("generateNeighbourhood", () => {
+  const places: StreetPlace[] = [
+    { kind: "area", id: "laxmi-nagar" },
+    { kind: "hub", id: "cyber-city" },
+    { kind: "station", id: "rajiv-chowk" },
+  ];
+
+  it("is deterministic for the same place", () => {
+    for (const place of places) {
+      expect(generateNeighbourhood(place, { isHomeArea: true })).toEqual(
+        generateNeighbourhood(place, { isHomeArea: true }),
+      );
+    }
+  });
+
+  it("differs between places", () => {
+    for (const kind of ["area", "hub", "station"] as const) {
+      const a = generateNeighbourhood({ kind, id: "rajiv-chowk" });
+      const b = generateNeighbourhood({ kind, id: "cyber-city" });
+      expect(a.ground).not.toEqual(b.ground);
+    }
+  });
+
+  it("follows the place's kind", () => {
+    expect(themeOf("area")).toBe("residential");
+    expect(themeOf("hub")).toBe("office");
+    expect(themeOf("station")).toBe("station");
+    for (const place of places) expect(generateNeighbourhood(place).theme).toBe(themeOf(place.kind));
+  });
+
+  it("gives only the Home Area a door to Home, with the spawn at it", () => {
+    const home = generateNeighbourhood({ kind: "area", id: "laxmi-nagar" }, { isHomeArea: true });
+    const homeDoors = home.doors.filter((d) => d.target === "home");
+    expect(homeDoors).toHaveLength(1);
+    expect(home.spawn).toEqual(doorFront(homeDoors[0] as (typeof homeDoors)[number]));
+    const other = generateNeighbourhood({ kind: "area", id: "laxmi-nagar" });
+    expect(other.doors.some((d) => d.target === "home")).toBe(false);
+  });
+
+  it("has office doors in a hub and the station door at a station", () => {
+    const hub = generateNeighbourhood({ kind: "hub", id: "cyber-city" }, { name: "Cyber City" });
+    expect(hub.doors.length).toBeGreaterThanOrEqual(2);
+    expect(hub.doors.every((d) => d.target === "interior")).toBe(true);
+    const station = generateNeighbourhood({ kind: "station", id: "rajiv-chowk" });
+    expect(station.doors.length).toBeGreaterThan(0);
+    expect(station.doors.every((d) => d.target === "station")).toBe(true);
+    expect(station.npcs.length).toBeGreaterThan(2);
+  });
+
+  it("is playable for every place on the map", () => {
+    const all: [StreetPlace, boolean][] = [
+      ...ncrMap.areas.flatMap((a): [StreetPlace, boolean][] => [
+        [{ kind: "area", id: a.id }, true],
+        [{ kind: "area", id: a.id }, false],
+      ]),
+      ...ncrMap.hubs.map((h): [StreetPlace, boolean] => [{ kind: "hub", id: h.id }, false]),
+      ...ncrMap.stations.map((s): [StreetPlace, boolean] => [{ kind: "station", id: s.id }, false]),
+    ];
+    for (const [place, isHomeArea] of all) {
+      const n = generateNeighbourhood(place, { isHomeArea });
+      expectPlayable(n, `${place.kind}:${place.id}${isHomeArea ? " (home)" : ""}`);
+      if (place.kind !== "area" || isHomeArea) expect(n.doors.length, place.id).toBeGreaterThan(0);
+    }
+  });
+});

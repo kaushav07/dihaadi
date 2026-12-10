@@ -1,0 +1,739 @@
+import { type Rng, seededRng } from "./random";
+import { NPC_SPRITES, T } from "./tiles";
+
+/**
+ * The outdoor neighbourhood around a place (ADR 0007), generated from the place's id so
+ * it is the same for every Player with nothing to download. Pure: no Phaser, no DOM.
+ */
+
+/** The places that have a neighbourhood: a residential Area, an office hub or a metro station. */
+export type StreetPlace = { kind: "area" | "hub" | "station"; id: string };
+export type Theme = "residential" | "office" | "station";
+export type GridTile = { x: number; y: number };
+
+/** Where a door leads: the Player's Home, the hub's office, or the station interior. */
+export type DoorTarget = "home" | "interior" | "station";
+export type StreetDoor = { tile: GridTile; target: DoorTarget; label: string };
+/** A person standing in the street. `lineSetId` is "<theme>.<character>" in data/world/npc-lines.json. */
+export type StreetNpc = { tile: GridTile; sprite: number; lineSetId: string; wander: boolean };
+/** Text the Player reads by facing the tile (a signboard or a shop front). */
+export type StreetSign = { tile: GridTile; text: string };
+/** A building's footprint, so the scene can outline it and shade under the roof. */
+export type StreetBuilding = { x: number; y: number; w: number; h: number; roofRows: number };
+
+export type Neighbourhood = {
+  theme: Theme;
+  width: number;
+  height: number;
+  /** Row-major tile ids, one per tile, never EMPTY. */
+  ground: number[];
+  /** Walls and roofs, or EMPTY. */
+  build: number[];
+  /** Overlay tiles (trees, doors, awnings, autos...), or EMPTY. */
+  deco: number[];
+  /** True where nobody can stand. */
+  collide: boolean[];
+  buildings: StreetBuilding[];
+  doors: StreetDoor[];
+  npcs: StreetNpc[];
+  signs: StreetSign[];
+  /** Where the Player appears when arriving by metro. */
+  spawn: GridTile;
+};
+
+export type NeighbourhoodOptions = {
+  /** Only the Player's own Home Area has their building, with a door to Home. */
+  isHomeArea?: boolean;
+  /** Display name for signs, for example "Laxmi Nagar". Defaults to the id. */
+  name?: string;
+};
+
+export const EMPTY = -1;
+export const NEIGHBOURHOOD_WIDTH = 40;
+export const NEIGHBOURHOOD_HEIGHT = 30;
+
+export function themeOf(kind: StreetPlace["kind"]): Theme {
+  return kind === "area" ? "residential" : kind === "hub" ? "office" : "station";
+}
+
+/** The walkable tile in front of a door (doors face down, GBA style). */
+export function doorFront(door: { tile: GridTile }): GridTile {
+  return { x: door.tile.x, y: door.tile.y + 1 };
+}
+
+const STEPS: GridTile[] = [
+  { x: 0, y: -1 },
+  { x: 1, y: 0 },
+  { x: 0, y: 1 },
+  { x: -1, y: 0 },
+];
+
+/** Every tile reachable on foot from `from`, as a set of `y * width + x`. */
+export function reachableFrom(n: Pick<Neighbourhood, "width" | "height" | "collide">, from: GridTile): Set<number> {
+  const seen = new Set<number>();
+  const start = from.y * n.width + from.x;
+  if (n.collide[start] !== false) return seen;
+  seen.add(start);
+  const queue = [from];
+  for (let head = 0; head < queue.length; head++) {
+    const cur = queue[head] as GridTile;
+    for (const s of STEPS) {
+      const x = cur.x + s.x;
+      const y = cur.y + s.y;
+      const k = y * n.width + x;
+      if (x < 0 || y < 0 || x >= n.width || y >= n.height || seen.has(k) || n.collide[k] !== false) continue;
+      seen.add(k);
+      queue.push({ x, y });
+    }
+  }
+  return seen;
+}
+
+type BuildingStyle = { roof: number; wall: number; wallRows: number };
+type Band = { top: number; bottom: number };
+
+const HOUSE_WALLS = [T.wallCream, T.wallPink, T.wallBlue];
+const HOUSE_ROOFS = [T.roofRed, T.roofTerrace, T.roofTerrace, T.roofGreen];
+const GRASSES = [T.grass, T.grass, T.grass, T.grassTufts];
+
+/** Mutable map under construction, with helpers for painting it. */
+class Builder {
+  readonly ground: number[];
+  readonly build: number[];
+  readonly deco: number[];
+  readonly collide: boolean[];
+  /** Tiles kept clear: door fronts, park gates, shopkeepers' spots. */
+  readonly reserved: boolean[];
+  readonly buildings: StreetBuilding[] = [];
+  readonly doors: StreetDoor[] = [];
+  readonly signs: StreetSign[] = [];
+  readonly npcs: StreetNpc[] = [];
+
+  constructor(
+    readonly width: number,
+    readonly height: number,
+    readonly rng: Rng,
+  ) {
+    const n = width * height;
+    this.ground = new Array(n).fill(T.grass);
+    this.build = new Array(n).fill(EMPTY);
+    this.deco = new Array(n).fill(EMPTY);
+    this.collide = new Array(n).fill(false);
+    this.reserved = new Array(n).fill(false);
+    for (let i = 0; i < n; i++) this.ground[i] = rng.pick(GRASSES);
+    // A compound wall all round: nobody walks off the map.
+    for (let x = 0; x < width; x++) {
+      this.solid(x, 0, T.boundaryWall);
+      this.solid(x, height - 1, T.boundaryWall);
+    }
+    for (let y = 0; y < height; y++) {
+      this.solid(0, y, T.boundaryWall);
+      this.solid(width - 1, y, T.boundaryWall);
+    }
+  }
+
+  i(x: number, y: number): number {
+    return y * this.width + x;
+  }
+
+  inside(x: number, y: number): boolean {
+    return x > 0 && y > 0 && x < this.width - 1 && y < this.height - 1;
+  }
+
+  groundAt(x: number, y: number): number {
+    return this.ground[this.i(x, y)] ?? EMPTY;
+  }
+
+  paint(x: number, y: number, w: number, h: number, tile: number): void {
+    for (let yy = y; yy < y + h; yy++)
+      for (let xx = x; xx < x + w; xx++) if (this.inside(xx, yy)) this.ground[this.i(xx, yy)] = tile;
+  }
+
+  solid(x: number, y: number, tile: number): void {
+    const k = this.i(x, y);
+    this.build[k] = tile;
+    this.collide[k] = true;
+  }
+
+  overlay(x: number, y: number, tile: number, blocks: boolean): void {
+    const k = this.i(x, y);
+    this.deco[k] = tile;
+    if (blocks) this.collide[k] = true;
+  }
+
+  reserve(x: number, y: number): void {
+    if (this.inside(x, y)) this.reserved[this.i(x, y)] = true;
+  }
+
+  /** Open ground with nothing on it and nothing planned for it. */
+  isFree(x: number, y: number): boolean {
+    const k = this.i(x, y);
+    return this.inside(x, y) && !this.collide[k] && !this.reserved[k] && this.deco[k] === EMPTY;
+  }
+
+  /** A building standing on `bottom`, roof above walls. Returns its footprint. */
+  building(x: number, bottom: number, w: number, h: number, style: BuildingStyle): StreetBuilding {
+    const y = bottom - h + 1;
+    const roofRows = h - style.wallRows;
+    for (let yy = y; yy <= bottom; yy++)
+      for (let xx = x; xx < x + w; xx++) this.solid(xx, yy, yy < y + roofRows ? style.roof : style.wall);
+    const b = { x, y, w, h, roofRows };
+    this.buildings.push(b);
+    return b;
+  }
+
+  /** A door on a building's bottom row; with a target it leads somewhere. */
+  door(x: number, y: number, tile: number, target: DoorTarget | null, label: string): void {
+    this.overlay(x, y, tile, true);
+    this.reserve(x, y + 1);
+    if (target) this.doors.push({ tile: { x, y }, target, label });
+  }
+
+  sign(x: number, y: number, text: string): void {
+    this.signs.push({ tile: { x, y }, text });
+  }
+
+  /** A horizontal road across the map: `rows` rows, the middle one dashed when `dashed`. */
+  hRoad(y: number, rows: number, dashed: boolean): void {
+    this.paint(1, y, this.width - 2, rows, T.road);
+    if (dashed) this.paint(1, y + Math.floor(rows / 2), this.width - 2, 1, T.roadDashH);
+  }
+
+  /** A vertical road from `top` to `bottom`, clearing anything in its way. */
+  vRoad(x: number, cols: number, top: number, bottom: number, dashed: boolean): void {
+    for (let y = top; y <= bottom; y++)
+      for (let xx = x; xx < x + cols; xx++) {
+        const g = this.groundAt(xx, y);
+        if (g === T.road || g === T.roadDashH) continue;
+        this.ground[this.i(xx, y)] = dashed && xx === x + Math.floor(cols / 2) ? T.roadDashV : T.road;
+      }
+  }
+
+  /** Grass with a few trees, bushes and flowers, in an empty rectangle. */
+  garden(x: number, y: number, w: number, h: number, density = 0.35): void {
+    for (let yy = y; yy < y + h; yy++)
+      for (let xx = x; xx < x + w; xx++) {
+        if (!this.isFree(xx, yy)) continue;
+        this.ground[this.i(xx, yy)] = this.rng.chance(0.15) ? T.flowers : this.rng.pick(GRASSES);
+        if (!this.rng.chance(density)) continue;
+        this.overlay(xx, yy, this.rng.chance(0.6) ? T.tree : T.bush, true);
+      }
+  }
+
+  /** Windows along a building's wall rows, skipping the tiles in `skip`. */
+  windows(b: StreetBuilding, skip: Set<number>, chance = 0.7): void {
+    for (let yy = b.y + b.roofRows; yy < b.y + b.h; yy++)
+      for (let xx = b.x; xx < b.x + b.w; xx++) {
+        if (skip.has(xx) && yy === b.y + b.h - 1) continue;
+        if (this.deco[this.i(xx, yy)] === EMPTY && this.rng.chance(chance)) this.overlay(xx, yy, T.window, true);
+      }
+  }
+
+  /** A black water tank somewhere on a terrace roof. */
+  tank(b: StreetBuilding): void {
+    if (b.roofRows < 1) return;
+    this.overlay(this.rng.int(b.x, b.x + b.w - 1), this.rng.int(b.y, b.y + b.roofRows - 1), T.waterTank, true);
+  }
+
+  npc(x: number, y: number, sprite: number, lineSetId: string, wander: boolean): void {
+    this.npcs.push({ tile: { x, y }, sprite, lineSetId, wander });
+    this.reserve(x, y);
+  }
+}
+
+// ---- Lots: the things that fill a row of the street ----
+
+function house(b: Builder, x: number, band: Band, w: number): void {
+  const { rng } = b;
+  const h = Math.min(rng.int(3, 5), band.bottom - band.top + 1);
+  const roof = rng.pick(HOUSE_ROOFS);
+  const building = b.building(x, band.bottom, w, h, { roof, wall: rng.pick(HOUSE_WALLS), wallRows: h >= 4 ? 2 : 1 });
+  const doorX = rng.int(x + (w > 2 ? 1 : 0), x + w - (w > 2 ? 2 : 1));
+  b.door(doorX, band.bottom, T.houseDoor, null, "");
+  b.windows(building, new Set([doorX]));
+  if (roof === T.roofTerrace && rng.chance(0.7)) b.tank(building);
+  b.garden(x, band.top, w, building.y - band.top, 0.4);
+}
+
+/** One or two tiles of greenery between buildings; sometimes an open gap. */
+function gap(b: Builder, x: number, band: Band, w: number): void {
+  b.garden(x, band.top, w, band.bottom - band.top + 1, 0.5);
+}
+
+/** Houses and gaps from `from` to `to` (inclusive) along a band. */
+function houses(b: Builder, band: Band, from: number, to: number): void {
+  let x = from;
+  while (x <= to) {
+    const left = to - x + 1;
+    if (left < 3) {
+      gap(b, x, band, left);
+      return;
+    }
+    let w = Math.min(b.rng.int(3, 5), left);
+    if (left - w > 0 && left - w < 3 && left <= 5) w = left;
+    house(b, x, band, w);
+    x += w;
+    if (x <= to && b.rng.chance(0.45)) {
+      gap(b, x, band, 1);
+      x += 1;
+    }
+  }
+}
+
+function kirana(b: Builder, x: number, band: Band, name: string): void {
+  const { rng } = b;
+  const building = b.building(x, band.bottom, 4, 4, { roof: T.roofTerrace, wall: rng.pick(HOUSE_WALLS), wallRows: 2 });
+  for (let xx = x; xx < x + 4; xx++) {
+    b.overlay(xx, band.bottom, T.kiranaAwning, true);
+    b.sign(xx, band.bottom, `${name}. Udhaar kal milega, aaj nahi.`);
+  }
+  b.windows(building, new Set(), 0.8);
+  b.tank(building);
+  b.garden(x, band.top, 4, building.y - band.top, 0.4);
+  b.npc(x + 1, band.bottom + 1, NPC_SPRITES.uncle, "residential.kirana-uncle", false);
+}
+
+function chaiTapri(b: Builder, x: number, band: Band, lineSetId: string): void {
+  const building = b.building(x, band.bottom, 3, 3, { roof: T.roofGreen, wall: T.wallCream, wallRows: 1 });
+  for (let xx = x; xx < x + 3; xx++) {
+    b.overlay(xx, band.bottom, T.chaiAwning, true);
+    b.sign(xx, band.bottom, "Chai Rs 10. Cutting Rs 7. Gyaan free.");
+  }
+  b.garden(x, band.top, 3, building.y - band.top, 0.4);
+  b.npc(x + 1, band.bottom + 1, NPC_SPRITES.student, lineSetId, false);
+}
+
+/** A fenced park with a gate on the street side, a bench and flowers. */
+function park(b: Builder, x: number, band: Band, w: number): void {
+  const { rng } = b;
+  for (let yy = band.top; yy <= band.bottom; yy++)
+    for (let xx = x; xx < x + w; xx++) b.ground[b.i(xx, yy)] = rng.chance(0.2) ? T.flowers : rng.pick(GRASSES);
+  const gate = x + Math.floor(w / 2) - 1;
+  for (let xx = x; xx < x + w; xx++) {
+    if (xx === gate || xx === gate + 1) {
+      b.reserve(xx, band.bottom);
+      continue;
+    }
+    b.overlay(xx, band.bottom, T.fence, true);
+  }
+  for (let xx = x; xx < x + w; xx += 2) b.overlay(xx, band.top, T.tree, true);
+  for (let yy = band.top + 1; yy < band.bottom; yy++) {
+    b.overlay(x, yy, T.bush, true);
+    b.overlay(x + w - 1, yy, T.bush, true);
+  }
+  b.overlay(gate + 2 < x + w - 1 ? gate + 2 : gate - 1, band.top + 1, T.bench, true);
+}
+
+function parkedAuto(b: Builder, x: number, y: number): boolean {
+  if (!b.isFree(x, y) || !b.isFree(x + 1, y)) return false;
+  b.overlay(x, y, T.autoFront, true);
+  b.overlay(x + 1, y, T.autoBack, true);
+  return true;
+}
+
+/** Lamp posts every few tiles along a footpath row, where there is room. */
+function lamps(b: Builder, y: number, every: number): void {
+  for (let x = b.rng.int(2, every); x < b.width - 2; x += every) {
+    if (b.groundAt(x, y) === T.footpath && b.isFree(x, y)) b.overlay(x, y, T.lamp, true);
+  }
+}
+
+function potholes(b: Builder, count: number): void {
+  for (let n = 0; n < count; n++) {
+    const x = b.rng.int(1, b.width - 2);
+    const y = b.rng.int(1, b.height - 2);
+    if (b.groundAt(x, y) === T.road && b.isFree(x, y)) b.ground[b.i(x, y)] = T.pothole;
+  }
+}
+
+/** A free footpath or plaza tile near `x` on row `y`, for a signboard or a bench. */
+function freeNear(b: Builder, x: number, y: number): number | null {
+  for (let d = 0; d < 12; d++)
+    for (const xx of [x + d, x - d]) {
+      const g = b.groundAt(xx, y);
+      if ((g === T.footpath || g === T.plaza) && b.isFree(xx, y)) return xx;
+    }
+  return null;
+}
+
+function footpathRow(b: Builder, y: number): void {
+  b.paint(1, y, b.width - 2, 1, T.footpath);
+}
+
+// ---- Themes ----
+
+function residential(b: Builder, name: string, isHome: boolean): GridTile {
+  const { rng } = b;
+  const bands: Band[] = [
+    { top: 1, bottom: 5 },
+    { top: 10, bottom: 14 },
+    { top: 20, bottom: 24 },
+  ];
+  for (const y of [6, 9, 15, 19, 25, 28]) footpathRow(b, y);
+  b.hRoad(7, 2, false);
+  b.hRoad(16, 3, true);
+  b.hRoad(26, 2, false);
+  const lanes = [rng.int(8, 12), rng.int(24, 29)] as const;
+  for (const lx of lanes) {
+    b.vRoad(lx, 2, 1, 28, false);
+    for (const y of [16, 17, 18]) b.paint(lx, y, 2, 1, T.zebra);
+  }
+  const segments: [number, number][] = [
+    [1, lanes[0] - 1],
+    [lanes[0] + 2, lanes[1] - 1],
+    [lanes[1] + 2, b.width - 2],
+  ];
+
+  // One special lot per (band, segment) slot; the Player's building is always mid-street.
+  type Special = { w: number; place: (x: number, band: Band) => void };
+  const slots = rng.shuffle(bands.flatMap((band, bi) => segments.map((_, si) => ({ bi, si }))));
+  const homeSlot = { bi: 1, si: 1 };
+  const taken = new Map<string, Special>();
+  const key = (s: { bi: number; si: number }) => `${s.bi}:${s.si}`;
+  const home: { door: GridTile | null } = { door: null };
+  if (isHome) {
+    taken.set(key(homeSlot), {
+      w: 5,
+      place: (x, band) => {
+        const building = b.building(x, band.bottom, 5, 5, {
+          roof: T.roofTerrace,
+          wall: rng.pick([T.wallPink, T.wallCream]),
+          wallRows: 2,
+        });
+        const dx = x + 2;
+        b.door(dx, band.bottom, T.houseDoor, "home", "Your building");
+        b.windows(building, new Set([dx]), 1);
+        b.tank(building);
+        b.sign(dx - 1, band.bottom, "Shanti Kunj PG. Boys, girls, anyone who pays on the 1st.");
+        b.sign(dx + 1, band.bottom, "Shanti Kunj PG. Gate band 11 baje. Owner ka phone off 9 baje.");
+        home.door = { x: dx, y: band.bottom };
+      },
+    });
+  }
+  const free = slots.filter((s) => !taken.has(key(s)));
+  const parkW = rng.int(6, 8);
+  const specials: Special[] = [
+    {
+      w: 4,
+      place: (x, band) => kirana(b, x, band, `${rng.pick(["Sharma", "Gupta", "Aggarwal", "Bansal"])} General Store`),
+    },
+    { w: 3, place: (x, band) => chaiTapri(b, x, band, "residential.chaiwala") },
+    { w: parkW, place: (x, band) => park(b, x, band, parkW) },
+  ];
+  specials.forEach((sp, n) => {
+    const slot = free[n];
+    if (slot) taken.set(key(slot), sp);
+  });
+
+  bands.forEach((band, bi) => {
+    segments.forEach(([from, to], si) => {
+      const sp = taken.get(key({ bi, si }));
+      if (!sp || to - from + 1 < sp.w) {
+        houses(b, band, from, to);
+        return;
+      }
+      const at = rng.int(from, to - sp.w + 1);
+      sp.place(at, band);
+      if (at > from) houses(b, band, from, at - 1);
+      if (at + sp.w <= to) houses(b, band, at + sp.w, to);
+    });
+  });
+
+  // Street furniture.
+  for (const y of [15, 19]) lamps(b, y, rng.int(6, 8));
+  for (const y of [6, 25]) lamps(b, y, rng.int(9, 12));
+  for (let n = 0; n < 2; n++) parkedAuto(b, rng.int(2, b.width - 4), rng.pick([16, 18]));
+  potholes(b, rng.int(3, 6));
+  const sx = freeNear(b, rng.int(14, 26), 19);
+  if (sx !== null) {
+    b.overlay(sx, 19, T.signboard, true);
+    b.sign(sx, 19, `Welcome to ${name}. Horn OK Please. Parking? Kahin bhi.`);
+  }
+
+  const spawn: GridTile = home.door ? doorFront({ tile: home.door }) : nearestFree(b, { x: 20, y: 19 });
+  const reach = reachableFrom(b, spawn);
+  const crowd = ["residential.aunty", "residential.pg-roommate", "residential.aunty", "residential.pg-roommate"];
+  const sprites: Record<string, number[]> = {
+    "residential.aunty": [NPC_SPRITES.aunty],
+    "residential.pg-roommate": [NPC_SPRITES.student, NPC_SPRITES.officeGuy, NPC_SPRITES.officeWoman],
+  };
+  for (const id of crowd.slice(0, rng.int(3, 4))) {
+    const t = randomFree(b, reach, spawn);
+    if (t) b.npc(t.x, t.y, rng.pick(sprites[id] ?? [0]), id, true);
+  }
+  return spawn;
+}
+
+function tower(b: Builder, x: number, band: Band, w: number, label: string): void {
+  const { rng } = b;
+  const h = rng.int(band.bottom - band.top - 1, band.bottom - band.top + 1);
+  const wall = rng.pick([T.glass, T.glassTeal]);
+  const building = b.building(x, band.bottom, w, h, { roof: T.towerRoof, wall, wallRows: 3 });
+  const doorX = x + Math.floor(w / 2);
+  b.door(doorX, band.bottom, T.glassDoor, "interior", label);
+  b.sign(doorX - 1, band.bottom, `${label}. Visitors: ID card, selfie, aadhaar, khoon ka sample.`);
+  b.garden(x, band.top, w, building.y - band.top, 0.3);
+}
+
+function office(b: Builder, name: string): GridTile {
+  const { rng } = b;
+  const top: Band = { top: 1, bottom: 8 };
+  const bottom: Band = { top: 17, bottom: 24 };
+  b.paint(1, 9, b.width - 2, 3, T.plaza);
+  footpathRow(b, 12);
+  b.hRoad(13, 3, true);
+  footpathRow(b, 16);
+  footpathRow(b, 25);
+  b.hRoad(26, 2, false);
+  footpathRow(b, 28);
+  const xc = rng.int(17, 21);
+  b.vRoad(xc, 3, 1, 28, true);
+  for (const y of [13, 14, 15]) b.paint(xc - 2, y, 2, 1, T.zebra);
+
+  const letters = rng.shuffle(["A", "B", "C", "D", "5", "9B", "10", "Infinity", "Epitome", "Ambition"]);
+  let towerN = 0;
+  const nextLabel = () => `${name} Tower ${letters[towerN++ % letters.length]}`;
+
+  // Top band: towers on the left, the food court and café on the right (or the other way).
+  const left: [number, number] = [1, xc - 1];
+  const right: [number, number] = [xc + 3, b.width - 2];
+  const [towersSide, foodSide] = rng.chance(0.5) ? [left, right] : [right, left];
+  const fillTowers = (band: Band, [from, to]: [number, number]) => {
+    let x = from + rng.int(0, 1);
+    while (to - x + 1 >= 6) {
+      const w = Math.min(rng.int(6, 9), to - x + 1);
+      tower(b, x, band, w, nextLabel());
+      x += w;
+      const g = rng.int(1, 2);
+      b.garden(x, band.top, Math.min(g, to - x + 1), band.bottom - band.top + 1, 0.6);
+      x += g;
+    }
+    if (x <= to) b.garden(x, band.top, to - x + 1, band.bottom - band.top + 1, 0.6);
+  };
+  fillTowers(top, towersSide);
+  {
+    const [from, to] = foodSide;
+    const fw = Math.min(7, to - from - 5);
+    const fx = from + rng.int(0, 1);
+    const court = b.building(fx, top.bottom, fw, 4, { roof: T.roofGreen, wall: T.wallCream, wallRows: 1 });
+    const awnings = [T.chaiAwning, T.kiranaAwning, T.cafeAwning];
+    for (let xx = fx; xx < fx + fw; xx++) {
+      b.overlay(xx, top.bottom, awnings[(xx - fx) % 3] as number, true);
+      b.sign(xx, top.bottom, "Food Court. Rajma chawal Rs 180. Same rajma chawal, 'bowl' mein, Rs 420.");
+    }
+    b.garden(fx, top.top, fw, court.y - top.top, 0.5);
+    const cx = fx + fw + 1;
+    const cw = Math.min(4, to - cx + 1);
+    if (cw >= 3) {
+      const cafe = b.building(cx, top.bottom, cw, 4, { roof: T.roofRed, wall: T.wallBlue, wallRows: 2 });
+      for (let xx = cx; xx < cx + cw; xx++) {
+        b.overlay(xx, top.bottom, T.cafeAwning, true);
+        b.sign(xx, top.bottom, "Third Wave Chaiffee. Cold brew Rs 380. Wi-Fi password: 'startup'.");
+      }
+      b.windows(cafe, new Set(), 1);
+      b.garden(cx, top.top, cw, cafe.y - top.top, 0.5);
+      b.garden(fx + fw, top.top, 1, top.bottom - top.top + 1, 0.7);
+      if (cx + cw <= to) b.garden(cx + cw, top.top, to - cx - cw + 1, top.bottom - top.top + 1, 0.6);
+    } else b.garden(fx + fw, top.top, to - fx - fw + 1, top.bottom - top.top + 1, 0.6);
+    if (fx > from) b.garden(from, top.top, fx - from, top.bottom - top.top + 1, 0.6);
+    // Tables on the plaza in front of the food court.
+    for (let xx = fx; xx < fx + fw; xx += 3) if (b.isFree(xx, 10)) b.overlay(xx, 10, T.foodTable, true);
+  }
+  fillTowers(bottom, left);
+  fillTowers(bottom, right);
+
+  // Planters, lamps and benches on the plaza.
+  for (let x = rng.int(2, 4); x < b.width - 2; x += rng.int(5, 7)) {
+    if (b.isFree(x, 11) && b.groundAt(x, 11) === T.plaza) b.overlay(x, 11, T.tree, true);
+  }
+  lamps(b, 12, rng.int(6, 8));
+  lamps(b, 16, rng.int(6, 8));
+  lamps(b, 25, rng.int(8, 10));
+  for (let n = 0; n < 3; n++) {
+    const x = freeNear(b, rng.int(3, b.width - 4), 9);
+    if (x !== null && b.isFree(x, 9) && b.isFree(x, 10)) b.overlay(x, 9, T.bench, true);
+  }
+
+  // Auto stand: a row of autos on the near lane and a signboard.
+  const standX = rng.chance(0.5) ? rng.int(3, xc - 9) : rng.int(xc + 5, b.width - 10);
+  for (let n = 0; n < 3; n++) parkedAuto(b, standX + n * 2, 13);
+  const sx = freeNear(b, standX + 2, 12);
+  if (sx !== null) {
+    b.overlay(sx, 12, T.signboard, true);
+    b.sign(sx, 12, "Auto Stand. Meter? Kaunsa meter? Cyber City se kahin bhi Rs 300.");
+  }
+  potholes(b, rng.int(2, 4));
+
+  const spawn = nearestFree(b, { x: xc + 1, y: 10 });
+  const reach = reachableFrom(b, spawn);
+  // A guard beside the first tower door.
+  const firstDoor = b.doors[0];
+  if (firstDoor) {
+    const gx = firstDoor.tile.x + 1;
+    const gy = firstDoor.tile.y + 1;
+    if (b.isFree(gx, gy) && reach.has(b.i(gx, gy))) b.npc(gx, gy, NPC_SPRITES.guard, "office.security-guard", false);
+  }
+  const crowd: [string, number[]][] = [
+    ["office.intern", [NPC_SPRITES.student, NPC_SPRITES.officeWoman]],
+    ["office.manager", [NPC_SPRITES.officeGuy]],
+    ["office.hr", [NPC_SPRITES.officeWoman]],
+    ["office.intern", [NPC_SPRITES.student, NPC_SPRITES.officeGuy]],
+    ["office.manager", [NPC_SPRITES.officeGuy, NPC_SPRITES.officeWoman]],
+  ];
+  for (const [id, sprites] of crowd.slice(0, rng.int(4, 5))) {
+    const t = randomFree(b, reach, spawn);
+    if (t) b.npc(t.x, t.y, rng.pick(sprites), id, true);
+  }
+  return spawn;
+}
+
+function station(b: Builder, name: string): GridTile {
+  const { rng } = b;
+  const w = rng.int(6, 8) * 2;
+  const x0 = 20 - w / 2;
+  const roofTop = 2;
+  const wallBottom = 9;
+  b.building(x0, wallBottom, w, wallBottom - roofTop + 1, {
+    roof: T.stationRoof,
+    wall: T.stationWall,
+    wallRows: 3,
+  });
+  b.garden(1, 1, b.width - 2, 1, 0.2);
+  const label = `${name} metro station`;
+  for (const dx of [19, 20]) {
+    b.door(dx, wallBottom, T.glassDoor, "station", label);
+  }
+  b.overlay(x0 + 1, wallBottom - 2, T.metroSign, true);
+  b.overlay(x0 + w - 2, wallBottom - 2, T.metroSign, true);
+  for (let xx = x0 + 2; xx < x0 + w - 2; xx += 2) if (xx < 18 || xx > 21) b.overlay(xx, wallBottom - 1, T.window, true);
+  b.sign(18, wallBottom, `${label}. Kripya darwaze se hatkar khade hon. Haan, aap hi.`);
+  b.sign(21, wallBottom, `${label}. Gate 2 band hai. Gate 2 hamesha band hai.`);
+
+  // Shops either side of the station, facing the plaza.
+  const shopBand: Band = { top: 1, bottom: wallBottom };
+  const leftTo = x0 - 2;
+  const rightFrom = x0 + w + 1;
+  kirana(b, 2, shopBand, `${rng.pick(["Metro", "Jai Mata Di", "New"])} General Store`);
+  b.garden(6, 1, leftTo - 5, wallBottom, 0.35);
+  b.garden(leftTo + 1, 1, 1, wallBottom, 0.5);
+  chaiTapri(b, b.width - 5, shopBand, "residential.chaiwala");
+  b.garden(x0 + w, 1, 1, wallBottom, 0.5);
+  b.garden(rightFrom, 1, b.width - 5 - rightFrom, wallBottom, 0.35);
+  b.garden(x0 - 1, 1, 1, wallBottom, 0.5);
+  b.garden(1, 1, 1, wallBottom, 0.5);
+
+  // The plaza, the road in front and a row of houses across it.
+  b.paint(1, 10, b.width - 2, 8, T.plaza);
+  footpathRow(b, 18);
+  b.hRoad(19, 3, true);
+  for (const y of [19, 20, 21]) b.paint(19, y, 2, 1, T.zebra);
+  footpathRow(b, 22);
+  footpathRow(b, 28);
+  const lane = rng.int(6, 12);
+  b.vRoad(lane, 2, 23, 27, false);
+  const lane2 = rng.int(28, 33);
+  b.vRoad(lane2, 2, 23, 27, false);
+  const band: Band = { top: 23, bottom: 27 };
+  houses(b, band, 1, lane - 1);
+  const parkW = rng.int(6, 8);
+  const parkX = rng.int(lane + 2, lane2 - parkW);
+  houses(b, band, lane + 2, parkX - 1);
+  park(b, parkX, band, parkW);
+  houses(b, band, parkX + parkW, lane2 - 1);
+  houses(b, band, lane2 + 2, b.width - 2);
+
+  // Planters in rows on the plaza, benches, lamps, and an auto stand on the road.
+  for (const y of [12, 15]) {
+    for (let x = rng.int(2, 4); x < b.width - 2; x += rng.int(5, 7)) {
+      if (x >= 17 && x <= 22) continue;
+      if (b.isFree(x, y)) b.overlay(x, y, rng.chance(0.7) ? T.tree : T.bush, true);
+    }
+  }
+  for (let n = 0; n < 3; n++) {
+    const x = rng.int(3, b.width - 4);
+    if (x < 17 || x > 22) if (b.isFree(x, 16)) b.overlay(x, 16, T.bench, true);
+  }
+  lamps(b, 18, rng.int(6, 8));
+  lamps(b, 22, rng.int(7, 9));
+  const standX = rng.chance(0.5) ? rng.int(2, 10) : rng.int(24, 31);
+  for (let n = 0; n < 3; n++) parkedAuto(b, standX + n * 2, 19);
+  const sx = freeNear(b, standX + 3, 18);
+  if (sx !== null) {
+    b.overlay(sx, 18, T.signboard, true);
+    b.sign(sx, 18, "E-rickshaw/Auto Stand. 'Bhaiya chaloge?' 'Nahi.' 'Double denge.' 'Baitho.'");
+  }
+  potholes(b, rng.int(2, 5));
+
+  const spawn = { x: 20, y: wallBottom + 1 };
+  const reach = reachableFrom(b, spawn);
+  for (const [x, id, sprite] of [
+    [17, "station.guard", NPC_SPRITES.guard],
+    [22, "station.ticket-counter", NPC_SPRITES.uncle],
+  ] as const) {
+    if (b.isFree(x, wallBottom + 1) && reach.has(b.i(x, wallBottom + 1))) b.npc(x, wallBottom + 1, sprite, id, false);
+  }
+  for (let n = rng.int(3, 5); n > 0; n--) {
+    const t = randomFree(b, reach, spawn);
+    if (t)
+      b.npc(
+        t.x,
+        t.y,
+        rng.pick([NPC_SPRITES.officeGuy, NPC_SPRITES.officeWoman, NPC_SPRITES.student, NPC_SPRITES.aunty]),
+        "station.commuter",
+        true,
+      );
+  }
+  return spawn;
+}
+
+/** The nearest walkable, unreserved tile to `to` (searching outward). */
+function nearestFree(b: Builder, to: GridTile): GridTile {
+  for (let d = 0; d < Math.max(b.width, b.height); d++)
+    for (let dy = -d; dy <= d; dy++)
+      for (let dx = -d; dx <= d; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue;
+        const x = to.x + dx;
+        const y = to.y + dy;
+        if (b.isFree(x, y)) return { x, y };
+      }
+  return to;
+}
+
+/** A random reachable free tile at least a few steps from the spawn, or null. */
+function randomFree(b: Builder, reach: Set<number>, spawn: GridTile): GridTile | null {
+  for (let tries = 0; tries < 200; tries++) {
+    const x = b.rng.int(1, b.width - 2);
+    const y = b.rng.int(1, b.height - 2);
+    if (Math.abs(x - spawn.x) + Math.abs(y - spawn.y) < 3) continue;
+    if (b.isFree(x, y) && reach.has(b.i(x, y))) return { x, y };
+  }
+  return null;
+}
+
+/** The neighbourhood for a place. Same place and options, same map. */
+export function generateNeighbourhood(place: StreetPlace, opts: NeighbourhoodOptions = {}): Neighbourhood {
+  const theme = themeOf(place.kind);
+  const rng = seededRng(`${place.kind}:${place.id}`);
+  const b = new Builder(NEIGHBOURHOOD_WIDTH, NEIGHBOURHOOD_HEIGHT, rng);
+  const name = opts.name ?? place.id;
+  const spawn =
+    theme === "residential"
+      ? residential(b, name, opts.isHomeArea === true)
+      : theme === "office"
+        ? office(b, name)
+        : station(b, name);
+  return {
+    theme,
+    width: b.width,
+    height: b.height,
+    ground: b.ground,
+    build: b.build,
+    deco: b.deco,
+    collide: b.collide,
+    buildings: b.buildings,
+    doors: b.doors,
+    npcs: b.npcs,
+    signs: b.signs,
+    spawn,
+  };
+}
