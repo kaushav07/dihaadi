@@ -41,7 +41,7 @@ async function signIn(name: string): Promise<Who> {
   return { cookie, id: me.id };
 }
 
-function api(who: Who | null, method: string, path: string) {
+async function api(who: Who | null, method: string, path: string) {
   return app.request(
     `${BASE}/api/linkedout${path}`,
     { method, headers: { ...json, ...(who ? { cookie: who.cookie } : {}) } },
