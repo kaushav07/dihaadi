@@ -69,6 +69,19 @@ Ids 52-63 are outlet shopfronts in the street; 64 onward are furniture and floor
 | 68  | interior wall      | 86  | glass meeting wall   |     |                    |
 | 69  | service counter \* | 87  | whiteboard \*        |     |                    |
 
+Ids 104-127 furnish the generated offices.
+
+| Id  | Tile                | Id  | Tile              | Id  | Tile                |
+| --- | ------------------- | --- | ----------------- | --- | ------------------- |
+| 104 | office window \*    | 112 | printer \*        | 120 | manager's desk \*   |
+| 105 | workstation \*      | 113 | water cooler \*   | 121 | server room door \* |
+| 106 | workstation, mug \* | 114 | chai counter \*   | 122 | access turnstile \* |
+| 107 | office chair \*     | 115 | foosball table \* | 123 | shop shutter \*     |
+| 108 | conference table \* | 116 | washroom door \*  | 124 | suitcase \*         |
+| 109 | wall TV \*          | 117 | grey carpet       | 125 | notice board \*     |
+| 110 | glass door \*       | 118 | green carpet      | 126 | cafeteria table \*  |
+| 111 | brand wall          | 119 | orange carpet     | 127 | visitor sofa \*     |
+
 \* Overlay tiles: transparent around the object, painted on top of a ground or wall tile.
 
 Avatar sheet rows are down, left, right, up. In each row, frame 0 is the idle pose and frames 1 and 2 are the walk steps. `npcs.png` holds six sheets in the same layout side by side (aunty, uncle, office guy, security guard, student, office woman), so it is 18 frames wide.
