@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { type AuthDeps, authRoutes } from "./auth/routes";
+import { lifeRoutes } from "./life/routes";
 
 /** What the API needs from the outside world, injected so tests can fake it. */
 export type Deps = AuthDeps & {
@@ -16,6 +17,7 @@ export function createApp(deps: Deps) {
   });
 
   app.route("/auth", authRoutes(deps));
+  app.route("/life", lifeRoutes(deps));
 
   app.notFound((c) => c.json({ error: "not_found" }, 404));
   return app;
