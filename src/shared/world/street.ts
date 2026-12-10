@@ -115,6 +115,46 @@ export function addGates(street: Street, zones: Zone[]): Street {
 export function generateStreet(place: StreetPlace, opts: NeighbourhoodOptions = {}): Street {
   let street: Street = { ...generateNeighbourhood(place, opts), labels: [] };
   const strip = stripMarketFor(place.id);
-  if (strip) street = stackBelow(street, generateMarket(strip, { openTop: true }));
+  if (strip) street = pointTo(stackBelow(street, generateMarket(strip, { openTop: true })), strip.name);
   return addGates(street, zonesAt(place));
+}
+
+/**
+ * A signboard near where the Player arrives saying the market is down the road: on an open
+ * tile whose eight neighbours are all open, so it never closes a way through.
+ */
+export function pointTo(street: Street, market: string): Street {
+  const { width: W, spawn } = street;
+  const at = (x: number, y: number) => y * W + x;
+  const busy = new Set([
+    ...street.npcs.map((n) => at(n.tile.x, n.tile.y)),
+    ...street.doors.map((d) => at(doorFront(d).x, doorFront(d).y)),
+    at(spawn.x, spawn.y),
+  ]);
+  const open = (x: number, y: number) =>
+    x > 0 &&
+    y > 0 &&
+    x < W - 1 &&
+    y < street.height - 1 &&
+    !street.collide[at(x, y)] &&
+    street.deco[at(x, y)] === EMPTY;
+  for (let d = 2; d < 8; d++)
+    for (const [x, y] of [
+      [spawn.x - d, spawn.y + 1],
+      [spawn.x + d, spawn.y + 1],
+      [spawn.x - d, spawn.y + 2],
+      [spawn.x + d, spawn.y + 2],
+    ] as const) {
+      if (!open(x, y) || busy.has(at(x, y))) continue;
+      let loose = true;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!open(x + dx, y + dy)) loose = false;
+      if (!loose) continue;
+      const deco = [...street.deco];
+      const collide = [...street.collide];
+      deco[at(x, y)] = T.signboard;
+      collide[at(x, y)] = true;
+      const text = `${market} ↓ Seedha neeche, road ke us paar. Bargain ki taiyaari karke jaana.`;
+      return { ...street, deco, collide, signs: [...street.signs, { tile: { x, y }, text }] };
+    }
+  return street;
 }

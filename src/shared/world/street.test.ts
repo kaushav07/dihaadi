@@ -26,6 +26,7 @@ describe("generateStreet", () => {
       s.deco.slice(base.height * s.width).filter((t) => t >= T.stallRed && t <= T.chaiCart).length,
     ).toBeGreaterThan(30);
     expect(s.npcs.filter((n) => n.lines && n.tile.y >= base.height).length).toBeGreaterThan(10);
+    expect(s.signs.some((sg) => sg.text.startsWith("Sarojini Nagar Market ↓"))).toBe(true);
     // The street's own doors keep their indices.
     expect(s.doors.slice(0, base.doors.length)).toEqual(base.doors);
   });
