@@ -1,0 +1,2606 @@
+[
+  {
+    "id": "sarojini-nagar-market",
+    "name": "Sarojini Nagar Market",
+    "placeId": "sarojini-nagar",
+    "nearestStationIds": ["sarojini-nagar", "south-extension"],
+    "city": "Delhi",
+    "x": 454,
+    "y": 364,
+    "vibe": "Chaotic export-surplus paradise where everyone bargains hard and leaves with bags",
+    "stalls": [
+      {
+        "type": "clothes-export-surplus",
+        "label": "Export surplus tops Rs 100",
+        "count": 14
+      },
+      {
+        "type": "jeans",
+        "label": "Ripped denim Rs 250",
+        "count": 8
+      },
+      {
+        "type": "footwear",
+        "label": "Zara-style export shoes",
+        "count": 6
+      },
+      {
+        "type": "jewellery-oxidised",
+        "label": "Oxidised jhumkas 3 for 100",
+        "count": 6
+      },
+      {
+        "type": "bags",
+        "label": "Sling bags and totes",
+        "count": 6
+      },
+      {
+        "type": "clothes-winter",
+        "label": "Sweaters and jackets in winter",
+        "count": 6
+      },
+      {
+        "type": "phone-covers",
+        "label": "Phone cases Rs 50",
+        "count": 4
+      },
+      {
+        "type": "golgappe",
+        "label": "Golgappe 10 plates",
+        "count": 3
+      },
+      {
+        "type": "momos",
+        "label": "Steam momos Rs 60",
+        "count": 3
+      },
+      {
+        "type": "juice",
+        "label": "Mosambi and sugarcane juice",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Babu Market covered shops", "Abrol", "Satija", "Old Tree (leather)", "Ankit Leather Emporium"],
+    "hawkerLines": [
+      "Zara ka reject, aapka perfect! Sau rupaye!",
+      "Didi, Babu Market mein yahi 300 ka hai, yahan 100!",
+      "Size nahi hai? Adjust ho jayega, bhaiya!",
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "janpath-market",
+    "name": "Janpath Market",
+    "placeId": "connaught-place",
+    "nearestStationIds": ["janpath", "rajiv-chowk", "barakhambha-road"],
+    "city": "Delhi",
+    "x": 485,
+    "y": 288,
+    "vibe": "Pavement stalls of kurtas, jholas and curios right off Connaught Place",
+    "stalls": [
+      {
+        "type": "kurtas",
+        "label": "Cotton kurtas Rs 300",
+        "count": 10
+      },
+      {
+        "type": "jholas",
+        "label": "Embroidered jholas",
+        "count": 6
+      },
+      {
+        "type": "dupattas",
+        "label": "Phulkari dupattas",
+        "count": 6
+      },
+      {
+        "type": "jewellery-oxidised",
+        "label": "Silver-look necklaces",
+        "count": 8
+      },
+      {
+        "type": "bags",
+        "label": "Rajasthani potlis",
+        "count": 5
+      },
+      {
+        "type": "shoes",
+        "label": "Kolhapuri chappals",
+        "count": 5
+      },
+      {
+        "type": "handicrafts",
+        "label": "Brass bells and curios",
+        "count": 5
+      },
+      {
+        "type": "tshirts",
+        "label": "Graphic tees Rs 200",
+        "count": 5
+      }
+    ],
+    "famousSpots": ["Gujarati stalls near Imperial", "Kashmiri shawl shops", "Cottage Industries Emporium"],
+    "hawkerLines": [
+      "Kolhapuri le lo, asli Kolhapur se, matlab Karol Bagh se!",
+      "Jhola 150, foreigner ke liye 500, aapke liye 150!",
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "tibetan-market-janpath",
+    "name": "Tibetan Market, Janpath",
+    "placeId": "connaught-place",
+    "nearestStationIds": ["janpath", "rajiv-chowk"],
+    "city": "Delhi",
+    "x": 484,
+    "y": 290,
+    "vibe": "Tibetan curio stalls: prayer wheels, thangkas, silver and beads",
+    "stalls": [
+      {
+        "type": "tibetan-handicrafts",
+        "label": "Thangka paintings",
+        "count": 6
+      },
+      {
+        "type": "buddhas",
+        "label": "Buddha statues",
+        "count": 6
+      },
+      {
+        "type": "beads",
+        "label": "Bead necklaces",
+        "count": 8
+      },
+      {
+        "type": "brass",
+        "label": "Singing bowls",
+        "count": 5
+      },
+      {
+        "type": "incense",
+        "label": "Tibetan incense sticks",
+        "count": 4
+      },
+      {
+        "type": "jewellery",
+        "label": "Turquoise silver rings",
+        "count": 7
+      },
+      {
+        "type": "prayer-flags",
+        "label": "Prayer flags",
+        "count": 4
+      },
+      {
+        "type": "momos",
+        "label": "Tibetan momos Rs 80",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Imperial Hotel end", "Tibetan women with beads"],
+    "hawkerLines": [
+      "Tashi delek! Singing bowl bajake dekho!",
+      "Asli Tibetan silver, guarantee Lhasa tak!",
+      "Prayer flag lagao, wifi bhi tez chalega!",
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "lajpat-nagar-central-market",
+    "name": "Lajpat Nagar Central Market",
+    "placeId": "lajpat-nagar",
+    "nearestStationIds": ["lajpat-nagar", "moolchand", "jangpura"],
+    "city": "Delhi",
+    "x": 509,
+    "y": 373,
+    "vibe": "Busy wedding-shopping and street-food market, ladies heavy",
+    "stalls": [
+      {
+        "type": "suits-salwar",
+        "label": "Salwar suits Rs 500",
+        "count": 10
+      },
+      {
+        "type": "lehenga",
+        "label": "Wedding lehengas",
+        "count": 6
+      },
+      {
+        "type": "jewellery-oxidised",
+        "label": "Oxidised jewellery",
+        "count": 8
+      },
+      {
+        "type": "footwear",
+        "label": "Heels and flats",
+        "count": 8
+      },
+      {
+        "type": "bags",
+        "label": "Handbags Rs 300",
+        "count": 6
+      },
+      {
+        "type": "momos",
+        "label": "Dolma-style momos",
+        "count": 2
+      },
+      {
+        "type": "chaat",
+        "label": "Chaat and papdi",
+        "count": 3
+      },
+      {
+        "type": "juice",
+        "label": "Fresh juice",
+        "count": 2
+      },
+      {
+        "type": "chinese-chaat",
+        "label": "Chinese chaat",
+        "count": 2
+      },
+      {
+        "type": "bangles",
+        "label": "Bangles and bindi",
+        "count": 5
+      }
+    ],
+    "famousSpots": [
+      "Dolma Aunty Momos (Amar Colony)",
+      "Ram Laddoo Food Corner",
+      "Baba Nagpal Corner (chole bhature)",
+      "Golden Fiesta"
+    ],
+    "hawkerLines": [
+      "Lehenga dekh lo, shaadi season hai!",
+      "Chinese chaat khao, China ne bhi nahi khaayi!",
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "karol-bagh-ajmal-khan-road",
+    "name": "Karol Bagh Ajmal Khan Road",
+    "placeId": "karol-bagh",
+    "nearestStationIds": ["karol-bagh", "jhandewalan"],
+    "city": "Delhi",
+    "x": 441,
+    "y": 254,
+    "vibe": "Ready-made garments, wedding shopping and cheap bags on busy Ajmal Khan Road",
+    "stalls": [
+      {
+        "type": "readymade",
+        "label": "Readymade garments",
+        "count": 12
+      },
+      {
+        "type": "jeans",
+        "label": "Jeans Rs 400",
+        "count": 8
+      },
+      {
+        "type": "footwear",
+        "label": "Sandals",
+        "count": 6
+      },
+      {
+        "type": "jewellery",
+        "label": "Costume jewellery",
+        "count": 8
+      },
+      {
+        "type": "bags",
+        "label": "Wedding bags",
+        "count": 6
+      },
+      {
+        "type": "sarees",
+        "label": "Sarees Rs 600",
+        "count": 6
+      },
+      {
+        "type": "chole-bhature",
+        "label": "Chole bhature",
+        "count": 2
+      },
+      {
+        "type": "kulfi",
+        "label": "Falooda kulfi",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Ajmal Khan Road", "Bikanervala", "Chicken Biryani shops"],
+    "hawkerLines": [
+      "Ajmal Khan Road pe sab milega, parking ke alawa!",
+      "Shaadi ka sherwani, EMI pe!",
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "gaffar-market",
+    "name": "Gaffar Market",
+    "placeId": "karol-bagh",
+    "nearestStationIds": ["karol-bagh", "jhandewalan"],
+    "city": "Delhi",
+    "x": 442,
+    "y": 257,
+    "vibe": "Electronics bazaar with fake and genuine phones, covers and gadgets; closed Mondays",
+    "stalls": [
+      {
+        "type": "phone-covers",
+        "label": "Phone covers Rs 99",
+        "count": 15
+      },
+      {
+        "type": "earphones",
+        "label": "Earphones Rs 150",
+        "count": 10
+      },
+      {
+        "type": "mobile-accessories",
+        "label": "Chargers and cables",
+        "count": 10
+      },
+      {
+        "type": "electronics",
+        "label": "Used phones",
+        "count": 8
+      },
+      {
+        "type": "tshirts",
+        "label": "Cheap tees",
+        "count": 6
+      },
+      {
+        "type": "jeans",
+        "label": "Denim",
+        "count": 6
+      },
+      {
+        "type": "cosmetics",
+        "label": "Make-up stalls",
+        "count": 4
+      },
+      {
+        "type": "momos",
+        "label": "Momos",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Phone cover lane", "Repair shops"],
+    "hawkerLines": [
+      "Original hai bhaiya, bas dabba duplicate hai!",
+      "iPhone cover 50, iPhone apna lao!",
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "chandni-chowk-main",
+    "name": "Chandni Chowk Main Road",
+    "placeId": "chandni-chowk",
+    "nearestStationIds": ["chandni-chowk", "lal-quila", "chawri-bazaar"],
+    "city": "Delhi",
+    "x": 500,
+    "y": 232,
+    "vibe": "Narrow old Delhi bazaar of everything; rickshaws, cycles and food at every corner",
+    "stalls": [
+      {
+        "type": "sweets",
+        "label": "Jalebi and rabri",
+        "count": 5
+      },
+      {
+        "type": "textiles",
+        "label": "Wedding fabrics",
+        "count": 10
+      },
+      {
+        "type": "jewellery",
+        "label": "Gold and silver shops",
+        "count": 8
+      },
+      {
+        "type": "chaat",
+        "label": "Aloo tikki and chaat",
+        "count": 5
+      },
+      {
+        "type": "lassi",
+        "label": "Lassi in kulhad",
+        "count": 3
+      },
+      {
+        "type": "rickshaw",
+        "label": "Cycle rickshaws",
+        "count": 8
+      },
+      {
+        "type": "paan",
+        "label": "Paan stalls",
+        "count": 3
+      },
+      {
+        "type": "books",
+        "label": "Roadside Urdu books",
+        "count": 2
+      }
+    ],
+    "famousSpots": [
+      "Old Famous Jalebi Wala",
+      "Natraj Dahi Bhalla",
+      "Gyani di Hatti",
+      "Chaina Ram Sindhi sweets",
+      "Kuremal Mohanlal Kulfiwale"
+    ],
+    "hawkerLines": [
+      "Rickshaw! Paranthe wali gali, 50 rupaye!",
+      "Purani Dilli ka swaad, naye Dilli ka rate!",
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "kinari-bazaar",
+    "name": "Kinari Bazaar",
+    "placeId": "chandni-chowk",
+    "nearestStationIds": ["chandni-chowk", "chawri-bazaar"],
+    "city": "Delhi",
+    "x": 497,
+    "y": 236,
+    "vibe": "Glittering lane of zari, wedding garlands and tinsel",
+    "stalls": [
+      {
+        "type": "zari-trim",
+        "label": "Zari borders and gota",
+        "count": 10
+      },
+      {
+        "type": "garlands",
+        "label": "Tinsel and wedding mala",
+        "count": 8
+      },
+      {
+        "type": "saree-falls",
+        "label": "Sari accessories",
+        "count": 6
+      },
+      {
+        "type": "tassels",
+        "label": "Tassels and tiny bells",
+        "count": 6
+      },
+      {
+        "type": "turbans",
+        "label": "Groom safas",
+        "count": 4
+      },
+      {
+        "type": "wedding-bags",
+        "label": "Potli bags",
+        "count": 5
+      }
+    ],
+    "famousSpots": ["Kedara Masale (spices)", "Old shops from 1800s"],
+    "hawkerLines": [
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "dariba-kalan",
+    "name": "Dariba Kalan",
+    "placeId": "chandni-chowk",
+    "nearestStationIds": ["chandni-chowk", "chawri-bazaar"],
+    "city": "Delhi",
+    "x": 499,
+    "y": 235,
+    "vibe": "Silver and attar lane, narrow and fragrant",
+    "stalls": [
+      {
+        "type": "silver-jewellery",
+        "label": "Silver payal and rings",
+        "count": 10
+      },
+      {
+        "type": "attar",
+        "label": "Attar and perfume",
+        "count": 6
+      },
+      {
+        "type": "gold",
+        "label": "Gold jewellers",
+        "count": 5
+      },
+      {
+        "type": "lace",
+        "label": "Silver wedding sets",
+        "count": 4
+      },
+      {
+        "type": "jalebi",
+        "label": "Jalebi",
+        "count": 2
+      },
+      {
+        "type": "chai",
+        "label": "Kulhad chai Rs 15",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Gulab Singh Johri Mal (attar)", "Old Famous Jalebi Wala", "Karimuddin silver"],
+    "hawkerLines": [
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "paranthe-wali-gali",
+    "name": "Paranthe Wali Gali",
+    "placeId": "chandni-chowk",
+    "nearestStationIds": ["chandni-chowk"],
+    "city": "Delhi",
+    "x": 499,
+    "y": 233,
+    "vibe": "Alley of deep-fried stuffed parathas since the 1870s",
+    "stalls": [
+      {
+        "type": "parathas",
+        "label": "Paranthas Rs 100",
+        "count": 5
+      },
+      {
+        "type": "lassi",
+        "label": "Lassi",
+        "count": 2
+      },
+      {
+        "type": "chole",
+        "label": "Chole",
+        "count": 1
+      },
+      {
+        "type": "sweets",
+        "label": "Kheer",
+        "count": 1
+      },
+      {
+        "type": "pickles",
+        "label": "Aam ka achaar",
+        "count": 2
+      },
+      {
+        "type": "chai",
+        "label": "Kulhad chai Rs 15",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Pandit Gaya Prasad Shiv Charan", "Pandit Babu Ram Devi Dayal", "Kanhaiya Lal Durga Prasad"],
+    "hawkerLines": [
+      "Garma-garam, abhi nikla hai!",
+      "Ek plate lo, doosri pe discount!",
+      "Chaat khaiye, dil khush ho jayega!",
+      "Aao aao, chatpata swaad!",
+      "Bhaiya teekha ya meetha?",
+      "Thande mein garma garam!",
+      "Aloo, gobhi, mattar paratha, sab milega!"
+    ]
+  },
+  {
+    "id": "khari-baoli",
+    "name": "Khari Baoli Spice Market",
+    "placeId": "chandni-chowk",
+    "nearestStationIds": ["chawri-bazaar", "chandni-chowk", "new-delhi"],
+    "city": "Delhi",
+    "x": 495,
+    "y": 242,
+    "vibe": "Asia's biggest wholesale spice market, sneeze-inducing and packed with porters",
+    "stalls": [
+      {
+        "type": "spices",
+        "label": "Chilli, turmeric, cardamom",
+        "count": 12
+      },
+      {
+        "type": "dry-fruits",
+        "label": "Almond, cashew",
+        "count": 8
+      },
+      {
+        "type": "tea",
+        "label": "Loose tea",
+        "count": 5
+      },
+      {
+        "type": "pickles",
+        "label": "Achaar",
+        "count": 4
+      },
+      {
+        "type": "herbs",
+        "label": "Ayurvedic herbs",
+        "count": 5
+      },
+      {
+        "type": "porters",
+        "label": "Handcart porters",
+        "count": 6
+      }
+    ],
+    "famousSpots": ["Sabzi mandi side", "Gadodia Market"],
+    "hawkerLines": [
+      "Haath lagaake dekho, asli mirch hai!",
+      "Wholesale rate pe lo!",
+      "Kesar asli hai, dekh lo!",
+      "Hato hato, bhaar aa raha hai!",
+      "Dry fruit kilo ke hisaab se!",
+      "Masala taza pisa hua!"
+    ]
+  },
+  {
+    "id": "nai-sarak",
+    "name": "Nai Sarak",
+    "placeId": "chandni-chowk",
+    "nearestStationIds": ["chawri-bazaar", "chandni-chowk"],
+    "city": "Delhi",
+    "x": 497,
+    "y": 244,
+    "vibe": "Wholesale book and stationery lane, textbooks and notebooks",
+    "stalls": [
+      {
+        "type": "books",
+        "label": "Textbooks and guides",
+        "count": 12
+      },
+      {
+        "type": "stationery",
+        "label": "Notebooks and pens",
+        "count": 8
+      },
+      {
+        "type": "exam-guides",
+        "label": "Competitive exam books",
+        "count": 8
+      },
+      {
+        "type": "wedding-cards",
+        "label": "Wedding invitation cards",
+        "count": 5
+      },
+      {
+        "type": "maps",
+        "label": "Maps and charts",
+        "count": 3
+      },
+      {
+        "type": "chai",
+        "label": "Kulhad chai Rs 15",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Prabhat Prakashan", "Wholesale stationery shops"],
+    "hawkerLines": [
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "bhagirath-palace",
+    "name": "Bhagirath Palace",
+    "placeId": "chandni-chowk",
+    "nearestStationIds": ["chandni-chowk", "chawri-bazaar"],
+    "city": "Delhi",
+    "x": 494,
+    "y": 229,
+    "vibe": "Wholesale electricals lane with lights, chandeliers and cables",
+    "stalls": [
+      {
+        "type": "lights",
+        "label": "Chandeliers and LEDs",
+        "count": 8
+      },
+      {
+        "type": "cables",
+        "label": "Wires and switches",
+        "count": 8
+      },
+      {
+        "type": "electronics",
+        "label": "Fans and fittings",
+        "count": 6
+      },
+      {
+        "type": "chemists",
+        "label": "Wholesale medicines",
+        "count": 5
+      },
+      {
+        "type": "lanterns",
+        "label": "Diwali lights",
+        "count": 5
+      },
+      {
+        "type": "chai",
+        "label": "Kulhad chai Rs 15",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Begum Samru's palace", "Chemist lane"],
+    "hawkerLines": [
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "chawri-bazaar",
+    "name": "Chawri Bazaar",
+    "placeId": "chandni-chowk",
+    "nearestStationIds": ["chawri-bazaar"],
+    "city": "Delhi",
+    "x": 495,
+    "y": 245,
+    "vibe": "Brass, paper and card wholesale next to Jama Masjid lanes",
+    "stalls": [
+      {
+        "type": "paper",
+        "label": "Paper and cards",
+        "count": 8
+      },
+      {
+        "type": "brass",
+        "label": "Brass idols",
+        "count": 6
+      },
+      {
+        "type": "copper",
+        "label": "Copper utensils",
+        "count": 4
+      },
+      {
+        "type": "wedding-cards",
+        "label": "Shaadi cards",
+        "count": 6
+      },
+      {
+        "type": "kites",
+        "label": "Seasonal kites",
+        "count": 3
+      },
+      {
+        "type": "chai",
+        "label": "Kulhad chai Rs 15",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Paper merchants", "Hauz Qazi chowk"],
+    "hawkerLines": [
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "palika-bazaar",
+    "name": "Palika Bazaar",
+    "placeId": "connaught-place",
+    "nearestStationIds": ["rajiv-chowk", "janpath"],
+    "city": "Delhi",
+    "x": 483,
+    "y": 272,
+    "vibe": "Underground circular market with CDs, electronics and cheap clothes",
+    "stalls": [
+      {
+        "type": "electronics",
+        "label": "Gadgets",
+        "count": 8
+      },
+      {
+        "type": "cds",
+        "label": "CD and DVD",
+        "count": 4
+      },
+      {
+        "type": "clothes",
+        "label": "Cheap jeans",
+        "count": 8
+      },
+      {
+        "type": "shoes",
+        "label": "Branded copy shoes",
+        "count": 5
+      },
+      {
+        "type": "bags",
+        "label": "Laptop bags",
+        "count": 5
+      },
+      {
+        "type": "perfume",
+        "label": "Perfume",
+        "count": 3
+      },
+      {
+        "type": "cameras",
+        "label": "Used cameras",
+        "count": 3
+      }
+    ],
+    "famousSpots": ["Underground arcade", "Phone repair shops"],
+    "hawkerLines": [
+      "Bhaiya, underground maal, overground rate!",
+      "Pen drive mein saari movies, sab HD!",
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "khan-market",
+    "name": "Khan Market",
+    "placeId": null,
+    "nearestStationIds": ["khan-market", "jor-bagh"],
+    "city": "Delhi",
+    "x": 499,
+    "y": 321,
+    "vibe": "Upscale bookshops, cafes and boutiques loved by diplomats",
+    "stalls": [
+      {
+        "type": "books",
+        "label": "Bahrisons and Faqir Chand",
+        "count": 4
+      },
+      {
+        "type": "cafes",
+        "label": "Cafe Turtle and Cafe Lota",
+        "count": 3
+      },
+      {
+        "type": "boutiques",
+        "label": "Fabindia and boutiques",
+        "count": 6
+      },
+      {
+        "type": "sweets",
+        "label": "Sweet shops",
+        "count": 2
+      },
+      {
+        "type": "paan",
+        "label": "Paan",
+        "count": 1
+      },
+      {
+        "type": "flowers",
+        "label": "Flower bouquets",
+        "count": 3
+      }
+    ],
+    "famousSpots": ["Prince Paan", "Bahrisons Booksellers", "Khan Chacha rolls", "Mr. Chow"],
+    "hawkerLines": [
+      "Sir, naya stock aaya hai.",
+      "Madam, kuch dikhaun?",
+      "Kitab chahiye? Hamare paas sab hai.",
+      "Paan lijiye, ek aur bhi.",
+      "Coffee lijiye, ghar jaisi.",
+      "Sale pe hai, dekh lijiye."
+    ]
+  },
+  {
+    "id": "dilli-haat-ina",
+    "name": "Dilli Haat INA",
+    "placeId": null,
+    "nearestStationIds": ["dilli-haat-ina", "aiims"],
+    "city": "Delhi",
+    "x": 470,
+    "y": 367,
+    "vibe": "Open-air craft bazaar with food stalls from every state",
+    "stalls": [
+      {
+        "type": "handicrafts",
+        "label": "State crafts",
+        "count": 15
+      },
+      {
+        "type": "textiles",
+        "label": "Handloom sarees",
+        "count": 10
+      },
+      {
+        "type": "food-court",
+        "label": "State food plaza",
+        "count": 12
+      },
+      {
+        "type": "jewellery",
+        "label": "Tribal jewellery",
+        "count": 8
+      },
+      {
+        "type": "pottery",
+        "label": "Terracotta",
+        "count": 5
+      },
+      {
+        "type": "paintings",
+        "label": "Madhubani paintings",
+        "count": 4
+      },
+      {
+        "type": "bags",
+        "label": "Jute bags",
+        "count": 4
+      }
+    ],
+    "famousSpots": ["Food court states", "Rajasthani puppet show", "Kashmiri shawl stalls"],
+    "hawkerLines": [
+      "Haath ka bana hai, mashin ka nahi!",
+      "Seedha Rajasthan se!",
+      "Kashmiri pashmina dekhiye!",
+      "Gujarati chaniya choli lijiye!",
+      "Food plaza mein aaiye, taste of India!"
+    ]
+  },
+  {
+    "id": "dilli-haat-pitampura",
+    "name": "Dilli Haat Pitampura",
+    "placeId": "pitampura",
+    "nearestStationIds": ["netaji-subhash-place", "north-pitampura-prashant-vihar"],
+    "city": "Delhi",
+    "x": 389,
+    "y": 168,
+    "vibe": "Smaller north-side haat with craft stalls and food courts",
+    "stalls": [
+      {
+        "type": "handicrafts",
+        "label": "Handicrafts",
+        "count": 12
+      },
+      {
+        "type": "textiles",
+        "label": "Handloom",
+        "count": 8
+      },
+      {
+        "type": "food-court",
+        "label": "State food",
+        "count": 8
+      },
+      {
+        "type": "jewellery",
+        "label": "Tribal jewellery",
+        "count": 6
+      },
+      {
+        "type": "pottery",
+        "label": "Pottery",
+        "count": 4
+      },
+      {
+        "type": "chai",
+        "label": "Kulhad chai Rs 15",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Food plaza", "Handloom stalls"],
+    "hawkerLines": [
+      "Seedha kaarigar se!",
+      "Haath ka kaam hai!",
+      "Taste of every state!",
+      "Aaiye aaiye, dekh lijiye!",
+      "Bhaiya ek baar dekh to lo!"
+    ]
+  },
+  {
+    "id": "paharganj-main-bazaar",
+    "name": "Paharganj Main Bazaar",
+    "placeId": "connaught-place",
+    "nearestStationIds": ["new-delhi", "ramakrishna-ashram-marg"],
+    "city": "Delhi",
+    "x": 488,
+    "y": 256,
+    "vibe": "Backpacker lane opposite New Delhi Railway Station with cheap hotels, shops and food",
+    "stalls": [
+      {
+        "type": "clothes-hippie",
+        "label": "Harem pants and shirts",
+        "count": 10
+      },
+      {
+        "type": "jewellery",
+        "label": "Silver and bead jewellery",
+        "count": 8
+      },
+      {
+        "type": "leather",
+        "label": "Leather jackets",
+        "count": 6
+      },
+      {
+        "type": "handicrafts",
+        "label": "Brass items",
+        "count": 5
+      },
+      {
+        "type": "books",
+        "label": "Used paperbacks",
+        "count": 4
+      },
+      {
+        "type": "food",
+        "label": "Chicken tikka and rolls",
+        "count": 4
+      },
+      {
+        "type": "snacks",
+        "label": "Chole kulche",
+        "count": 3
+      },
+      {
+        "type": "cafes",
+        "label": "Backpacker cafes",
+        "count": 4
+      }
+    ],
+    "famousSpots": ["Sita Ram Diwan Chand (chole bhature)", "Hotel Hare Rama", "Krishna Cafe"],
+    "hawkerLines": [
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "kamla-nagar",
+    "name": "Kamla Nagar Market",
+    "placeId": "kamla-nagar",
+    "nearestStationIds": ["vishwa-vidyalaya", "civil-lines"],
+    "city": "Delhi",
+    "x": 481,
+    "y": 172,
+    "vibe": "Student shopping, street food and cheap fashion near DU North Campus",
+    "stalls": [
+      {
+        "type": "clothes",
+        "label": "Tops and jeans",
+        "count": 10
+      },
+      {
+        "type": "footwear",
+        "label": "Sneakers",
+        "count": 6
+      },
+      {
+        "type": "bags",
+        "label": "Tote bags",
+        "count": 5
+      },
+      {
+        "type": "phone-covers",
+        "label": "Covers",
+        "count": 4
+      },
+      {
+        "type": "stationery",
+        "label": "Notebooks",
+        "count": 4
+      },
+      {
+        "type": "momos",
+        "label": "Momos",
+        "count": 3
+      },
+      {
+        "type": "chaat",
+        "label": "Chaat",
+        "count": 3
+      },
+      {
+        "type": "sandwich",
+        "label": "Sandwich and shakes",
+        "count": 3
+      }
+    ],
+    "famousSpots": ["Chacha Momos", "Bittoo Tikki Wala", "Chicken Biryani near DU"],
+    "hawkerLines": [
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "mukherjee-nagar-market",
+    "name": "Mukherjee Nagar Market",
+    "placeId": "mukherjee-nagar",
+    "nearestStationIds": ["gtb-nagar", "vishwa-vidyalaya", "model-town"],
+    "city": "Delhi",
+    "x": 462,
+    "y": 164,
+    "vibe": "Coaching-hub market with cheap thalis, books and chai",
+    "stalls": [
+      {
+        "type": "books",
+        "label": "UPSC books",
+        "count": 8
+      },
+      {
+        "type": "stationery",
+        "label": "Pens",
+        "count": 4
+      },
+      {
+        "type": "thali",
+        "label": "Cheap thali",
+        "count": 5
+      },
+      {
+        "type": "chai",
+        "label": "Chai",
+        "count": 3
+      },
+      {
+        "type": "clothes",
+        "label": "Shirts",
+        "count": 5
+      },
+      {
+        "type": "copying",
+        "label": "Photocopy shops",
+        "count": 6
+      }
+    ],
+    "famousSpots": ["Coaching lanes", "Baba chai stall"],
+    "hawkerLines": [
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "shankar-market",
+    "name": "Shankar Market",
+    "placeId": "connaught-place",
+    "nearestStationIds": ["rajiv-chowk", "barakhambha-road"],
+    "city": "Delhi",
+    "x": 489,
+    "y": 277,
+    "vibe": "Compact lane near CP with branded outlets and street fashion",
+    "stalls": [
+      {
+        "type": "clothes",
+        "label": "Tees",
+        "count": 8
+      },
+      {
+        "type": "shoes",
+        "label": "Shoes",
+        "count": 5
+      },
+      {
+        "type": "bags",
+        "label": "Bags",
+        "count": 4
+      },
+      {
+        "type": "books",
+        "label": "Used books",
+        "count": 3
+      },
+      {
+        "type": "food",
+        "label": "Rolls",
+        "count": 3
+      },
+      {
+        "type": "chai",
+        "label": "Kulhad chai Rs 15",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Kake da Hotel (nearby)", "Wengers (nearby)"],
+    "hawkerLines": [
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "meena-bazaar-jama-masjid",
+    "name": "Meena Bazaar",
+    "placeId": "chandni-chowk",
+    "nearestStationIds": ["jama-masjid", "chawri-bazaar"],
+    "city": "Delhi",
+    "x": 512,
+    "y": 247,
+    "vibe": "Mughal-era lane behind Jama Masjid with kebabs, burqas and attar",
+    "stalls": [
+      {
+        "type": "kebab",
+        "label": "Seekh kebab",
+        "count": 5
+      },
+      {
+        "type": "burqa",
+        "label": "Burqas and scarves",
+        "count": 6
+      },
+      {
+        "type": "attar",
+        "label": "Attar",
+        "count": 4
+      },
+      {
+        "type": "clothes",
+        "label": "Cheap kurtas",
+        "count": 6
+      },
+      {
+        "type": "handicrafts",
+        "label": "Wooden toys",
+        "count": 4
+      },
+      {
+        "type": "nihari",
+        "label": "Nihari and haleem",
+        "count": 3
+      }
+    ],
+    "famousSpots": ["Karim's", "Haji Sharbati Nihari", "Lalu Kababee", "Al Jawahar"],
+    "hawkerLines": [
+      "Garma-garam, abhi nikla hai!",
+      "Ek plate lo, doosri pe discount!",
+      "Chaat khaiye, dil khush ho jayega!",
+      "Aao aao, chatpata swaad!",
+      "Bhaiya teekha ya meetha?",
+      "Thande mein garma garam!",
+      "Kebab garam hai, taza hai!",
+      "Attar lijiye, khushbu lijiye!"
+    ]
+  },
+  {
+    "id": "chor-bazaar-lal-qila",
+    "name": "Lal Qila Chor Bazaar",
+    "placeId": "chandni-chowk",
+    "nearestStationIds": ["lal-quila", "jama-masjid"],
+    "city": "Delhi",
+    "x": 508,
+    "y": 238,
+    "vibe": "Sunday junk and antiques market opposite the Red Fort",
+    "stalls": [
+      {
+        "type": "antiques",
+        "label": "Old coins and brass",
+        "count": 8
+      },
+      {
+        "type": "spares",
+        "label": "Car parts",
+        "count": 6
+      },
+      {
+        "type": "books",
+        "label": "Old magazines",
+        "count": 4
+      },
+      {
+        "type": "electronics",
+        "label": "Second-hand radios",
+        "count": 5
+      },
+      {
+        "type": "cds",
+        "label": "Old vinyls",
+        "count": 3
+      },
+      {
+        "type": "chai",
+        "label": "Kulhad chai Rs 15",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Opposite Red Fort", "Sunday only"],
+    "hawkerLines": [
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "daryaganj-sunday-book-market",
+    "name": "Daryaganj Sunday Book Market",
+    "placeId": null,
+    "nearestStationIds": ["delhi-gate", "jama-masjid"],
+    "city": "Delhi",
+    "x": 513,
+    "y": 254,
+    "vibe": "Roadside Sunday book market with novels, textbooks and old magazines",
+    "stalls": [
+      {
+        "type": "books",
+        "label": "Novels Rs 50",
+        "count": 15
+      },
+      {
+        "type": "textbooks",
+        "label": "Medical and engineering",
+        "count": 8
+      },
+      {
+        "type": "magazines",
+        "label": "Old magazines",
+        "count": 4
+      },
+      {
+        "type": "comics",
+        "label": "Comics",
+        "count": 4
+      },
+      {
+        "type": "maps",
+        "label": "Atlas",
+        "count": 3
+      },
+      {
+        "type": "tea",
+        "label": "Chai",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Mahila Haat venue", "Book sellers' lines"],
+    "hawkerLines": [
+      "Kitab lijiye bhaiya, 50 ki do!",
+      "Rare edition hai, dekh lo!",
+      "Padhai wali kitaab, kam daam!",
+      "Poori series mil jayegi!",
+      "Magazines purani, par jaan nayi!"
+    ]
+  },
+  {
+    "id": "nehru-place-market",
+    "name": "Nehru Place IT Market",
+    "placeId": "nehru-place",
+    "nearestStationIds": ["nehru-place", "kalkaji-mandir"],
+    "city": "Delhi",
+    "x": 531,
+    "y": 404,
+    "vibe": "Laptop, printer and software market with servicing lanes",
+    "stalls": [
+      {
+        "type": "laptops",
+        "label": "Refurb laptops",
+        "count": 12
+      },
+      {
+        "type": "printer",
+        "label": "Toners and printers",
+        "count": 8
+      },
+      {
+        "type": "software",
+        "label": "Software",
+        "count": 4
+      },
+      {
+        "type": "phone-covers",
+        "label": "Covers",
+        "count": 4
+      },
+      {
+        "type": "keyboards",
+        "label": "Keyboards",
+        "count": 4
+      },
+      {
+        "type": "momos",
+        "label": "Momos",
+        "count": 3
+      }
+    ],
+    "famousSpots": ["Laptop repair shops", "Ground floor towers"],
+    "hawkerLines": [
+      "Laptop chahiye? Warranty ke saath!",
+      "Printer service ho jayegi!",
+      "Software installation free!",
+      "Bhaiya ek baar dekh to lo!",
+      "Second-hand par mast condition!"
+    ]
+  },
+  {
+    "id": "tilak-nagar-market",
+    "name": "Tilak Nagar Market",
+    "placeId": "tilak-nagar",
+    "nearestStationIds": ["tilak-nagar", "subhash-nagar"],
+    "city": "Delhi",
+    "x": 309,
+    "y": 266,
+    "vibe": "West Delhi family market with cloth, sweets and shoes",
+    "stalls": [
+      {
+        "type": "clothes",
+        "label": "Kurtis",
+        "count": 8
+      },
+      {
+        "type": "sweets",
+        "label": "Sweets",
+        "count": 3
+      },
+      {
+        "type": "footwear",
+        "label": "Shoes",
+        "count": 5
+      },
+      {
+        "type": "bangles",
+        "label": "Bangles",
+        "count": 4
+      },
+      {
+        "type": "chaat",
+        "label": "Chaat",
+        "count": 3
+      },
+      {
+        "type": "utensils",
+        "label": "Steel utensils",
+        "count": 4
+      }
+    ],
+    "famousSpots": ["Hari Nagar side", "Local sweet shops"],
+    "hawkerLines": [
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "rajouri-garden-market",
+    "name": "Rajouri Garden Market",
+    "placeId": "rajouri-garden",
+    "nearestStationIds": ["rajouri-garden", "ramesh-nagar"],
+    "city": "Delhi",
+    "x": 347,
+    "y": 245,
+    "vibe": "Family market with branded stores, street food and wedding clothes",
+    "stalls": [
+      {
+        "type": "clothes",
+        "label": "Western wear",
+        "count": 8
+      },
+      {
+        "type": "sarees",
+        "label": "Sarees",
+        "count": 5
+      },
+      {
+        "type": "footwear",
+        "label": "Shoes",
+        "count": 5
+      },
+      {
+        "type": "jewellery",
+        "label": "Jewellery",
+        "count": 5
+      },
+      {
+        "type": "chaat",
+        "label": "Chaat",
+        "count": 3
+      },
+      {
+        "type": "momos",
+        "label": "Momos",
+        "count": 3
+      }
+    ],
+    "famousSpots": ["Bikanervala", "Haldiram"],
+    "hawkerLines": [
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "laxmi-nagar-market",
+    "name": "Laxmi Nagar Market",
+    "placeId": "laxmi-nagar",
+    "nearestStationIds": ["laxmi-nagar", "nirman-vihar"],
+    "city": "Delhi",
+    "x": 568,
+    "y": 275,
+    "vibe": "East Delhi cheap family market with food and clothes",
+    "stalls": [
+      {
+        "type": "clothes",
+        "label": "Tees and jeans",
+        "count": 10
+      },
+      {
+        "type": "footwear",
+        "label": "Sandals",
+        "count": 5
+      },
+      {
+        "type": "phone-covers",
+        "label": "Covers",
+        "count": 4
+      },
+      {
+        "type": "momos",
+        "label": "Momos",
+        "count": 3
+      },
+      {
+        "type": "chaat",
+        "label": "Chaat",
+        "count": 3
+      },
+      {
+        "type": "utensils",
+        "label": "Plastic items",
+        "count": 4
+      }
+    ],
+    "famousSpots": ["Vikas Marg lanes"],
+    "hawkerLines": [
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "gandhi-nagar-market",
+    "name": "Gandhi Nagar Market",
+    "placeId": "krishna-nagar",
+    "nearestStationIds": ["east-azad-nagar", "krishna-nagar"],
+    "city": "Delhi",
+    "x": 578,
+    "y": 222,
+    "vibe": "Wholesale jeans and readymade hub, huge bulk rolls",
+    "stalls": [
+      {
+        "type": "jeans",
+        "label": "Wholesale jeans",
+        "count": 15
+      },
+      {
+        "type": "shirts",
+        "label": "Shirts",
+        "count": 10
+      },
+      {
+        "type": "kurtas",
+        "label": "Kurtas",
+        "count": 8
+      },
+      {
+        "type": "bags",
+        "label": "Bags",
+        "count": 5
+      },
+      {
+        "type": "tea",
+        "label": "Chai",
+        "count": 2
+      },
+      {
+        "type": "chai",
+        "label": "Kulhad chai Rs 15",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Asia's largest readymade hub"],
+    "hawkerLines": [
+      "Thok mein lo bhaiya!",
+      "Jeans 200 se shuru!",
+      "Paise kam, quality jaan!",
+      "Dozen mein rate kam!",
+      "Aaj ka stock, kal nahi milega!"
+    ]
+  },
+  {
+    "id": "shahpur-jat",
+    "name": "Shahpur Jat",
+    "placeId": "hauz-khas",
+    "nearestStationIds": ["hauz-khas", "green-park"],
+    "city": "Delhi",
+    "x": 466,
+    "y": 420,
+    "vibe": "Designer boutique village with ethnic wear and cafes",
+    "stalls": [
+      {
+        "type": "boutiques",
+        "label": "Designer lehengas",
+        "count": 10
+      },
+      {
+        "type": "jewellery",
+        "label": "Silver jewellery",
+        "count": 5
+      },
+      {
+        "type": "cafes",
+        "label": "Cafes",
+        "count": 3
+      },
+      {
+        "type": "footwear",
+        "label": "Mojari",
+        "count": 4
+      },
+      {
+        "type": "fabric",
+        "label": "Fabric stores",
+        "count": 5
+      },
+      {
+        "type": "chai",
+        "label": "Kulhad chai Rs 15",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Haveli designer boutiques"],
+    "hawkerLines": [
+      "Madam, naya collection hai.",
+      "Custom stitching ho jayegi.",
+      "Wedding season sale!",
+      "Dekhiye, bahut pasand aayega!",
+      "Fitting room udhar hai!"
+    ]
+  },
+  {
+    "id": "ina-market",
+    "name": "INA Market",
+    "placeId": null,
+    "nearestStationIds": ["dilli-haat-ina", "jor-bagh"],
+    "city": "Delhi",
+    "x": 468,
+    "y": 366,
+    "vibe": "Government-staff fresh market with exotic vegetables, fish and spices",
+    "stalls": [
+      {
+        "type": "vegetables",
+        "label": "Exotic veggies",
+        "count": 8
+      },
+      {
+        "type": "fish",
+        "label": "Fish",
+        "count": 4
+      },
+      {
+        "type": "spices",
+        "label": "Spice shops",
+        "count": 5
+      },
+      {
+        "type": "meat",
+        "label": "Meat",
+        "count": 3
+      },
+      {
+        "type": "fruits",
+        "label": "Fruits",
+        "count": 5
+      },
+      {
+        "type": "flowers",
+        "label": "Flowers",
+        "count": 3
+      }
+    ],
+    "famousSpots": ["INA Market", "Hing Wale"],
+    "hawkerLines": [
+      "Taaza sabzi, abhi aayi!",
+      "Fresh fish hai, madam!",
+      "Imported fruit dekhiye!",
+      "Masala pisa hua!",
+      "Kilo mein rate kam!"
+    ]
+  },
+  {
+    "id": "majnu-ka-tilla-market",
+    "name": "Majnu ka Tilla",
+    "placeId": null,
+    "nearestStationIds": ["vidhan-sabha", "civil-lines"],
+    "city": "Delhi",
+    "x": 493,
+    "y": 195,
+    "vibe": "Mini Tibet with momos, laphing, prayer flags and thrift fashion",
+    "stalls": [
+      {
+        "type": "momos",
+        "label": "Momos Rs 70",
+        "count": 6
+      },
+      {
+        "type": "laphing",
+        "label": "Laphing",
+        "count": 3
+      },
+      {
+        "type": "handicrafts",
+        "label": "Tibetan handicrafts",
+        "count": 6
+      },
+      {
+        "type": "clothes",
+        "label": "Cheap jackets",
+        "count": 6
+      },
+      {
+        "type": "cafes",
+        "label": "Tibetan cafes",
+        "count": 4
+      },
+      {
+        "type": "prayer-flags",
+        "label": "Prayer flags",
+        "count": 4
+      },
+      {
+        "type": "books",
+        "label": "Tibetan books",
+        "count": 3
+      }
+    ],
+    "famousSpots": ["Dolma House", "Ama Cafe", "Kalsang Cafe", "Gurudwara"],
+    "hawkerLines": [
+      "Gaye momos, garam laphing!",
+      "Prayer flag lijiye, shanti milegi!",
+      "Tashi delek!",
+      "Jacket lo bhaiya, solid hai!",
+      "Laphing teekha chahiye?"
+    ]
+  },
+  {
+    "id": "hauz-khas-village-market",
+    "name": "Hauz Khas Village",
+    "placeId": "hauz-khas",
+    "nearestStationIds": ["hauz-khas", "green-park"],
+    "city": "Delhi",
+    "x": 465,
+    "y": 418,
+    "vibe": "Boutiques, cafes and bars set between the fort and the lake",
+    "stalls": [
+      {
+        "type": "cafes",
+        "label": "Rooftop cafes",
+        "count": 6
+      },
+      {
+        "type": "boutiques",
+        "label": "Boutique stores",
+        "count": 8
+      },
+      {
+        "type": "jewellery",
+        "label": "Silver rings",
+        "count": 4
+      },
+      {
+        "type": "art",
+        "label": "Prints and art",
+        "count": 4
+      },
+      {
+        "type": "bags",
+        "label": "Leather bags",
+        "count": 4
+      },
+      {
+        "type": "chai",
+        "label": "Kulhad chai Rs 15",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Social", "Big Chill Cafe"],
+    "hawkerLines": [
+      "Madam, handmade hai!",
+      "Sale chal rahi hai!",
+      "Table book kar lo!",
+      "Silver pure hai, tarazu pe tolenge!",
+      "Dekhiye, naya design!"
+    ]
+  },
+  {
+    "id": "south-extension-market",
+    "name": "South Extension Market",
+    "placeId": null,
+    "nearestStationIds": ["south-extension", "lajpat-nagar"],
+    "city": "Delhi",
+    "x": 486,
+    "y": 376,
+    "vibe": "Branded shops with street food and ethnic wear",
+    "stalls": [
+      {
+        "type": "clothes",
+        "label": "Branded wear",
+        "count": 8
+      },
+      {
+        "type": "shoes",
+        "label": "Shoes",
+        "count": 5
+      },
+      {
+        "type": "sweets",
+        "label": "Sweets",
+        "count": 3
+      },
+      {
+        "type": "bags",
+        "label": "Bags",
+        "count": 4
+      },
+      {
+        "type": "chaat",
+        "label": "Chaat",
+        "count": 3
+      },
+      {
+        "type": "chai",
+        "label": "Kulhad chai Rs 15",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Bikanervala", "Haldiram's"],
+    "hawkerLines": [
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "greater-kailash-m-block-market",
+    "name": "Greater Kailash M-Block",
+    "placeId": "greater-kailash",
+    "nearestStationIds": ["greater-kailash", "chirag-delhi"],
+    "city": "Delhi",
+    "x": 512,
+    "y": 419,
+    "vibe": "High-street boutiques and cafes with an upper-class vibe",
+    "stalls": [
+      {
+        "type": "boutiques",
+        "label": "Designer wear",
+        "count": 6
+      },
+      {
+        "type": "cafes",
+        "label": "Cafes",
+        "count": 4
+      },
+      {
+        "type": "books",
+        "label": "Bookshops",
+        "count": 3
+      },
+      {
+        "type": "sweets",
+        "label": "Sweets",
+        "count": 3
+      },
+      {
+        "type": "furniture",
+        "label": "Home decor",
+        "count": 4
+      },
+      {
+        "type": "chai",
+        "label": "Kulhad chai Rs 15",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["M-Block", "N-Block"],
+    "hawkerLines": [
+      "Madam, naya stock hai.",
+      "Sale chal rahi hai!",
+      "Aaiye, dekhiye!",
+      "Fitting room udhar hai!",
+      "Sweets fresh hain!"
+    ]
+  },
+  {
+    "id": "bengali-market",
+    "name": "Bengali Market",
+    "placeId": "connaught-place",
+    "nearestStationIds": ["mandi-house", "barakhambha-road"],
+    "city": "Delhi",
+    "x": 497,
+    "y": 281,
+    "vibe": "Old chaat and sweet haunt near Mandi House",
+    "stalls": [
+      {
+        "type": "sweets",
+        "label": "Bengali sweets",
+        "count": 4
+      },
+      {
+        "type": "chaat",
+        "label": "Chaat",
+        "count": 3
+      },
+      {
+        "type": "books",
+        "label": "Books",
+        "count": 3
+      },
+      {
+        "type": "clothes",
+        "label": "Casual wear",
+        "count": 3
+      },
+      {
+        "type": "juice",
+        "label": "Juice",
+        "count": 2
+      },
+      {
+        "type": "chai",
+        "label": "Kulhad chai Rs 15",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Nathu's Sweets", "Bengali Sweet House", "Pindi chole"],
+    "hawkerLines": [
+      "Garma-garam, abhi nikla hai!",
+      "Ek plate lo, doosri pe discount!",
+      "Chaat khaiye, dil khush ho jayega!",
+      "Aao aao, chatpata swaad!",
+      "Bhaiya teekha ya meetha?",
+      "Thande mein garma garam!"
+    ]
+  },
+  {
+    "id": "chittaranjan-park-market-1",
+    "name": "CR Park Market No. 1",
+    "placeId": "kalkaji",
+    "nearestStationIds": ["nehru-enclave", "kailash-colony"],
+    "city": "Delhi",
+    "x": 525,
+    "y": 410,
+    "vibe": "Bengali fish and sweet market in Delhi",
+    "stalls": [
+      {
+        "type": "fish",
+        "label": "Hilsa fish",
+        "count": 5
+      },
+      {
+        "type": "sweets",
+        "label": "Mishti",
+        "count": 3
+      },
+      {
+        "type": "clothes",
+        "label": "Saris",
+        "count": 4
+      },
+      {
+        "type": "flowers",
+        "label": "Flowers",
+        "count": 3
+      },
+      {
+        "type": "books",
+        "label": "Bengali books",
+        "count": 2
+      },
+      {
+        "type": "chai",
+        "label": "Kulhad chai Rs 15",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Maachh Mela", "Mishti Mukh"],
+    "hawkerLines": [
+      "Maachh taaza hai, madam!",
+      "Mishti kha lo, mooh meetha!",
+      "Ilish aaj hi aayi hai!",
+      "Shaadi ke saree dekhiye!",
+      "Phool lijiye, pooja ke liye!"
+    ]
+  },
+  {
+    "id": "green-park-market",
+    "name": "Green Park Market",
+    "placeId": "hauz-khas",
+    "nearestStationIds": ["green-park", "hauz-khas"],
+    "city": "Delhi",
+    "x": 467,
+    "y": 395,
+    "vibe": "Neighbourhood market with sweets, clothes and restaurants",
+    "stalls": [
+      {
+        "type": "clothes",
+        "label": "Casual wear",
+        "count": 5
+      },
+      {
+        "type": "sweets",
+        "label": "Sweets",
+        "count": 3
+      },
+      {
+        "type": "restaurants",
+        "label": "Eateries",
+        "count": 5
+      },
+      {
+        "type": "books",
+        "label": "Books",
+        "count": 2
+      },
+      {
+        "type": "bakery",
+        "label": "Bakery",
+        "count": 2
+      },
+      {
+        "type": "chai",
+        "label": "Kulhad chai Rs 15",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Sweets shops"],
+    "hawkerLines": [
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "noida-sector-18-market",
+    "name": "Noida Sector 18 Market",
+    "placeId": "noida-sector-18",
+    "nearestStationIds": ["noida-sector-18", "botanical-garden"],
+    "city": "Noida",
+    "x": 637,
+    "y": 372,
+    "vibe": "Mall-adjacent street market with food and branded shops",
+    "stalls": [
+      {
+        "type": "clothes",
+        "label": "Streetwear",
+        "count": 8
+      },
+      {
+        "type": "shoes",
+        "label": "Sneakers",
+        "count": 5
+      },
+      {
+        "type": "food-court",
+        "label": "Mall food courts",
+        "count": 6
+      },
+      {
+        "type": "chaat",
+        "label": "Chaat",
+        "count": 4
+      },
+      {
+        "type": "phone-covers",
+        "label": "Covers",
+        "count": 4
+      },
+      {
+        "type": "juice",
+        "label": "Juice",
+        "count": 2
+      },
+      {
+        "type": "books",
+        "label": "Books",
+        "count": 3
+      }
+    ],
+    "famousSpots": ["Atta Market", "Wave Mall", "DLF Mall of India"],
+    "hawkerLines": [
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "atta-market-noida",
+    "name": "Atta Market",
+    "placeId": "noida-sector-18",
+    "nearestStationIds": ["noida-sector-18", "noida-sector-15"],
+    "city": "Noida",
+    "x": 632,
+    "y": 368,
+    "vibe": "Old cloth and utensil market with street food",
+    "stalls": [
+      {
+        "type": "clothes",
+        "label": "Suits",
+        "count": 8
+      },
+      {
+        "type": "footwear",
+        "label": "Shoes",
+        "count": 5
+      },
+      {
+        "type": "utensils",
+        "label": "Steel utensils",
+        "count": 5
+      },
+      {
+        "type": "pet",
+        "label": "Pet supplies",
+        "count": 3
+      },
+      {
+        "type": "chaat",
+        "label": "Chaat",
+        "count": 3
+      },
+      {
+        "type": "chai",
+        "label": "Kulhad chai Rs 15",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Old Atta Market"],
+    "hawkerLines": [
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "galleria-market-gurugram",
+    "name": "Galleria Market",
+    "placeId": "gurugram-dlf-phase-4",
+    "nearestStationIds": ["moulsari-avenue", "dlf-phase-3"],
+    "city": "Gurugram",
+    "x": 307,
+    "y": 490,
+    "vibe": "Posh food and boutique market in DLF Phase 4",
+    "stalls": [
+      {
+        "type": "cafes",
+        "label": "Cafes",
+        "count": 8
+      },
+      {
+        "type": "boutiques",
+        "label": "Boutiques",
+        "count": 6
+      },
+      {
+        "type": "bakery",
+        "label": "Bakery",
+        "count": 3
+      },
+      {
+        "type": "restaurants",
+        "label": "Restaurants",
+        "count": 6
+      },
+      {
+        "type": "beauty",
+        "label": "Salons",
+        "count": 4
+      },
+      {
+        "type": "chai",
+        "label": "Kulhad chai Rs 15",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Khan Chacha", "Perch Wine Boutique"],
+    "hawkerLines": [
+      "Sir, sale chal rahi hai.",
+      "Madam, table khaali hai.",
+      "Coffee and cake lijiye!",
+      "Aaiye aaiye, naya collection!",
+      "Fresh bakery hai, sir!"
+    ]
+  },
+  {
+    "id": "sadar-bazaar-gurugram",
+    "name": "Sadar Bazar, Gurugram",
+    "placeId": "gurugram-sector-14",
+    "nearestStationIds": ["sector-53-54", "sector-42-43"],
+    "city": "Gurugram",
+    "x": 300,
+    "y": 570,
+    "vibe": "Old Gurgaon wholesale and retail lane near the railway station",
+    "stalls": [
+      {
+        "type": "sarees",
+        "label": "Sarees",
+        "count": 8
+      },
+      {
+        "type": "lehengas",
+        "label": "Lehenga",
+        "count": 6
+      },
+      {
+        "type": "suit-pieces",
+        "label": "Suit materials",
+        "count": 6
+      },
+      {
+        "type": "footwear",
+        "label": "Chappals",
+        "count": 4
+      },
+      {
+        "type": "utensils",
+        "label": "Utensils",
+        "count": 4
+      },
+      {
+        "type": "sweets",
+        "label": "Sweets",
+        "count": 3
+      }
+    ],
+    "famousSpots": ["Old railway station", "Sheetla Mata area"],
+    "hawkerLines": [
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "sadar-bazar-delhi",
+    "name": "Sadar Bazar (Delhi)",
+    "placeId": "chandni-chowk",
+    "nearestStationIds": ["chawri-bazaar", "new-delhi"],
+    "city": "Delhi",
+    "x": 468,
+    "y": 248,
+    "vibe": "Asia's largest wholesale hub for toys, bags, stationery and utensils",
+    "stalls": [
+      {
+        "type": "toys",
+        "label": "Toys",
+        "count": 10
+      },
+      {
+        "type": "bags",
+        "label": "Bags",
+        "count": 8
+      },
+      {
+        "type": "stationery",
+        "label": "Stationery",
+        "count": 8
+      },
+      {
+        "type": "utensils",
+        "label": "Utensils",
+        "count": 5
+      },
+      {
+        "type": "plastic",
+        "label": "Plastic items",
+        "count": 5
+      },
+      {
+        "type": "gifts",
+        "label": "Return gifts",
+        "count": 5
+      }
+    ],
+    "famousSpots": ["Rui Mandi side"],
+    "hawkerLines": [
+      "Thok rate pe lo, bhaiya!",
+      "Dozen mein rate kam!",
+      "Kitna chahiye, batao!",
+      "Aaj ka maal, aaj hi!",
+      "Peti mein bhar lo, dikhaunga!"
+    ]
+  },
+  {
+    "id": "faridabad-old-market",
+    "name": "Old Faridabad Market",
+    "placeId": "faridabad-old-faridabad",
+    "nearestStationIds": ["old-faridabad", "bata-chowk"],
+    "city": "Faridabad",
+    "x": 616,
+    "y": 634,
+    "vibe": "Local town market with clothes and sweets",
+    "stalls": [
+      {
+        "type": "clothes",
+        "label": "Clothes",
+        "count": 8
+      },
+      {
+        "type": "footwear",
+        "label": "Shoes",
+        "count": 5
+      },
+      {
+        "type": "sweets",
+        "label": "Sweets",
+        "count": 3
+      },
+      {
+        "type": "utensils",
+        "label": "Utensils",
+        "count": 4
+      },
+      {
+        "type": "chaat",
+        "label": "Chaat",
+        "count": 3
+      },
+      {
+        "type": "chai",
+        "label": "Kulhad chai Rs 15",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Neharpar market"],
+    "hawkerLines": [
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "ghaziabad-ghanta-ghar-bazaar",
+    "name": "Ghaziabad Ghanta Ghar Bazaar",
+    "placeId": "ghaziabad-rajendra-nagar",
+    "nearestStationIds": ["rajendra-nagar", "raj-bagh"],
+    "city": "Ghaziabad",
+    "x": 683,
+    "y": 199,
+    "vibe": "Old Ghaziabad bazaar under a clock tower",
+    "stalls": [
+      {
+        "type": "clothes",
+        "label": "Clothes",
+        "count": 8
+      },
+      {
+        "type": "sweets",
+        "label": "Sweets",
+        "count": 3
+      },
+      {
+        "type": "utensils",
+        "label": "Utensils",
+        "count": 4
+      },
+      {
+        "type": "footwear",
+        "label": "Shoes",
+        "count": 5
+      },
+      {
+        "type": "chaat",
+        "label": "Chaat",
+        "count": 3
+      },
+      {
+        "type": "bangles",
+        "label": "Bangles",
+        "count": 4
+      }
+    ],
+    "famousSpots": ["Ghanta Ghar"],
+    "hawkerLines": [
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  },
+  {
+    "id": "indirapuram-market",
+    "name": "Indirapuram Habitat Market",
+    "placeId": "ghaziabad-indirapuram",
+    "nearestStationIds": ["vaishali", "kaushambi"],
+    "city": "Ghaziabad",
+    "x": 668,
+    "y": 262,
+    "vibe": "Suburban market with eateries and clothes",
+    "stalls": [
+      {
+        "type": "clothes",
+        "label": "Clothes",
+        "count": 6
+      },
+      {
+        "type": "cafes",
+        "label": "Cafes",
+        "count": 4
+      },
+      {
+        "type": "chaat",
+        "label": "Chaat",
+        "count": 3
+      },
+      {
+        "type": "phone-covers",
+        "label": "Covers",
+        "count": 4
+      },
+      {
+        "type": "shoes",
+        "label": "Shoes",
+        "count": 4
+      },
+      {
+        "type": "chai",
+        "label": "Kulhad chai Rs 15",
+        "count": 2
+      }
+    ],
+    "famousSpots": ["Shipra Mall"],
+    "hawkerLines": [
+      "Aaiye aaiye, dekh lijiye, rate sabse kam!",
+      "Bhaiya ek baar dekh to lo, paisa vasool!",
+      "Koi bhi item sau rupaye!",
+      "Didi dekh lo, last piece hai!",
+      "Aaj ka offer, aaj hi ka!",
+      "Pehle bhaav pooch lo, baad mein soch lo!",
+      "Bargain kar lo, par maal asli hai!",
+      "Sale sale sale, aakhri din!"
+    ]
+  }
+]
