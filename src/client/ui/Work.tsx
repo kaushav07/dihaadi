@@ -1,4 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
+import { formatLevel } from "../../shared/skill-level";
 import { formatGameDuration, gameMinutesBetween } from "../../shared/work/countdown";
 import { apiFetch } from "../api";
 import type { Bridge } from "../bridge";
@@ -116,7 +117,7 @@ export function Work({ bridge }: { bridge: Bridge }) {
             <li key={g.id}>
               {g.name} +{g.gain.toFixed(2)}{" "}
               <span class="work-muted">
-                (now {g.level.toFixed(2)} / {g.maxLevel})
+                (now level {formatLevel(g.level)} of {g.maxLevel})
               </span>
             </li>
           ))}
@@ -253,7 +254,7 @@ function ItemDetail(props: {
       <p class="work-muted">
         Arrived {formatGameTime(item.arrivesAt)} · due {formatGameTime(item.deadlineAt)} · {dueLabel(item, now)}
       </p>
-      <p class="work-muted">Skills: {item.skills.map((s) => `${s.name} ${s.level.toFixed(1)}`).join(", ")}</p>
+      <p class="work-muted">Skills: {item.skills.map((s) => `${s.name} ${formatLevel(s.level)}`).join(", ")}</p>
       {item.status === "done" && item.result && (
         <p>
           Done, quality {item.result.quality}/100 ({item.result.outcome}).
