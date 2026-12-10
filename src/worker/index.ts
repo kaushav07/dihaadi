@@ -1,5 +1,9 @@
 import { exports } from "cloudflare:workers";
-import { createApp, identifyFromQuery } from "./app";
+import { identitySchema, MAX_NAME_LENGTH } from "../shared/presence/protocol";
+import { createApp } from "./app";
+import { currentPlayer } from "./auth/current-player";
+import { oauthProviderFromEnv } from "./auth/providers";
+import { getDb } from "./db";
 import type { Presence } from "./presence";
 
 export { Presence } from "./presence";
@@ -10,7 +14,15 @@ const presence = exports.Presence as unknown as DurableObjectNamespace<Presence>
 
 const app = createApp({
   presence: (location) => presence.getByName(location),
-  identify: identifyFromQuery,
+  db: (env) => getDb(env.DB),
+  oauth: oauthProviderFromEnv,
+  now: Date.now,
+  newId: () => crypto.randomUUID(),
+  identify: async (c) => {
+    const player = await currentPlayer(c, getDb(c.env.DB), Date.now());
+    const who = identitySchema.safeParse({ playerId: player?.id, name: player?.name.slice(0, MAX_NAME_LENGTH) });
+    return who.success ? who.data : null;
+  },
 });
 
 export default {
