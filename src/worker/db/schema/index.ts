@@ -5,3 +5,4 @@ export * from "./life";
 export * from "./linkedout";
 export * from "./location";
 export * from "./network";
+export * from "./rituals";
