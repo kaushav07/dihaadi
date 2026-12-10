@@ -1,4 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
+import { apiFetch } from "../api";
 
 type Provider = "github" | "google";
 type Player = { id: string; name: string; avatarUrl: string | null; providers: string[] };
@@ -19,12 +20,12 @@ export function AuthPanel({ onPlayerChange }: { onPlayerChange?: (playerId: stri
   const [error] = useState(() => new URLSearchParams(location.search).get("auth_error"));
 
   async function refresh() {
-    const res = await fetch("/api/auth/me");
+    const res = await apiFetch("/api/auth/me");
     setPlayer(res.ok ? ((await res.json()) as Player) : null);
   }
 
   useEffect(() => {
-    fetch("/api/auth/config")
+    apiFetch("/api/auth/config")
       .then((r) => r.json() as Promise<AuthConfig>)
       .then(setConfig)
       .catch(() => setConfig(null));
@@ -33,12 +34,12 @@ export function AuthPanel({ onPlayerChange }: { onPlayerChange?: (playerId: stri
   }, [error]);
 
   async function devLogin() {
-    await fetch("/api/auth/dev-login", { method: "POST" });
+    await apiFetch("/api/auth/dev-login", { method: "POST" });
     await refresh();
   }
 
   async function signOut() {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await apiFetch("/api/auth/logout", { method: "POST" });
     setPlayer(null);
   }
 

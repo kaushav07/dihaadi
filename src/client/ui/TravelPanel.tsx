@@ -79,6 +79,7 @@ export function TravelPanel({ bridge }: { bridge: Bridge }) {
         {choice.here ? (
           <button
             type="button"
+            class="travel-button"
             onClick={() => {
               setChoice(null);
               bridge.emit("map:enter", choice.place);
@@ -88,12 +89,12 @@ export function TravelPanel({ bridge }: { bridge: Bridge }) {
           </button>
         ) : (
           plan && (
-            <button type="button" disabled={busy} onClick={() => go(choice)}>
+            <button type="button" class="travel-button" disabled={busy} onClick={() => go(choice)}>
               {busy ? "Booking…" : "Travel by metro"}
             </button>
           )
         )}
-        <button type="button" onClick={close}>
+        <button type="button" class="travel-button" onClick={close}>
           Close
         </button>
       </div>

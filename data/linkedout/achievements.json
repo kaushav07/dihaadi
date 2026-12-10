@@ -1,0 +1,27 @@
+[
+  {
+    "id": "profile-created",
+    "name": "Joined LinkedOut",
+    "description": "Created a profile and immediately updated it three times."
+  },
+  {
+    "id": "first-job",
+    "name": "Landed the first Job",
+    "description": "Converted a hundred applications into one Offer."
+  },
+  {
+    "id": "survived-appraisal",
+    "name": "Survived an appraisal cycle",
+    "description": "Received a rating of 'Meets Expectations' and a 4% hike."
+  },
+  {
+    "id": "shipped-payments-v2",
+    "name": "Shipped payments v2",
+    "description": "Deployed on a Friday evening and lived to tell the tale."
+  },
+  {
+    "id": "production-hero",
+    "name": "Fixed production at 3 AM",
+    "description": "Saved the release and got a thank-you emoji."
+  }
+]

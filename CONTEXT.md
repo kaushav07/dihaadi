@@ -166,6 +166,14 @@ _Avoid_: Happiness, morale
 The in-game parody of LinkedIn, where Players and Scripted Characters connect, post, message and hire.
 _Avoid_: LinkedIn, social network
 
+**Connection**:
+A two-way tie between two Players on LinkedOut, made when one sends a request and the other accepts. Only one exists per pair, whoever asked.
+_Avoid_: Friend
+
+**Follow**:
+A one-way tie: a Player sees another's activity without a request or approval. Accepting a Connection does not create a Follow.
+_Avoid_: Subscribe
+
 **Scripted Character**:
 A game-controlled person (HR, founder, coworker, manager) placed by the makers only to seed a new world; real Players replace them.
 _Avoid_: NPC, bot, AI user

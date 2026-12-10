@@ -1,12 +1,18 @@
+import { sql } from "drizzle-orm";
 import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 /** A Player: one person with one Life, however many sign-in providers they link. */
-export const players = sqliteTable("players", {
-  id: text("id").primaryKey(),
-  name: text("name").notNull(),
-  avatarUrl: text("avatar_url"),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
-});
+export const players = sqliteTable(
+  "players",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    avatarUrl: text("avatar_url"),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  // LinkedOut search: case-insensitive name prefix, in name order.
+  (t) => [index("players_name_lower").on(sql`lower(${t.name})`, t.id)],
+);
 
 /** A sign-in identity at a provider. Each one belongs to exactly one Player. */
 export const oauthAccounts = sqliteTable(

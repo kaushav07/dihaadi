@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "b4ee743f-fc13-4b6b-8944-dd7a089b3c49",
+  "id": "5e3d5f90-9749-44e1-a20a-20d4dd396879",
   "prevId": "c95afbc5-d1ad-4b42-a63f-3134e4a82bf8",
   "tables": {
     "oauth_accounts": {
@@ -105,7 +105,16 @@
           "autoincrement": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "players_name_lower": {
+          "name": "players_name_lower",
+          "columns": [
+            "lower(\"name\")",
+            "id"
+          ],
+          "isUnique": false
+        }
+      },
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
@@ -258,8 +267,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "player_locations": {
-      "name": "player_locations",
+    "linkedout_profiles": {
+      "name": "linkedout_profiles",
       "columns": {
         "player_id": {
           "name": "player_id",
@@ -268,59 +277,98 @@
           "notNull": true,
           "autoincrement": false
         },
-        "place": {
-          "name": "place",
+        "headline_template_id": {
+          "name": "headline_template_id",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
-        "trip_from": {
-          "name": "trip_from",
+        "headline_values": {
+          "name": "headline_values",
           "type": "text",
           "primaryKey": false,
-          "notNull": false,
+          "notNull": true,
           "autoincrement": false
         },
-        "departs_at": {
-          "name": "departs_at",
+        "updated_at": {
+          "name": "updated_at",
           "type": "integer",
           "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "arrives_at": {
-          "name": "arrives_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "fare": {
-          "name": "fare",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
+          "notNull": true,
           "autoincrement": false
         }
       },
       "indexes": {},
       "foreignKeys": {
-        "player_locations_player_id_lives_player_id_fk": {
-          "name": "player_locations_player_id_lives_player_id_fk",
-          "tableFrom": "player_locations",
-          "tableTo": "lives",
+        "linkedout_profiles_player_id_players_id_fk": {
+          "name": "linkedout_profiles_player_id_players_id_fk",
+          "tableFrom": "linkedout_profiles",
+          "tableTo": "players",
           "columnsFrom": [
             "player_id"
           ],
           "columnsTo": [
-            "player_id"
+            "id"
           ],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "player_achievements": {
+      "name": "player_achievements",
+      "columns": {
+        "player_id": {
+          "name": "player_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "achievement_id": {
+          "name": "achievement_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "earned_at": {
+          "name": "earned_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "player_achievements_player_id_players_id_fk": {
+          "name": "player_achievements_player_id_players_id_fk",
+          "tableFrom": "player_achievements",
+          "tableTo": "players",
+          "columnsFrom": [
+            "player_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "player_achievements_player_id_achievement_id_pk": {
+          "columns": [
+            "player_id",
+            "achievement_id"
+          ],
+          "name": "player_achievements_player_id_achievement_id_pk"
+        }
+      },
       "uniqueConstraints": {},
       "checkConstraints": {}
     }
@@ -333,6 +381,14 @@
     "columns": {}
   },
   "internal": {
-    "indexes": {}
+    "indexes": {
+      "players_name_lower": {
+        "columns": {
+          "lower(\"name\")": {
+            "isExpression": true
+          }
+        }
+      }
+    }
   }
 }

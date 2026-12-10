@@ -2,7 +2,10 @@ import type { Context } from "hono";
 import { Hono } from "hono";
 import { type Identity, locationIdSchema } from "../shared/presence/protocol";
 import { type AuthDeps, authRoutes } from "./auth/routes";
+import { D1_WARN_ROWS_READ, D1_WARN_ROWS_WRITTEN, meterD1, newUsage } from "./db/meter";
 import { lifeRoutes } from "./life/routes";
+import { handleError } from "./limits";
+import { linkedoutRoutes } from "./linkedout/routes";
 import { locationRoutes } from "./location/routes";
 
 /** The part of a Presence Durable Object stub the API uses. */
@@ -16,10 +19,36 @@ export type Deps = AuthDeps & {
   presence: (location: string) => PresenceStub;
   /** Who is making this request, or null when nobody is signed in. */
   identify: (c: Context<{ Bindings: Env }>) => Promise<Identity | null>;
+  /** Development only: meter D1 rows per request, warn over these thresholds, add x-d1-rows-* headers. */
+  meter?: { warnRowsRead?: number; warnRowsWritten?: number };
 };
 
 export function createApp(deps: Deps) {
   const app = new Hono<{ Bindings: Env }>().basePath("/api");
+
+  app.onError(handleError(deps.now));
+
+  const meter = deps.meter;
+  if (meter) {
+    app.use("*", async (c, next) => {
+      const usage = newUsage();
+      c.env = { ...c.env, DB: meterD1(c.env.DB, usage) };
+      await next();
+      try {
+        c.res.headers.set("x-d1-rows-read", String(usage.rowsRead));
+        c.res.headers.set("x-d1-rows-written", String(usage.rowsWritten));
+      } catch {
+        // WebSocket upgrade responses have immutable headers.
+      }
+      const overRead = usage.rowsRead > (meter.warnRowsRead ?? D1_WARN_ROWS_READ);
+      const overWritten = usage.rowsWritten > (meter.warnRowsWritten ?? D1_WARN_ROWS_WRITTEN);
+      if (overRead || overWritten) {
+        console.warn(
+          `[d1] ${c.req.method} ${c.req.path} used ${usage.rowsRead} rows read, ${usage.rowsWritten} rows written in ${usage.queries} queries; keep requests small (docs/free-tier-budget.md)`,
+        );
+      }
+    });
+  }
 
   app.get("/health", async (c) => {
     const db = await c.env.DB.prepare("select 1 as ok").first<{ ok: number }>();
@@ -30,6 +59,7 @@ export function createApp(deps: Deps) {
   app.route("/auth", authRoutes(deps));
   app.route("/life", lifeRoutes(deps));
   app.route("/", locationRoutes(deps));
+  app.route("/linkedout", linkedoutRoutes(deps));
 
   // Live Players at a location (office or metro station) over a WebSocket.
   app.get("/presence/:locationId", async (c) => {
