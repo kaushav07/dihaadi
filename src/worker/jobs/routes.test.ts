@@ -1,0 +1,277 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { startOfGameMonth } from "../../shared/clock";
+import { companies } from "../../shared/companies";
+import { atsDecidesAt, atsDecision, offerExpiresAt } from "../../shared/jobs/ats";
+import { POSTINGS_PER_COMPANY, postingsInMonth } from "../../shared/jobs/postings";
+import { createApp } from "../app";
+import { SESSION_COOKIE } from "../auth/session";
+import type { Db } from "../db";
+import { createTestDb } from "../db/test-db";
+import { MAX_PENDING, POSTINGS_PAGE_SIZE } from "./routes";
+
+const BASE = "https://dihaadi.test";
+const json = { "content-type": "application/json" };
+const env = { DEV_LOGIN: "1" } as unknown as Env;
+
+const APRIL = { year: 2027, month: 4 };
+const HOUR = 3_600_000;
+const START = startOfGameMonth(2027, 4) + 60_000;
+
+let db: Db;
+let app: ReturnType<typeof createApp>;
+let now: number;
+
+beforeEach(() => {
+  db = createTestDb();
+  now = START;
+  let ids = 0;
+  app = createApp({
+    presence: () => ({ ping: async () => "pong", fetch: async () => new Response(null) }),
+    identify: async () => null,
+    db: () => db,
+    oauth: () => null,
+    now: () => now,
+    newId: () => `p${++ids}`,
+  });
+});
+
+async function signIn(name: string): Promise<string> {
+  const res = await app.request(
+    `${BASE}/api/auth/dev-login`,
+    { method: "POST", headers: json, body: JSON.stringify({ name }) },
+    env,
+  );
+  const header = res.headers.getSetCookie().find((h) => h.startsWith(`${SESSION_COOKIE}=`)) ?? "";
+  return header.split(";")[0] ?? "";
+}
+
+function api(cookie: string | null, method: string, path: string, body?: unknown) {
+  return app.request(
+    `${BASE}/api/jobs${path}`,
+    {
+      method,
+      headers: { ...json, ...(cookie ? { cookie } : {}) },
+      body: body === undefined || method === "GET" ? undefined : JSON.stringify(body),
+    },
+    env,
+  );
+}
+
+async function createLife(cookie: string) {
+  const res = await app.request(
+    `${BASE}/api/life`,
+    {
+      method: "POST",
+      headers: { ...json, cookie },
+      body: JSON.stringify({ degreeId: "btech-cse", collegeTierId: "tier-1", cityId: "delhi", areaId: "laxmi-nagar" }),
+    },
+    env,
+  );
+  expect(res.status).toBe(201);
+}
+
+/** Skills of a tier-1 B.Tech CSE Life, which the ATS reads. */
+const FRESHER_CV = { skills: { dsa: 5, backend: 4, databases: 4, debugging: 4 }, tenureMonths: 0 };
+
+/** April Postings the first Player (id p1) gets this outcome for. */
+function postingsWith(outcome: "offered" | "rejected") {
+  return postingsInMonth(APRIL).filter((p) => atsDecision(FRESHER_CV, p.jd, `p1:${p.id}`).outcome === outcome);
+}
+
+type Application = { id: string; status: string; decidesAt: string; atsScore: number | null; atsReason: string };
+
+async function signedInWithLife() {
+  const cookie = await signIn("Asha");
+  await createLife(cookie);
+  return cookie;
+}
+
+describe("/api/jobs access", () => {
+  it("rejects unauthenticated requests", async () => {
+    for (const [method, path] of [
+      ["GET", "/postings"],
+      ["POST", "/applications"],
+      ["GET", "/applications"],
+      ["POST", "/applications/x/accept"],
+      ["GET", "/current"],
+    ] as const) {
+      expect((await api(null, method, path, {})).status, `${method} ${path}`).toBe(401);
+    }
+  });
+
+  it("needs a Life", async () => {
+    const cookie = await signIn("Asha");
+    const res = await api(cookie, "GET", "/postings");
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: "no_life" });
+  });
+});
+
+describe("GET /postings", () => {
+  it("lists this game month's Postings a page at a time", async () => {
+    const cookie = await signedInWithLife();
+    const res = await api(cookie, "GET", "/postings");
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      month: string;
+      pages: number;
+      postings: { id: string; companyName: string }[];
+    };
+    expect(body.month).toBe("2027-04");
+    expect(body.pages).toBe(Math.ceil((companies.length * POSTINGS_PER_COMPANY) / POSTINGS_PAGE_SIZE));
+    expect(body.postings.map((p) => p.id)).toEqual(
+      postingsInMonth(APRIL)
+        .slice(0, POSTINGS_PAGE_SIZE)
+        .map((p) => p.id),
+    );
+    expect(body.postings[0]?.companyName).toBeTruthy();
+  });
+
+  it("filters by Company", async () => {
+    const cookie = await signedInWithLife();
+    const body = (await (await api(cookie, "GET", "/postings?company=toggle")).json()) as {
+      postings: { companyId: string }[];
+    };
+    expect(body.postings).toHaveLength(POSTINGS_PER_COMPANY);
+    expect(body.postings.every((p) => p.companyId === "toggle")).toBe(true);
+    expect((await api(cookie, "GET", "/postings?company=nope")).status).toBe(400);
+    expect((await api(cookie, "GET", "/postings?page=0")).status).toBe(400);
+  });
+
+  it("opens new Postings the next game month", async () => {
+    const cookie = await signedInWithLife();
+    now = startOfGameMonth(2027, 5) + 1;
+    const body = (await (await api(cookie, "GET", "/postings")).json()) as { month: string };
+    expect(body.month).toBe("2027-05");
+  });
+});
+
+describe("POST /applications", () => {
+  it("applies, with the ATS due 3 game days later", async () => {
+    const cookie = await signedInWithLife();
+    const posting = postingsInMonth(APRIL)[0];
+    const res = await api(cookie, "POST", "/applications", { postingId: posting?.id });
+    expect(res.status).toBe(201);
+    const body = (await res.json()) as Application;
+    expect(body.status).toBe("pending");
+    expect(new Date(body.decidesAt).getTime()).toBe(atsDecidesAt(START));
+    const listed = (await (await api(cookie, "GET", "/postings")).json()) as {
+      postings: { applicationStatus: string | null }[];
+    };
+    expect(listed.postings[0]?.applicationStatus).toBe("pending");
+  });
+
+  it("refuses applying twice to one Posting", async () => {
+    const cookie = await signedInWithLife();
+    const postingId = postingsInMonth(APRIL)[0]?.id;
+    expect((await api(cookie, "POST", "/applications", { postingId })).status).toBe(201);
+    const again = await api(cookie, "POST", "/applications", { postingId });
+    expect(again.status).toBe(409);
+    expect(await again.json()).toEqual({ error: "already_applied" });
+  });
+
+  it("refuses unknown and closed Postings", async () => {
+    const cookie = await signedInWithLife();
+    expect((await api(cookie, "POST", "/applications", { postingId: "nope.2027-04.0" })).status).toBe(404);
+    const lastMonth = postingsInMonth({ year: 2027, month: 3 })[0]?.id;
+    expect((await api(cookie, "POST", "/applications", { postingId: lastMonth })).status).toBe(410);
+    expect((await api(cookie, "POST", "/applications", {})).status).toBe(400);
+  });
+
+  it(`allows at most ${MAX_PENDING} pending applications`, async () => {
+    const cookie = await signedInWithLife();
+    const postings = postingsInMonth(APRIL);
+    for (const p of postings.slice(0, MAX_PENDING)) {
+      expect((await api(cookie, "POST", "/applications", { postingId: p.id })).status).toBe(201);
+    }
+    const res = await api(cookie, "POST", "/applications", { postingId: postings[MAX_PENDING]?.id });
+    expect(res.status).toBe(429);
+    expect(await res.json()).toEqual({ error: "too_many_pending" });
+  });
+});
+
+describe("ATS decisions", () => {
+  it("stay pending until due, then resolve lazily on read", async () => {
+    const cookie = await signedInWithLife();
+    const offered = postingsWith("offered")[0];
+    const rejected = postingsWith("rejected")[0];
+    expect(offered && rejected).toBeTruthy();
+    await api(cookie, "POST", "/applications", { postingId: offered?.id });
+    now += HOUR;
+    await api(cookie, "POST", "/applications", { postingId: rejected?.id });
+
+    const list = async () =>
+      ((await (await api(cookie, "GET", "/applications")).json()) as { applications: Application[] }).applications;
+
+    now = atsDecidesAt(START) - 1;
+    expect((await list()).map((a) => a.status)).toEqual(["pending", "pending"]);
+
+    now = atsDecidesAt(START);
+    expect((await list()).map((a) => a.status)).toEqual(["pending", "offered"]);
+
+    now = atsDecidesAt(START + HOUR);
+    const [second, first] = await list();
+    expect(first?.status).toBe("offered");
+    expect(first?.atsScore).toBe(100);
+    expect(second?.status).toBe("rejected");
+    expect(second?.atsReason).toMatch(/^Score \d+\/100\./);
+  });
+
+  it("expires an Offer that is not accepted in time", async () => {
+    const cookie = await signedInWithLife();
+    await api(cookie, "POST", "/applications", { postingId: postingsWith("offered")[0]?.id });
+    now = offerExpiresAt(atsDecidesAt(START));
+    const body = (await (await api(cookie, "GET", "/applications")).json()) as { applications: Application[] };
+    expect(body.applications[0]?.status).toBe("expired");
+  });
+});
+
+describe("POST /applications/:id/accept", () => {
+  it("only accepts an Offer", async () => {
+    const cookie = await signedInWithLife();
+    const pending = (await (
+      await api(cookie, "POST", "/applications", { postingId: postingsWith("rejected")[0]?.id })
+    ).json()) as Application;
+    const notYet = await api(cookie, "POST", `/applications/${pending.id}/accept`);
+    expect(notYet.status).toBe(409);
+    expect(await notYet.json()).toEqual({ error: "not_offered", status: "pending" });
+
+    now = atsDecidesAt(START);
+    const rejected = await api(cookie, "POST", `/applications/${pending.id}/accept`);
+    expect(await rejected.json()).toEqual({ error: "not_offered", status: "rejected" });
+    expect((await api(cookie, "POST", "/applications/nope/accept")).status).toBe(404);
+  });
+
+  it("creates the Job, and only one at a time", async () => {
+    const cookie = await signedInWithLife();
+    const [first, second] = postingsWith("offered");
+    expect(second).toBeDefined();
+    const a = (await (await api(cookie, "POST", "/applications", { postingId: first?.id })).json()) as Application;
+    const b = (await (await api(cookie, "POST", "/applications", { postingId: second?.id })).json()) as Application;
+    expect((await (await api(cookie, "GET", "/current")).json()) as unknown).toEqual({ job: null });
+
+    now = atsDecidesAt(START);
+    const res = await api(cookie, "POST", `/applications/${a.id}/accept`);
+    expect(res.status).toBe(201);
+    const { job } = (await res.json()) as { job: Record<string, unknown> };
+    expect(job).toMatchObject({
+      companyId: first?.companyId,
+      roleId: "software-engineer",
+      level: first?.jd.level,
+      title: first?.jd.title,
+      ctc: first?.jd.ctc,
+      startedGameDate: "2027-04-04",
+    });
+    expect(job.workSchedule).toEqual(companies.find((c) => c.id === first?.companyId)?.workSchedule);
+    expect(((await (await api(cookie, "GET", "/current")).json()) as { job: unknown }).job).toEqual(job);
+
+    const another = await api(cookie, "POST", `/applications/${b.id}/accept`);
+    expect(another.status).toBe(409);
+    expect(await another.json()).toEqual({ error: "already_employed" });
+
+    const statuses = ((await (await api(cookie, "GET", "/applications")).json()) as { applications: Application[] })
+      .applications;
+    expect(statuses.find((x) => x.id === a.id)?.status).toBe("accepted");
+    expect(statuses.find((x) => x.id === b.id)?.status).toBe("offered");
+  });
+});
