@@ -1,17 +1,13 @@
 import Phaser from "phaser";
 import type { Bridge } from "../bridge";
 import { ASSETS, LAYERS } from "../game/assets";
-import { WALK_SPEED } from "../game/constants";
+import { UI_BOTTOM, UI_TOP, WALK_SPEED } from "../game/constants";
 import { type Direction, directionFromVelocity } from "../game/direction";
 import { integerZoom, isAdjacent, pixelToTile, type Tile, tileCenter } from "../game/grid";
 import { findPath } from "../game/pathfinding";
 import { goTo } from "./transition";
 
 type MapLayer = NonNullable<ReturnType<Phaser.Tilemaps.Tilemap["createLayer"]>>;
-
-/** Screen pixels covered by the top bar and the bottom tab bar (see theme.css). */
-const UI_TOP = 64;
-const UI_BOTTOM = 100;
 
 /** Something in the room the Player uses by standing next to it and pressing E/Space, or by clicking it. */
 export type Interactable = { tile: Tile; use: () => void };

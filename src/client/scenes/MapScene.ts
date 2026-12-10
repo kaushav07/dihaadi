@@ -7,6 +7,7 @@ import type { Bridge, TravelChoice } from "../bridge";
 import { type Point, pointAlong } from "../game/interpolate";
 import { placeName, placePoint } from "../game/places";
 import { fetchLife, fetchLocation } from "../net/api";
+import type { StreetData } from "./StreetScene";
 import { goTo } from "./transition";
 
 const network = metroNetwork(ncrMap);
@@ -172,10 +173,10 @@ export class MapScene extends Phaser.Scene {
     this.placeYou();
   }
 
-  /** Go inside a place: Home, or the shared office or station interior. */
+  /** Go to a place: Home itself, or out into the street of a hub or station. */
   private enter(place: Place): void {
     if (place.kind === "home") goTo(this, "home");
-    else goTo(this, "interior", { place });
+    else goTo(this, "street", { place } satisfies StreetData);
   }
 
   // ---- Drawing ----
