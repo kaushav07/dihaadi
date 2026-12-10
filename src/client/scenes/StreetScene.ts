@@ -657,7 +657,7 @@ export class StreetScene extends Phaser.Scene {
     this.add
       .graphics()
       .setDepth(40)
-      .fillStyle(0x0b1033, 0.38)
+      .fillStyle(0x0a1040, 0.5)
       .fillRect(-pad, -pad, this.hood.width * TILE_SIZE + pad * 2, this.hood.height * TILE_SIZE + pad * 2);
   }
 
