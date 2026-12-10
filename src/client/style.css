@@ -20,6 +20,41 @@ body {
 #ui > * {
   pointer-events: auto;
 }
+.panel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(480px, calc(100vw - 32px));
+  min-height: 240px;
+  background: #2b2d42;
+  border: 3px solid #f4f1de;
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 2px solid #f4f1de;
+}
+.panel-header h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.panel-close {
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.panel-body {
+  padding: 12px;
+}
 .auth-panel {
   position: absolute;
   top: 8px;
@@ -49,4 +84,11 @@ body {
 .auth-button[aria-disabled="true"] {
   opacity: 0.4;
   pointer-events: none;
+}
+.health-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-size: 12px;
+  opacity: 0.7;
 }
