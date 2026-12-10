@@ -1,7 +1,9 @@
 import { type AnyColumn, and, count, desc, eq, gte, inArray, lt, or } from "drizzle-orm";
 import { type HeadlineChoice, renderPost } from "../../shared/linkedout";
+import { isScriptedPlayerId, scriptedCharacter } from "../../shared/scripted-characters";
+import { isVirtualPostId, type Poster, virtualPosts } from "../../shared/scripted-posts";
 import type { Db } from "../db";
-import { connections, follows, players, posts, reactions } from "../db/schema";
+import { connections, follows, players, posts, reactions, scriptedCharacters } from "../db/schema";
 
 export const POST_PAGE_SIZE = 20;
 /** Posts a Player can make in any rolling 24 hours. */
@@ -28,31 +30,43 @@ export type PostView = {
   own: boolean;
   createdAt: number;
   reactions: { counts: Record<string, number>; mine: string | null };
+  /** Written by a Scripted Character on the World Clock, not stored: it has no reactions. */
+  scripted: boolean;
+};
+
+type PostRow = {
+  id: string;
+  authorId: string;
+  templateId: string;
+  slotValues: Record<string, string>;
+  createdAt: Date;
 };
 
 /** All D1 access for Posts and reactions. */
 export function postStore(db: Db) {
   /** Posts with their authors, reaction counts and the viewer's own reaction: three reads per page. */
-  async function hydrate(
-    rows: { id: string; authorId: string; templateId: string; slotValues: Record<string, string>; createdAt: Date }[],
-    me: string,
-  ): Promise<PostView[]> {
+  async function hydrate(rows: PostRow[], me: string): Promise<PostView[]> {
     if (rows.length === 0) return [];
-    const postIds = rows.map((r) => r.id);
+    // Virtual Posts are not in `posts`, so nothing can have reacted to them.
+    const postIds = rows.map((r) => r.id).filter((id) => !isVirtualPostId(id));
     const [authors, counted, mine] = await Promise.all([
       db
         .select({ id: players.id, name: players.name, avatarUrl: players.avatarUrl })
         .from(players)
         .where(inArray(players.id, [...new Set(rows.map((r) => r.authorId))])),
-      db
-        .select({ postId: reactions.postId, kind: reactions.kind, n: count() })
-        .from(reactions)
-        .where(inArray(reactions.postId, postIds))
-        .groupBy(reactions.postId, reactions.kind),
-      db
-        .select({ postId: reactions.postId, kind: reactions.kind })
-        .from(reactions)
-        .where(and(eq(reactions.playerId, me), inArray(reactions.postId, postIds))),
+      postIds.length === 0
+        ? []
+        : db
+            .select({ postId: reactions.postId, kind: reactions.kind, n: count() })
+            .from(reactions)
+            .where(inArray(reactions.postId, postIds))
+            .groupBy(reactions.postId, reactions.kind),
+      postIds.length === 0
+        ? []
+        : db
+            .select({ postId: reactions.postId, kind: reactions.kind })
+            .from(reactions)
+            .where(and(eq(reactions.playerId, me), inArray(reactions.postId, postIds))),
     ]);
     const authorById = new Map(authors.map((a) => [a.id, a]));
     return rows.flatMap((r) => {
@@ -71,6 +85,7 @@ export function postStore(db: Db) {
           own: r.authorId === me,
           createdAt: r.createdAt.getTime(),
           reactions: { counts, mine: mine.find((m) => m.postId === r.id)?.kind ?? null },
+          scripted: isVirtualPostId(r.id),
         },
       ];
     });
@@ -83,6 +98,45 @@ export function postStore(db: Db) {
           and(eq(posts.createdAt, new Date(cursor.createdAt)), lt(posts.id, cursor.id)),
         )
       : undefined;
+
+  /**
+   * The Scripted Characters among `authorIds`, ready to post. One read of the flag table, and
+   * none at all when nobody in the list is a character (the ids are known from the data).
+   */
+  async function posters(authorIds: string[]): Promise<Poster[]> {
+    const ids = authorIds.filter(isScriptedPlayerId);
+    if (ids.length === 0) return [];
+    const rows = await db.select().from(scriptedCharacters).where(inArray(scriptedCharacters.playerId, ids));
+    return rows.flatMap((r) => {
+      const c = scriptedCharacter(r.characterId);
+      return c ? [{ ...c, retiredAt: r.retiredAt?.getTime() ?? null }] : [];
+    });
+  }
+
+  /** `rows` (stored Posts) and the virtual Posts of `authorIds`, newest first, one more than a page. */
+  async function withVirtual(
+    rows: PostRow[],
+    authorIds: string[],
+    now: number,
+    cursor?: PostCursor,
+  ): Promise<PostRow[]> {
+    const virtual = virtualPosts({
+      posters: await posters(authorIds),
+      now,
+      windowMs: FEED_WINDOW_MS,
+      limit: POST_PAGE_SIZE + 1,
+      cursor,
+    }).map((v) => ({
+      id: v.id,
+      authorId: v.authorId,
+      templateId: v.templateId,
+      slotValues: v.slotValues,
+      createdAt: new Date(v.createdAt),
+    }));
+    return [...rows, ...virtual]
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || (a.id < b.id ? 1 : -1))
+      .slice(0, POST_PAGE_SIZE + 1);
+  }
 
   return {
     async create(post: { id: string; authorId: string } & HeadlineChoice, now: Date): Promise<void> {
@@ -183,13 +237,14 @@ export function postStore(db: Db) {
         )
         .orderBy(desc(posts.createdAt), desc(posts.id))
         .limit(POST_PAGE_SIZE + 1);
-      return page(rows, me);
+      return page(await withVirtual(rows, authors, now.getTime(), cursor), me);
     },
 
     /** One page of a Player's own posts, newest first. */
     async byAuthor(
       authorId: string,
       me: string,
+      now: Date,
       cursor?: PostCursor,
     ): Promise<{ items: PostView[]; next: PostCursor | null }> {
       const rows = await db
@@ -198,7 +253,7 @@ export function postStore(db: Db) {
         .where(and(eq(posts.authorId, authorId), after(cursor)))
         .orderBy(desc(posts.createdAt), desc(posts.id))
         .limit(POST_PAGE_SIZE + 1);
-      return page(rows, me);
+      return page(await withVirtual(rows, [authorId], now.getTime(), cursor), me);
     },
 
     /** One Post, for a response right after creating it. */
