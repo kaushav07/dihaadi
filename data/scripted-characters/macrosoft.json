@@ -1,0 +1,84 @@
+{
+  "companyId": "macrosoft",
+  "characters": [
+    {
+      "id": "macrosoft-hr-gurpreet",
+      "name": "Gurpreet Bhatia",
+      "kind": "hr",
+      "level": "senior",
+      "headline": {
+        "templateId": "passionate",
+        "values": {
+          "vibe": "learner",
+          "role": "thought-leader",
+          "mantra": "chai"
+        }
+      },
+      "persona": {
+        "postsPerDay": 0.35,
+        "templates": [
+          "hiring-humblebrag",
+          "role-announcement",
+          "thank-you-manager",
+          "monday-motivation",
+          "townhall-recap"
+        ]
+      }
+    },
+    {
+      "id": "macrosoft-manager-kavya",
+      "name": "Kavya Reddy",
+      "kind": "manager",
+      "level": "manager",
+      "roleId": "software-engineer",
+      "headline": {
+        "templateId": "alumni",
+        "values": {
+          "college": "iit-ask-me",
+          "year": "2021",
+          "vibe": "hustler"
+        }
+      },
+      "persona": {
+        "postsPerDay": 0.25,
+        "templates": ["standup-lesson", "appraisal-season", "rating-rant", "chai-leadership", "buzzword-bingo"]
+      }
+    },
+    {
+      "id": "macrosoft-coworker-imran",
+      "name": "Imran Sheikh",
+      "kind": "coworker",
+      "level": "mid",
+      "roleId": "software-engineer",
+      "headline": {
+        "templateId": "passionate",
+        "values": {
+          "vibe": "grinder",
+          "role": "full-stack-ninja",
+          "mantra": "jugaad"
+        }
+      },
+      "persona": {
+        "postsPerDay": 0.3,
+        "templates": ["chai-break", "friday-deploy", "reply-all-confession", "worked-hours", "perk-brag"]
+      }
+    },
+    {
+      "id": "macrosoft-founder-deepika",
+      "name": "Deepika Nair",
+      "kind": "founder",
+      "level": "ceo",
+      "headline": {
+        "templateId": "serving-notice",
+        "values": {
+          "role": "thought-leader",
+          "mantra": "pivot"
+        }
+      },
+      "persona": {
+        "postsPerDay": 0.2,
+        "templates": ["viral-lesson", "failure-story", "year-in-review", "unpopular-opinion", "humbled-honoured"]
+      }
+    }
+  ]
+}
