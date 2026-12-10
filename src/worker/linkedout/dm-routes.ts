@@ -121,7 +121,7 @@ export function dmRoutes(deps: SessionDeps) {
     if ((await store.sentSince(me, startOfUtcDay(now))) >= MAX_MESSAGES_PER_DAY) {
       return c.json({ error: "too_many_messages" }, 429);
     }
-    const message = await store.send(me, other, body.data, deps.newId(), new Date(now));
+    const message = await store.send(me, other, body.data, crypto.randomUUID(), new Date(now));
     return c.json({ id: message.id, mine: true, text: renderDm(message), createdAt: message.createdAt }, 201);
   });
 
