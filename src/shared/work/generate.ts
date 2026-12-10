@@ -1,3 +1,4 @@
+import { rosterSeed } from "../attendance";
 import { addGameMinutes, startOfGameDay } from "../clock";
 import { pickWeighted, randomInt, seededRandom } from "../jobs/random";
 import type { WorkSchedule } from "../schema/companies";
@@ -43,7 +44,7 @@ function jobTag(ctx: WorkContext): string {
 
 /** Every Work Item that arrives on a game date; empty on week-offs. The same inputs always give the same items. */
 export function workItemsForDay(ctx: WorkContext, date: GameDate): WorkItem[] {
-  const window = workWindow(ctx.schedule, date);
+  const window = workWindow(ctx.schedule, date, rosterSeed(ctx.playerId));
   if (!window || ctx.templates.length === 0) return [];
   const key = dateKey(date);
   const random = seededRandom(`work:${ctx.playerId}:${jobTag(ctx)}:${key}`);
