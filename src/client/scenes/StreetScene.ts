@@ -16,8 +16,9 @@ import { T } from "../../shared/world/tiles";
 import type { Bridge } from "../bridge";
 import { ASSETS } from "../game/assets";
 import { STEP_MS, TILE_SIZE, UI_BOTTOM, UI_TOP } from "../game/constants";
-import type { Direction } from "../game/direction";
-import { tileCenter } from "../game/grid";
+import { type Direction, directionFromVelocity } from "../game/direction";
+import { pixelToTile, tileCenter } from "../game/grid";
+import { findPath } from "../game/pathfinding";
 import { placeName } from "../game/places";
 import { toast } from "../toasts";
 import { AVATAR_ROWS } from "./RoomScene";
@@ -130,6 +131,9 @@ export class StreetScene extends Phaser.Scene {
   /** On the way through a door. */
   private leaving = false;
   private walkers: Walker[] = [];
+  /** Remaining tiles of a click/tap-to-move route, and what to do at the end of it. */
+  private route: GridTile[] = [];
+  private onArrive: (() => void) | null = null;
   /** Doorways stay clear of wandering people. */
   private doorFronts = new Set<number>();
   private breath: Phaser.Tweens.Tween | null = null;
@@ -164,6 +168,8 @@ export class StreetScene extends Phaser.Scene {
     this.leaving = false;
     this.moving = false;
     this.fromTile = null;
+    this.route = [];
+    this.onArrive = null;
     const name = streetName(place);
     this.hood = generateNeighbourhood(place, { isHomeArea: this.data_.place.kind === "home", name });
 
@@ -216,6 +222,11 @@ export class StreetScene extends Phaser.Scene {
     };
     this.interactKeys = [kb.addKey("E"), kb.addKey("SPACE")];
 
+    this.input.on(Phaser.Input.Events.POINTER_DOWN, this.onPointerDown, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
+      this.input.off(Phaser.Input.Events.POINTER_DOWN, this.onPointerDown, this),
+    );
+
     const cam = this.cameras.main;
     cam.startFollow(this.avatar, true);
     this.fitCamera();
@@ -236,10 +247,11 @@ export class StreetScene extends Phaser.Scene {
       return;
     }
     if (pressed && time >= this.talkCooldownUntil) {
+      this.cancelRoute();
       this.interact();
       return;
     }
-    if (!this.stepFromInput()) this.idle();
+    this.continueWalking();
   }
 
   // ---- Map ----
@@ -313,12 +325,29 @@ export class StreetScene extends Phaser.Scene {
     return null;
   }
 
-  /** Takes one step in the held direction. False when no key is held. */
+  /** Takes one step in the held direction (dropping any tapped route). False when no key is held. */
   private stepFromInput(): boolean {
     const dir = this.heldDirection();
     if (!dir) return false;
+    this.cancelRoute();
     this.step(dir);
     return true;
+  }
+
+  /** After a step, or each idle frame: keys first, then the tapped route, else stand. */
+  private continueWalking(): void {
+    if (this.leaving || this.panelOpen || this.dialogueOpen) {
+      this.cancelRoute();
+      this.idle();
+      return;
+    }
+    if (this.stepFromInput()) return;
+    if (this.route.length > 0) {
+      this.followRoute();
+      return;
+    }
+    this.idle();
+    this.finishRoute();
   }
 
   private step(dir: Direction): void {
@@ -350,7 +379,7 @@ export class StreetScene extends Phaser.Scene {
       onComplete: () => {
         this.moving = false;
         this.fromTile = null;
-        if (this.leaving || this.panelOpen || this.dialogueOpen || !this.stepFromInput()) this.idle();
+        this.continueWalking();
       },
     });
   }
@@ -396,6 +425,69 @@ export class StreetScene extends Phaser.Scene {
       const lines = npcLines.lockedDoor;
       this.say("", [lines[Math.floor(Math.random() * lines.length)] ?? ""]);
     }
+  }
+
+  // ---- Click/tap to move ----
+
+  private onPointerDown(pointer: Phaser.Input.Pointer): void {
+    if (this.panelOpen || this.dialogueOpen || this.leaving) return;
+    const world = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
+    const target = pixelToTile(world.x, world.y);
+    const door = this.doorAt(target);
+    let goal = target;
+    let arrive: (() => void) | null = null;
+    if (door) {
+      // Walk to the doorstep, then step up through the door.
+      goal = doorFront(door);
+      arrive = () => this.step("up");
+    } else if (this.walkerAt(target) || this.isBlocked(target)) {
+      // Someone, a sign or a shop: stop beside it, face it and use it.
+      arrive = () => this.faceAndInteract(target);
+    }
+    const path = findPath(
+      {
+        width: this.hood.width,
+        height: this.hood.height,
+        isBlocked: (x, y) => this.isBlocked({ x, y }) || this.walkerAt({ x, y }) !== undefined,
+      },
+      this.tile,
+      goal,
+    );
+    if (!path) return;
+    this.route = path;
+    this.onArrive = arrive;
+    if (!this.moving && path.length === 0) this.finishRoute();
+  }
+
+  private followRoute(): void {
+    const next = this.route.shift() as GridTile;
+    if (this.walkerAt(next)) {
+      // Someone stepped into the way; stop rather than walk through them.
+      this.cancelRoute();
+      this.idle();
+      return;
+    }
+    this.step(directionFromVelocity(next.x - this.tile.x, next.y - this.tile.y, this.facing));
+  }
+
+  private cancelRoute(): void {
+    this.route = [];
+    this.onArrive = null;
+  }
+
+  private finishRoute(): void {
+    const done = this.onArrive;
+    this.cancelRoute();
+    done?.();
+  }
+
+  private faceAndInteract(t: GridTile): void {
+    const dx = t.x - this.tile.x;
+    const dy = t.y - this.tile.y;
+    if (Math.abs(dx) + Math.abs(dy) !== 1) return;
+    this.facing = directionFromVelocity(dx, dy, this.facing);
+    this.idle();
+    this.interact();
   }
 
   // ---- People ----
