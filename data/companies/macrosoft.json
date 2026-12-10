@@ -1,0 +1,97 @@
+{
+  "id": "macrosoft",
+  "name": "Macrosoft",
+  "parodyOf": "Microsoft",
+  "tagline": "Your potential, our update (restart required).",
+  "officeHubId": "udyog-vihar",
+  "workSchedule": {
+    "weekOff": {
+      "kind": "fixed",
+      "days": ["sat", "sun"]
+    },
+    "shifts": [
+      {
+        "name": "Night support",
+        "start": "21:30",
+        "end": "06:30"
+      }
+    ],
+    "shiftRotation": "none",
+    "breaks": [
+      {
+        "name": "Midnight dinner",
+        "start": "01:00",
+        "minutes": 45
+      },
+      {
+        "name": "Chai break",
+        "start": "04:00",
+        "minutes": 15
+      }
+    ],
+    "wfhDays": ["fri"]
+  },
+  "leaveBalance": {
+    "casual": 10,
+    "sick": 10,
+    "earned": 21
+  },
+  "noticePeriodDays": 90,
+  "variablePayPercent": 12,
+  "levels": [
+    {
+      "level": "intern",
+      "title": "Intern (Windows of Opportunity)",
+      "ctcMin": 70000,
+      "ctcMax": 100000
+    },
+    {
+      "level": "junior",
+      "title": "Associate Engineer",
+      "ctcMin": 1600000,
+      "ctcMax": 2600000
+    },
+    {
+      "level": "mid",
+      "title": "Software Engineer II",
+      "ctcMin": 2600000,
+      "ctcMax": 4500000
+    },
+    {
+      "level": "senior",
+      "title": "Senior Software Engineer",
+      "ctcMin": 4500000,
+      "ctcMax": 7500000
+    },
+    {
+      "level": "lead",
+      "title": "Principal Engineer",
+      "ctcMin": 7500000,
+      "ctcMax": 12000000
+    },
+    {
+      "level": "manager",
+      "title": "Group Engineering Manager",
+      "ctcMin": 10000000,
+      "ctcMax": 17000000
+    },
+    {
+      "level": "director",
+      "title": "Partner Director",
+      "ctcMin": 17000000,
+      "ctcMax": 32000000
+    },
+    {
+      "level": "vp",
+      "title": "Corporate Vice President",
+      "ctcMin": 32000000,
+      "ctcMax": 65000000
+    },
+    {
+      "level": "ceo",
+      "title": "CEO (Chief Excel Officer)",
+      "ctcMin": 140000000,
+      "ctcMax": 380000000
+    }
+  ]
+}

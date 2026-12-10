@@ -1,0 +1,267 @@
+{
+  "id": "software-engineer",
+  "name": "Software Engineer",
+  "description": "Builds and keeps alive the software the company sells, mostly while explaining to non-engineers why it takes a week.",
+  "skills": [
+    {
+      "skillId": "dsa",
+      "weight": 4
+    },
+    {
+      "skillId": "system-design",
+      "weight": 4
+    },
+    {
+      "skillId": "debugging",
+      "weight": 5
+    },
+    {
+      "skillId": "frontend",
+      "weight": 3
+    },
+    {
+      "skillId": "backend",
+      "weight": 4
+    },
+    {
+      "skillId": "databases",
+      "weight": 3
+    },
+    {
+      "skillId": "devops",
+      "weight": 3
+    },
+    {
+      "skillId": "testing",
+      "weight": 3
+    },
+    {
+      "skillId": "code-review",
+      "weight": 3
+    },
+    {
+      "skillId": "communication",
+      "weight": 3
+    },
+    {
+      "skillId": "documentation",
+      "weight": 2
+    },
+    {
+      "skillId": "office-politics",
+      "weight": 2
+    },
+    {
+      "skillId": "time-management",
+      "weight": 3
+    },
+    {
+      "skillId": "negotiation",
+      "weight": 1
+    },
+    {
+      "skillId": "stakeholder-management",
+      "weight": 2
+    }
+  ],
+  "workItems": [
+    {
+      "id": "fix-prod-null-pointer",
+      "title": "Fix the null pointer in checkout",
+      "description": "Production is down, the client is on the bridge call and your manager just typed 'any update?' for the fourth time.",
+      "urgency": "critical",
+      "baseDeadlineHours": 4,
+      "effort": 3,
+      "skills": ["debugging", "backend"]
+    },
+    {
+      "id": "friday-evening-hotfix",
+      "title": "Friday 6 PM hotfix",
+      "description": "A 'tiny change' arrived at 5:58 PM. Your auto-rickshaw is already waiting.",
+      "urgency": "high",
+      "baseDeadlineHours": 6,
+      "effort": 4,
+      "skills": ["debugging", "devops"]
+    },
+    {
+      "id": "reverse-linked-list",
+      "title": "Reverse a linked list for the hiring drive",
+      "description": "You were asked to interview a candidate. You last reversed one in college.",
+      "urgency": "low",
+      "baseDeadlineHours": 24,
+      "effort": 2,
+      "skills": ["dsa", "communication"]
+    },
+    {
+      "id": "rewrite-login-page",
+      "title": "Rewrite the login page in the new framework",
+      "description": "The old one worked. The new framework is, however, on the CTO's LinkedIn post.",
+      "urgency": "medium",
+      "baseDeadlineHours": 72,
+      "effort": 16,
+      "skills": ["frontend", "testing"]
+    },
+    {
+      "id": "pixel-perfect-banner",
+      "title": "Make the banner pixel-perfect",
+      "description": "Design says 2px off. Design always says 2px off.",
+      "urgency": "low",
+      "baseDeadlineHours": 48,
+      "effort": 6,
+      "skills": ["frontend", "communication"]
+    },
+    {
+      "id": "design-url-shortener",
+      "title": "Design the URL shortener",
+      "description": "Sharma ji's son did this in a day. Whiteboard ready, marker dry.",
+      "urgency": "medium",
+      "baseDeadlineHours": 48,
+      "effort": 10,
+      "skills": ["system-design", "databases"]
+    },
+    {
+      "id": "scale-for-ipl-final",
+      "title": "Scale the API for the IPL final",
+      "description": "Traffic will be 40x. Budget will be 1x.",
+      "urgency": "high",
+      "baseDeadlineHours": 36,
+      "effort": 14,
+      "skills": ["system-design", "backend", "devops"]
+    },
+    {
+      "id": "optimise-slow-query",
+      "title": "Optimise the report query",
+      "description": "It runs 11 minutes. The report goes to a VP who prints it.",
+      "urgency": "medium",
+      "baseDeadlineHours": 30,
+      "effort": 5,
+      "skills": ["databases", "debugging"]
+    },
+    {
+      "id": "db-migration",
+      "title": "Migrate the database before the audit",
+      "description": "One column rename stands between you and a clean audit. Backups are 'probably' fine.",
+      "urgency": "high",
+      "baseDeadlineHours": 40,
+      "effort": 12,
+      "skills": ["databases", "devops"]
+    },
+    {
+      "id": "review-400-line-pr",
+      "title": "Review the 400-line pull request",
+      "description": "Posted at 7 PM with the description 'minor fixes'.",
+      "urgency": "low",
+      "baseDeadlineHours": 16,
+      "effort": 3,
+      "skills": ["code-review", "communication"]
+    },
+    {
+      "id": "write-unit-tests",
+      "title": "Add tests for the legacy module",
+      "description": "No one knows what it does. The coverage dashboard is red and the VP has noticed.",
+      "urgency": "low",
+      "baseDeadlineHours": 60,
+      "effort": 10,
+      "skills": ["testing", "debugging"]
+    },
+    {
+      "id": "write-confluence-page",
+      "title": "Document the deployment process",
+      "description": "The only person who knows it has resigned and is serving a notice period of ten days.",
+      "urgency": "low",
+      "baseDeadlineHours": 40,
+      "effort": 4,
+      "skills": ["documentation", "communication"]
+    },
+    {
+      "id": "sprint-demo",
+      "title": "Prepare the sprint demo",
+      "description": "Demo is tomorrow. The feature is 'almost done', which means not started.",
+      "urgency": "medium",
+      "baseDeadlineHours": 20,
+      "effort": 5,
+      "skills": ["communication", "time-management"]
+    },
+    {
+      "id": "status-update-email",
+      "title": "Send the status update to 14 stakeholders",
+      "description": "Each wants a different format. All want it by EOD.",
+      "urgency": "medium",
+      "baseDeadlineHours": 8,
+      "effort": 2,
+      "skills": ["communication", "stakeholder-management"]
+    },
+    {
+      "id": "requirement-changed",
+      "title": "Handle the requirement that changed again",
+      "description": "The BRD you built against is now 'a rough idea'. The deadline, naturally, stays.",
+      "urgency": "high",
+      "baseDeadlineHours": 24,
+      "effort": 8,
+      "skills": ["stakeholder-management", "time-management"]
+    },
+    {
+      "id": "bell-curve-lobbying",
+      "title": "Present your case before appraisal calibration",
+      "description": "Bell curve season. Somebody has to be a 'meets expectations'. Make sure it is not you.",
+      "urgency": "medium",
+      "baseDeadlineHours": 72,
+      "effort": 4,
+      "skills": ["office-politics", "negotiation"]
+    },
+    {
+      "id": "ci-pipeline-red",
+      "title": "Fix the red CI pipeline",
+      "description": "The build has been red since Diwali. Everyone merges anyway.",
+      "urgency": "medium",
+      "baseDeadlineHours": 24,
+      "effort": 6,
+      "skills": ["devops", "testing"]
+    },
+    {
+      "id": "security-patch",
+      "title": "Apply the security patch before the client audit",
+      "description": "A library is two majors behind and the audit is next week.",
+      "urgency": "critical",
+      "baseDeadlineHours": 12,
+      "effort": 7,
+      "skills": ["devops", "backend"]
+    },
+    {
+      "id": "onboard-new-joiner",
+      "title": "Onboard the new joiner",
+      "description": "Laptop has not arrived, access has not been granted, you are the buddy.",
+      "urgency": "low",
+      "baseDeadlineHours": 56,
+      "effort": 6,
+      "skills": ["communication", "documentation"]
+    },
+    {
+      "id": "api-for-mobile-team",
+      "title": "Build the API the mobile team needed yesterday",
+      "description": "Contract is a screenshot of a WhatsApp message.",
+      "urgency": "high",
+      "baseDeadlineHours": 32,
+      "effort": 12,
+      "skills": ["backend", "communication"]
+    },
+    {
+      "id": "fix-flaky-test",
+      "title": "Fix the flaky test",
+      "description": "Passes on rerun. The team calls rerun 'a strategy'.",
+      "urgency": "low",
+      "baseDeadlineHours": 36,
+      "effort": 4,
+      "skills": ["testing", "debugging"]
+    },
+    {
+      "id": "justify-cloud-bill",
+      "title": "Explain the cloud bill to finance",
+      "description": "Someone left a GPU instance running since March.",
+      "urgency": "medium",
+      "baseDeadlineHours": 28,
+      "effort": 5,
+      "skills": ["devops", "stakeholder-management"]
+    }
+  ]
+}

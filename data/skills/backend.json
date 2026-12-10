@@ -1,0 +1,6 @@
+{
+  "id": "backend",
+  "name": "Backend",
+  "description": "APIs, queues and services that must never go down during the IPL final.",
+  "maxLevel": 10
+}
