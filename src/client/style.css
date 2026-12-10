@@ -85,6 +85,33 @@ body {
   opacity: 0.4;
   pointer-events: none;
 }
+.world-resting {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  background: rgba(27, 27, 47, 0.96);
+  color: #f4f1de;
+}
+.world-resting h1 {
+  margin: 0;
+  font-size: 28px;
+}
+.world-resting p {
+  margin: 0;
+  font-size: 18px;
+}
+.world-resting-countdown {
+  font-variant-numeric: tabular-nums;
+  font-size: 32px;
+  opacity: 0.8;
+}
 .life-panel {
   position: absolute;
   top: 8px;
