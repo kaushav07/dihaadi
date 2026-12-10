@@ -12,6 +12,8 @@ import { skills } from "../../shared/skills";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
 import { jobView } from "../jobs/routes";
 import { jobsStore } from "../jobs/store";
+import { networkRoutes } from "./network-routes";
+import { networkStore } from "./network-store";
 import { asciiLower, linkedoutStore, SEARCH_PAGE_SIZE } from "./store";
 
 const SetHeadlineBody = z.object({
@@ -44,17 +46,30 @@ export function linkedoutRoutes(deps: SessionDeps) {
   const app = new Hono<{ Bindings: Env; Variables: { playerId: string } }>();
   app.use(requirePlayer(deps));
 
-  async function profileView(c: { env: Env }, playerId: string, own: boolean) {
+  async function profileView(c: { env: Env }, playerId: string, viewerId?: string) {
     const db = deps.db(c.env);
     const [parts, job, stints] = await Promise.all([
       linkedoutStore(db).getProfile(playerId),
       jobsStore(db).currentJob(playerId),
       jobsStore(db).stints(playerId),
     ]);
+    const own = !viewerId || viewerId === playerId;
     if (!parts) return null;
+    const network = networkStore(deps.db(c.env));
+    const counts = await network.counts(playerId);
+    // How the viewer stands with this Player; null on your own profile.
+    const relationship =
+      viewerId && viewerId !== playerId
+        ? {
+            connection: await network.connectionState(viewerId, playerId),
+            following: await network.isFollowing(viewerId, playerId),
+          }
+        : null;
     const choice = parts.headline;
     return {
       id: parts.player.id,
+      counts,
+      relationship,
       name: parts.player.name,
       avatarUrl: parts.player.avatarUrl,
       headline: {
@@ -75,8 +90,10 @@ export function linkedoutRoutes(deps: SessionDeps) {
     };
   }
 
+  app.route("/", networkRoutes(deps));
+
   app.get("/me", async (c) => {
-    const view = await profileView(c, c.get("playerId"), true);
+    const view = await profileView(c, c.get("playerId"));
     return view ? c.json(view) : c.json({ error: "not_found" }, 404);
   });
 
@@ -97,10 +114,12 @@ export function linkedoutRoutes(deps: SessionDeps) {
 
     const playerId = c.get("playerId");
     await linkedoutStore(deps.db(c.env)).setHeadline(playerId, choice, new Date(deps.now()));
-    const view = await profileView(c, playerId, true);
+    const view = await profileView(c, playerId);
     return view ? c.json(view) : c.json({ error: "not_found" }, 404);
   });
 
+  // Search is by name only for now. Seam for #17: once Companies and Jobs exist, accept a
+  // `company` query parameter and intersect it with the Players who work (or worked) there.
   app.get("/search", async (c) => {
     const query = SearchQuery.safeParse(c.req.query());
     if (!query.success) return c.json({ error: "invalid_query" }, 400);
@@ -119,7 +138,7 @@ export function linkedoutRoutes(deps: SessionDeps) {
   });
 
   app.get("/players/:id", async (c) => {
-    const view = await profileView(c, c.req.param("id"), c.req.param("id") === c.get("playerId"));
+    const view = await profileView(c, c.req.param("id"), c.get("playerId"));
     return view ? c.json(view) : c.json({ error: "not_found" }, 404);
   });
 
