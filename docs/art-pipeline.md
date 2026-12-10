@@ -18,6 +18,7 @@ Match `docs/design/art-style-reference.png`: bright, saturated colours, a dark 1
 | ---------------------------------------------- | --------------------------------------- |
 | Tileset image (4 columns, 16px tiles)          | `public/assets/placeholder/tileset.png` |
 | Avatar sheet (3 columns x 4 rows, 16px frames) | `public/assets/placeholder/avatar.png`  |
+| NPC sheets (six avatar-style sheets in a row)  | `public/assets/placeholder/npcs.png`    |
 | Home room map (Tiled JSON)                     | `public/assets/maps/home-room.json`     |
 | Asset keys                                     | `src/client/game/assets.ts`             |
 | Loading                                        | `src/client/scenes/BootScene.ts`        |
@@ -47,6 +48,7 @@ Tileset tile ids (0-based; Tiled shows the same ids, the JSON stores id + 1). Id
 
 \* Overlay tiles: transparent around the object, painted on top of a ground or wall tile.
 
+Avatar sheet rows are down, left, right, up. In each row, frame 0 is the idle pose and frames 1 and 2 are the walk steps. `npcs.png` holds six sheets in the same layout side by side (aunty, uncle, office guy, security guard, student, office woman), so it is 18 frames wide.
 
 ## Swapping in the official pack
 
