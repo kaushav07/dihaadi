@@ -104,11 +104,19 @@ export function buildBoard(map: Pick<NcrMap, "cities" | "stations" | "areas" | "
       if (pts.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 7)) continue;
       trees.push({ x: p.x, y: p.y, r: Math.round((2.2 + rnd() * 2.6) * 10) / 10 });
     }
-    const wantFog = Math.min(40, Math.max(10, Math.round(area / 1500)));
-    for (let tries = 0; fog.length < wantFog && tries < wantFog * 8; tries++) {
-      const p = { x: b.minX + rnd() * (b.maxX - b.minX), y: b.minY + rnd() * (b.maxY - b.minY) };
-      if (!insidePolygon(p, outline)) continue;
-      fog.push({ x: Math.round(p.x), y: Math.round(p.y), r: Math.round(16 + rnd() * 16) });
+    // Fog puffs sit on the city's own places and stop short of a neighbour's, so the fog over
+    // Noida never hides Mayur Vihar.
+    const foreign: Point[] = [
+      ...map.stations.filter((s) => stationCity.get(s.id) !== city.id),
+      ...map.hubs.filter((h) => h.cityId !== city.id),
+    ];
+    const stride = Math.max(1, Math.ceil(pts.length / 60));
+    for (let k = 0; k < pts.length; k += stride) {
+      const q = pts[k] as Point;
+      const p = { x: Math.round(q.x + (rnd() - 0.5) * 16), y: Math.round(q.y + (rnd() - 0.5) * 16) };
+      const clear = Math.min(...foreign.map((f) => Math.hypot(f.x - p.x, f.y - p.y)), 99);
+      const r = Math.round(Math.min(16 + rnd() * 14, clear - 4));
+      if (r >= 8) fog.push({ x: p.x, y: p.y, r });
     }
     return {
       cityId: city.id,

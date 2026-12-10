@@ -19,8 +19,17 @@ describe("buildBoard", () => {
   it("scatters trees and fog on the land", () => {
     for (const island of board.islands) {
       expect(island.trees.length).toBeGreaterThan(0);
-      expect(island.fog.length).toBeGreaterThanOrEqual(10);
+      expect(island.fog.length).toBeGreaterThanOrEqual(3);
       for (const t of island.trees) expect(insidePolygon(t, island.outline)).toBe(true);
+    }
+  });
+
+  it("keeps a city's fog off its neighbours' stations", () => {
+    const noida = board.islands.find((i) => i.cityId === "noida");
+    const mayurVihar = board.stations.find((s) => s.id === "mayur-vihar-i");
+    expect(mayurVihar?.cityId).toBe("delhi");
+    for (const f of noida?.fog ?? []) {
+      expect(Math.hypot(f.x - (mayurVihar?.x ?? 0), f.y - (mayurVihar?.y ?? 0))).toBeGreaterThan(f.r);
     }
   });
 
