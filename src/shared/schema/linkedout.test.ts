@@ -1,5 +1,50 @@
 import { describe, expect, it } from "vitest";
-import { achievements, headlineSlots, headlineTemplates, renderHeadline, templateSlots } from "../linkedout";
+import {
+  achievements,
+  dmSlots,
+  dmTemplateSlots,
+  dmTemplates,
+  headlineSlots,
+  headlineTemplates,
+  renderDm,
+  renderHeadline,
+  templateSlots,
+} from "../linkedout";
+
+describe("data/linkedout DMs", () => {
+  it("has unique template and option ids", () => {
+    const ids = dmTemplates.map((t) => t.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const options of Object.values(dmSlots)) {
+      const optionIds = options.map((o) => o.id);
+      expect(new Set(optionIds).size).toBe(optionIds.length);
+    }
+  });
+
+  it("has openers and replies", () => {
+    expect(dmTemplates.some((t) => t.kind === "opener")).toBe(true);
+    expect(dmTemplates.some((t) => t.kind === "reply")).toBe(true);
+  });
+
+  it.each(dmTemplates.map((t) => [t.id, t] as const))("template %s only uses known slots", (_, template) => {
+    for (const slot of dmTemplateSlots(template)) expect(dmSlots[slot], slot).toBeDefined();
+  });
+
+  it("renders every template with the first option of each slot", () => {
+    for (const template of dmTemplates) {
+      const values = Object.fromEntries(dmTemplateSlots(template).map((s) => [s, dmSlots[s]?.[0]?.id ?? ""]));
+      expect(renderDm({ templateId: template.id, values }), template.id).not.toBeNull();
+    }
+  });
+
+  it("refuses unknown templates, options and missing slots", () => {
+    expect(renderDm({ templateId: "nope", values: {} })).toBeNull();
+    expect(
+      renderDm({ templateId: "pfa-cv", values: { attachment: "cv", deadline: "never", thanks: "thanks" } }),
+    ).toBeNull();
+    expect(renderDm({ templateId: "pfa-cv", values: { attachment: "cv" } })).toBeNull();
+  });
+});
 
 describe("data/linkedout", () => {
   it("has unique ids", () => {

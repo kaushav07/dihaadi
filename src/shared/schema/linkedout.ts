@@ -23,6 +23,18 @@ export const achievementSchema = z.object({
   description: z.string().min(1).max(160),
 });
 
+/**
+ * A direct message a Player sends by picking a template and one option per slot. Like headlines,
+ * a message is only a template id plus option ids: no free text in v0.1. `kind` hints what the
+ * composer offers when starting a chat and when replying; the server accepts either.
+ */
+export const dmTemplateSchema = z.object({
+  id: idSchema,
+  kind: z.enum(["opener", "reply"]),
+  text: z.string().min(1).max(200),
+});
+
+export type DmTemplate = z.infer<typeof dmTemplateSchema>;
 export type SlotOption = z.infer<typeof slotOptionSchema>;
 export type HeadlineSlots = z.infer<typeof headlineSlotsSchema>;
 export type HeadlineTemplate = z.infer<typeof headlineTemplateSchema>;
