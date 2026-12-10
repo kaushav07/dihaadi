@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { app } from "./app";
+import { createApp } from "./app";
 
 const env = {
   DB: { prepare: () => ({ first: async () => ({ ok: 1 }) }) },
-  PRESENCE: { getByName: () => ({ ping: async () => "pong" }) },
 } as unknown as Env;
+
+const app = createApp({ presence: () => ({ ping: async () => "pong" }) });
 
 describe("api", () => {
   it("reports health of D1 and Presence", async () => {
