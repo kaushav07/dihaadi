@@ -539,6 +539,17 @@ body {
   border-color: #7cc0ff;
   color: #7cc0ff;
 }
+
+.lo-scripted {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  font-size: 0.7em;
+  font-weight: normal;
+  opacity: 0.6;
+  vertical-align: middle;
+}
 .pay-months {
   display: flex;
   flex-wrap: wrap;

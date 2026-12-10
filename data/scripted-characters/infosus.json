@@ -1,0 +1,84 @@
+{
+  "companyId": "infosus",
+  "characters": [
+    {
+      "id": "infosus-hr-farhan",
+      "name": "Farhan Qureshi",
+      "kind": "hr",
+      "level": "senior",
+      "headline": {
+        "templateId": "serving-notice",
+        "values": {
+          "role": "thought-leader",
+          "mantra": "hard-work"
+        }
+      },
+      "persona": {
+        "postsPerDay": 0.35,
+        "templates": [
+          "hiring-humblebrag",
+          "role-announcement",
+          "thank-you-manager",
+          "monday-motivation",
+          "townhall-recap"
+        ]
+      }
+    },
+    {
+      "id": "infosus-manager-lakshmi",
+      "name": "Lakshmi Narayanan",
+      "kind": "manager",
+      "level": "manager",
+      "roleId": "software-engineer",
+      "headline": {
+        "templateId": "alumni",
+        "values": {
+          "college": "premier-institute",
+          "year": "2020",
+          "vibe": "learner"
+        }
+      },
+      "persona": {
+        "postsPerDay": 0.25,
+        "templates": ["standup-lesson", "appraisal-season", "rating-rant", "chai-leadership", "buzzword-bingo"]
+      }
+    },
+    {
+      "id": "infosus-coworker-sneha",
+      "name": "Sneha Patil",
+      "kind": "coworker",
+      "level": "junior",
+      "roleId": "software-engineer",
+      "headline": {
+        "templateId": "aspiring",
+        "values": {
+          "role": "software-engineer",
+          "college": "open-university-hustle",
+          "year": "2025"
+        }
+      },
+      "persona": {
+        "postsPerDay": 0.3,
+        "templates": ["chai-break", "friday-deploy", "reply-all-confession", "worked-hours", "perk-brag"]
+      }
+    },
+    {
+      "id": "infosus-founder-narendra",
+      "name": "Narendra Kulkarni",
+      "kind": "founder",
+      "level": "ceo",
+      "headline": {
+        "templateId": "passionate",
+        "values": {
+          "vibe": "dreamer",
+          "role": "thought-leader",
+          "mantra": "jugaad"
+        }
+      },
+      "persona": {
+        "postsPerDay": 0.2,
+        "templates": ["viral-lesson", "failure-story", "year-in-review", "unpopular-opinion", "humbled-honoured"]
+      }
+    }
+  ]
+}
