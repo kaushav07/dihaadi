@@ -395,3 +395,30 @@ body {
   font-size: 13px;
   opacity: 0.8;
 }
+.lo-composer {
+  padding-bottom: 8px;
+  border-bottom: 1px solid #ffffff22;
+}
+.lo-preview {
+  margin: 4px 0;
+  padding: 6px;
+  border-left: 3px solid #7cc0ff;
+  background: #ffffff0d;
+}
+.lo-post {
+  margin: 10px 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #ffffff22;
+}
+.lo-post p {
+  margin: 4px 0;
+}
+.lo-reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.lo-reactions button[aria-pressed="true"] {
+  border-color: #7cc0ff;
+  color: #7cc0ff;
+}
