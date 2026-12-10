@@ -1,4 +1,5 @@
 import { render } from "preact";
+import { createBridge } from "./bridge";
 import { startGame } from "./game";
 import { App } from "./ui/App";
 
@@ -8,5 +9,6 @@ function mustFind(id: string): HTMLElement {
   return el;
 }
 
-startGame(mustFind("game"));
-render(<App />, mustFind("ui"));
+const bridge = createBridge();
+startGame(mustFind("game"), bridge);
+render(<App bridge={bridge} />, mustFind("ui"));

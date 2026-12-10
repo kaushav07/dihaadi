@@ -1,8 +1,9 @@
 import { useEffect, useState } from "preact/hooks";
+import type { Bridge } from "../bridge";
 
 type Health = { ok: boolean; db: boolean; presence: boolean };
 
-export function App() {
+export function App(_props: { bridge: Bridge }) {
   const [health, setHealth] = useState<Health | null>(null);
 
   useEffect(() => {
