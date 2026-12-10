@@ -655,16 +655,10 @@ export class StreetScene extends Phaser.Scene {
     if (!isLateNight(this.hour)) return;
     const pad = 64 * TILE_SIZE;
     this.add
-      .rectangle(
-        -pad,
-        -pad,
-        this.hood.width * TILE_SIZE + pad * 2,
-        this.hood.height * TILE_SIZE + pad * 2,
-        0x0b1033,
-        0.38,
-      )
-      .setOrigin(0)
-      .setDepth(40);
+      .graphics()
+      .setDepth(40)
+      .fillStyle(0x0b1033, 0.38)
+      .fillRect(-pad, -pad, this.hood.width * TILE_SIZE + pad * 2, this.hood.height * TILE_SIZE + pad * 2);
   }
 
   private spawnWalkers(): void {
