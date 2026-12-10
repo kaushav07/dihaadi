@@ -1,0 +1,44 @@
+[
+  {
+    "id": "greater-noida-west",
+    "name": "Greater Noida West",
+    "cityId": "greater-noida",
+    "nearestStationIds": ["noida-electronic-city", "noida-sector-52"]
+  },
+  {
+    "id": "greater-noida-alpha-1",
+    "name": "Alpha 1",
+    "cityId": "greater-noida",
+    "nearestStationIds": ["alpha-1"]
+  },
+  {
+    "id": "greater-noida-alpha-2",
+    "name": "Alpha 2",
+    "cityId": "greater-noida",
+    "nearestStationIds": ["alpha-1", "pari-chowk"]
+  },
+  {
+    "id": "greater-noida-beta-1",
+    "name": "Beta 1",
+    "cityId": "greater-noida",
+    "nearestStationIds": ["pari-chowk"]
+  },
+  {
+    "id": "greater-noida-gamma-1",
+    "name": "Gamma 1",
+    "cityId": "greater-noida",
+    "nearestStationIds": ["delta-1"]
+  },
+  {
+    "id": "greater-noida-delta-1",
+    "name": "Delta 1",
+    "cityId": "greater-noida",
+    "nearestStationIds": ["delta-1"]
+  },
+  {
+    "id": "greater-noida-knowledge-park-iii",
+    "name": "Knowledge Park III",
+    "cityId": "greater-noida",
+    "nearestStationIds": ["knowledge-park-ii"]
+  }
+]
