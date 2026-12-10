@@ -1,0 +1,80 @@
+[
+  {
+    "id": "noida-sector-15",
+    "name": "Sector 15",
+    "cityId": "noida",
+    "nearestStationIds": ["noida-sector-15"]
+  },
+  {
+    "id": "noida-sector-27",
+    "name": "Sector 27",
+    "cityId": "noida",
+    "nearestStationIds": ["noida-sector-18"]
+  },
+  {
+    "id": "noida-sector-37",
+    "name": "Sector 37",
+    "cityId": "noida",
+    "nearestStationIds": ["botanical-garden"]
+  },
+  {
+    "id": "noida-sector-34",
+    "name": "Sector 34",
+    "cityId": "noida",
+    "nearestStationIds": ["noida-sector-34"]
+  },
+  {
+    "id": "noida-sector-50",
+    "name": "Sector 50",
+    "cityId": "noida",
+    "nearestStationIds": ["noida-sector-50"]
+  },
+  {
+    "id": "noida-sector-52",
+    "name": "Sector 52",
+    "cityId": "noida",
+    "nearestStationIds": ["noida-sector-52", "noida-sector-51"]
+  },
+  {
+    "id": "noida-sector-62",
+    "name": "Sector 62",
+    "cityId": "noida",
+    "nearestStationIds": ["noida-sector-62"]
+  },
+  {
+    "id": "noida-sector-76",
+    "name": "Sector 76",
+    "cityId": "noida",
+    "nearestStationIds": ["noida-sector-76"]
+  },
+  {
+    "id": "noida-sector-78",
+    "name": "Sector 78",
+    "cityId": "noida",
+    "nearestStationIds": ["noida-sector-101", "noida-sector-76"]
+  },
+  {
+    "id": "noida-sector-93",
+    "name": "Sector 93",
+    "cityId": "noida",
+    "nearestStationIds": ["noida-sector-137", "noida-sector-83"]
+  },
+  {
+    "id": "noida-sector-137",
+    "name": "Sector 137",
+    "cityId": "noida",
+    "nearestStationIds": ["noida-sector-137"]
+  },
+  {
+    "id": "noida-sector-143",
+    "name": "Sector 143",
+    "cityId": "noida",
+    "nearestStationIds": ["noida-sector-143"]
+  },
+  {
+    "id": "noida-sector-150",
+    "name": "Sector 150",
+    "cityId": "noida",
+    "nearestStationIds": ["noida-sector-148", "noida-sector-147"]
+  }
+]
