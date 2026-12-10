@@ -261,6 +261,24 @@ describe("GET /search", () => {
     expect(second.nextCursor).toBeNull();
   });
 
+  it("filters by the Company of the current Job", async () => {
+    const asha = await signIn("Asha");
+    const ravi = await signIn("Ravi");
+    await signIn("Rahul");
+    await createLife(asha);
+    await createLife(ravi);
+    await giveJob("p1", "infosus");
+    await giveJob("p2", "toggle");
+    const names = async (query: string) =>
+      ((await (await api(asha, "GET", `/search?${query}`)).json()) as { players: { name: string }[] }).players.map(
+        (p) => p.name,
+      );
+    expect(await names("company=infosus")).toEqual(["Asha"]);
+    expect(await names("company=toggle&q=r")).toEqual(["Ravi"]);
+    expect(await names("company=toggle&q=a")).toEqual([]);
+    expect(await names("company=zomatoe")).toEqual([]);
+  });
+
   it("rejects an empty or too long query and a bad cursor", async () => {
     const cookie = await signIn("Asha");
     expect((await api(cookie, "GET", "/search")).status).toBe(400);
