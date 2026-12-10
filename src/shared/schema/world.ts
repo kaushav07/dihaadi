@@ -1,0 +1,18 @@
+import { z } from "zod";
+import { idSchema } from "./skills";
+
+/** One kind of street character and the things they say, one line per chat. */
+export const npcCharacterSchema = z.object({
+  name: z.string().min(1),
+  lines: z.array(z.string().min(1)).min(3),
+});
+
+/** data/world/npc-lines.json: characters grouped by neighbourhood theme. */
+export const npcLinesSchema = z.object({
+  residential: z.record(idSchema, npcCharacterSchema),
+  office: z.record(idSchema, npcCharacterSchema),
+  station: z.record(idSchema, npcCharacterSchema),
+});
+
+export type NpcCharacter = z.infer<typeof npcCharacterSchema>;
+export type NpcLines = z.infer<typeof npcLinesSchema>;
