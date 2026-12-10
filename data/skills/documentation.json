@@ -1,0 +1,6 @@
+{
+  "id": "documentation",
+  "name": "Documentation",
+  "description": "The Confluence page everyone links and no one reads.",
+  "maxLevel": 10
+}

@@ -1,0 +1,97 @@
+{
+  "id": "infosus",
+  "name": "Infosus",
+  "parodyOf": "Infosys",
+  "tagline": "Powering progress, one bench at a time.",
+  "officeHubId": "noida-sector-62",
+  "workSchedule": {
+    "weekOff": {
+      "kind": "fixed",
+      "days": ["sun"]
+    },
+    "shifts": [
+      {
+        "name": "General",
+        "start": "09:00",
+        "end": "18:00"
+      }
+    ],
+    "shiftRotation": "none",
+    "breaks": [
+      {
+        "name": "Lunch",
+        "start": "13:00",
+        "minutes": 60
+      },
+      {
+        "name": "Chai break",
+        "start": "16:30",
+        "minutes": 15
+      }
+    ],
+    "wfhDays": []
+  },
+  "leaveBalance": {
+    "casual": 7,
+    "sick": 7,
+    "earned": 15
+  },
+  "noticePeriodDays": 90,
+  "variablePayPercent": 8,
+  "levels": [
+    {
+      "level": "intern",
+      "title": "Trainee (Mysore Batch)",
+      "ctcMin": 30000,
+      "ctcMax": 40000
+    },
+    {
+      "level": "junior",
+      "title": "Systems Engineer",
+      "ctcMin": 350000,
+      "ctcMax": 650000
+    },
+    {
+      "level": "mid",
+      "title": "Technology Analyst",
+      "ctcMin": 650000,
+      "ctcMax": 1100000
+    },
+    {
+      "level": "senior",
+      "title": "Senior Technology Analyst",
+      "ctcMin": 1100000,
+      "ctcMax": 1800000
+    },
+    {
+      "level": "lead",
+      "title": "Technology Lead",
+      "ctcMin": 1800000,
+      "ctcMax": 2800000
+    },
+    {
+      "level": "manager",
+      "title": "Delivery Manager",
+      "ctcMin": 2800000,
+      "ctcMax": 4500000
+    },
+    {
+      "level": "director",
+      "title": "Associate Vice President",
+      "ctcMin": 4500000,
+      "ctcMax": 8000000
+    },
+    {
+      "level": "vp",
+      "title": "Senior Vice President",
+      "ctcMin": 8000000,
+      "ctcMax": 18000000
+    },
+    {
+      "level": "ceo",
+      "title": "CEO (Chief Excellence Officer)",
+      "ctcMin": 60000000,
+      "ctcMax": 200000000
+    }
+  ]
+}

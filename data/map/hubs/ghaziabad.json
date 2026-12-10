@@ -1,0 +1,10 @@
+[
+  {
+    "id": "sahibabad-industrial-area",
+    "name": "Sahibabad Industrial Area",
+    "cityId": "ghaziabad",
+    "x": 678,
+    "y": 216,
+    "nearestStationIds": ["raj-bagh", "rajendra-nagar"]
+  }
+]

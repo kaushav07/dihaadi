@@ -1,0 +1,114 @@
+[
+  {
+    "id": "connaught-place",
+    "name": "Connaught Place",
+    "cityId": "delhi",
+    "x": 481,
+    "y": 274,
+    "nearestStationIds": ["rajiv-chowk", "barakhambha-road", "janpath"]
+  },
+  {
+    "id": "ito",
+    "name": "ITO",
+    "cityId": "delhi",
+    "x": 516,
+    "y": 278,
+    "nearestStationIds": ["ito", "mandi-house"]
+  },
+  {
+    "id": "nehru-place",
+    "name": "Nehru Place",
+    "cityId": "delhi",
+    "x": 530,
+    "y": 408,
+    "nearestStationIds": ["nehru-place", "kalkaji-mandir"]
+  },
+  {
+    "id": "okhla-industrial-area",
+    "name": "Okhla Industrial Area",
+    "cityId": "delhi",
+    "x": 561,
+    "y": 430,
+    "nearestStationIds": ["okhla-nsic", "harkesh-nagar-okhla"]
+  },
+  {
+    "id": "mohan-cooperative-industrial-estate",
+    "name": "Mohan Cooperative Industrial Estate",
+    "cityId": "delhi",
+    "x": 588,
+    "y": 453,
+    "nearestStationIds": ["mohan-estate"]
+  },
+  {
+    "id": "jasola-district-centre",
+    "name": "Jasola District Centre",
+    "cityId": "delhi",
+    "x": 586,
+    "y": 427,
+    "nearestStationIds": ["jasola-apollo", "jasola-vihar-shaheen-bagh"]
+  },
+  {
+    "id": "saket-district-centre",
+    "name": "Saket District Centre",
+    "cityId": "delhi",
+    "x": 485,
+    "y": 442,
+    "nearestStationIds": ["saket", "malviya-nagar"]
+  },
+  {
+    "id": "aerocity",
+    "name": "Aerocity",
+    "cityId": "delhi",
+    "x": 342,
+    "y": 407,
+    "nearestStationIds": ["delhi-aerocity"]
+  },
+  {
+    "id": "bhikaji-cama-place",
+    "name": "Bhikaji Cama Place",
+    "cityId": "delhi",
+    "x": 438,
+    "y": 376,
+    "nearestStationIds": ["bhikaji-cama-place"]
+  },
+  {
+    "id": "netaji-subhash-place",
+    "name": "Netaji Subhash Place",
+    "cityId": "delhi",
+    "x": 387,
+    "y": 175,
+    "nearestStationIds": ["netaji-subhash-place"]
+  },
+  {
+    "id": "rajendra-place",
+    "name": "Rajendra Place",
+    "cityId": "delhi",
+    "x": 426,
+    "y": 257,
+    "nearestStationIds": ["rajendra-place"]
+  },
+  {
+    "id": "naraina-industrial-area",
+    "name": "Naraina Industrial Area",
+    "cityId": "delhi",
+    "x": 370,
+    "y": 275,
+    "nearestStationIds": ["naraina-vihar", "mayapuri"]
+  },
+  {
+    "id": "chandni-chowk",
+    "name": "Chandni Chowk",
+    "cityId": "delhi",
+    "x": 500,
+    "y": 234,
+    "nearestStationIds": ["chandni-chowk", "chawri-bazaar"]
+  },
+  {
+    "id": "patparganj-industrial-area",
+    "name": "Patparganj Industrial Area",
+    "cityId": "delhi",
+    "x": 618,
+    "y": 262,
+    "nearestStationIds": ["ip-extension", "anand-vihar"]
+  }
+]
