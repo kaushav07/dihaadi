@@ -3,6 +3,8 @@ import { formatLevel } from "../../shared/skill-level";
 import { formatGameDuration, gameMinutesBetween } from "../../shared/work/countdown";
 import { apiFetch } from "../api";
 import type { Bridge } from "../bridge";
+import { burst } from "../juice";
+import { toast } from "../toasts";
 import { formatGameTime } from "./Jobs";
 
 type Urgency = "low" | "medium" | "high" | "critical";
@@ -156,6 +158,7 @@ export function Work({ bridge }: { bridge: Bridge }) {
         onBack={() => setOpenId(null)}
         onDone={(r) => {
           setResult(r);
+          celebrate(r.outcome);
           bridge.emit("life:changed", undefined);
           void load();
         }}
@@ -288,4 +291,13 @@ function ItemDetail(props: {
       )}
     </div>
   );
+}
+
+/** The reward moment for a finished Work Item: confetti for great work, a toast either way. */
+function celebrate(outcome: string) {
+  if (outcome === "great") {
+    burst({ x: innerWidth / 2, y: innerHeight / 2 }, 24);
+    toast("Shabaash! Great work, Skills up", "green", "★");
+  } else if (outcome === "ok") toast("Done. Manager says theek hai.", "gold", "✓");
+  else toast("Shipped it… sloppily. Hope nobody checks.", "pink", "!");
 }
