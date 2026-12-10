@@ -1,6 +1,7 @@
 import type { Context } from "hono";
 import { Hono } from "hono";
-import { type Identity, identitySchema, locationIdSchema } from "../shared/presence/protocol";
+import { type Identity, locationIdSchema } from "../shared/presence/protocol";
+import { type AuthDeps, authRoutes } from "./auth/routes";
 
 /** The part of a Presence Durable Object stub the API uses. */
 export type PresenceStub = {
@@ -9,23 +10,11 @@ export type PresenceStub = {
 };
 
 /** What the API needs from the outside world, injected so tests can fake it. */
-export type Deps = {
+export type Deps = AuthDeps & {
   presence: (location: string) => PresenceStub;
   /** Who is making this request, or null when nobody is signed in. */
-  identify: (c: Context) => Identity | null;
+  identify: (c: Context<{ Bindings: Env }>) => Promise<Identity | null>;
 };
-
-/**
- * TODO(#4): temporary. Trusts `playerId` and `name` from the query string so presence
- * can be built before sign-in exists. Replace with the session cookie once #4 lands.
- */
-export function identifyFromQuery(c: Context): Identity | null {
-  const result = identitySchema.safeParse({
-    playerId: c.req.query("playerId"),
-    name: c.req.query("name"),
-  });
-  return result.success ? result.data : null;
-}
 
 export function createApp(deps: Deps) {
   const app = new Hono<{ Bindings: Env }>().basePath("/api");
@@ -36,6 +25,8 @@ export function createApp(deps: Deps) {
     return c.json({ ok: true, db: db?.ok === 1, presence: presence === "pong" });
   });
 
+  app.route("/auth", authRoutes(deps));
+
   // Live Players at a location (office or metro station) over a WebSocket.
   app.get("/presence/:locationId", async (c) => {
     const location = locationIdSchema.safeParse(c.req.param("locationId"));
@@ -43,7 +34,7 @@ export function createApp(deps: Deps) {
     if (c.req.header("Upgrade") !== "websocket") {
       return c.json({ error: "expected_websocket" }, 426);
     }
-    const who = deps.identify(c);
+    const who = await deps.identify(c);
     if (!who) return c.json({ error: "unauthorized" }, 401);
 
     // Hand the validated identity to the Durable Object, never the raw request query.

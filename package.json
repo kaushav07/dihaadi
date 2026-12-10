@@ -12,9 +12,12 @@
     "cf-typegen": "cf workers types",
     "deploy": "cf deploy",
     "lint": "biome check .",
-    "format": "biome check --write ."
+    "format": "biome check --write .",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "cf d1 migrations apply 00000000-0000-4000-8000-000000000000 --local"
   },
   "dependencies": {
+    "arctic": "^3.7.0",
     "drizzle-orm": "^0.45.4",
     "hono": "^5.0.1",
     "phaser": "^4.2.1",

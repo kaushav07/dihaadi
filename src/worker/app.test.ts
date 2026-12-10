@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createApp, identifyFromQuery, type PresenceStub } from "./app";
+import { createApp, type PresenceStub } from "./app";
+import { createTestDb } from "./db/test-db";
 
 const env = {
   DB: { prepare: () => ({ first: async () => ({ ok: 1 }) }) },
@@ -14,7 +15,19 @@ const stub = (location: string): PresenceStub => ({
   },
 });
 
-const app = createApp({ presence: stub, identify: identifyFromQuery });
+// Fake sign-in for route tests: the "signed-in" Player comes from the query string.
+const app = createApp({
+  presence: stub,
+  identify: async (c) => {
+    const playerId = c.req.query("playerId");
+    const name = c.req.query("name");
+    return playerId && name ? { playerId, name } : null;
+  },
+  db: () => createTestDb(),
+  oauth: () => null,
+  now: Date.now,
+  newId: () => crypto.randomUUID(),
+});
 const ws = { headers: { Upgrade: "websocket" } };
 
 describe("api", () => {

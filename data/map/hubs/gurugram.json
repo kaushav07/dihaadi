@@ -1,0 +1,50 @@
+[
+  {
+    "id": "cyber-city",
+    "name": "Cyber City",
+    "cityId": "gurugram",
+    "x": 299,
+    "y": 495,
+    "nearestStationIds": ["cyber-city", "belvedere-towers", "moulsari-avenue"]
+  },
+  {
+    "id": "udyog-vihar",
+    "name": "Udyog Vihar",
+    "cityId": "gurugram",
+    "x": 285,
+    "y": 482,
+    "nearestStationIds": ["moulsari-avenue", "cyber-city"]
+  },
+  {
+    "id": "mg-road",
+    "name": "MG Road",
+    "cityId": "gurugram",
+    "x": 286,
+    "y": 520,
+    "nearestStationIds": ["mg-road"]
+  },
+  {
+    "id": "golf-course-road",
+    "name": "Golf Course Road",
+    "cityId": "gurugram",
+    "x": 312,
+    "y": 558,
+    "nearestStationIds": ["sector-42-43", "sector-53-54", "sector-54-chowk"]
+  },
+  {
+    "id": "golf-course-extension-road",
+    "name": "Golf Course Extension Road",
+    "cityId": "gurugram",
+    "x": 309,
+    "y": 624,
+    "nearestStationIds": ["sector-55-56"]
+  },
+  {
+    "id": "sohna-road",
+    "name": "Sohna Road",
+    "cityId": "gurugram",
+    "x": 236,
+    "y": 614,
+    "nearestStationIds": ["millennium-city-centre-gurugram"]
+  }
+]
