@@ -1184,8 +1184,1094 @@ function officeTiles(c, at) {
   }
 }
 
+// Markets, landmarks and parks (ids 144-204). Ids 128-143 are reserved and stay transparent.
+function alphaAt(c, x, y) {
+  return c.px[(y * c.w + x) * 4 + 3];
+}
+
+// Outlines every painted pixel of an overlay tile by darkening its transparent neighbours.
+function autoOutline(c, x, y) {
+  const todo = [];
+  for (let j = 0; j < TILE; j++) {
+    for (let i = 0; i < TILE; i++) {
+      if (!alphaAt(c, x + i, y + j)) continue;
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
+        const nx = i + dx;
+        const ny = j + dy;
+        if (nx >= 0 && ny >= 0 && nx < TILE && ny < TILE && !alphaAt(c, x + nx, y + ny)) todo.push([x + nx, y + ny]);
+      }
+    }
+  }
+  for (const [px, py] of todo) c.set(px, py, OUTLINE);
+}
+
+// Rows of [row, firstColumn, lastColumn].
+function spans(c, x, y, rows, hex) {
+  for (const [j, a, b] of rows) c.rect(x + a, y + j, b - a + 1, 1, hex);
+}
+
+// A disc that wraps around the tile edges, so repeated tiles join up.
+function wrapDisc(c, x, y, cx, cy, r, hex) {
+  for (let dy = -r; dy <= r; dy++) {
+    for (let dx = -r; dx <= r; dx++) {
+      if (dx * dx + dy * dy <= r * r + 1) c.set(x + ((cx + dx + 32) % TILE), y + ((cy + dy + 32) % TILE), hex);
+    }
+  }
+}
+
+function wheel(c, x, y, cx, cy, r = 3) {
+  for (let dy = -r; dy <= r; dy++) {
+    for (let dx = -r; dx <= r; dx++) {
+      const d = Math.hypot(dx, dy);
+      if (d <= r + 0.4 && d >= r - 1) c.set(x + cx + dx, y + cy + dy, 0x2b2d36);
+      else if (d < r - 1) c.set(x + cx + dx, y + cy + dy, 0x9aa3b0);
+    }
+  }
+  c.set(x + cx, y + cy, 0x2b2d36);
+}
+
+// A table of goods under a striped awning.
+function stall(c, x, y, stripe, goods) {
+  awning(c, x, y, stripe, 0xffffff);
+  c.rect(x, y + 7, 1, 4, OUTLINE);
+  c.rect(x + 15, y + 7, 1, 4, OUTLINE);
+  for (let i = 0; i < 6; i++) {
+    const g = goods[i % goods.length];
+    c.rect(x + 2 + i * 2, y + 8, 2, 2, g);
+    c.set(x + 2 + i * 2, y + 8, 0xffffff);
+  }
+  c.box(x, y + 10, TILE, 6, 0xa9774a, OUTLINE);
+  c.rect(x + 1, y + 11, 14, 1, 0xd2a06a);
+  c.rect(x + 1, y + 14, 14, 1, 0x7d5632);
+}
+
+// Round dome shading: light from the top left, four bands.
+function domeTile(c, x, y, pal) {
+  for (let j = 0; j < TILE; j++) {
+    for (let i = 0; i < TILE; i++) {
+      const t = j * 0.6 + i * 0.25 + Math.abs(i - 7.5) * 0.3;
+      c.set(x + i, y + j, pal[Math.min(3, Math.floor(t / 4))]);
+    }
+  }
+  c.rect(x + 4, y + 3, 3, 1, 0xffffff);
+  c.rect(x + 4, y + 4, 1, 2, 0xffffff);
+}
+
+function zoneTiles(c, at) {
+  const T = (id, fn) => {
+    const [x, y] = at(id);
+    fn(x, y);
+  };
+  const W = 0xffffff;
+  // 144-148 market stalls: red, blue, yellow, green, pink awnings
+  [
+    [144, 0xe0342e, [0xffd23f, 0xff8a1f, 0xd6361e]],
+    [145, 0x2f7fd9, [0xf4f1de, 0x2ecc71, 0xffd23f]],
+    [146, 0xffc21a, [0xe84a8a, 0xd6361e, 0x4f7cc4]],
+    [147, 0x2ecc71, [0xff8a1f, 0xf4f1de, 0xb44fd0]],
+    [148, 0xf06ba8, [0x4f7cc4, 0xffd23f, 0x2ecc71]],
+  ].forEach(([id, col, goods]) => {
+    T(id, (x, y) => stall(c, x, y, col, goods));
+  });
+  // 149 clothes rack
+  T(149, (x, y) => {
+    c.rect(x + 1, y + 1, 14, 1, OUTLINE);
+    c.rect(x + 1, y + 2, 14, 1, 0xb8c0cc);
+    c.rect(x + 1, y + 3, 1, 12, 0x6b7380);
+    c.rect(x + 14, y + 3, 1, 12, 0x6b7380);
+    c.rect(x + 1, y + 15, 3, 1, OUTLINE);
+    c.rect(x + 12, y + 15, 3, 1, OUTLINE);
+    const items = [
+      [2, 5, 0xe84a8a],
+      [5, 9, 0x3a5a8c],
+      [8, 5, 0xffb703],
+      [11, 9, 0x4f7cc4],
+    ];
+    for (const [ix, h, col] of items) {
+      c.box(x + ix, y + 3, 4, h, col, OUTLINE);
+      c.rect(x + ix + 1, y + 4, 2, 1, h === 9 ? 0x5b7fa6 : W);
+    }
+  });
+  // 150 shoe pile on a sheet
+  T(150, (x, y) => {
+    c.box(x + 0, y + 10, 16, 5, 0x4f7cc4, OUTLINE);
+    c.rect(x + 1, y + 11, 14, 1, 0x86a6c9);
+    for (const [sx, sy, col] of [
+      [4, 6, 0x2b2d42],
+      [8, 6, 0xf4f1de],
+      [2, 9, 0xd6361e],
+      [6, 9, 0xffd23f],
+      [10, 9, 0x2ecc71],
+      [12, 6, 0xb44fd0],
+    ]) {
+      c.box(x + sx, y + sy, 4, 3, col, OUTLINE);
+      c.rect(x + sx + 1, y + sy + 1, 2, 1, W);
+    }
+  });
+  // 151 jewellery tray: velvet tray, bangles and a jhumka stand
+  T(151, (x, y) => {
+    c.rect(x + 7, y + 2, 2, 7, 0xa9b3c0);
+    c.rect(x + 3, y + 2, 10, 1, OUTLINE);
+    c.rect(x + 3, y + 3, 10, 1, 0xdfe6ee);
+    for (const jx of [3, 6, 9, 12]) {
+      c.rect(x + jx, y + 4, 1, 2, 0xdfe6ee);
+      c.rect(x + jx - 1, y + 6, 3, 2, 0xffd23f);
+      c.set(x + jx, y + 8, 0xdfe6ee);
+    }
+    c.box(x, y + 9, 16, 6, 0x8a1c3a, OUTLINE);
+    c.rect(x + 1, y + 10, 14, 1, 0xb02a4e);
+    for (const bx of [2, 6, 10]) {
+      c.rect(x + bx, y + 11, 3, 1, 0xdfe6ee);
+      c.rect(x + bx, y + 13, 3, 1, 0xdfe6ee);
+      c.set(x + bx, y + 12, 0xdfe6ee);
+      c.set(x + bx + 2, y + 12, 0xdfe6ee);
+    }
+    c.rect(x + 14, y + 11, 1, 3, 0xffd23f);
+  });
+  // 152 chaat cart
+  T(152, (x, y) => {
+    c.box(x + 1, y + 8, 14, 6, 0x9a6b43, OUTLINE);
+    c.rect(x + 2, y + 9, 12, 1, 0xc08a58);
+    c.box(x + 1, y + 2, 8, 6, 0xcfeaf5, OUTLINE);
+    c.rect(x + 2, y + 3, 6, 1, W);
+    for (const [gx, gy, col] of [
+      [2, 5, 0xf5a623],
+      [4, 5, 0xd6a35a],
+      [6, 5, 0xd6a35a],
+      [3, 6, 0xd6361e],
+      [5, 6, 0xffd23f],
+      [7, 6, 0xf5a623],
+    ])
+      c.set(x + gx, y + gy, col);
+    c.box(x + 10, y + 3, 5, 5, 0xb8c0cc, OUTLINE);
+    c.rect(x + 11, y + 4, 1, 3, W);
+    c.rect(x + 10, y + 2, 5, 1, OUTLINE);
+    c.set(x + 12, y + 1, 0x6b7380);
+    c.box(x + 3, y + 13, 3, 3, 0x2b2d36, OUTLINE);
+    c.box(x + 11, y + 13, 3, 3, 0x2b2d36, OUTLINE);
+  });
+  // 153 momo steamer
+  T(153, (x, y) => {
+    for (const [sx, sy, col] of [
+      [7, 0, W],
+      [9, 1, 0xdfe6ee],
+      [6, 1, 0xdfe6ee],
+      [8, 2, W],
+    ])
+      c.set(x + sx, y + sy, col);
+    c.box(x + 5, y + 3, 6, 2, 0xdfe6ee, OUTLINE);
+    for (const by of [5, 7, 9]) {
+      c.box(x + 4, y + by, 8, 3, 0xc7ced8, OUTLINE);
+      c.rect(x + 5, y + by + 1, 6, 1, 0xe9eef4);
+    }
+    c.box(x + 1, y + 11, 14, 5, 0xd6523a, OUTLINE);
+    c.rect(x + 2, y + 12, 12, 1, 0xf07a5a);
+    c.rect(x + 4, y + 14, 3, 1, 0xffd23f);
+  });
+  // 154 juice cart
+  T(154, (x, y) => {
+    for (const sx of [2, 4, 6]) {
+      c.rect(x + sx, y + 1, 1, 8, 0x4f9a3a);
+      c.set(x + sx, y + 3, 0xa6ee6e);
+      c.set(x + sx, y + 6, 0xa6ee6e);
+    }
+    c.set(x + 2, y + 1, OUTLINE);
+    c.box(x + 9, y + 2, 5, 5, 0xb8c0cc, OUTLINE);
+    c.set(x + 11, y + 4, 0x6b7380);
+    c.rect(x + 11, y + 3, 1, 3, W);
+    c.rect(x + 12, y + 7, 1, 2, OUTLINE);
+    c.box(x + 1, y + 9, 14, 5, 0xe0b04a, OUTLINE);
+    c.rect(x + 2, y + 10, 12, 1, 0xf5d070);
+    for (const [fx, col] of [
+      [2, 0xff8a1f],
+      [4, 0x6ab04c],
+      [6, 0xff8a1f],
+    ]) {
+      c.set(x + fx, y + 8, col);
+      c.set(x + fx + 1, y + 8, col);
+    }
+    c.box(x + 3, y + 13, 3, 3, 0x2b2d36, OUTLINE);
+    c.box(x + 11, y + 13, 3, 3, 0x2b2d36, OUTLINE);
+  });
+  // 155 book pile
+  T(155, (x, y) => {
+    c.box(x, y + 12, 16, 3, 0x7a5a8c, OUTLINE);
+    for (const [bx, by, bw, col] of [
+      [1, 9, 7, 0xd6361e],
+      [2, 6, 6, 0x4f7cc4],
+      [1, 3, 5, 0x2ecc71],
+      [9, 9, 6, 0xffb703],
+      [10, 6, 4, 0xb44fd0],
+    ]) {
+      c.box(x + bx, y + by, bw, 4, col, OUTLINE);
+      c.rect(x + bx + 1, y + by + 1, bw - 2, 1, 0xf4f1de);
+    }
+  });
+  // 156 spice sacks
+  T(156, (x, y) => {
+    [
+      [0, 0xd6361e, 0xff6a4a],
+      [5, 0xffb703, 0xffdf6e],
+      [10, 0x8a4a22, 0xb67a46],
+    ].forEach(([sx, col, hi]) => {
+      c.rect(x + sx + 1, y + 6, 4, 1, col);
+      c.rect(x + sx, y + 7, 5, 2, col);
+      c.set(x + sx + 1, y + 6, hi);
+      c.set(x + sx + 2, y + 7, hi);
+      c.box(x + sx, y + 8, 5, 7, 0xc9a063, OUTLINE);
+      c.rect(x + sx + 1, y + 9, 3, 1, col);
+      c.rect(x + sx + 1, y + 12, 3, 1, 0xa07840);
+    });
+  });
+  // 157 phone-cover board
+  T(157, (x, y) => {
+    c.box(x + 1, y + 1, 14, 13, 0xd8c9a8, OUTLINE);
+    const cols = [0xe84a8a, 0x4f7cc4, 0xffd23f, 0x2ecc71, 0xb44fd0, 0xff8a1f, 0x57d8f0, 0xd6361e];
+    for (let j = 0; j < 4; j++) {
+      for (let i = 0; i < 3; i++) {
+        const col = cols[Math.floor(noise(i, j, 5) * cols.length)];
+        c.rect(x + 3 + i * 4, y + 2 + j * 3, 3, 2, col);
+        c.set(x + 3 + i * 4, y + 2 + j * 3, W);
+      }
+    }
+    c.rect(x + 3, y + 14, 2, 2, OUTLINE);
+    c.rect(x + 11, y + 14, 2, 2, OUTLINE);
+  });
+  // 158 tarp roof
+  T(158, (x, y) => {
+    spans(
+      c,
+      x,
+      y,
+      [
+        [1, 3, 12],
+        [2, 2, 13],
+      ],
+      0x5aa0f0,
+    );
+    c.rect(x, y + 3, TILE, 5, 0x2f7fd9);
+    c.rect(x, y + 3, TILE, 1, 0x5aa0f0);
+    for (let k = 0; k < 5; k++) c.set(x + 2 + k * 3, y + 4 + (k % 2) * 2, 0x2262b0);
+    c.rect(x + 3, y + 5, 2, 1, 0x2262b0);
+    c.rect(x + 9, y + 6, 3, 1, 0x2262b0);
+    for (let i = 0; i < TILE; i += 4) c.rect(x + i, y + 8, 3, 1, 0x2262b0);
+    autoOutline(c, x, y);
+    for (const rx of [1, 14]) {
+      c.rect(x + rx, y + 9, 1, 5, 0xd2b48c);
+      c.set(x + rx, y + 14, OUTLINE);
+    }
+  });
+  // 159 crowd barrier
+  T(159, (x, y) => {
+    c.box(x, y + 4, TILE, 6, 0xffd23f, OUTLINE);
+    for (let j = 0; j < 4; j++) for (let i = 1; i < 15; i++) if ((i + j) % 4 === 0) c.set(x + i, y + 5 + j, 0x22252f);
+    c.box(x + 1, y + 10, 3, 5, 0x8d99ae, OUTLINE);
+    c.box(x + 12, y + 10, 3, 5, 0x8d99ae, OUTLINE);
+    c.rect(x + 2, y + 11, 1, 3, 0xdfe6ee);
+    c.rect(x + 13, y + 11, 1, 3, 0xdfe6ee);
+  });
+  // 160 cycle rickshaw (side view)
+  T(160, (x, y) => {
+    spans(
+      c,
+      x,
+      y,
+      [
+        [1, 2, 8],
+        [2, 1, 9],
+        [3, 1, 9],
+        [4, 1, 9],
+      ],
+      0xffd23f,
+    );
+    c.rect(x + 1, y + 4, 9, 1, 0xe0a417);
+    c.rect(x + 2, y + 5, 1, 3, 0x6b7380);
+    c.rect(x + 9, y + 5, 1, 3, 0x6b7380);
+    c.rect(x + 2, y + 8, 8, 2, 0xd63a3a);
+    c.rect(x + 2, y + 8, 8, 1, 0xf07a5a);
+    c.rect(x + 9, y + 10, 5, 1, 0x3b3b44);
+    c.rect(x + 12, y + 5, 1, 5, 0x3b3b44);
+    c.rect(x + 11, y + 5, 3, 1, 0x3b3b44);
+    c.rect(x + 11, y + 8, 2, 1, 0x2b2d42);
+    wheel(c, x, y, 4, 12, 3);
+    wheel(c, x, y, 12, 12, 3);
+    autoOutline(c, x, y);
+  });
+  // 161 market floor: dusty paving with litter
+  T(161, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0x9a8f80);
+    speckle(c, x, y, 0x877d70, 0.16, 61);
+    speckle(c, x, y, 0xaaa090, 0.1, 62);
+    c.rect(x, y + 7, TILE, 1, 0x7c7266);
+    c.rect(x + 3, y, 1, 7, 0x7c7266);
+    c.rect(x + 11, y + 8, 1, 7, 0x7c7266);
+    c.rect(x, y + 15, TILE, 1, 0x7c7266);
+    c.set(x + 6, y + 3, 0xd63a3a);
+    c.set(x + 14, y + 11, 0xffd23f);
+    c.set(x + 8, y + 12, W);
+    c.set(x + 2, y + 10, 0x57d8f0);
+  });
+  // 162 utensil stack
+  T(162, (x, y) => {
+    for (let k = 0; k < 3; k++) c.box(x + 2, y + 4 + k * 2, 6, 3, 0xe4e9f0, OUTLINE);
+    c.box(x + 1, y + 9, 8, 6, 0xc7ced8, OUTLINE);
+    c.rect(x + 2, y + 10, 1, 4, W);
+    c.rect(x + 2, y + 12, 6, 1, 0x9aa3b0);
+    c.box(x + 9, y + 5, 6, 10, 0xb8c0cc, OUTLINE);
+    c.rect(x + 10, y + 6, 1, 8, W);
+    c.rect(x + 10, y + 9, 4, 1, 0x8f99a8);
+    c.box(x + 9, y + 3, 6, 3, 0xdfe6ee, OUTLINE);
+  });
+  // 163 garland stall
+  T(163, (x, y) => {
+    c.rect(x, y, TILE, 1, OUTLINE);
+    c.rect(x, y + 1, TILE, 1, 0x8a5a36);
+    c.rect(x, y + 2, 1, 14, 0x8a5a36);
+    c.rect(x + 15, y + 2, 1, 14, 0x8a5a36);
+    for (const [gx, len] of [
+      [2, 9],
+      [5, 12],
+      [8, 7],
+      [11, 11],
+    ]) {
+      for (let j = 0; j < len; j++) {
+        const col = j % 2 ? 0xffd23f : 0xff8a1f;
+        c.rect(x + gx, y + 2 + j, 2, 1, col);
+      }
+      c.set(x + gx, y + 2 + len, 0x2ecc71);
+      c.set(x + gx + 1, y + 2 + len, 0xd6361e);
+    }
+    c.rect(x + 13, y + 2, 1, 6, 0xd6361e);
+  });
+  // 164 gadget table
+  T(164, (x, y) => {
+    c.box(x, y + 9, TILE, 6, 0x5b7fa6, OUTLINE);
+    c.rect(x + 1, y + 10, 14, 1, 0x86a6c9);
+    c.box(x + 1, y + 5, 4, 4, W, OUTLINE);
+    c.rect(x + 2, y + 3, 2, 2, 0xdfe6ee);
+    c.set(x + 2, y + 3, OUTLINE);
+    c.set(x + 3, y + 3, OUTLINE);
+    c.box(x + 6, y + 5, 4, 4, 0x2b2d42, OUTLINE);
+    c.rect(x + 7, y + 6, 2, 2, 0x4f7cc4);
+    for (const ex of [11, 13]) {
+      c.box(x + ex, y + 5, 3, 3, W, OUTLINE);
+    }
+    c.rect(x + 12, y + 8, 1, 1, 0xdfe6ee);
+    c.rect(x + 11, y + 12, 4, 1, 0x2b2d42);
+    c.rect(x + 2, y + 12, 5, 1, 0xe84a8a);
+  });
+  // 165 handicraft stall
+  T(165, (x, y) => {
+    c.box(x + 1, y + 1, 5, 7, 0xd6361e, OUTLINE);
+    c.rect(x + 2, y + 2, 3, 1, 0xffd23f);
+    c.rect(x + 2, y + 4, 3, 1, 0x2f7fd9);
+    c.rect(x + 2, y + 6, 3, 1, 0xffd23f);
+    c.rect(x + 7, y + 1, 9, 1, 0x6b4a2b);
+    [0x2f7fd9, W, 0xd6361e, 0x2ecc71, 0xffd23f].forEach((col, k) => {
+      c.rect(x + 7 + k * 2, y + 2, 1, 2, col);
+    });
+    c.box(x + 9, y + 5, 4, 5, 0xe3a11a, OUTLINE);
+    c.rect(x + 10, y + 3, 2, 2, 0xf5c542);
+    c.set(x + 11, y + 6, 0xfff2a8);
+    c.box(x, y + 10, TILE, 5, 0x9a6b43, OUTLINE);
+    c.box(x + 2, y + 8, 4, 3, 0xe3a11a, OUTLINE);
+    c.set(x + 3, y + 9, 0xfff2a8);
+    c.rect(x + 7, y + 11, 3, 2, 0xd6361e);
+  });
+  // 166 sweets counter
+  T(166, (x, y) => {
+    c.box(x, y + 5, TILE, 10, 0xe9f6fb, OUTLINE);
+    c.rect(x + 1, y + 6, 14, 1, W);
+    for (const lx of [2, 5, 8]) {
+      c.rect(x + lx, y + 8, 2, 2, 0xf5a623);
+      c.set(x + lx, y + 8, 0xffd23f);
+    }
+    for (let k = 0; k < 3; k++) {
+      c.set(x + 11 + k, y + 8 + (k % 2), 0xff7a1a);
+      c.set(x + 11 + k, y + 9 - (k % 2), 0xffb04a);
+    }
+    c.rect(x + 1, y + 10, 14, 1, 0xb8c0cc);
+    c.rect(x + 2, y + 11, 3, 2, 0xf2f2f2);
+    c.rect(x + 6, y + 11, 3, 2, 0xf4a6c0);
+    c.rect(x + 10, y + 11, 3, 2, 0x9ad77a);
+    c.rect(x + 1, y + 13, 14, 2, 0x9a6b43);
+    c.rect(x + 1, y + 2, 4, 3, 0xf5a623);
+    c.box(x + 1, y + 2, 4, 3, 0xf5a623, OUTLINE);
+    c.set(x + 2, y + 3, 0xffd23f);
+  });
+  // 167 chai cart
+  T(167, (x, y) => {
+    c.set(x + 7, y, W);
+    c.set(x + 8, y + 1, 0xdfe6ee);
+    c.set(x + 6, y + 1, 0xdfe6ee);
+    c.box(x + 5, y + 2, 5, 4, 0xc7ced8, OUTLINE);
+    c.rect(x + 6, y + 3, 1, 2, W);
+    c.rect(x + 3, y + 3, 2, 1, 0xc7ced8);
+    c.set(x + 2, y + 3, OUTLINE);
+    c.rect(x + 10, y + 3, 1, 3, 0x6b7380);
+    c.box(x + 4, y + 6, 7, 3, 0x2b2d36, OUTLINE);
+    c.set(x + 6, y + 7, 0xff8a1f);
+    c.set(x + 8, y + 7, 0xffd23f);
+    c.box(x + 1, y + 9, 14, 5, 0x9a6b43, OUTLINE);
+    c.rect(x + 2, y + 10, 12, 1, 0xc08a58);
+    for (const gx of [12, 13, 14]) {
+      c.rect(x + gx, y + 7, 1, 2, gx % 2 ? 0xe0a030 : 0xf5d070);
+    }
+    c.box(x + 3, y + 13, 3, 3, 0x2b2d36, OUTLINE);
+    c.box(x + 11, y + 13, 3, 3, 0x2b2d36, OUTLINE);
+  });
+  // 168 sandstone wall
+  T(168, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0xb5533a);
+    speckle(c, x, y, 0xa44a33, 0.08, 68);
+    speckle(c, x, y, 0xcf6e4a, 0.08, 69);
+    for (let r = 0; r < 4; r++) {
+      c.rect(x, y + r * 4 + 3, TILE, 1, 0x8f3f2c);
+      const jx = r % 2 ? 4 : 12;
+      for (const k of [0, 8]) c.rect(x + ((jx + k) % TILE), y + r * 4, 1, 3, 0x8f3f2c);
+    }
+    c.rect(x, y, TILE, 1, 0xd98258);
+    c.rect(x, y + 13, TILE, 2, 0x8f3f2c);
+    c.rect(x, y + 15, TILE, 1, OUTLINE);
+  });
+  // 169 rampart: crenellated top seen from above
+  T(169, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0x8f3f2c);
+    c.rect(x, y + 9, TILE, 6, 0xcf6e4a);
+    speckle(c, x, y + 9, 0xb5533a, 0.12, 169, 6);
+    c.rect(x, y + 9, TILE, 1, 0xe39a6e);
+    c.rect(x, y + 15, TILE, 1, OUTLINE);
+    for (const mx of [1, 9]) {
+      c.rect(x + mx - 1, y, 7, 8, OUTLINE);
+      c.rect(x + mx, y + 1, 5, 7, 0xd98258);
+      c.rect(x + mx, y + 1, 5, 2, 0xefa478);
+      c.rect(x + mx + 4, y + 3, 1, 5, 0xb5533a);
+      c.rect(x + mx, y + 7, 5, 1, 0xb5533a);
+    }
+    c.rect(x, y + 8, TILE, 1, OUTLINE);
+  });
+  // 170 marble wall with an inlay band
+  T(170, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0xf2efe8);
+    c.rect(x, y, TILE, 2, W);
+    speckle(c, x, y + 2, 0xdcd8d0, 0.06, 170, 11);
+    c.rect(x, y + 4, TILE, 6, 0x3f7d5a);
+    c.rect(x, y + 4, TILE, 1, 0xdcd8d0);
+    c.rect(x, y + 9, TILE, 1, 0xdcd8d0);
+    for (const dx of [2, 6, 10, 14]) {
+      c.rect(x + dx - 1, y + 6, 3, 1, 0xd6361e);
+      c.set(x + dx, y + 5, 0xd6361e);
+      c.set(x + dx, y + 7, 0xd6361e);
+      c.set(x + dx, y + 6, 0xffd23f);
+    }
+    c.rect(x, y + 13, TILE, 2, 0xc9c4b8);
+    c.rect(x, y + 15, TILE, 1, OUTLINE);
+  });
+  // 171 marble dome
+  T(171, (x, y) => domeTile(c, x, y, [0xffffff, 0xf0ede6, 0xdad6cc, 0xbdb9ae]));
+  // 172 archway: a pointed opening in sandstone
+  T(172, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0xb5533a);
+    c.rect(x, y, TILE, 2, 0xd98258);
+    c.rect(x, y, 2, TILE, 0xcf6e4a);
+    c.rect(x + 14, y, 2, TILE, 0x8f3f2c);
+    const half = [0, 1, 2, 3, 4, 4, 4];
+    for (let j = 2; j < TILE; j++) {
+      const hw = j - 2 < half.length ? half[j - 2] : 4;
+      if (hw === 0) {
+        c.rect(x + 7, y + j, 2, 1, 0x2a1a22);
+      } else {
+        c.rect(x + 8 - hw - 1, y + j, hw * 2 + 2, 1, 0xd98258);
+        c.rect(x + 8 - hw, y + j, hw * 2, 1, 0x2a1a22);
+      }
+    }
+    c.rect(x + 4, y + 13, 8, 3, 0x4a3030);
+    c.rect(x + 6, y + 3, 1, 1, 0x4a3030);
+    c.rect(x, y + 15, TILE, 1, OUTLINE);
+  });
+  // 173 ruin pillar
+  T(173, (x, y) => {
+    spans(
+      c,
+      x,
+      y,
+      [
+        [2, 6, 8],
+        [3, 5, 10],
+        [4, 5, 10],
+      ],
+      0xc9b79a,
+    );
+    c.rect(x + 5, y + 5, 6, 8, 0xc9b79a);
+    c.rect(x + 5, y + 3, 1, 10, 0xe0d2b8);
+    c.rect(x + 10, y + 5, 1, 8, 0x9d8d73);
+    c.rect(x + 7, y + 7, 2, 1, 0x9d8d73);
+    spans(
+      c,
+      x,
+      y,
+      [
+        [12, 1, 4],
+        [13, 0, 5],
+        [12, 11, 14],
+        [13, 10, 15],
+        [14, 3, 12],
+      ],
+      0xb5a68a,
+    );
+    c.set(x + 2, y + 12, 0xd8c9ac);
+    c.set(x + 12, y + 12, 0xd8c9ac);
+    autoOutline(c, x, y);
+  });
+  // 174 water channel
+  T(174, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0x3fa0e8);
+    c.rect(x, y, TILE, 1, OUTLINE);
+    c.rect(x, y + 1, TILE, 2, 0xd6c8ac);
+    c.rect(x, y + 3, TILE, 1, 0x9d8d73);
+    c.rect(x, y + 12, TILE, 1, 0x2a7fc8);
+    c.rect(x, y + 13, TILE, 2, 0xb5a68a);
+    c.rect(x, y + 15, TILE, 1, OUTLINE);
+    for (const [rx, ry] of [
+      [2, 5],
+      [3, 5],
+      [9, 7],
+      [10, 7],
+      [5, 9],
+      [6, 9],
+      [13, 10],
+      [14, 10],
+    ])
+      c.set(x + rx, y + ry, 0xa6dcff);
+    for (const [rx, ry] of [
+      [7, 4],
+      [1, 8],
+      [11, 5],
+    ])
+      c.set(x + rx, y + ry, 0x2a7fc8);
+  });
+  // 175 fountain
+  T(175, (x, y) => {
+    c.rect(x + 7, y + 4, 2, 5, 0xc9b79a);
+    c.rect(x + 7, y + 4, 1, 5, 0xe0d2b8);
+    for (const [sx, sy] of [
+      [8, 1],
+      [8, 2],
+      [8, 3],
+      [6, 2],
+      [10, 2],
+      [5, 4],
+      [11, 4],
+      [7, 1],
+      [9, 1],
+    ])
+      c.set(x + sx, y + sy, sy < 3 ? W : 0xa6dcff);
+    c.box(x + 1, y + 9, 14, 6, 0xc9b79a, OUTLINE);
+    c.rect(x + 2, y + 10, 12, 3, 0x3fa0e8);
+    c.rect(x + 2, y + 10, 12, 1, 0xa6dcff);
+    c.rect(x + 3, y + 14, 10, 1, 0x9d8d73);
+    autoOutline(c, x, y);
+  });
+  // 176 gravel path
+  T(176, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0xd8cfbd);
+    speckle(c, x, y, 0xbfb5a1, 0.18, 176);
+    speckle(c, x, y, 0xece6d8, 0.1, 177);
+    speckle(c, x, y, 0xa89e8a, 0.04, 178);
+  });
+  // 177 dirt trail
+  T(177, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0x8c6a45);
+    speckle(c, x, y, 0x7a5a38, 0.16, 177);
+    speckle(c, x, y, 0x9d7b52, 0.12, 179);
+    for (const [px, py] of [
+      [3, 4],
+      [11, 2],
+      [7, 10],
+      [13, 13],
+    ]) {
+      c.set(x + px, y + py, 0xb0a89c);
+      c.set(x + px + 1, y + py, 0x8f8780);
+    }
+  });
+  // 178 tall grass
+  T(178, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0x2f7d2b);
+    for (let i = 0; i < TILE; i++) {
+      const top = 2 + Math.floor(noise(i, 9, 178) * 6) + (i % 2 ? 2 : 0);
+      c.rect(x + i, y + top, 1, TILE - top, i % 3 === 1 ? 0x3d9a35 : 0x4fb140);
+      c.set(x + i, y + top, 0xa6ee6e);
+      if (i % 2) c.set(x + i, y + top + 1, 0x7cd05a);
+      c.set(x + i, y + 13 + (i % 3), 0x2a6e27);
+    }
+  });
+  // 179 rock
+  T(179, (x, y) => {
+    spans(
+      c,
+      x,
+      y,
+      [
+        [5, 5, 10],
+        [6, 4, 11],
+        [7, 3, 12],
+        [8, 2, 13],
+        [9, 2, 13],
+        [10, 2, 13],
+        [11, 3, 13],
+        [12, 4, 12],
+        [13, 5, 10],
+      ],
+      0x9a9aa6,
+    );
+    spans(
+      c,
+      x,
+      y,
+      [
+        [5, 5, 8],
+        [6, 4, 8],
+        [7, 3, 6],
+      ],
+      0xc4c4d0,
+    );
+    spans(
+      c,
+      x,
+      y,
+      [
+        [11, 4, 13],
+        [12, 5, 12],
+        [13, 6, 10],
+      ],
+      0x6f6f7c,
+    );
+    c.set(x + 9, y + 8, 0x6f6f7c);
+    c.set(x + 10, y + 9, 0x6f6f7c);
+    autoOutline(c, x, y);
+  });
+  // 180 dense trees: wrapped canopy discs
+  T(180, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0x14451f);
+    const blobs = [
+      [4, 4],
+      [12, 5],
+      [8, 12],
+      [0, 11],
+    ];
+    for (const [bx, by] of blobs) wrapDisc(c, x, y, bx, by, 4, 0x1b5a28);
+    for (const [bx, by] of blobs) wrapDisc(c, x, y, bx, by, 3, 0x25783a);
+    for (const [bx, by] of blobs) wrapDisc(c, x, y, bx - 1, by - 1, 2, 0x3a9e48);
+    for (const [bx, by] of blobs) c.set(x + ((bx - 2 + 16) % 16), y + ((by - 2 + 16) % 16), 0x7bd05a);
+  });
+  // 181 ledge
+  T(181, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0x8a7560);
+    c.rect(x, y, TILE, 3, 0xc9b38f);
+    c.rect(x, y + 3, TILE, 1, 0xa89272);
+    c.rect(x, y + 4, TILE, 1, 0x4e3f33);
+    for (const cx of [2, 7, 12]) {
+      c.rect(x + cx, y + 5, 1, 6, 0x6e5b4a);
+      c.set(x + cx + 1, y + 7, 0xa89272);
+    }
+    c.rect(x, y + 12, TILE, 3, 0x6e5b4a);
+    speckle(c, x, y + 5, 0x9d8970, 0.1, 181, 7);
+    c.rect(x, y + 15, TILE, 1, OUTLINE);
+  });
+  // 182 lake water
+  T(182, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0x2a6fc9);
+    c.rect(x, y + 5, TILE, 2, 0x2663b8);
+    c.rect(x, y + 12, TILE, 2, 0x2663b8);
+    for (const [rx, ry, len] of [
+      [2, 2, 3],
+      [10, 4, 3],
+      [5, 8, 4],
+      [12, 10, 3],
+      [1, 13, 3],
+      [8, 15, 3],
+    ]) {
+      c.rect(x + rx, y + ry, len, 1, 0x6fb2f0);
+    }
+    c.set(x + 3, y + 9, 0x4f95e0);
+    c.set(x + 13, y + 7, 0x4f95e0);
+  });
+  // 183 boat
+  T(183, (x, y) => {
+    spans(
+      c,
+      x,
+      y,
+      [
+        [4, 4, 11],
+        [5, 2, 13],
+        [6, 1, 14],
+        [7, 1, 14],
+        [8, 1, 14],
+        [9, 1, 14],
+        [10, 2, 13],
+        [11, 4, 11],
+      ],
+      0xb5793f,
+    );
+    spans(
+      c,
+      x,
+      y,
+      [
+        [5, 5, 10],
+        [6, 3, 12],
+        [7, 3, 12],
+        [8, 3, 12],
+        [9, 3, 12],
+        [10, 5, 10],
+      ],
+      0xe3b57a,
+    );
+    c.rect(x + 6, y + 5, 1, 6, 0xb5793f);
+    c.rect(x + 10, y + 5, 1, 6, 0xb5793f);
+    c.set(x + 1, y + 7, 0xd6361e);
+    c.set(x + 1, y + 8, 0xd6361e);
+    autoOutline(c, x, y);
+  });
+  // 184 jetty
+  T(184, (x, y) => {
+    for (let r = 0; r < 4; r++) {
+      const py = y + r * 4;
+      c.rect(x, py, TILE, 3, r % 2 ? 0xa87a49 : 0xb98a56);
+      c.rect(x, py, TILE, 1, r % 2 ? 0xb98a56 : 0xcb9d68);
+      c.rect(x, py + 3, TILE, 1, 0x6e4e2e);
+      c.set(x + 2, py + 1, 0x6e4e2e);
+      c.set(x + 13, py + 1, 0x6e4e2e);
+    }
+  });
+  // 185 reeds
+  T(185, (x, y) => {
+    for (const [rx, top, tail] of [
+      [3, 3, 1],
+      [6, 1, 0],
+      [9, 4, 1],
+      [12, 2, 0],
+    ]) {
+      c.rect(x + rx, y + top, 1, 15 - top, 0x4f8f3a);
+      c.rect(x + rx + 1, y + top + 4, 1, 11 - top - 4, 0x3d6e2a);
+      if (tail) {
+        c.rect(x + rx, y + top - 1, 2, 3, 0x7a4a2a);
+        c.set(x + rx, y + top - 1, 0xa86a3a);
+      }
+    }
+    for (const [lx, ly] of [
+      [4, 8],
+      [5, 7],
+      [10, 9],
+      [11, 8],
+      [7, 10],
+      [8, 9],
+    ])
+      c.set(x + lx, y + ly, 0x6fb04a);
+    c.rect(x + 2, y + 15, 12, 1, 0x3d6e2a);
+  });
+  // 186 ghat steps
+  T(186, (x, y) => {
+    for (let r = 0; r < 4; r++) {
+      const py = y + r * 4;
+      c.rect(x, py, TILE, 1, 0xefe3cc);
+      c.rect(x, py + 1, TILE, 2, 0xd6c6a8);
+      c.rect(x, py + 3, TILE, 1, 0x9d8d73);
+    }
+    speckle(c, x, y, 0xc4b392, 0.06, 186);
+    for (const [sx, sy] of [
+      [4, 5],
+      [11, 9],
+      [8, 1],
+    ])
+      c.set(x + sx, y + sy, 0xb5a68a);
+  });
+  // 187 temple wall
+  T(187, (x, y) => {
+    wall(c, x, y, 0xf3e2b8, 0xfff3d0, 0xd8c493);
+    c.rect(x, y + 5, TILE, 4, 0xf08a24);
+    c.rect(x, y + 5, TILE, 1, 0xffd23f);
+    c.rect(x, y + 8, TILE, 1, 0xc9601a);
+    for (let i = 1; i < TILE; i += 4) c.set(x + i, y + 6, 0xffd23f);
+  });
+  // 188 shikhara roof
+  T(188, (x, y) => {
+    for (let j = 0; j < TILE; j++) {
+      for (let i = 0; i < TILE; i++) {
+        c.set(x + i, y + j, [0xc9601a, 0xf08a24, 0xffb04a, 0xf08a24][i % 4]);
+      }
+    }
+    for (const ry of [3, 8, 13]) {
+      c.rect(x, y + ry, TILE, 1, 0xfff0c8);
+      c.rect(x, y + ry + 1, TILE, 1, 0xa84f12);
+    }
+  });
+  // 189 gold dome
+  T(189, (x, y) => domeTile(c, x, y, [0xfff2a8, 0xffd23f, 0xe0a417, 0xb87b0c]));
+  // 190 church wall
+  T(190, (x, y) => {
+    wall(c, x, y, 0xf2d98c, 0xfff0bd, 0xcfb36a);
+    c.rect(x + 5, y + 2, 6, 11, 0xfff0bd);
+    c.rect(x + 5, y + 2, 1, 11, 0xe0c878);
+    c.rect(x + 10, y + 2, 1, 11, 0xcfb36a);
+    c.rect(x + 4, y + 2, 8, 1, 0xcfb36a);
+    c.rect(x + 4, y + 12, 8, 1, 0xcfb36a);
+  });
+  // 191 shoe stand
+  T(191, (x, y) => {
+    c.box(x + 1, y + 1, 14, 14, 0x4a3022, OUTLINE);
+    const cols = [0xd6361e, 0x4f7cc4, W, 0xffd23f, 0x2ecc71, 0x2b2d42];
+    for (let s = 0; s < 3; s++) {
+      const sy = y + 2 + s * 4;
+      c.rect(x + 2, sy + 3, 12, 1, 0x9a6b43);
+      for (let k = 0; k < 3; k++) {
+        const col = cols[(s * 2 + k) % cols.length];
+        c.rect(x + 3 + k * 4, sy + 1, 3, 2, col);
+        c.set(x + 3 + k * 4, sy + 1, W);
+      }
+    }
+  });
+  // 192 langar counter
+  T(192, (x, y) => {
+    c.box(x, y + 9, TILE, 6, 0xb8c0cc, OUTLINE);
+    c.rect(x + 1, y + 10, 14, 1, 0xe4e9f0);
+    c.rect(x + 2, y + 13, 12, 1, 0x8f99a8);
+    c.box(x + 1, y + 3, 5, 6, 0xc7ced8, OUTLINE);
+    c.rect(x + 2, y + 4, 1, 4, W);
+    c.rect(x + 1, y + 2, 5, 1, OUTLINE);
+    c.box(x + 8, y + 7, 6, 2, 0xe4e9f0, OUTLINE);
+    c.box(x + 8, y + 5, 6, 2, 0xdfe6ee, OUTLINE);
+    c.box(x + 8, y + 3, 6, 2, 0xe4e9f0, OUTLINE);
+    c.set(x + 3, y + 3, 0xf08a24);
+    c.set(x + 4, y + 3, 0xf08a24);
+  });
+  // 193 ice-cream cart
+  T(193, (x, y) => {
+    spans(
+      c,
+      x,
+      y,
+      [
+        [0, 5, 10],
+        [1, 3, 12],
+        [2, 1, 14],
+        [3, 1, 14],
+      ],
+      0xf06ba8,
+    );
+    for (const sx of [4, 8, 12]) c.rect(x + sx, y + 1, 2, 3, W);
+    c.rect(x + 1, y + 3, 14, 1, 0xd0437f);
+    c.rect(x + 7, y + 4, 2, 5, 0x6b7380);
+    c.rect(x + 2, y + 9, 12, 4, 0xf4f1de);
+    c.rect(x + 2, y + 9, 12, 1, W);
+    c.rect(x + 2, y + 11, 12, 1, 0x57d8f0);
+    c.rect(x + 0, y + 10, 2, 1, 0x6b7380);
+    wheel(c, x, y, 4, 14, 1);
+    wheel(c, x, y, 12, 14, 1);
+    autoOutline(c, x, y);
+  });
+  // 194 balloons
+  T(194, (x, y) => {
+    for (const [bx, by, col] of [
+      [4, 4, 0xe84a8a],
+      [8, 2, 0xffd23f],
+      [12, 4, 0x2f7fd9],
+      [6, 7, 0x2ecc71],
+      [10, 7, 0xd6361e],
+    ]) {
+      wrapDisc(c, x, y, bx, by, 2, col);
+      c.set(x + bx - 1, y + by - 1, W);
+    }
+    autoOutline(c, x, y);
+    for (const sx of [4, 6, 8, 10, 12]) {
+      const sy0 = sx === 8 ? 5 : sx === 6 || sx === 10 ? 10 : 7;
+      const n = 15 - sy0;
+      for (let k = 0; k <= n; k++) c.set(x + Math.round(sx + (8 - sx) * (k / n)), y + sy0 + k, 0x5a5a66);
+    }
+  });
+  // 195 picnic mat
+  T(195, (x, y) => {
+    for (let j = 0; j < TILE; j++) {
+      for (let i = 0; i < TILE; i++) {
+        c.set(x + i, y + j, (Math.floor(i / 4) + Math.floor(j / 4)) % 2 ? 0xf8f4ec : 0xd63a3a);
+      }
+    }
+    c.rect(x, y, TILE, 1, 0xf0745e);
+    speckle(c, x, y, 0xe8e2d4, 0.05, 195);
+  });
+  // 196 bridge pylon with cables
+  T(196, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0x8fa9c4);
+    c.rect(x, y, TILE, 3, 0xa6bdd6);
+    for (let k = 0; k < 6; k++) {
+      c.set(x + 7 - k * 2, y + 2 + k * 2, 0xeef2f6);
+      c.set(x + 6 - k * 2, y + 2 + k * 2, 0xeef2f6);
+      c.set(x + 8 + k * 2, y + 2 + k * 2, 0xeef2f6);
+      c.set(x + 9 + k * 2, y + 2 + k * 2, 0xeef2f6);
+    }
+    c.rect(x + 5, y, 1, TILE, OUTLINE);
+    c.rect(x + 10, y, 1, TILE, OUTLINE);
+    c.rect(x + 6, y, 1, TILE, W);
+    c.rect(x + 7, y, 2, TILE, 0xeceff3);
+    c.rect(x + 9, y, 1, TILE, 0xb5b8c0);
+    for (const sy of [4, 10]) c.rect(x + 6, y + sy, 4, 1, 0xd6d9df);
+  });
+  // 197 bridge deck
+  T(197, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0x5d616d);
+    speckle(c, x, y, 0x50535e, 0.1, 197);
+    for (let k = 0; k < TILE; k++) {
+      c.set(x + k, y + ((15 - k) % TILE), 0x50535e);
+      c.set(x + k, y + ((7 - k + 16) % TILE), 0x6d717d);
+    }
+    c.rect(x + 2, y + 7, 8, 2, 0xf4f1de);
+  });
+  // 198 railing
+  T(198, (x, y) => {
+    c.rect(x, y + 5, TILE, 1, OUTLINE);
+    c.rect(x, y + 6, TILE, 2, 0xdde3ea);
+    c.rect(x, y + 6, TILE, 1, W);
+    c.rect(x, y + 8, TILE, 1, OUTLINE);
+    for (const bx of [1, 5, 9, 13]) {
+      c.rect(x + bx, y + 9, 2, 6, 0x8d99ae);
+      c.rect(x + bx, y + 9, 1, 6, 0xc7ced8);
+      c.rect(x + bx, y + 15, 2, 1, OUTLINE);
+    }
+    c.rect(x, y + 12, TILE, 1, 0x6b7380);
+  });
+  // 199 eternal flame
+  T(199, (x, y) => {
+    spans(
+      c,
+      x,
+      y,
+      [
+        [1, 8, 8],
+        [2, 7, 8],
+        [3, 7, 9],
+        [4, 6, 9],
+        [5, 6, 10],
+        [6, 6, 10],
+        [7, 7, 9],
+      ],
+      0xff7a1a,
+    );
+    spans(
+      c,
+      x,
+      y,
+      [
+        [3, 8, 8],
+        [4, 7, 8],
+        [5, 7, 9],
+        [6, 7, 9],
+      ],
+      0xffc933,
+    );
+    spans(
+      c,
+      x,
+      y,
+      [
+        [5, 8, 8],
+        [6, 8, 8],
+      ],
+      0xfff3a0,
+    );
+    c.box(x + 5, y + 8, 6, 2, 0x4a4a56, OUTLINE);
+    c.box(x + 3, y + 9, 10, 6, 0x2b2b33, OUTLINE);
+    c.rect(x + 4, y + 10, 8, 1, 0x4a4a56);
+    c.rect(x + 4, y + 13, 8, 1, 0x1a1a20);
+    autoOutline(c, x, y);
+  });
+  // 200 zone gate: an open stone arch
+  T(200, (x, y) => {
+    c.rect(x + 8, y, 1, 4, 0x6b4a2b);
+    spans(
+      c,
+      x,
+      y,
+      [
+        [0, 9, 12],
+        [1, 9, 11],
+        [2, 9, 10],
+      ],
+      0xf08a24,
+    );
+    c.rect(x, y + 3, TILE, 4, 0xc9b79a);
+    c.rect(x, y + 3, TILE, 1, 0xe0d2b8);
+    c.rect(x, y + 6, TILE, 1, 0x9d8d73);
+    c.rect(x + 1, y + 7, 4, 9, 0xc9b79a);
+    c.rect(x + 11, y + 7, 4, 9, 0xc9b79a);
+    c.rect(x + 1, y + 7, 1, 9, 0xe0d2b8);
+    c.rect(x + 11, y + 7, 1, 9, 0xe0d2b8);
+    c.rect(x + 4, y + 7, 1, 9, 0x9d8d73);
+    c.rect(x + 14, y + 7, 1, 9, 0x9d8d73);
+    c.set(x + 5, y + 7, 0xc9b79a);
+    c.set(x + 10, y + 7, 0xc9b79a);
+    c.set(x + 5, y + 8, 0x9d8d73);
+    c.set(x + 10, y + 8, 0x9d8d73);
+    c.rect(x + 1, y + 14, 4, 1, 0x9d8d73);
+    c.rect(x + 11, y + 14, 4, 1, 0x9d8d73);
+    autoOutline(c, x, y);
+  });
+  // 201 hedge
+  T(201, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0x2f8f3a);
+    speckle(c, x, y, 0x3fae4a, 0.22, 201);
+    speckle(c, x, y, 0x24702e, 0.16, 202);
+    c.rect(x, y, TILE, 2, 0x5cd060);
+    speckle(c, x, y, 0x7be07a, 0.1, 203, 2);
+    c.rect(x, y + 13, TILE, 2, 0x1b5a28);
+    c.rect(x, y + 15, TILE, 1, OUTLINE);
+  });
+  // 202 lawn
+  T(202, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0x66cc4e);
+    c.rect(x, y + 8, TILE, 8, 0x58b840);
+    speckle(c, x, y, 0x4aa83a, 0.06, 202);
+    speckle(c, x, y, 0x86de66, 0.05, 203);
+  });
+  // 203 statue: an elephant on a plinth
+  T(203, (x, y) => {
+    c.rect(x + 5, y + 3, 8, 6, 0xa6a196);
+    c.rect(x + 3, y + 2, 4, 6, 0xa6a196);
+    c.rect(x + 2, y + 7, 2, 3, 0xa6a196);
+    c.rect(x + 5, y + 8, 2, 2, 0x8d887c);
+    c.rect(x + 11, y + 8, 2, 2, 0x8d887c);
+    c.rect(x + 4, y + 3, 3, 1, 0xd0ccc0);
+    c.rect(x + 6, y + 3, 6, 1, 0xd0ccc0);
+    c.set(x + 3, y + 4, OUTLINE);
+    c.set(x + 3, y + 9, W);
+    c.rect(x + 4, y + 5, 2, 2, 0x8d887c);
+    c.rect(x + 13, y + 4, 1, 2, 0x8d887c);
+    c.box(x + 1, y + 10, 14, 5, 0xb8b2a6, OUTLINE);
+    c.rect(x + 2, y + 11, 12, 1, 0xd8d2c6);
+    c.rect(x + 2, y + 13, 12, 1, 0x8d887c);
+    autoOutline(c, x, y);
+  });
+  // 204 sandstone floor
+  T(204, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0xd4875a);
+    speckle(c, x, y, 0xc27650, 0.1, 204);
+    speckle(c, x, y, 0xe39a6e, 0.08, 205);
+    c.rect(x, y, TILE, 1, 0xe39a6e);
+    c.rect(x, y + 8, TILE, 1, 0xe39a6e);
+    c.rect(x, y + 7, TILE, 1, 0xa65a3a);
+    c.rect(x, y + 15, TILE, 1, 0xa65a3a);
+    c.rect(x + 3, y, 1, 8, 0xa65a3a);
+    c.rect(x + 11, y + 8, 1, 8, 0xa65a3a);
+  });
+}
+
 // Tileset: 4 columns; ids 0-11 are indoor, 12-63 outdoor, 64 onward furniture for generated interiors. Tile ids (0-based) are listed in docs/art-pipeline.md.
-const TILE_COUNT = 128;
+const TILE_COUNT = 208;
 function tileset() {
   const c = new Canvas(TILE * 4, TILE * Math.ceil(TILE_COUNT / 4));
   const at = (i) => [(i % 4) * TILE, Math.floor(i / 4) * TILE];
@@ -1272,6 +2358,7 @@ function tileset() {
   outletTiles(c, at);
   interiorTiles(c, at);
   officeTiles(c, at);
+  zoneTiles(c, at);
   return c;
 }
 
@@ -1301,6 +2388,396 @@ function avatar() {
   return c;
 }
 
+// Animal sheets: same 3x4 layout as person(). Left and right rows share one drawing, mirrored.
+const ANIMALS = {
+  nilgai: {
+    body: 0x7f8da3,
+    dark: 0x5f6e85,
+    light: 0x9fb0c4,
+    head: 0x8a97ab,
+    bx: 5,
+    bw: 9,
+    by: 4,
+    bh: 5,
+    hw: 4,
+    hh: 4,
+    hy: 2,
+    ear: 0xf4f1de,
+    horn: 0x2b2d42,
+    patch: 0xf4f1de,
+  },
+  deer: {
+    body: 0xc98b4e,
+    dark: 0xa66a35,
+    light: 0xe0a868,
+    head: 0xc98b4e,
+    bx: 5,
+    bw: 8,
+    by: 5,
+    bh: 4,
+    hw: 4,
+    hh: 3,
+    hy: 3,
+    ear: 0xe0a868,
+    antler: 0x7a5a3a,
+    spots: true,
+    belly: 0xf4f1de,
+  },
+  dog: {
+    body: 0xa9743f,
+    dark: 0x7a4f28,
+    light: 0xc9955a,
+    head: 0xb9824a,
+    bx: 5,
+    bw: 8,
+    by: 7,
+    bh: 4,
+    hw: 4,
+    hh: 4,
+    hy: 5,
+    ear: 0x7a4f28,
+    tailUp: true,
+    snout: 0x7a4f28,
+  },
+  cow: {
+    body: 0xf4f1de,
+    dark: 0xcfc7b0,
+    light: 0xffffff,
+    head: 0xf4f1de,
+    bx: 4,
+    bw: 10,
+    by: 4,
+    bh: 6,
+    hw: 4,
+    hh: 4,
+    hy: 4,
+    ear: 0xcfc7b0,
+    horn: 0xe8d9a0,
+    snout: 0xf0a6a6,
+    patches: true,
+  },
+};
+
+function quadSide(c, x, y, f, a, flip) {
+  const R = (i, j, w, h, col) => c.rect(flip ? x + 16 - i - w : x + i, y + j, w, h, col);
+  const S = (i, j, col) => R(i, j, 1, 1, col);
+  const legTop = a.by + a.bh - 1;
+  const lift = [f === 1 ? [0, 3] : f === 2 ? [1, 2] : []][0];
+  [a.bx + 1, a.bx + 3, a.bx + a.bw - 5, a.bx + a.bw - 3].forEach((lx, k) => {
+    const end = lift.includes(k) ? 13 : 14;
+    R(lx, legTop, 2, end - legTop + 1, a.dark);
+    R(lx, end, 2, 1, OUTLINE);
+  });
+  // tail
+  if (a.tailUp) {
+    R(a.bx + a.bw, a.by - 2, 1, 3, OUTLINE);
+    S(a.bx + a.bw, a.by - 1, a.dark);
+  } else {
+    R(a.bx + a.bw, a.by + 1, 1, 4, OUTLINE);
+    S(a.bx + a.bw, a.by + 2, a.dark);
+    S(a.bx + a.bw, a.by + 3, a.dark);
+  }
+  R(a.bx, a.by, a.bw, a.bh, OUTLINE);
+  R(a.bx + 1, a.by + 1, a.bw - 2, a.bh - 2, a.body);
+  R(a.bx + 1, a.by + 1, a.bw - 2, 1, a.light);
+  R(a.bx + 1, a.by + a.bh - 2, a.bw - 2, 1, a.belly ?? a.dark);
+  if (a.spots)
+    for (const [sx, sy] of [
+      [2, 1],
+      [4, 2],
+      [6, 1],
+    ])
+      S(a.bx + sx, a.by + sy, 0xfff0d0);
+  if (a.patches) {
+    R(a.bx + 3, a.by + 1, 3, 2, 0x3b3b44);
+    R(a.bx + 7, a.by + 2, 2, 2, 0x3b3b44);
+  }
+  if (a.patch) R(a.bx + 1, a.by + 2, 1, 2, a.patch);
+  // head and neck
+  const hx = a.bx - a.hw + 1;
+  R(hx, a.hy, a.hw, a.hh, OUTLINE);
+  R(hx + 1, a.hy + 1, a.hw - 2, a.hh - 2, a.head);
+  if (a.snout) R(hx, a.hy + a.hh - 2, 1, 1, a.snout);
+  if (a.snout) R(hx + 1, a.hy + a.hh - 2, 1, 1, a.snout);
+  S(hx + 1, a.hy + 1, OUTLINE);
+  S(hx + a.hw - 1, a.hy - 1, a.ear);
+  S(hx + a.hw - 2, a.hy - 1, a.ear);
+  if (a.horn) R(hx + a.hw - 3, a.hy - 2, 1, 2, a.horn);
+  if (a.antler) {
+    R(hx + a.hw - 3, a.hy - 4, 1, 3, a.antler);
+    R(hx + a.hw - 4, a.hy - 4, 1, 1, a.antler);
+    R(hx + a.hw - 2, a.hy - 4, 1, 1, a.antler);
+  }
+}
+
+function quadFront(c, x, y, f, a, back) {
+  const bw = a.bw > 9 ? 12 : 10;
+  const bx = Math.floor((16 - bw) / 2);
+  const legA = f === 1 ? -1 : 0;
+  const legB = f === 2 ? -1 : 0;
+  c.rect(x + bx + 1, y + 11 + legA, 2, 3 - legA, a.dark);
+  c.rect(x + bx + bw - 3, y + 11 + legB, 2, 3 - legB, a.dark);
+  c.rect(x + bx + 1, y + 13 + legA, 2, 1, OUTLINE);
+  c.rect(x + bx + bw - 3, y + 13 + legB, 2, 1, OUTLINE);
+  const by = back ? 4 : 3;
+  c.box(x + bx, y + by, bw, 8, a.body, OUTLINE);
+  c.rect(x + bx + 1, y + by + 1, bw - 2, 1, a.light);
+  if (a.spots)
+    for (const [sx, sy] of [
+      [2, 3],
+      [5, 5],
+      [7, 2],
+    ])
+      c.set(x + bx + sx, y + by + sy, 0xfff0d0);
+  if (a.patches) {
+    c.rect(x + bx + 2, y + by + 2, 3, 3, 0x3b3b44);
+    c.rect(x + bx + bw - 4, y + by + 4, 3, 3, 0x3b3b44);
+  }
+  if (back) {
+    c.rect(x + 7, y + 11, 2, 3, OUTLINE);
+    c.set(x + 7, y + 11, a.dark);
+    c.set(x + 8, y + 12, a.dark);
+    const hw = a.hw + 1;
+    c.box(x + Math.floor((16 - hw) / 2), y + 1, hw, 4, a.head, OUTLINE);
+    c.set(x + 5, y + 1, a.ear);
+    c.set(x + 10, y + 1, a.ear);
+    if (a.horn) {
+      c.set(x + 4, y, a.horn);
+      c.set(x + 11, y, a.horn);
+    }
+    if (a.antler) {
+      c.rect(x + 5, y - 0, 1, 1, a.antler);
+      c.rect(x + 10, y - 0, 1, 1, a.antler);
+    }
+  } else {
+    const hw = a.hw + 2;
+    const hx = Math.floor((16 - hw) / 2);
+    c.box(x + hx, y + 8, hw, 6, a.head, OUTLINE);
+    c.rect(x + hx + 1, y + 9, hw - 2, 1, a.light);
+    c.set(x + hx + 1, y + 10, OUTLINE);
+    c.set(x + hx + hw - 2, y + 10, OUTLINE);
+    c.rect(x + hx + 1, y + 12, hw - 2, 1, a.snout ?? a.dark);
+    c.set(x + hx - 1, y + 9, a.ear);
+    c.set(x + hx + hw, y + 9, a.ear);
+    if (a.horn) {
+      c.set(x + hx, y + 7, a.horn);
+      c.set(x + hx + hw - 1, y + 7, a.horn);
+    }
+    if (a.antler) {
+      c.rect(x + hx, y + 6, 1, 2, a.antler);
+      c.rect(x + hx + hw - 1, y + 6, 1, 2, a.antler);
+      c.set(x + hx - 1, y + 6, a.antler);
+      c.set(x + hx + hw, y + 6, a.antler);
+    }
+  }
+}
+
+function peacock(c, x, y, f, dir) {
+  const step = f === 1 ? -1 : f === 2 ? 1 : 0;
+  const blue = 0x1f6fd1;
+  const lightBlue = 0x4f9be8;
+  const green = 0x1f9e55;
+  if (dir === "down" || dir === "up") {
+    const front = dir === "down";
+    spans(
+      c,
+      x,
+      y,
+      [
+        [0, 5, 10],
+        [1, 3, 12],
+        [2, 2, 13],
+        [3, 1, 14],
+        [4, 1, 14],
+        [5, 2, 13],
+        [6, 3, 12],
+      ],
+      green,
+    );
+    if (!front)
+      spans(
+        c,
+        x,
+        y,
+        [
+          [7, 3, 12],
+          [8, 4, 11],
+          [9, 5, 10],
+          [10, 6, 9],
+        ],
+        green,
+      );
+    for (const [ex, ey] of [
+      [3, 2],
+      [7, 1],
+      [11, 1],
+      [12, 3],
+      [2, 4],
+      [5, 4],
+      [9, 4],
+      [8, 7],
+    ])
+      c.set(x + ex, y + ey, ey < 8 || !front ? 0x2f7fd9 : green);
+    for (const [ex, ey] of [
+      [3, 2],
+      [7, 1],
+      [11, 1],
+      [12, 3],
+      [2, 4],
+    ])
+      c.set(x + ex, y + ey + 1, 0xffd23f);
+    c.rect(x + 7, y + 13, 1, 2 - (step > 0 ? 1 : 0), OUTLINE);
+    c.rect(x + 9, y + 13, 1, 2 - (step < 0 ? 1 : 0), OUTLINE);
+    if (front) {
+      c.box(x + 6, y + 6, 4, 7, blue, OUTLINE);
+      c.rect(x + 7, y + 7, 2, 4, lightBlue);
+      c.box(x + 7, y + 3, 2, 4, blue, OUTLINE);
+      c.set(x + 7, y + 1, 0x2ecc71);
+      c.set(x + 8, y + 1, 0x2ecc71);
+      c.set(x + 7, y + 2, W2);
+      c.set(x + 8, y + 5, 0xffd23f);
+    } else {
+      c.box(x + 5, y + 6, 6, 7, green, OUTLINE);
+      c.rect(x + 6, y + 7, 4, 3, 0x2f7fd9);
+      c.set(x + 8, y + 4, blue);
+      c.box(x + 7, y + 3, 2, 3, blue, OUTLINE);
+    }
+    return;
+  }
+  const flip = dir === "right";
+  const R = (i, j, w, h, col) => c.rect(flip ? x + 16 - i - w : x + i, y + j, w, h, col);
+  const S = (i, j, col) => R(i, j, 1, 1, col);
+  // trailing tail with eye spots
+  R(10, 6, 6, 3, green);
+  R(11, 7, 5, 1, 0x2ecc71);
+  R(12, 9, 4, 1, green);
+  S(13, 7, 0x2f7fd9);
+  S(15, 8, 0x2f7fd9);
+  S(14, 6, 0xffd23f);
+  R(10, 5, 2, 1, OUTLINE);
+  R(9, 8, 1, 2, OUTLINE);
+  R(5, 6, 6, 5, OUTLINE);
+  R(6, 7, 4, 3, blue);
+  R(6, 7, 4, 1, lightBlue);
+  R(7, 9, 3, 1, green);
+  // neck and head
+  R(3, 3, 3, 6, OUTLINE);
+  R(4, 4, 1, 4, blue);
+  R(2, 2, 3, 3, OUTLINE);
+  S(3, 3, blue);
+  S(2, 3, 0xffd23f);
+  S(3, 1, 0x2ecc71);
+  S(4, 1, 0x2ecc71);
+  S(3, 2, 0xf4f1de);
+  R(6 + step, 11, 1, 3, OUTLINE);
+  R(8 - step, 11, 1, 3, OUTLINE);
+}
+const W2 = 0xf4f1de;
+
+function duck(c, x, y, f, dir) {
+  const step = f === 1 ? -1 : f === 2 ? 1 : 0;
+  const orange = 0xf5a623;
+  if (dir === "down" || dir === "up") {
+    const front = dir === "down";
+    c.rect(x + 5 + (step > 0 ? 0 : 0), y + 13, 2, step > 0 ? 1 : 2, orange);
+    c.rect(x + 9, y + 13, 2, step < 0 ? 1 : 2, orange);
+    c.box(x + 4, y + 6, 8, 8, 0xffffff, OUTLINE);
+    c.rect(x + 5, y + 7, 6, 1, 0xdfe6ee);
+    c.rect(x + 5, y + 11, 6, 2, 0xe4e9f0);
+    if (front) {
+      c.box(x + 5, y + 2, 6, 6, 0xffffff, OUTLINE);
+      c.rect(x + 7, y + 6, 2, 2, orange);
+      c.set(x + 6, y + 4, OUTLINE);
+      c.set(x + 9, y + 4, OUTLINE);
+    } else {
+      c.box(x + 5, y + 2, 6, 5, 0xffffff, OUTLINE);
+      c.rect(x + 6, y + 8, 4, 3, 0xdfe6ee);
+      c.set(x + 7, y + 14, 0xffffff);
+    }
+    return;
+  }
+  const flip = dir === "right";
+  const R = (i, j, w, h, col) => c.rect(flip ? x + 16 - i - w : x + i, y + j, w, h, col);
+  const S = (i, j, col) => R(i, j, 1, 1, col);
+  R(6 + step, 12, 2, 2, orange);
+  R(9 - step, 12, 2, 2, orange);
+  R(11, 7, 2, 2, OUTLINE);
+  S(12, 7, 0xffffff);
+  R(4, 7, 8, 6, OUTLINE);
+  R(5, 8, 6, 4, 0xffffff);
+  R(6, 9, 4, 1, 0xdfe6ee);
+  R(3, 3, 5, 5, OUTLINE);
+  R(4, 4, 3, 3, 0xffffff);
+  R(0, 5, 3, 2, OUTLINE);
+  R(0, 5, 2, 1, orange);
+  S(4, 4, OUTLINE);
+}
+
+function monkey(c, x, y, f, dir) {
+  const step = f === 1 ? -1 : f === 2 ? 1 : 0;
+  const fur = 0x9a6b3c;
+  const face = 0xe3b58f;
+  if (dir === "down" || dir === "up") {
+    const front = dir === "down";
+    c.rect(x + 5, y + 13, 2, step > 0 ? 1 : 2, OUTLINE);
+    c.rect(x + 9, y + 13, 2, step < 0 ? 1 : 2, OUTLINE);
+    c.rect(x + 3, y + 8 + (step > 0 ? 1 : 0), 2, 4, OUTLINE);
+    c.rect(x + 11, y + 8 + (step < 0 ? 1 : 0), 2, 4, OUTLINE);
+    c.set(x + 3, y + 9, fur);
+    c.set(x + 12, y + 9, fur);
+    c.box(x + 5, y + 8, 6, 6, fur, OUTLINE);
+    if (front) c.rect(x + 6, y + 9, 4, 3, 0xc99a6a);
+    c.box(x + 4, y + 2, 8, 7, 0x8a5c30, OUTLINE);
+    c.set(x + 3, y + 5, face);
+    c.set(x + 12, y + 5, face);
+    if (front) {
+      c.rect(x + 5, y + 4, 6, 4, face);
+      c.set(x + 6, y + 5, OUTLINE);
+      c.set(x + 9, y + 5, OUTLINE);
+      c.rect(x + 7, y + 7, 2, 1, 0xb5805a);
+    } else {
+      c.rect(x + 7, y + 13, 1, 2, fur);
+      c.set(x + 8, y + 14, fur);
+    }
+    return;
+  }
+  const flip = dir === "right";
+  const R = (i, j, w, h, col) => c.rect(flip ? x + 16 - i - w : x + i, y + j, w, h, col);
+  const S = (i, j, col) => R(i, j, 1, 1, col);
+  R(12, 8, 1, 5, OUTLINE);
+  R(13, 6, 1, 3, OUTLINE);
+  S(12, 9, fur);
+  S(13, 7, fur);
+  R(5 + step, 13, 2, 1, OUTLINE);
+  R(8 - step, 13, 2, 1, OUTLINE);
+  R(5 + step, 11, 2, 2, fur);
+  R(8 - step, 11, 2, 2, fur);
+  R(4, 7, 7, 5, OUTLINE);
+  R(5, 8, 5, 3, fur);
+  R(5, 10, 2, 1, 0xc99a6a);
+  R(3, 8 + (step > 0 ? 1 : 0), 2, 3, OUTLINE);
+  S(3, 9, fur);
+  R(2, 2, 7, 6, OUTLINE);
+  R(3, 3, 5, 4, 0x8a5c30);
+  R(2, 4, 3, 3, face);
+  S(3, 4, OUTLINE);
+  S(6, 2, face);
+}
+
+function animal(c, ox, kind) {
+  ["down", "left", "right", "up"].forEach((dir, row) => {
+    for (let f = 0; f < 3; f++) {
+      const x = ox + f * TILE;
+      const y = row * TILE;
+      if (kind === "peacock") peacock(c, x, y, f, dir);
+      else if (kind === "duck") duck(c, x, y, f, dir);
+      else if (kind === "monkey") monkey(c, x, y, f, dir);
+      else if (dir === "left" || dir === "right") quadSide(c, x, y, f, ANIMALS[kind], dir === "right");
+      else quadFront(c, x, y, f, ANIMALS[kind], dir === "up");
+    }
+  });
+}
+
 // Non-player characters: several 3x4 sheets side by side, each laid out like avatar.png.
 // Order matters; src/shared/world/tiles.ts names them.
 const PEOPLE = [
@@ -1316,6 +2793,55 @@ const PEOPLE = [
   { top: 0x2ecc71, trim: 0x1f9e55, legs: 0x3a5a8c, skin: 0xe8b894, hair: 0x5a3a22, style: "short" },
   // 5 office woman: yellow kurti, long hair
   { top: 0xffb703, trim: 0xe07b00, legs: 0xf4f1de, skin: 0xd9a07a, hair: 0x2b2d42, style: "long" },
+  // 6 and 7 are left blank for other work
+  null,
+  null,
+  // 8 hawker: white ganji, red-white gamchha on the shoulder, green lungi
+  {
+    top: 0xf4f1de,
+    trim: 0xd6d0bc,
+    legs: 0x2f8f9e,
+    skin: 0xb97d5a,
+    hair: 0x2b2d42,
+    style: "short",
+    skirt: 0x2f8f9e,
+    shoulder: 0xd6361e,
+  },
+  // 9 tourist: sun hat, backpack, pale skin
+  {
+    top: 0x2f9fd0,
+    trim: 0xf4f1de,
+    legs: 0xc9b38f,
+    skin: 0xf5d5c0,
+    hair: 0xd9a441,
+    style: "short",
+    hat: 0xf2d98c,
+    hatBand: 0xd6361e,
+    pack: 0xd6361e,
+  },
+  // 10 jogger: blue tracksuit, red headband
+  { top: 0x2b6cb0, trim: 0xffffff, legs: 0x1f3b60, skin: 0xc98d68, hair: 0x2b2d42, style: "short", band: 0xd6361e },
+  // 11 priest: saffron robe, tilak
+  {
+    top: 0xf08a24,
+    trim: 0xffd23f,
+    legs: 0xf08a24,
+    skin: 0xc98d68,
+    hair: 0x2b2d42,
+    style: "short",
+    long: true,
+    tilak: 0xd6361e,
+  },
+  // 12-18 animals
+  { animal: "peacock" },
+  { animal: "monkey" },
+  { animal: "nilgai" },
+  { animal: "deer" },
+  { animal: "duck" },
+  { animal: "dog" },
+  { animal: "cow" },
+  // 19 kid: small, bright tee
+  { top: 0xff4fa0, trim: 0xffd23f, legs: 0x3a5a8c, skin: 0xd9a07a, hair: 0x2b2d42, style: "short", kid: true },
 ];
 
 function person(c, ox, p) {
@@ -1324,34 +2850,65 @@ function person(c, ox, p) {
       const x = ox + f * TILE;
       const y = row * TILE;
       const step = f === 1 ? -1 : f === 2 ? 1 : 0;
-      c.rect(x + 5, y + 12, 2, step > 0 ? 2 : 3, OUTLINE);
-      c.rect(x + 9, y + 12, 2, step < 0 ? 2 : 3, OUTLINE);
-      c.set(x + 5, y + 12, p.legs);
-      c.set(x + 9, y + 12, p.legs);
-      c.box(x + 4, y + 6, 8, p.long ? 8 : 7, p.top, OUTLINE);
-      c.rect(x + 5, y + 7, 6, 1, p.trim);
-      if (dir === "left") c.rect(x + 5, y + 8, 1, 4, p.trim);
-      if (dir === "right") c.rect(x + 10, y + 8, 1, 4, p.trim);
-      if (p.style === "long" && dir !== "down") c.rect(x + 4, y + 5, 8, 4, p.hair);
-      c.box(x + 4, y + 1, 8, 6, p.skin, OUTLINE);
-      if (dir === "up") c.rect(x + 5, y + 2, 6, 4, p.hair);
-      else c.rect(x + 5, y + 2, 6, 2, p.hair);
-      if (p.style === "long" && dir === "down") {
-        c.rect(x + 4, y + 2, 1, 6, p.hair);
-        c.rect(x + 11, y + 2, 1, 6, p.hair);
+      // A kid is drawn with a lower head and a shorter body.
+      const hy = p.kid ? y + 4 : y + 1;
+      const bodyY = p.kid ? 9 : 6;
+      const bodyH = p.kid ? 4 : p.long ? 8 : 7;
+      const bx = p.kid ? 5 : 4;
+      const bw = p.kid ? 6 : 8;
+      const legY = p.kid ? 13 : 12;
+      const legH = p.kid ? 2 : 3;
+      c.rect(x + 5, y + legY, 2, step > 0 ? legH - 1 : legH, OUTLINE);
+      c.rect(x + 9, y + legY, 2, step < 0 ? legH - 1 : legH, OUTLINE);
+      c.set(x + 5, y + legY, p.legs);
+      c.set(x + 9, y + legY, p.legs);
+      c.box(x + bx, y + bodyY, bw, bodyH, p.top, OUTLINE);
+      c.rect(x + bx + 1, y + bodyY + 1, bw - 2, 1, p.trim);
+      if (dir === "left") c.rect(x + bx + 1, y + bodyY + 2, 1, Math.max(1, bodyH - 3), p.trim);
+      if (dir === "right") c.rect(x + bx + bw - 2, y + bodyY + 2, 1, Math.max(1, bodyH - 3), p.trim);
+      if (p.skirt) c.box(x + bx, y + bodyY + bodyH - 4, bw, 4, p.skirt, OUTLINE);
+      if (p.shoulder) c.rect(dir === "right" ? x + bx + bw - 3 : x + bx, y + bodyY, 3, 2, p.shoulder);
+      if (p.pack) {
+        if (dir === "up") c.box(x + 5, y + bodyY + 1, 6, 6, p.pack, OUTLINE);
+        else if (dir === "left") c.box(x + 11, y + bodyY + 1, 3, 6, p.pack, OUTLINE);
+        else if (dir === "right") c.box(x + 2, y + bodyY + 1, 3, 6, p.pack, OUTLINE);
+        else {
+          c.rect(x + 5, y + bodyY + 1, 1, 5, p.pack);
+          c.rect(x + 10, y + bodyY + 1, 1, 5, p.pack);
+        }
       }
-      if (p.style === "bun") c.box(x + 6, y, 4, 3, p.hair, OUTLINE);
+      if (p.style === "long" && dir !== "down") c.rect(x + 4, hy + 4, 8, 4, p.hair);
+      c.box(x + 4, hy, 8, 6, p.skin, OUTLINE);
+      if (dir === "up") c.rect(x + 5, hy + 1, 6, 4, p.hair);
+      else c.rect(x + 5, hy + 1, 6, 2, p.hair);
+      if (p.style === "long" && dir === "down") {
+        c.rect(x + 4, hy + 1, 1, 6, p.hair);
+        c.rect(x + 11, hy + 1, 1, 6, p.hair);
+      }
+      if (p.style === "bun") c.box(x + 6, hy - 1, 4, 3, p.hair, OUTLINE);
       if (p.style === "cap") {
-        c.rect(x + 4, y + 1, 8, 2, 0x2b3a5a);
-        if (dir === "down") c.rect(x + 4, y + 3, 8, 1, 0x1a2238);
-        c.set(x + 7, y + 1, 0xffd23f);
+        c.rect(x + 4, hy, 8, 2, 0x2b3a5a);
+        if (dir === "down") c.rect(x + 4, hy + 2, 8, 1, 0x1a2238);
+        c.set(x + 7, hy, 0xffd23f);
+      }
+      if (p.band) c.rect(x + 4, hy + 2, 8, 1, p.band);
+      if (p.hat) {
+        c.rect(x + 5, hy - 1, 6, 2, p.hat);
+        c.rect(x + 5, hy, 6, 1, p.hatBand);
+        c.rect(x + 2, hy + 1, 12, 1, OUTLINE);
+        c.rect(x + 3, hy + 1, 10, 1, p.hat);
+        c.rect(x + 3, hy + 2, 10, 1, OUTLINE);
       }
       if (dir === "down") {
-        c.set(x + 6, y + 5, OUTLINE);
-        c.set(x + 9, y + 5, OUTLINE);
+        c.set(x + 6, hy + 4, OUTLINE);
+        c.set(x + 9, hy + 4, OUTLINE);
+        if (p.tilak) {
+          c.set(x + 7, hy + 3, p.tilak);
+          c.set(x + 8, hy + 3, p.tilak);
+        }
       }
-      if (dir === "left") c.set(x + 5, y + 5, OUTLINE);
-      if (dir === "right") c.set(x + 10, y + 5, OUTLINE);
+      if (dir === "left") c.set(x + 5, hy + 4, OUTLINE);
+      if (dir === "right") c.set(x + 10, hy + 4, OUTLINE);
     }
   });
 }
@@ -1359,7 +2916,9 @@ function person(c, ox, p) {
 function npcs() {
   const c = new Canvas(TILE * 3 * PEOPLE.length, TILE * 4);
   PEOPLE.forEach((p, i) => {
-    person(c, i * TILE * 3, p);
+    if (!p) return;
+    if (p.animal) animal(c, i * TILE * 3, p.animal);
+    else person(c, i * TILE * 3, p);
   });
   return c;
 }

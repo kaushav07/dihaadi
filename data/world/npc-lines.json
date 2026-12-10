@@ -350,5 +350,240 @@
         "Suitcase mein 4 kurte, 2 laptop, aur mummy ke laddoo. Priorities."
       ]
     }
+  },
+  "zone": {
+    "shopper": {
+      "name": "Shopper",
+      "lines": [
+        "Usne 300 bola, maine 80 bola, 120 mein de diya. Main jeet gayi. Shayad.",
+        "Teen ghante ho gaye. Liya kuch nahi. Dekha sab kuch.",
+        "Bhaiya, wahi wala dikhao. Nahi, uske bagal wala. Nahi, pehle wala hi.",
+        "Ye top Zara ka hai. Label pe 'Zaara' likha hai, par chalta hai.",
+        "Bag pakdo, main bas ek minute mein aayi. Ek minute matlab ek ghanta.",
+        "Trial room? Bhaiya ne chaadar pakad li, wahi trial room hai."
+      ]
+    },
+    "tourist": {
+      "name": "Tourist",
+      "lines": [
+        "Namaste! Is this the real Delhi? Everyone keeps saying 'asli Dilli' to me.",
+        "My guidebook says 'bargain hard'. I offered half. He looked very happy. Hmm.",
+        "Somebody asked for a selfie with me. Then his whole family. Then a passing bus.",
+        "Delhi belly? No, no. I have only eaten golgappe. Eleven plates. Why?",
+        "I came for one day. It has been three weeks. I have a kurta now."
+      ]
+    },
+    "guard": {
+      "name": "Guard",
+      "lines": [
+        "Ticket dikhao. Indian 40, foreigner 600, selfie free.",
+        "Monument pe naam mat likhna. Pyaar ho toh WhatsApp pe likho.",
+        "Lawn pe baithna allowed hai. Letna bhi. Sona nahi. Main bhi nahi sota.",
+        "Paanch baje gate band. Pichhli baar ek couple raat bhar bench pe the.",
+        "Drone? Bilkul nahi. Pichhla drone abhi bhi ped pe atka hai."
+      ]
+    },
+    "jogger": {
+      "name": "Jogger",
+      "lines": [
+        "Do round aur. Phir chhole bhature. Balance.",
+        "Smartwatch kehti hai 10,000 steps. Main kehta hoon nashta.",
+        "Subah 6 baje aaya tha. Ab 9 baj gaye. Baatein zyada, running kam.",
+        "Ye park ka chakkar 1.2 km ka hai. Aunty log 0.3 pe hi baith jaati hain.",
+        "Marathon ki training hai. Delhi ki hawa mein, toh basically ultra-marathon."
+      ]
+    },
+    "family": {
+      "name": "Picnic Family",
+      "lines": [
+        "Aao beta, aloo-puri khao. Ghar se laaye hain, chaar dabbe.",
+        "Bachche ko gubbara dila do. Nahi, laal wala. Nahi, ab neela.",
+        "Har Sunday yahin aate hain. Chacha ji yahin so jaate hain, chaadar bichha ke.",
+        "Photo kheench do na! Gate ke saath. Haan, poora gate aana chahiye. Aur hum bhi.",
+        "Thermos mein chai hai. Kisi ko? Paper cup bhi laaye hain."
+      ]
+    },
+    "ice-cream": {
+      "name": "Ice-cream Wala",
+      "lines": [
+        "Kulfi, choco-bar, cassata! Sardi ho ya garmi, khaana zaroori hai.",
+        "Matka kulfi 40, stick wali 20, mood wali free.",
+        "Chalo chalo, ghanti bajaun? Tring tring! Bachche aa gaye, dekha?",
+        "Pichle 20 saal se yahin khada hoon. Gate bhi tab se yahin khada hai."
+      ]
+    },
+    "balloon": {
+      "name": "Gubbare Wala",
+      "lines": [
+        "Gubbara le lo! Dil wala, Doraemon wala, Chhota Bheem wala!",
+        "Ek gubbara 30, do 50, poora guccha... aapke budget pe hai.",
+        "Hawa mein udne wala gubbara hai, hawa Delhi ki hai, dhyaan rakhna."
+      ]
+    },
+    "boatman": {
+      "name": "Boatman",
+      "lines": [
+        "Paddle boat 150, aadha ghanta. Paddle aap maarenge, main dekhunga.",
+        "Life jacket pehno. Haan, paani do foot ka hai, phir bhi.",
+        "Battakh ko bread mat do. Woh diet pe hai.",
+        "Shaam ko lights jalti hain, tab couples zyada, boats kam."
+      ]
+    },
+    "mali": {
+      "name": "Mali Ji",
+      "lines": [
+        "Phool mat todna. Photo le lo, phool nahi.",
+        "Ye ped 300 saal purana hai. Main 30 saal se paani de raha hoon. Dono thak gaye.",
+        "Is baar tulips aaye the. Netherlands se. Mujhe bhi le chalte.",
+        "Ghaas pe chalna mana hai. Haan, sab chal rahe hain. Board phir bhi hai."
+      ]
+    },
+    "ranger": {
+      "name": "Forest Guard",
+      "lines": [
+        "Trail se mat hatna. Pichhle hafte ek uncle shortcut lene gaye, abhi bhi dhoondh rahe hain.",
+        "Bandar ko khaana mat dikhana. Woh dekh lega toh le lega.",
+        "Neelgai dikhe toh shaant raho. Woh bhi shaant rahegi. Zyada tar.",
+        "Leopard? Haan hai. Kahan? Woh bhi yahi soch raha hoga.",
+        "Plastic andar le jaana mana hai. Chips ka packet bhi. Haan, wo bhi."
+      ]
+    },
+    "birdwatcher": {
+      "name": "Birdwatcher",
+      "lines": [
+        "Shhh. Painted stork. Nahi, woh kabootar hai. Haan, woh bhi theek hai.",
+        "Teen ghante se lens lagaye baitha hoon. Ek kingfisher dikha. Life set.",
+        "Sardiyon mein Siberia se birds aate hain. Bina visa ke. Respect.",
+        "Ye binocular 40,000 ka hai. Bird free hai."
+      ]
+    },
+    "pilgrim": {
+      "name": "Devotee",
+      "lines": [
+        "Joote bahar utaro, mann bhi halka ho jaata hai.",
+        "Prasad le lo, halwa hai, ghee wala. Aashirwad extra.",
+        "Har mangalwar aata hoon. Interview ke din do baar.",
+        "Line lambi hai, par bhagwan ke paas time hai. Mere paas nahi, phir bhi khada hoon."
+      ]
+    },
+    "sevadar": {
+      "name": "Sevadar",
+      "lines": [
+        "Langar chhak ke jaana ji. Sab ke liye hai, koi sawaal nahi.",
+        "Sir dhak lo ji, rumaal wahan rakhe hain.",
+        "Seva karni hai? Bartan dhone wale haath kabhi kam nahi padte.",
+        "Kada prasad le lo, garam hai, haath jalaana mat."
+      ]
+    },
+    "pujari": {
+      "name": "Pujari Ji",
+      "lines": [
+        "Jai ho! Tilak lagwa lo, naukri pakki.",
+        "Prasad mein laddoo hai. Ek hi lena. Theek hai, do.",
+        "Daan peti wahan hai. UPI QR bhi hai. Bhagwan digital ho gaye.",
+        "Aarti saat baje. Ghanta tum bajaoge? Zor se bajana."
+      ]
+    },
+    "khadim": {
+      "name": "Khadim",
+      "lines": [
+        "Aaiye, chadar chadhaiye, dua kabool hogi.",
+        "Jumeraat ko qawwali hoti hai. Aana, rooh khush ho jaayegi.",
+        "Sar dhak lijiye. Joote yahan, mann andar.",
+        "Gulaab ki pankhudiyan le lo, sau saal se yahi khushboo hai."
+      ]
+    },
+    "guide": {
+      "name": "Guide",
+      "lines": [
+        "Sir, guide chahiye? 500 mein poori history, 200 mein aadhi, 100 mein jhooth.",
+        "Ye deewar 700 saal purani hai. Ye graffiti 7 din purana.",
+        "Yahan Mughal baadshah baithte the. Ab kabootar baithte hain. Wahi attitude.",
+        "Photo angle bataun? Yahan se lo, lagega aap ne monument uthaya hai."
+      ]
+    },
+    "photographer": {
+      "name": "Photo Wala",
+      "lines": [
+        "Photo khichwa lo, 5 minute mein print! Frame free!",
+        "Haath upar karo, lagega aap ne gate pakda hai. Haan, waise hi.",
+        "Selfie se achhi aayegi. Guarantee. Wapas nahi hogi."
+      ]
+    },
+    "peacock": {
+      "name": "Mor",
+      "lines": [
+        "Mor ne pankh phailaaye. Aap ki taraf dekha. Phir band kar liye. Judged.",
+        "Mehhh-aww! (Rashtriya pakshi hoon. Thoda izzat se.)",
+        "Mor ne aap ka phone screen dekha aur seedha chala gaya.",
+        "Barish aane wali hai, mor naach raha hai. Weather app se zyada accurate."
+      ]
+    },
+    "monkey": {
+      "name": "Bandar",
+      "lines": [
+        "Bandar ne aap ka chashma dekha. Aap ne bandar ko dekha. Chashma sambhaalo.",
+        "Bandar ne haath badhaya. Kele ka tax hai is raaste pe.",
+        "Bandar ped pe baitha samosa kha raha hai. Kahan se laaya, mat poochho.",
+        "Bandar ne aap ki bottle ka dhakkan khola, piya, wapas band kiya. Tameez hai."
+      ]
+    },
+    "nilgai": {
+      "name": "Neelgai",
+      "lines": [
+        "Neelgai ne aap ko ghoora, chabaana band kiya, phir chabaana shuru kiya.",
+        "Neelgai ghaas kha rahi hai. Plot ki keemat se use koi matlab nahi.",
+        "Itni badi neelgai, itna chhota parking. Woh bhi adjust kar rahi hai."
+      ]
+    },
+    "deer": {
+      "name": "Hiran",
+      "lines": [
+        "Hiran ne kaan khade kiye, aap ko dekha, aur Bambi ki tarah bhaag gaya.",
+        "Hiran ghaas kha raha hai. Paas mat jao, woh shy hai. Aap bhi ho.",
+        "Board pe likha hai 'Do not feed the deer'. Hiran ko padhna nahi aata, aap ko aata hai."
+      ]
+    },
+    "duck": {
+      "name": "Battakh",
+      "lines": [
+        "Quack! Battakh ne bread maangi. Board pe likha hai mat do. Battakh ne board nahi padha.",
+        "Battakh line mein chal rahi hai. Delhi mein pehli baar kisi ko line mein dekha.",
+        "Quack quack. (Paani thanda hai, aap aao na.)"
+      ]
+    },
+    "dog": {
+      "name": "Sheru",
+      "lines": [
+        "Sheru ne poonch hilaayi. Biscuit ki ummeed hai.",
+        "Bhow! (Ye mera ilaaka hai. Aap mehmaan ho. Theek hai, guzar jao.)",
+        "Sheru dhoop mein so raha hai. Duniya ki koi chinta nahi. Envy."
+      ]
+    },
+    "cow": {
+      "name": "Gau Mata",
+      "lines": [
+        "Gaay beech raaste mein baithi hai. Traffic uske hisaab se chalega.",
+        "Moooo. (Roti hai? Nahi? Theek hai, kal laana.)",
+        "Gaay ne aap ka jhola soonga. Sabzi nahi hai. Disappointed."
+      ]
+    },
+    "kid": {
+      "name": "Bachcha",
+      "lines": [
+        "Bhaiya, gubbara phat gaya! Naya dila do na!",
+        "Main mor dekhne aaya tha. Mor nahi aaya. Main chala jaun?",
+        "Mummy ne kaha haath pakad ke rehna. Kiska haath, nahi bataya.",
+        "Race lagaoge? Ready, steady... main jeet gaya!"
+      ]
+    },
+    "chaat": {
+      "name": "Chaat Wala",
+      "lines": [
+        "Golgappe! Paani teekha, meetha, ya Delhi wala, matlab dono.",
+        "Papdi chaat, aloo tikki, dahi bhalla! Diet kal se.",
+        "Ek aur? Last wala free. Matlab, itne khaaye ki ek toh free banta hai."
+      ]
+    }
   }
 }

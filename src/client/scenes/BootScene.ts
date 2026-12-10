@@ -3,7 +3,7 @@ import { HOME } from "../../shared/travel";
 import { ASSETS } from "../game/assets";
 import { TILE_SIZE } from "../game/constants";
 import { fetchLocation } from "../net/api";
-import type { StreetData, VenueData } from "./StreetScene";
+import { neighbourhoodFor, type StreetData, type VenueData, type ZoneData } from "./StreetScene";
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -59,6 +59,13 @@ export class BootScene extends Phaser.Scene {
       if (jump === "street" && id && (kind === "hub" || kind === "station" || kind === "area")) {
         const data: StreetData = kind === "area" ? { place: HOME, areaId: id } : { place: { kind, id } };
         // `&door=N` walks straight in through that street door (an Outlet or a tower).
+        // `&zone=india-gate` walks through that Zone's gate (a market or landmark).
+        const zone = params.get("zone");
+        if (zone) {
+          const gate = neighbourhoodFor(data)?.hood.doors.findIndex((d) => d.zone === zone) ?? -1;
+          this.scene.start("zone", { street: { ...data, door: gate }, zone } satisfies ZoneData);
+          return;
+        }
         const door = Number(params.get("door"));
         if (params.has("door") && Number.isInteger(door)) {
           this.scene.start("venue", { street: { ...data, door } } satisfies VenueData);
