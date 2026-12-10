@@ -1,0 +1,755 @@
+/*
+ * Dihaadi's game look: Delhi truck-art colours on a night-indigo ground, chunky outlined
+ * buttons that sink into a painted lip, and panels that pop in. Loaded after style.css and
+ * overrides it. Motion timings follow the Motion Kit: taps answer in under 150 ms, panels pop
+ * in about 300 ms with a small overshoot, lists stagger by about 60 ms.
+ */
+:root {
+  --ink: #fff6e0;
+  --dim: #c9bfe8;
+  --bg: #1a1238;
+  --bg2: #251a4d;
+  --bg3: #2f2260;
+  --line: #000;
+  --gold: #ffb703;
+  --gold2: #e07b00;
+  --green: #22b45a;
+  --green2: #147a3b;
+  --pink: #ff3d81;
+  --pink2: #b81a56;
+  --blue: #2f8cff;
+  --blue2: #1757b8;
+  --red: #ff4747;
+  --cream: #fff1cf;
+  --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --font-display: "Lilita One", "Nunito", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, sans-serif;
+}
+
+html,
+body {
+  background: radial-gradient(1200px 700px at 30% -10%, #3b2380 0, transparent 60%), var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 700;
+}
+
+#ui h2,
+#ui h3,
+#ui h4 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+/* ---------- Chunky buttons ---------- */
+#ui button,
+#ui .auth-button {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  color: #fff;
+  padding: 7px 14px;
+  border: 3px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(#5aa8ff, var(--blue2));
+  box-shadow:
+    0 4px 0 #0c3270,
+    inset 0 2px 0 rgb(255 255 255 / 0.35);
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.35);
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    transform 80ms ease-out,
+    box-shadow 80ms ease-out,
+    filter 120ms;
+}
+#ui button:hover:not(:disabled),
+#ui .auth-button:hover {
+  filter: brightness(1.08);
+}
+#ui button:active:not(:disabled),
+#ui .auth-button:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 #0c3270,
+    inset 0 2px 0 rgb(255 255 255 / 0.35);
+}
+#ui button:focus-visible,
+#ui .auth-button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+#ui button:disabled,
+#ui .auth-button[aria-disabled="true"] {
+  filter: grayscale(0.8) brightness(0.7);
+  cursor: default;
+  opacity: 0.6;
+}
+/* The main action in a form or panel is green. */
+#ui button[type="submit"],
+#ui .btn-go {
+  background: linear-gradient(#3ad471, var(--green2));
+  box-shadow:
+    0 4px 0 #0c4a24,
+    inset 0 2px 0 rgb(255 255 255 / 0.35);
+}
+#ui .btn-gold {
+  color: #2a1400;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.5);
+  background: linear-gradient(#ffd34d, var(--gold2));
+  box-shadow:
+    0 4px 0 #8a4600,
+    inset 0 2px 0 rgb(255 255 255 / 0.55);
+}
+/* Selected tabs and toggles turn gold. */
+#ui button[aria-current="true"],
+#ui button[aria-pressed="true"] {
+  color: #2a1400;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.5);
+  background: linear-gradient(#ffd34d, var(--gold2));
+  box-shadow:
+    0 4px 0 #8a4600,
+    inset 0 2px 0 rgb(255 255 255 / 0.55);
+}
+
+/* ---------- Inputs ---------- */
+#ui input,
+#ui select,
+#ui textarea {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 3px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 10px;
+  box-shadow: inset 0 3px 0 rgb(0 0 0 / 0.35);
+}
+#ui select option {
+  color: var(--ink);
+  background: var(--bg);
+}
+
+/* ---------- Panels ---------- */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(10 5 30 / 0.55);
+  animation: fade-in 200ms ease-out;
+}
+.panel {
+  background: linear-gradient(var(--bg2), #1f1645);
+  border: 4px solid var(--line);
+  border-radius: 22px;
+  box-shadow:
+    0 8px 0 var(--line),
+    0 24px 48px rgb(0 0 0 / 0.5),
+    inset 0 2px 0 rgb(255 255 255 / 0.08);
+  max-height: calc(100vh - 150px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: pop-in 300ms var(--ease-back) both;
+}
+.panel-header {
+  border-bottom: 4px solid var(--line);
+  background: linear-gradient(#ffd34d, var(--gold2));
+  color: #2a1400;
+  padding: 8px 10px 8px 16px;
+}
+#ui .panel-header h2 {
+  font-size: 22px;
+  color: #fff;
+  -webkit-text-stroke: 1.5px var(--line);
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 var(--line);
+}
+#ui .panel-close {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1;
+  border-radius: 50%;
+  background: linear-gradient(#ff6a6a, #c62828);
+  box-shadow:
+    0 3px 0 #6b0f0f,
+    inset 0 2px 0 rgb(255 255 255 / 0.4);
+}
+.panel-body {
+  overflow: auto;
+  padding: 14px 16px 16px;
+}
+
+/* ---------- Sign-in splash ---------- */
+.splash {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(10 5 30 / 0.45);
+  animation: fade-in 300ms ease-out;
+}
+.splash-card {
+  width: min(360px, calc(100vw - 32px));
+  box-sizing: border-box;
+  display: grid;
+  gap: 10px;
+  justify-items: stretch;
+  text-align: center;
+  padding: 22px 20px 20px;
+  background: linear-gradient(var(--bg2), #1f1645);
+  border: 4px solid var(--line);
+  border-radius: 26px;
+  box-shadow:
+    0 8px 0 var(--line),
+    0 30px 60px rgb(0 0 0 / 0.5);
+  animation: pop-in-plain 420ms var(--ease-back) both;
+}
+@keyframes pop-in-plain {
+  from {
+    opacity: 0;
+    transform: scale(0.8) translateY(20px);
+  }
+}
+.logo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 54px;
+  line-height: 1;
+  color: var(--gold);
+  -webkit-text-stroke: 3px var(--line);
+  paint-order: stroke fill;
+  text-shadow: 0 5px 0 var(--line);
+  transform: rotate(-3deg);
+}
+.logo-tag {
+  margin: 0 0 6px;
+  color: var(--dim);
+  font-size: 14px;
+}
+.splash-card .auth-error {
+  margin: 0;
+  color: var(--red);
+}
+#ui .splash-card button,
+#ui .splash-card .auth-button {
+  font-size: 18px;
+  padding: 10px 14px;
+}
+
+/* ---------- Top bar (HUD) ---------- */
+.hud {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  pointer-events: none;
+}
+.hud > * {
+  pointer-events: auto;
+}
+#ui .pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 3px 12px 3px 3px;
+  border: 3px solid var(--line);
+  border-radius: 999px;
+  background: rgb(19 11 43 / 0.92);
+  box-shadow:
+    0 4px 0 var(--line),
+    inset 0 -3px 0 rgb(0 0 0 / 0.4);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 900;
+  font-size: 14px;
+  text-shadow: none;
+  white-space: nowrap;
+}
+.pill-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: #2a1400;
+}
+.pill-icon-me {
+  background: var(--blue);
+  color: #fff;
+}
+.pill-icon-cash {
+  background: radial-gradient(circle at 35% 30%, #fff6b0, var(--gold) 45%, var(--gold2));
+}
+.pill-icon-date {
+  background: #ffe2b8;
+}
+.pill-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pill-negative {
+  color: #ff8a8a;
+}
+
+/* ---------- Bottom tab bar ---------- */
+.tabbar {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  width: min(520px, calc(100vw - 20px));
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  padding: 8px;
+  border: 4px solid var(--line);
+  border-radius: 22px;
+  background: rgb(19 11 43 / 0.95);
+  box-shadow: 0 6px 0 var(--line);
+}
+#ui .tab {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 6px 0 4px;
+  font-size: 12px;
+  color: var(--dim);
+  text-shadow: none;
+  background: var(--bg2);
+  border-radius: 14px;
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.45);
+  transition:
+    transform 180ms var(--ease-back),
+    background 120ms;
+}
+#ui .tab svg {
+  width: 24px;
+  height: 24px;
+}
+#ui .tab[aria-current="true"] {
+  color: #2a1400;
+  transform: translateY(-8px);
+  box-shadow:
+    0 4px 0 var(--line),
+    inset 0 2px 0 rgb(255 255 255 / 0.55);
+}
+.badge {
+  position: absolute;
+  top: -8px;
+  right: 2px;
+  min-width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  padding: 0 5px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--red);
+  color: #fff;
+  font-family: var(--font-body);
+  font-weight: 900;
+  font-size: 11px;
+  line-height: 16px;
+  animation: badge-pulse 1.6s ease-in-out infinite;
+}
+@keyframes badge-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+}
+
+/* Panels sit between the top bar and the tab bar. */
+#ui .panel {
+  top: calc(50% - 12px);
+}
+
+/* ---------- Toasts ---------- */
+.toasts {
+  position: absolute;
+  top: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(380px, calc(100vw - 24px));
+  display: grid;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 5;
+}
+#ui .toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px 7px 7px;
+  text-align: left;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 14px;
+  color: #1a1238;
+  text-shadow: none;
+  background: var(--cream);
+  border-radius: 14px;
+  box-shadow: 0 4px 0 var(--line);
+  animation: toast-in 450ms var(--ease-back) both;
+}
+#ui .toast i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--line);
+  border-radius: 9px;
+  font-style: normal;
+  font-family: var(--font-display);
+  color: #fff;
+}
+.toast-gold i {
+  background: var(--gold2);
+}
+.toast-green i {
+  background: var(--green);
+}
+.toast-pink i {
+  background: var(--pink);
+}
+.toast-blue i {
+  background: var(--blue);
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-50px) scale(0.9);
+  }
+}
+
+/* ---------- Effects layer ---------- */
+#fx {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  overflow: hidden;
+}
+.fx-bit {
+  position: absolute;
+  border: 2px solid var(--line);
+}
+.fx-coin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  border: 2px solid #6b3600;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff6b0, var(--gold) 45%, var(--gold2));
+  color: #6b3600;
+  font: 900 12px / 1 var(--font-body);
+  font-style: normal;
+}
+.fx-float {
+  position: absolute;
+  font: 400 22px var(--font-display);
+  font-style: normal;
+  -webkit-text-stroke: 1.5px var(--line);
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 var(--line);
+  white-space: nowrap;
+}
+.fx-wipe {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(45deg, var(--green) 0 26px, #ffd400 26px 52px);
+  clip-path: circle(0% at 50% 50%);
+}
+
+/* ---------- Existing panels, restyled ---------- */
+.health-badge {
+  top: auto;
+  bottom: 2px;
+  right: 6px;
+  font-size: 10px;
+  opacity: 0.45;
+}
+.life-panel,
+.travel-panel {
+  border: 4px solid var(--line);
+  border-radius: 20px;
+  background: linear-gradient(var(--bg2), #1f1645);
+  box-shadow: 0 6px 0 var(--line);
+}
+.travel-panel {
+  bottom: 96px;
+  animation: slide-up 380ms var(--ease-back) both;
+}
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 40px);
+  }
+}
+.travel-panel h2 {
+  font-size: 22px;
+}
+.travel-fare {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 24px;
+  color: var(--gold);
+}
+.travel-actions {
+  flex-wrap: wrap;
+}
+.start-life {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(380px, calc(100vw - 32px));
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 18px;
+  animation: pop-in 380ms var(--ease-back) both;
+}
+.start-life h2 {
+  font-size: 28px;
+  color: var(--gold);
+  -webkit-text-stroke: 1.5px var(--line);
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 var(--line);
+}
+.life-panel label {
+  color: var(--dim);
+  font-size: 13px;
+}
+.profile p {
+  margin: 4px 0;
+}
+.profile-section {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 3px dashed rgb(255 255 255 / 0.15);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.profile-section p {
+  flex-basis: 100%;
+}
+.skill-bars {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.skill-bars li {
+  display: grid;
+  grid-template-columns: 9em 1fr 3em;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+}
+.skill-bar {
+  height: 12px;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.skill-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#5be38a, var(--green2));
+  transform-origin: left;
+  animation: grow 700ms var(--ease-back) both;
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Laptop dock becomes app tabs. */
+.laptop-dock {
+  border-bottom: 3px dashed rgb(255 255 255 / 0.15);
+}
+
+/* Lists stagger in. */
+.lo-cards > li,
+.work-list > li,
+.pay-table tr,
+.lo-post {
+  animation: rise-in 360ms var(--ease-back) both;
+}
+.lo-cards > li:nth-child(2),
+.work-list > li:nth-child(2),
+.pay-table tr:nth-child(2),
+.lo-post:nth-child(2) {
+  animation-delay: 60ms;
+}
+.lo-cards > li:nth-child(3),
+.work-list > li:nth-child(3),
+.pay-table tr:nth-child(3),
+.lo-post:nth-child(3) {
+  animation-delay: 120ms;
+}
+.lo-cards > li:nth-child(4),
+.work-list > li:nth-child(4),
+.pay-table tr:nth-child(4),
+.lo-post:nth-child(4) {
+  animation-delay: 180ms;
+}
+.lo-cards > li:nth-child(n + 5),
+.work-list > li:nth-child(n + 5),
+.pay-table tr:nth-child(n + 5),
+.lo-post:nth-child(n + 5) {
+  animation-delay: 240ms;
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.lo-card,
+.lo-post {
+  border: 3px solid var(--line) !important;
+  border-radius: 16px !important;
+  background: var(--bg3) !important;
+  box-shadow: 0 4px 0 var(--line);
+}
+
+/* ATS results: offers glow, rejections get a stamp. */
+.lo-status {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  padding: 2px 10px;
+  border: 3px solid currentColor;
+  border-radius: 8px;
+}
+.lo-status-rejected {
+  color: var(--red);
+  transform: rotate(-6deg);
+  animation: stamp 260ms cubic-bezier(0.7, 0, 1, 0.6) both;
+}
+.lo-status-offered,
+.lo-status-accepted {
+  color: #5be38a;
+  animation: offer-glow 1.4s ease-in-out infinite;
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-6deg) scale(3);
+  }
+}
+@keyframes offer-glow {
+  50% {
+    box-shadow: 0 0 18px rgb(91 227 138 / 0.7);
+  }
+}
+
+/* Work Items: urgency pulses harder as it rises. */
+.work-urgency[data-urgency="high"] {
+  animation: throb 1.2s ease-in-out infinite;
+}
+.work-urgency[data-urgency="critical"] {
+  animation: throb 0.6s ease-in-out infinite;
+}
+@keyframes throb {
+  50% {
+    transform: scale(1.12);
+  }
+}
+.work-row[data-status="missed"] {
+  filter: grayscale(0.7);
+}
+
+/* Payslip: the in-hand line is the reward. */
+.pay-balance {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 26px;
+  color: var(--gold);
+  -webkit-text-stroke: 1px var(--line);
+  paint-order: stroke fill;
+}
+.pay-strong td {
+  color: #5be38a;
+  font-size: 16px;
+}
+
+.world-resting h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--gold);
+}
+
+@media (max-width: 520px) {
+  #ui .pill {
+    font-size: 12px;
+    padding-right: 8px;
+  }
+  .pill-icon {
+    width: 24px;
+    height: 24px;
+  }
+  #ui .tab {
+    font-size: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ui *,
+  #ui *::before,
+  #ui *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
