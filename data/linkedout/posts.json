@@ -1,0 +1,98 @@
+[
+  {
+    "id": "announce-milestone",
+    "text": "I am {feeling} to announce that I have received {milestone}. None of this would be possible without my chai. #Blessed #Grateful"
+  },
+  {
+    "id": "humbled-honoured",
+    "text": "Humbled and honoured to share that I now have {milestone}. Feeling {feeling}. Agree?"
+  },
+  {
+    "id": "unpopular-opinion",
+    "text": "Unpopular opinion: {hot-take}. Thoughts?"
+  },
+  {
+    "id": "unpopular-opinion-agree",
+    "text": "Unpopular opinion: {hot-take}. Agree? Repost if you do."
+  },
+  {
+    "id": "standup-lesson",
+    "text": "I just sat through {meeting}. Here is what it taught me: {lesson}."
+  },
+  {
+    "id": "chai-leadership",
+    "text": "Leadership lesson over {chai-type}: {lesson}. Like and share to spread the wisdom."
+  },
+  {
+    "id": "appraisal-season",
+    "text": "Appraisal season is here. My rating this year: {rating}. I remain {feeling}."
+  },
+  {
+    "id": "notice-period",
+    "text": "Day 1 of my notice period. I feel {feeling}. Reminder: {hot-take}."
+  },
+  {
+    "id": "worked-hours",
+    "text": "I worked {hours} today and I am {feeling}. {mantra}."
+  },
+  {
+    "id": "perk-brag",
+    "text": "Life at my company: {perk}. Feeling {feeling} to be part of this journey."
+  },
+  {
+    "id": "buzzword-bingo",
+    "text": "Let us take this offline and circle back with {buzzword}. {mantra}. #Hustle"
+  },
+  {
+    "id": "failure-story",
+    "text": "I failed. I got {milestone}. I learnt that {lesson}. Here is my story."
+  },
+  {
+    "id": "reply-all-confession",
+    "text": "I made a mistake in {meeting}. Lesson: {lesson}. Be kind to yourself."
+  },
+  {
+    "id": "role-announcement",
+    "text": "New chapter: {role}, {year} batch, back on LinkedOut and feeling {feeling}. {mantra}."
+  },
+  {
+    "id": "chai-break",
+    "text": "Great ideas are born over {chai-type}. Lesson: {lesson}. Agree?"
+  },
+  {
+    "id": "townhall-recap",
+    "text": "Highlights from today: {meeting}, {perk}, and {buzzword}. Feeling {feeling}."
+  },
+  {
+    "id": "hiring-humblebrag",
+    "text": "We are hiring a {role}. Must have {buzzword}. Freshers with {hours} of experience welcome. {mantra}."
+  },
+  {
+    "id": "viral-lesson",
+    "text": "A security guard taught me a lesson about {buzzword}: {lesson}. Repost for reach."
+  },
+  {
+    "id": "monday-motivation",
+    "text": "Monday motivation: {mantra}. Also, {hot-take}."
+  },
+  {
+    "id": "promotion-post",
+    "text": "Thrilled to announce {milestone}. Same salary, bigger title. {mantra}."
+  },
+  {
+    "id": "thank-you-manager",
+    "text": "Thank you to my manager for {meeting}. It taught me that {lesson}. Feeling {feeling}."
+  },
+  {
+    "id": "year-in-review",
+    "text": "{year} in review: {milestone}, {perk}, and many chai breaks. Feeling {feeling}."
+  },
+  {
+    "id": "rating-rant",
+    "text": "Received {rating} this cycle. My take: {hot-take}. Agree?"
+  },
+  {
+    "id": "friday-deploy",
+    "text": "It is Friday and I just learnt that {lesson}. Pray for my team. #Deploy"
+  }
+]

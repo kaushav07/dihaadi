@@ -1,38 +1,348 @@
 {
   "role": [
-    { "id": "software-engineer", "label": "Software Engineer" },
-    { "id": "full-stack-ninja", "label": "Full Stack Ninja" },
-    { "id": "growth-hacker", "label": "Growth Hacker" },
-    { "id": "product-manager", "label": "Product Manager" },
-    { "id": "data-scientist", "label": "Data Scientist" },
-    { "id": "thought-leader", "label": "Thought Leader" }
+    {
+      "id": "software-engineer",
+      "label": "Software Engineer"
+    },
+    {
+      "id": "full-stack-ninja",
+      "label": "Full Stack Ninja"
+    },
+    {
+      "id": "growth-hacker",
+      "label": "Growth Hacker"
+    },
+    {
+      "id": "product-manager",
+      "label": "Product Manager"
+    },
+    {
+      "id": "data-scientist",
+      "label": "Data Scientist"
+    },
+    {
+      "id": "thought-leader",
+      "label": "Thought Leader"
+    }
   ],
   "college": [
-    { "id": "premier-institute", "label": "Premier Institute of Technology" },
-    { "id": "iit-ask-me", "label": "Some IIT (ask me which)" },
-    { "id": "tier-3-tier-1-dreams", "label": "Tier-3 College, Tier-1 Dreams" },
-    { "id": "open-university-hustle", "label": "Open University of Hustle" }
+    {
+      "id": "premier-institute",
+      "label": "Premier Institute of Technology"
+    },
+    {
+      "id": "iit-ask-me",
+      "label": "Some IIT (ask me which)"
+    },
+    {
+      "id": "tier-3-tier-1-dreams",
+      "label": "Tier-3 College, Tier-1 Dreams"
+    },
+    {
+      "id": "open-university-hustle",
+      "label": "Open University of Hustle"
+    }
   ],
   "year": [
-    { "id": "2019", "label": "2019" },
-    { "id": "2020", "label": "2020" },
-    { "id": "2021", "label": "2021" },
-    { "id": "2022", "label": "2022" },
-    { "id": "2023", "label": "2023" },
-    { "id": "2024", "label": "2024" },
-    { "id": "2025", "label": "2025" },
-    { "id": "2026", "label": "2026" }
+    {
+      "id": "2019",
+      "label": "2019"
+    },
+    {
+      "id": "2020",
+      "label": "2020"
+    },
+    {
+      "id": "2021",
+      "label": "2021"
+    },
+    {
+      "id": "2022",
+      "label": "2022"
+    },
+    {
+      "id": "2023",
+      "label": "2023"
+    },
+    {
+      "id": "2024",
+      "label": "2024"
+    },
+    {
+      "id": "2025",
+      "label": "2025"
+    },
+    {
+      "id": "2026",
+      "label": "2026"
+    }
   ],
   "vibe": [
-    { "id": "hustler", "label": "Hustler" },
-    { "id": "dreamer", "label": "Dreamer" },
-    { "id": "learner", "label": "Lifelong Learner" },
-    { "id": "grinder", "label": "Grinder" }
+    {
+      "id": "hustler",
+      "label": "Hustler"
+    },
+    {
+      "id": "dreamer",
+      "label": "Dreamer"
+    },
+    {
+      "id": "learner",
+      "label": "Lifelong Learner"
+    },
+    {
+      "id": "grinder",
+      "label": "Grinder"
+    }
   ],
   "mantra": [
-    { "id": "hard-work", "label": "Hard work beats talent" },
-    { "id": "pivot", "label": "Always be pivoting" },
-    { "id": "chai", "label": "Powered by chai" },
-    { "id": "jugaad", "label": "Jugaad is a strategy" }
+    {
+      "id": "hard-work",
+      "label": "Hard work beats talent"
+    },
+    {
+      "id": "pivot",
+      "label": "Always be pivoting"
+    },
+    {
+      "id": "chai",
+      "label": "Powered by chai"
+    },
+    {
+      "id": "jugaad",
+      "label": "Jugaad is a strategy"
+    }
+  ],
+  "milestone": [
+    {
+      "id": "certificate",
+      "label": "a certificate nobody asked for"
+    },
+    {
+      "id": "promotion",
+      "label": "a promotion (title only, no hike)"
+    },
+    {
+      "id": "offer",
+      "label": "an offer letter (unsigned)"
+    },
+    {
+      "id": "hackathon",
+      "label": "a hackathon (we did not win)"
+    },
+    {
+      "id": "webinar",
+      "label": "a webinar I joined for the certificate"
+    },
+    {
+      "id": "laptop",
+      "label": "a new laptop with a working charger"
+    }
+  ],
+  "feeling": [
+    {
+      "id": "thrilled",
+      "label": "thrilled"
+    },
+    {
+      "id": "humbled",
+      "label": "humbled and honoured"
+    },
+    {
+      "id": "grateful",
+      "label": "deeply grateful"
+    },
+    {
+      "id": "blessed",
+      "label": "truly blessed"
+    },
+    {
+      "id": "overwhelmed",
+      "label": "overwhelmed with emotions"
+    }
+  ],
+  "lesson": [
+    {
+      "id": "deadlines",
+      "label": "deadlines are a state of mind"
+    },
+    {
+      "id": "chai",
+      "label": "every problem is solved over chai"
+    },
+    {
+      "id": "reply-all",
+      "label": "never hit reply-all"
+    },
+    {
+      "id": "mute",
+      "label": "sometimes you must mute yourself"
+    },
+    {
+      "id": "backup",
+      "label": "always keep a backup of your backup"
+    },
+    {
+      "id": "friday",
+      "label": "never deploy on a Friday"
+    }
+  ],
+  "meeting": [
+    {
+      "id": "standup",
+      "label": "a 15-minute standup that lasted an hour"
+    },
+    {
+      "id": "sync",
+      "label": "a quick sync with 14 people"
+    },
+    {
+      "id": "townhall",
+      "label": "a town hall with no questions allowed"
+    },
+    {
+      "id": "retro",
+      "label": "a retro where nothing changed"
+    },
+    {
+      "id": "alignment",
+      "label": "an alignment on alignment"
+    }
+  ],
+  "hot-take": [
+    {
+      "id": "wfo",
+      "label": "Work from office builds culture (and traffic)"
+    },
+    {
+      "id": "tabs",
+      "label": "Tabs beat spaces, and also cricket"
+    },
+    {
+      "id": "notice",
+      "label": "A 90-day notice period is a love language"
+    },
+    {
+      "id": "appraisal",
+      "label": "Appraisal season is just festival season"
+    },
+    {
+      "id": "excel",
+      "label": "Excel is a programming language"
+    },
+    {
+      "id": "monday",
+      "label": "Monday is a mindset, not a day"
+    }
+  ],
+  "perk": [
+    {
+      "id": "pantry",
+      "label": "free pantry biscuits"
+    },
+    {
+      "id": "ping-pong",
+      "label": "a ping-pong table nobody uses"
+    },
+    {
+      "id": "insurance",
+      "label": "health insurance with a 4-year waiting list"
+    },
+    {
+      "id": "bean-bag",
+      "label": "a bean bag in every corner"
+    },
+    {
+      "id": "onsite",
+      "label": "an onsite that never happened"
+    }
+  ],
+  "buzzword": [
+    {
+      "id": "synergy",
+      "label": "synergy"
+    },
+    {
+      "id": "bandwidth",
+      "label": "bandwidth"
+    },
+    {
+      "id": "circle-back",
+      "label": "circling back"
+    },
+    {
+      "id": "low-hanging",
+      "label": "low-hanging fruit"
+    },
+    {
+      "id": "deep-dive",
+      "label": "a deep dive"
+    },
+    {
+      "id": "north-star",
+      "label": "our north star"
+    }
+  ],
+  "rating": [
+    {
+      "id": "meets",
+      "label": "Meets Expectations"
+    },
+    {
+      "id": "exceeds",
+      "label": "Exceeds Expectations"
+    },
+    {
+      "id": "needs-improvement",
+      "label": "Needs Improvement (on the rating scale)"
+    },
+    {
+      "id": "outstanding",
+      "label": "Outstanding (shared by everyone)"
+    }
+  ],
+  "chai-type": [
+    {
+      "id": "cutting",
+      "label": "cutting chai"
+    },
+    {
+      "id": "masala",
+      "label": "masala chai"
+    },
+    {
+      "id": "ginger",
+      "label": "adrak wali chai"
+    },
+    {
+      "id": "kulhad",
+      "label": "kulhad chai"
+    },
+    {
+      "id": "third",
+      "label": "my third chai today"
+    }
+  ],
+  "hours": [
+    {
+      "id": "9",
+      "label": "9 hours"
+    },
+    {
+      "id": "12",
+      "label": "12 hours"
+    },
+    {
+      "id": "14",
+      "label": "14 hours"
+    },
+    {
+      "id": "18",
+      "label": "18 hours"
+    },
+    {
+      "id": "26",
+      "label": "26 hours (do not ask)"
+    }
   ]
 }

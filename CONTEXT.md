@@ -174,6 +174,14 @@ _Avoid_: Friend
 A one-way tie: a Player sees another's activity without a request or approval. Accepting a Connection does not create a Follow.
 _Avoid_: Subscribe
 
+**Post**:
+A short LinkedOut update built from a template with options picked from fixed lists, never typed (no free text in v0.1). It shows on the author's profile and in the feed of their Connections and Followers, newest first. A Player can make 10 in 24 hours.
+_Avoid_: Tweet, status
+
+**Reaction**:
+One of a fixed set of responses (Celebrate, Insightful, Support, Funny, Chai pe charcha) a Player gives a Post. Each Player has at most one per Post and can change or remove it.
+_Avoid_: Like
+
 **Scripted Character**:
 A game-controlled person (HR, founder, coworker, manager) placed by the makers only to seed a new world; real Players replace them.
 _Avoid_: NPC, bot, AI user
