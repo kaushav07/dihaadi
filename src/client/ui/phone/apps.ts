@@ -1,0 +1,93 @@
+/** The apps on the Player's phone, in home-screen order. */
+export const PHONE_APPS = [
+  "whatsupp",
+  "instaglam",
+  "linkedout",
+  "work",
+  "paisa",
+  "maaps",
+  "zwiggy",
+  "ubar",
+  "calendar",
+  "settings",
+] as const;
+
+export type PhoneApp = (typeof PHONE_APPS)[number];
+
+export type AppLook = {
+  label: string;
+  /** Icon tile gradient, top to bottom. */
+  colours: [string, string];
+  /** One or more SVG paths on a 24px grid, drawn as a thick white stroke. Original glyphs, no logos. */
+  path: string;
+  /** The app's own header colour. */
+  header: string;
+};
+
+export const APP_LOOKS: Record<PhoneApp, AppLook> = {
+  whatsupp: {
+    label: "WhatsUpp",
+    colours: ["#5ef08a", "#159447"],
+    path: "M5 19l1.2-3.6A7.5 7.5 0 1 1 9 18.4zM9 10h6M9 13h4",
+    header: "#14804a",
+  },
+  instaglam: {
+    label: "Instaglam",
+    colours: ["#ffb347", "#c2189b"],
+    path: "M4 8h3l2-3h6l2 3h3v11H4zM12 10.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6M19 3l.6 1.4L21 5l-1.4.6L19 7l-.6-1.4L17 5l1.4-.6z",
+    header: "#b0177f",
+  },
+  linkedout: {
+    label: "LinkedOut",
+    colours: ["#5aa8ff", "#1757b8"],
+    path: "M13 4H5v16h8M10 12h10M17 9l3 3-3 3",
+    header: "#1757b8",
+  },
+  work: {
+    label: "Kaam",
+    colours: ["#ffd34d", "#e07b00"],
+    path: "M4 8h16v11H4zM9 8V5h6v3M4 13h16",
+    header: "#c76a00",
+  },
+  paisa: {
+    label: "PhonePaisa",
+    colours: ["#b28cff", "#5b2fc2"],
+    path: "M7 5h10M7 9h10M8 5c5 0 5 8 0 8h-1l7 7",
+    header: "#5b2fc2",
+  },
+  maaps: {
+    label: "Maaps",
+    colours: ["#7ee0c3", "#13806a"],
+    path: "M12 21s-7-6.5-7-11.5a7 7 0 0 1 14 0C19 14.5 12 21 12 21zM12 7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5",
+    header: "#13806a",
+  },
+  zwiggy: {
+    label: "Zwiggy",
+    colours: ["#ffa05c", "#e2470f"],
+    path: "M3 12h18a9 9 0 0 1-18 0zM8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4",
+    header: "#d1440f",
+  },
+  ubar: {
+    label: "Ubar",
+    colours: ["#4b4b5c", "#121218"],
+    path: "M3 16v-5l3-5h9l4 5h2v5zM7 19.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 19.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4M6.5 11h12",
+    header: "#121218",
+  },
+  calendar: {
+    label: "Calendar",
+    colours: ["#ff7b7b", "#c62828"],
+    path: "M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 14h2M12 14h2M8 17h2",
+    header: "#b32424",
+  },
+  settings: {
+    label: "Settings",
+    colours: ["#b8bdd0", "#5d6177"],
+    path: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2.2 2.2M16.8 16.8 19 19M5 19l2.2-2.2M16.8 7.2 19 5",
+    header: "#4a4e63",
+  },
+};
+
+/** The status bar's network joke: one bar, always. */
+export const CARRIER = "Jeeyo 5G";
+/** The battery is always at 14%. Always. */
+export const BATTERY = 14;

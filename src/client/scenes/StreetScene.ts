@@ -9,7 +9,6 @@ import {
   doorFront,
   EMPTY,
   type GridTile,
-  generateNeighbourhood,
   type Neighbourhood,
   type StreetDoor,
   type StreetNpc,
@@ -17,16 +16,20 @@ import {
   type WalkMap,
 } from "../../shared/world/neighbourhood";
 import { npcCharacter, npcLines } from "../../shared/world/npc-lines";
-import { T } from "../../shared/world/tiles";
-import type { Bridge } from "../bridge";
+import { generateStreet, type Street } from "../../shared/world/street";
+import { NPC_SPRITE_COUNT, T } from "../../shared/world/tiles";
+import type { ZoneLabel } from "../../shared/world/zone-map";
+import type { Bridge, BridgeEvents } from "../bridge";
 import { ASSETS } from "../game/assets";
 import { STEP_MS, TILE_SIZE, UI_BOTTOM, UI_TOP } from "../game/constants";
 import { type Direction, directionFromVelocity } from "../game/direction";
 import { pixelToTile, tileCenter } from "../game/grid";
 import { findPath } from "../game/pathfinding";
 import { placeName } from "../game/places";
+import { startShouts } from "../game/shouts";
 import { worldHour } from "../game/world-hour";
 import { roomZoom, streetZoom } from "../game/zoom";
+import { reducedMotion } from "../juice";
 import { toast } from "../toasts";
 import { AVATAR_ROWS } from "./RoomScene";
 import { goTo } from "./transition";
@@ -38,13 +41,15 @@ import { goTo } from "./transition";
 export type StreetData = { place: Place; areaId?: string | null; door?: number };
 /** What the venue scene needs: the street outside, with `door` the street door that was used. */
 export type VenueData = { street: StreetData & { door: number } };
+/** What the zone scene needs: the street outside, with `door` the gate used, and the Zone's id. */
+export type ZoneData = { street: StreetData & { door: number }; zone: string };
 
 /** Milliseconds for one NPC step; people in the street amble. */
 const NPC_STEP_MS = 260;
 /** How far (in tiles, either axis) a wandering NPC strays from where it started. */
 const WANDER_RADIUS = 3;
-/** Frames per row in npcs.png: six sheets of three. */
-const NPC_SHEET_COLUMNS = 18;
+/** Frames per row in npcs.png: every sheet, three frames each. */
+const NPC_SHEET_COLUMNS = NPC_SPRITE_COUNT * 3;
 
 const OPPOSITE: Record<Direction, Direction> = { up: "down", down: "up", left: "right", right: "left" };
 
@@ -116,11 +121,26 @@ function createNpcAnimations(scene: Phaser.Scene, sheet: number): void {
 }
 
 /** The neighbourhood for street data, or null when Home's Area is unknown. */
-export function neighbourhoodFor(data: StreetData): { place: StreetPlace; name: string; hood: Neighbourhood } | null {
+export function neighbourhoodFor(data: StreetData): { place: StreetPlace; name: string; hood: Street } | null {
   const place = streetPlaceOf(data.place, data.areaId);
   if (!place) return null;
   const name = streetName(place);
-  return { place, name, hood: generateNeighbourhood(place, { isHomeArea: data.place.kind === "home", name }) };
+  return { place, name, hood: generateStreet(place, { isHomeArea: data.place.kind === "home", name }) };
+}
+
+/** Banners and shop boards in markets and at landmarks: cream on maroon. */
+const ZONE_SIGN = { bg: "#7a1f1f", fg: "#ffe08a" };
+
+/** Names painted over a market or landmark map (its banner, famous shops, monuments). */
+export function drawZoneLabels(scene: Phaser.Scene, labels: ZoneLabel[]): void {
+  for (const l of labels)
+    addLabel(scene, (l.x + l.w / 2) * TILE_SIZE, (l.y + 0.5) * TILE_SIZE, l.w * TILE_SIZE - 2, l.text, ZONE_SIGN);
+}
+
+/** The words a person says: their own lines (a hawker's), or their line set's. */
+export function linesOf(npc: StreetNpc): { name: string; lines: string[] } | undefined {
+  if (npc.lines) return { name: npc.name ?? "", lines: npc.lines };
+  return npcCharacter(npc.lineSetId);
 }
 
 /** What the Player arrived through: a door's index, for the tile in front of it, or nothing for the spawn. */
@@ -191,6 +211,8 @@ export class StreetScene extends Phaser.Scene {
   protected data_!: StreetData;
   protected hood!: WalkMap;
   private outlets: Neighbourhood["outlets"] = [];
+  /** The street's market banner and shop boards. */
+  private labels: ZoneLabel[] = [];
   /** The hour on the World Clock when the Player arrived; shops open and shut by it. */
   protected hour = 12;
   private avatar!: Phaser.GameObjects.Sprite;
@@ -215,6 +237,12 @@ export class StreetScene extends Phaser.Scene {
   /** Doorways stay clear of wandering people. */
   private doorFronts = new Set<number>();
   private breath: Phaser.Tweens.Tween | null = null;
+  /** The overlay layer, so a parked auto can be lifted off it when it drives away. */
+  private decoLayer: Phaser.Tilemaps.TilemapLayer | null = null;
+  /** The front tile of each parked auto; an auto's index here is its driver's number. */
+  private autos: GridTile[] = [];
+  /** The auto the Player is talking to, if any. */
+  private hailed: number | null = null;
   private keys!: {
     cursors: Phaser.Types.Input.Keyboard.CursorKeys;
     w: Phaser.Input.Keyboard.Key;
@@ -245,6 +273,7 @@ export class StreetScene extends Phaser.Scene {
     }
     this.hood = found.hood;
     this.outlets = found.hood.outlets;
+    this.labels = found.hood.labels;
     const door = this.data_.door;
     // The place-name banner is for arriving, not for stepping back out of a building here.
     const banner =
@@ -256,7 +285,14 @@ export class StreetScene extends Phaser.Scene {
   protected drawLabels(): void {
     const place = this.data_.place;
     const hubId = place.kind === "hub" ? place.id : null;
+    drawZoneLabels(this, this.labels);
     for (const door of this.hood.doors) {
+      if (door.target === "zone") {
+        // The Zone's name over its gate in the bottom wall.
+        const at = tileCenter(door.tile);
+        addLabel(this, at.x, at.y - 2, 3 * TILE_SIZE - 2, door.label, ZONE_SIGN);
+        continue;
+      }
       if (door.target !== "outlet" && door.target !== "interior") continue;
       const outlet = door.outlet === undefined ? undefined : this.outlets[door.outlet];
       if (door.target === "interior" && door.label.includes(" Tower ")) continue;
@@ -310,6 +346,8 @@ export class StreetScene extends Phaser.Scene {
     this.drawMap();
     this.drawLabels();
     this.doorFronts = new Set(this.hood.doors.map((d) => this.key(doorFront(d))));
+    this.autos = this.findAutos();
+    this.hailed = null;
 
     const door = arrival.door === undefined ? undefined : this.hood.doors[arrival.door];
     this.tile = door ? doorFront(door) : this.hood.spawn;
@@ -330,6 +368,7 @@ export class StreetScene extends Phaser.Scene {
 
     this.spawnWalkers();
     this.drawNight();
+    startShouts(this, this.peopleNow());
 
     this.bridge = this.registry.get("bridge") as Bridge;
     this.bridge.emit("scene:changed", this.scene.key);
@@ -342,6 +381,7 @@ export class StreetScene extends Phaser.Scene {
       }),
       this.bridge.on("nav:map", () => this.leave("map")),
       this.bridge.on("dialogue:closed", () => this.onDialogueClosed()),
+      this.bridge.on("ride:started", (ride) => this.rideOff(ride)),
     ];
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       for (const off of offs) off();
@@ -401,6 +441,7 @@ export class StreetScene extends Phaser.Scene {
       const layer = map.createBlankLayer(`layer-${depth}`, tileset);
       if (!layer) throw new Error("Could not create a street layer");
       layer.setDepth(depth * 2);
+      if (data === n.deco) this.decoLayer = layer;
       for (let y = 0; y < n.height; y++)
         for (let x = 0; x < n.width; x++) {
           const id = data[y * n.width + x] ?? EMPTY;
@@ -560,6 +601,11 @@ export class StreetScene extends Phaser.Scene {
         return;
       }
     }
+    const auto = this.autoAt(ahead);
+    if (auto !== -1) {
+      this.hail(auto);
+      return;
+    }
     const sign = this.hood.signs.find((s) => sameTile(s.tile, ahead));
     if (sign) {
       this.say("", [sign.text]);
@@ -670,7 +716,7 @@ export class StreetScene extends Phaser.Scene {
       if (npc.seated) at.y += 2;
       const sprite = this.add.sprite(at.x, at.y, ASSETS.npcs, npcFrame(npc.sprite, facing, 0));
       sprite.setDepth(this.depthFor(npc.tile.y));
-      const lines = npcCharacter(npc.lineSetId)?.lines.length ?? 1;
+      const lines = linesOf(npc)?.lines.length ?? 1;
       return {
         npc,
         sprite,
@@ -744,7 +790,7 @@ export class StreetScene extends Phaser.Scene {
   }
 
   private talkTo(w: Walker): void {
-    const character = npcCharacter(w.npc.lineSetId);
+    const character = linesOf(w.npc);
     if (!character) return;
     w.talking = true;
     if (!w.from) {
@@ -766,12 +812,99 @@ export class StreetScene extends Phaser.Scene {
 
   private onDialogueClosed(): void {
     this.dialogueOpen = false;
+    this.hailed = null;
     this.talkCooldownUntil = this.time.now + 250;
     if (this.talkingTo) {
       this.talkingTo.talking = false;
       this.talkingTo.nextAt = this.time.now + 1500;
       this.talkingTo = null;
     }
+  }
+
+  // ---- Autos ----
+
+  /** Parked autos are two overlay tiles, front on the left. */
+  private findAutos(): GridTile[] {
+    const out: GridTile[] = [];
+    this.hood.deco.forEach((id, i) => {
+      if (id === T.autoFront) out.push({ x: i % this.hood.width, y: Math.floor(i / this.hood.width) });
+    });
+    return out;
+  }
+
+  /** The driver's number of the auto on this tile, or -1. */
+  private autoAt(t: GridTile): number {
+    return this.autos.findIndex((a) => a.y === t.y && (a.x === t.x || a.x + 1 === t.x));
+  }
+
+  /** "Bhaiya, chaloge?" The UI does the talking and the haggling. */
+  private hail(driver: number): void {
+    this.hailed = driver;
+    this.dialogueOpen = true;
+    this.idle();
+    this.bridge.emit("auto:hail", { driver });
+  }
+
+  /**
+   * The fare is paid: the Player gets in, the auto bumps off down the road with a honk, and the
+   * wipe opens on the destination's street. A Ubar booked on the phone pops up beside the Player first.
+   */
+  private rideOff(ride: BridgeEvents["ride:started"]): void {
+    if (this.leaving) return;
+    this.leaving = true;
+    this.cancelRoute();
+    this.idle();
+    const arrive = () => goTo(this, "street", { place: ride.to, areaId: ride.areaId } satisfies StreetData);
+    toast(ride.mode === "ubar" ? "Your Ubar is here. Driver: 4.9★ (self-rated)" : "Peeeee! Peep-peep!", "gold", "📯");
+    const parked = this.hailed === null ? undefined : this.autos[this.hailed];
+    if (reducedMotion() || this.fitsWholeMap()) {
+      arrive();
+      return;
+    }
+    const at = parked ? tileCenter(parked) : { x: this.avatar.x - TILE_SIZE / 2, y: this.avatar.y };
+    const auto = this.add.container(at.x, at.y).setDepth(30);
+    auto.add([
+      this.add.image(0, 0, ASSETS.tileset, tileFrame(this, T.autoFront)),
+      this.add.image(TILE_SIZE, 0, ASSETS.tileset, tileFrame(this, T.autoBack)),
+    ]);
+    if (parked) {
+      this.decoLayer?.removeTileAt(parked.x, parked.y);
+      this.decoLayer?.removeTileAt(parked.x + 1, parked.y);
+    } else {
+      auto.setScale(0.2);
+      this.tweens.add({ targets: auto, scale: 1, duration: 260, ease: "Back.easeOut" });
+    }
+    // The Player climbs in.
+    this.pauseBreath();
+    this.tweens.add({
+      targets: this.avatar,
+      x: at.x + TILE_SIZE / 2,
+      y: at.y - 2,
+      alpha: 0,
+      duration: 320,
+      delay: 260,
+      ease: "Quad.easeIn",
+    });
+    this.cameras.main.startFollow(auto, true, 0.1, 0.1);
+    // Bumps on the road, and puffs of smoke from the back.
+    this.tweens.add({ targets: auto, y: at.y - 1.5, duration: 90, yoyo: true, repeat: -1, delay: 600 });
+    this.time.addEvent({
+      delay: 140,
+      repeat: 12,
+      startAt: -560,
+      callback: () => {
+        const puff = this.add.circle(auto.x + TILE_SIZE + 6, auto.y + 4, 2.5, 0xdcd6c8, 0.8).setDepth(29);
+        this.tweens.add({ targets: puff, x: puff.x + 6, y: puff.y - 6, scale: 2.4, alpha: 0, duration: 600 });
+      },
+    });
+    this.tweens.add({
+      targets: auto,
+      x: at.x - TILE_SIZE * 16,
+      duration: 1500,
+      delay: 650,
+      ease: "Quad.easeIn",
+      onComplete: arrive,
+    });
   }
 
   // ---- Leaving ----
@@ -787,6 +920,8 @@ export class StreetScene extends Phaser.Scene {
     if (door.target === "home") this.leave("home");
     else if (door.target === "outlet" || door.target === "interior")
       this.leave("venue", { street: { ...this.data_, door: index } } satisfies VenueData);
+    else if (door.target === "zone" && door.zone)
+      this.leave("zone", { street: { ...this.data_, door: index }, zone: door.zone } satisfies ZoneData);
     else if (door.target === "station" && this.data_.place.kind !== "home")
       this.leave("interior", { place: this.data_.place, door: index } satisfies StreetData);
   }
