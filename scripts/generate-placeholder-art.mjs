@@ -1,4 +1,4 @@
-// Generates placeholder tiles and the avatar sheet as PNGs (no dependencies).
+// Generates placeholder tiles, the avatar sheet and the NPC sheets as PNGs (no dependencies).
 // Run: node scripts/generate-placeholder-art.mjs
 // Real art replaces these files; see docs/art-pipeline.md.
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -594,7 +594,71 @@ function avatar() {
   return c;
 }
 
+// Non-player characters: several 3x4 sheets side by side, each laid out like avatar.png.
+// Order matters; src/shared/world/tiles.ts names them.
+const PEOPLE = [
+  // 0 aunty: pink saree, hair in a bun
+  { top: 0xe84a8a, trim: 0xffd23f, legs: 0xe84a8a, skin: 0xd9a07a, hair: 0x2b2d42, style: "bun", long: true },
+  // 1 uncle: white kurta-pyjama, grey hair
+  { top: 0xf4f1de, trim: 0xc9c2a8, legs: 0xe6e1cf, skin: 0xe0b08a, hair: 0xa8a8b0, style: "short" },
+  // 2 office guy: blue shirt, dark trousers, lanyard
+  { top: 0x4f7cc4, trim: 0xd63a3a, legs: 0x2b2d42, skin: 0xc98d68, hair: 0x2b2d42, style: "short" },
+  // 3 security guard: grey-blue uniform and cap
+  { top: 0x6b7fa8, trim: 0xffd23f, legs: 0x2b2d42, skin: 0xb97d5a, hair: 0x2b2d42, style: "cap" },
+  // 4 student: green tee, jeans
+  { top: 0x2ecc71, trim: 0x1f9e55, legs: 0x3a5a8c, skin: 0xe8b894, hair: 0x5a3a22, style: "short" },
+  // 5 office woman: yellow kurti, long hair
+  { top: 0xffb703, trim: 0xe07b00, legs: 0xf4f1de, skin: 0xd9a07a, hair: 0x2b2d42, style: "long" },
+];
+
+function person(c, ox, p) {
+  ["down", "left", "right", "up"].forEach((dir, row) => {
+    for (let f = 0; f < 3; f++) {
+      const x = ox + f * TILE;
+      const y = row * TILE;
+      const step = f === 1 ? -1 : f === 2 ? 1 : 0;
+      c.rect(x + 5, y + 12, 2, step > 0 ? 2 : 3, OUTLINE);
+      c.rect(x + 9, y + 12, 2, step < 0 ? 2 : 3, OUTLINE);
+      c.set(x + 5, y + 12, p.legs);
+      c.set(x + 9, y + 12, p.legs);
+      c.box(x + 4, y + 6, 8, p.long ? 8 : 7, p.top, OUTLINE);
+      c.rect(x + 5, y + 7, 6, 1, p.trim);
+      if (dir === "left") c.rect(x + 5, y + 8, 1, 4, p.trim);
+      if (dir === "right") c.rect(x + 10, y + 8, 1, 4, p.trim);
+      if (p.style === "long" && dir !== "down") c.rect(x + 4, y + 5, 8, 4, p.hair);
+      c.box(x + 4, y + 1, 8, 6, p.skin, OUTLINE);
+      if (dir === "up") c.rect(x + 5, y + 2, 6, 4, p.hair);
+      else c.rect(x + 5, y + 2, 6, 2, p.hair);
+      if (p.style === "long" && dir === "down") {
+        c.rect(x + 4, y + 2, 1, 6, p.hair);
+        c.rect(x + 11, y + 2, 1, 6, p.hair);
+      }
+      if (p.style === "bun") c.box(x + 6, y, 4, 3, p.hair, OUTLINE);
+      if (p.style === "cap") {
+        c.rect(x + 4, y + 1, 8, 2, 0x2b3a5a);
+        if (dir === "down") c.rect(x + 4, y + 3, 8, 1, 0x1a2238);
+        c.set(x + 7, y + 1, 0xffd23f);
+      }
+      if (dir === "down") {
+        c.set(x + 6, y + 5, OUTLINE);
+        c.set(x + 9, y + 5, OUTLINE);
+      }
+      if (dir === "left") c.set(x + 5, y + 5, OUTLINE);
+      if (dir === "right") c.set(x + 10, y + 5, OUTLINE);
+    }
+  });
+}
+
+function npcs() {
+  const c = new Canvas(TILE * 3 * PEOPLE.length, TILE * 4);
+  PEOPLE.forEach((p, i) => {
+    person(c, i * TILE * 3, p);
+  });
+  return c;
+}
+
 mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, "tileset.png"), tileset().png());
 writeFileSync(join(OUT, "avatar.png"), avatar().png());
-console.log("Wrote tileset.png and avatar.png to", OUT);
+writeFileSync(join(OUT, "npcs.png"), npcs().png());
+console.log("Wrote tileset.png, avatar.png and npcs.png to", OUT);
