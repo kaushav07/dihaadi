@@ -7,6 +7,10 @@ export const ASSETS = {
   tileset: "tileset",
   avatar: "avatar",
   homeMap: "home-room",
+  /** Shared template for every office hub interior (v0.1). */
+  officeMap: "office-hub",
+  /** Shared template for every metro station interior (v0.1). */
+  stationMap: "metro-station",
 } as const;
 
 /** Layer names in the Tiled map. */
