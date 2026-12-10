@@ -10,6 +10,8 @@ import {
 } from "../../shared/linkedout";
 import { skills } from "../../shared/skills";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
+import { jobView } from "../jobs/routes";
+import { jobsStore } from "../jobs/store";
 import { asciiLower, linkedoutStore, SEARCH_PAGE_SIZE } from "./store";
 
 const SetHeadlineBody = z.object({
@@ -38,8 +40,13 @@ export function linkedoutRoutes(deps: SessionDeps) {
   const app = new Hono<{ Bindings: Env; Variables: { playerId: string } }>();
   app.use(requirePlayer(deps));
 
-  async function profileView(c: { env: Env }, playerId: string) {
-    const parts = await linkedoutStore(deps.db(c.env)).getProfile(playerId);
+  async function profileView(c: { env: Env }, playerId: string, own: boolean) {
+    const db = deps.db(c.env);
+    const [parts, job, stints] = await Promise.all([
+      linkedoutStore(db).getProfile(playerId),
+      jobsStore(db).currentJob(playerId),
+      jobsStore(db).stints(playerId),
+    ]);
     if (!parts) return null;
     const choice = parts.headline;
     return {
@@ -51,9 +58,8 @@ export function linkedoutRoutes(deps: SessionDeps) {
         templateId: choice?.templateId ?? null,
         values: choice?.values ?? {},
       },
-      // Seam for #17: the Player's current Job, once Jobs exist.
-      currentJob: null,
-      tenure: computeTenure([], deps.now()),
+      currentJob: job ? jobView(job, own) : null,
+      tenure: computeTenure(stints, deps.now()),
       skills: skills
         .filter((s) => parts.skills[s.id] !== undefined)
         .map((s) => ({ id: s.id, name: s.name, level: parts.skills[s.id] as number, maxLevel: s.maxLevel }))
@@ -66,7 +72,7 @@ export function linkedoutRoutes(deps: SessionDeps) {
   }
 
   app.get("/me", async (c) => {
-    const view = await profileView(c, c.get("playerId"));
+    const view = await profileView(c, c.get("playerId"), true);
     return view ? c.json(view) : c.json({ error: "not_found" }, 404);
   });
 
@@ -87,7 +93,7 @@ export function linkedoutRoutes(deps: SessionDeps) {
 
     const playerId = c.get("playerId");
     await linkedoutStore(deps.db(c.env)).setHeadline(playerId, choice, new Date(deps.now()));
-    const view = await profileView(c, playerId);
+    const view = await profileView(c, playerId, true);
     return view ? c.json(view) : c.json({ error: "not_found" }, 404);
   });
 
@@ -109,7 +115,7 @@ export function linkedoutRoutes(deps: SessionDeps) {
   });
 
   app.get("/players/:id", async (c) => {
-    const view = await profileView(c, c.req.param("id"));
+    const view = await profileView(c, c.req.param("id"), c.req.param("id") === c.get("playerId"));
     return view ? c.json(view) : c.json({ error: "not_found" }, 404);
   });
 
