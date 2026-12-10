@@ -9,7 +9,6 @@ import {
   doorFront,
   EMPTY,
   type GridTile,
-  generateNeighbourhood,
   type Neighbourhood,
   type StreetDoor,
   type StreetNpc,
@@ -17,7 +16,9 @@ import {
   type WalkMap,
 } from "../../shared/world/neighbourhood";
 import { npcCharacter, npcLines } from "../../shared/world/npc-lines";
-import { T } from "../../shared/world/tiles";
+import { generateStreet, type Street } from "../../shared/world/street";
+import { NPC_SPRITE_COUNT, T } from "../../shared/world/tiles";
+import type { ZoneLabel } from "../../shared/world/zone-map";
 import type { Bridge } from "../bridge";
 import { ASSETS } from "../game/assets";
 import { STEP_MS, TILE_SIZE, UI_BOTTOM, UI_TOP } from "../game/constants";
@@ -25,6 +26,7 @@ import { type Direction, directionFromVelocity } from "../game/direction";
 import { pixelToTile, tileCenter } from "../game/grid";
 import { findPath } from "../game/pathfinding";
 import { placeName } from "../game/places";
+import { startShouts } from "../game/shouts";
 import { worldHour } from "../game/world-hour";
 import { roomZoom, streetZoom } from "../game/zoom";
 import { toast } from "../toasts";
@@ -38,13 +40,15 @@ import { goTo } from "./transition";
 export type StreetData = { place: Place; areaId?: string | null; door?: number };
 /** What the venue scene needs: the street outside, with `door` the street door that was used. */
 export type VenueData = { street: StreetData & { door: number } };
+/** What the zone scene needs: the street outside, with `door` the gate used, and the Zone's id. */
+export type ZoneData = { street: StreetData & { door: number }; zone: string };
 
 /** Milliseconds for one NPC step; people in the street amble. */
 const NPC_STEP_MS = 260;
 /** How far (in tiles, either axis) a wandering NPC strays from where it started. */
 const WANDER_RADIUS = 3;
-/** Frames per row in npcs.png: six sheets of three. */
-const NPC_SHEET_COLUMNS = 18;
+/** Frames per row in npcs.png: every sheet, three frames each. */
+const NPC_SHEET_COLUMNS = NPC_SPRITE_COUNT * 3;
 
 const OPPOSITE: Record<Direction, Direction> = { up: "down", down: "up", left: "right", right: "left" };
 
@@ -116,11 +120,26 @@ function createNpcAnimations(scene: Phaser.Scene, sheet: number): void {
 }
 
 /** The neighbourhood for street data, or null when Home's Area is unknown. */
-export function neighbourhoodFor(data: StreetData): { place: StreetPlace; name: string; hood: Neighbourhood } | null {
+export function neighbourhoodFor(data: StreetData): { place: StreetPlace; name: string; hood: Street } | null {
   const place = streetPlaceOf(data.place, data.areaId);
   if (!place) return null;
   const name = streetName(place);
-  return { place, name, hood: generateNeighbourhood(place, { isHomeArea: data.place.kind === "home", name }) };
+  return { place, name, hood: generateStreet(place, { isHomeArea: data.place.kind === "home", name }) };
+}
+
+/** Banners and shop boards in markets and at landmarks: cream on maroon. */
+const ZONE_SIGN = { bg: "#7a1f1f", fg: "#ffe08a" };
+
+/** Names painted over a market or landmark map (its banner, famous shops, monuments). */
+export function drawZoneLabels(scene: Phaser.Scene, labels: ZoneLabel[]): void {
+  for (const l of labels)
+    addLabel(scene, (l.x + l.w / 2) * TILE_SIZE, (l.y + 0.5) * TILE_SIZE, l.w * TILE_SIZE - 2, l.text, ZONE_SIGN);
+}
+
+/** The words a person says: their own lines (a hawker's), or their line set's. */
+export function linesOf(npc: StreetNpc): { name: string; lines: string[] } | undefined {
+  if (npc.lines) return { name: npc.name ?? "", lines: npc.lines };
+  return npcCharacter(npc.lineSetId);
 }
 
 /** What the Player arrived through: a door's index, for the tile in front of it, or nothing for the spawn. */
@@ -191,6 +210,8 @@ export class StreetScene extends Phaser.Scene {
   protected data_!: StreetData;
   protected hood!: WalkMap;
   private outlets: Neighbourhood["outlets"] = [];
+  /** The street's market banner and shop boards. */
+  private labels: ZoneLabel[] = [];
   /** The hour on the World Clock when the Player arrived; shops open and shut by it. */
   protected hour = 12;
   private avatar!: Phaser.GameObjects.Sprite;
@@ -245,6 +266,7 @@ export class StreetScene extends Phaser.Scene {
     }
     this.hood = found.hood;
     this.outlets = found.hood.outlets;
+    this.labels = found.hood.labels;
     const door = this.data_.door;
     // The place-name banner is for arriving, not for stepping back out of a building here.
     const banner =
@@ -256,7 +278,14 @@ export class StreetScene extends Phaser.Scene {
   protected drawLabels(): void {
     const place = this.data_.place;
     const hubId = place.kind === "hub" ? place.id : null;
+    drawZoneLabels(this, this.labels);
     for (const door of this.hood.doors) {
+      if (door.target === "zone") {
+        // The Zone's name over its gate in the bottom wall.
+        const at = tileCenter(door.tile);
+        addLabel(this, at.x, at.y - 2, 3 * TILE_SIZE - 2, door.label, ZONE_SIGN);
+        continue;
+      }
       if (door.target !== "outlet" && door.target !== "interior") continue;
       const outlet = door.outlet === undefined ? undefined : this.outlets[door.outlet];
       if (door.target === "interior" && door.label.includes(" Tower ")) continue;
@@ -330,6 +359,7 @@ export class StreetScene extends Phaser.Scene {
 
     this.spawnWalkers();
     this.drawNight();
+    startShouts(this, this.peopleNow());
 
     this.bridge = this.registry.get("bridge") as Bridge;
     this.bridge.emit("scene:changed", this.scene.key);
@@ -670,7 +700,7 @@ export class StreetScene extends Phaser.Scene {
       if (npc.seated) at.y += 2;
       const sprite = this.add.sprite(at.x, at.y, ASSETS.npcs, npcFrame(npc.sprite, facing, 0));
       sprite.setDepth(this.depthFor(npc.tile.y));
-      const lines = npcCharacter(npc.lineSetId)?.lines.length ?? 1;
+      const lines = linesOf(npc)?.lines.length ?? 1;
       return {
         npc,
         sprite,
@@ -744,7 +774,7 @@ export class StreetScene extends Phaser.Scene {
   }
 
   private talkTo(w: Walker): void {
-    const character = npcCharacter(w.npc.lineSetId);
+    const character = linesOf(w.npc);
     if (!character) return;
     w.talking = true;
     if (!w.from) {
@@ -787,6 +817,8 @@ export class StreetScene extends Phaser.Scene {
     if (door.target === "home") this.leave("home");
     else if (door.target === "outlet" || door.target === "interior")
       this.leave("venue", { street: { ...this.data_, door: index } } satisfies VenueData);
+    else if (door.target === "zone" && door.zone)
+      this.leave("zone", { street: { ...this.data_, door: index }, zone: door.zone } satisfies ZoneData);
     else if (door.target === "station" && this.data_.place.kind !== "home")
       this.leave("interior", { place: this.data_.place, door: index } satisfies StreetData);
   }
