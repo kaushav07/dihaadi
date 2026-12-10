@@ -194,6 +194,7 @@ body {
 }
 .lo-bar nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 .lo button,
