@@ -10,6 +10,8 @@ import {
 } from "../../shared/linkedout";
 import { skills } from "../../shared/skills";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
+import { networkRoutes } from "./network-routes";
+import { networkStore } from "./network-store";
 import { asciiLower, linkedoutStore, SEARCH_PAGE_SIZE } from "./store";
 
 const SetHeadlineBody = z.object({
@@ -38,12 +40,24 @@ export function linkedoutRoutes(deps: SessionDeps) {
   const app = new Hono<{ Bindings: Env; Variables: { playerId: string } }>();
   app.use(requirePlayer(deps));
 
-  async function profileView(c: { env: Env }, playerId: string) {
+  async function profileView(c: { env: Env }, playerId: string, viewerId?: string) {
     const parts = await linkedoutStore(deps.db(c.env)).getProfile(playerId);
     if (!parts) return null;
+    const network = networkStore(deps.db(c.env));
+    const counts = await network.counts(playerId);
+    // How the viewer stands with this Player; null on your own profile.
+    const relationship =
+      viewerId && viewerId !== playerId
+        ? {
+            connection: await network.connectionState(viewerId, playerId),
+            following: await network.isFollowing(viewerId, playerId),
+          }
+        : null;
     const choice = parts.headline;
     return {
       id: parts.player.id,
+      counts,
+      relationship,
       name: parts.player.name,
       avatarUrl: parts.player.avatarUrl,
       headline: {
@@ -64,6 +78,8 @@ export function linkedoutRoutes(deps: SessionDeps) {
       }),
     };
   }
+
+  app.route("/", networkRoutes(deps));
 
   app.get("/me", async (c) => {
     const view = await profileView(c, c.get("playerId"));
@@ -91,6 +107,8 @@ export function linkedoutRoutes(deps: SessionDeps) {
     return view ? c.json(view) : c.json({ error: "not_found" }, 404);
   });
 
+  // Search is by name only for now. Seam for #17: once Companies and Jobs exist, accept a
+  // `company` query parameter and intersect it with the Players who work (or worked) there.
   app.get("/search", async (c) => {
     const query = SearchQuery.safeParse(c.req.query());
     if (!query.success) return c.json({ error: "invalid_query" }, 400);
@@ -109,7 +127,7 @@ export function linkedoutRoutes(deps: SessionDeps) {
   });
 
   app.get("/players/:id", async (c) => {
-    const view = await profileView(c, c.req.param("id"));
+    const view = await profileView(c, c.req.param("id"), c.get("playerId"));
     return view ? c.json(view) : c.json({ error: "not_found" }, 404);
   });
 
