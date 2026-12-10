@@ -62,8 +62,7 @@ export function realToGame(realMs: number): GameTime {
 /** Real timestamp of the start of a game month (`month` is 1-12). */
 export function startOfGameMonth(year: number, month: number): number {
   daysInMonth(year, month);
-  const monthIndex =
-    (year - WORLD_EPOCH_GAME_YEAR) * MONTHS_PER_YEAR + (month - 1);
+  const monthIndex = (year - WORLD_EPOCH_GAME_YEAR) * MONTHS_PER_YEAR + (month - 1);
   return WORLD_EPOCH_REAL_MS + monthIndex * REAL_DAY_MS;
 }
 
@@ -78,18 +77,12 @@ export function realMsPerGameHour(year: number, month: number): number {
 }
 
 /** Real timestamp of the start of a game day. */
-export function startOfGameDay(
-  year: number,
-  month: number,
-  day: number,
-): number {
+export function startOfGameDay(year: number, month: number, day: number): number {
   const dim = daysInMonth(year, month);
   if (day < 1 || day > dim) {
     throw new RangeError(`day must be 1-${dim}, got ${day}`);
   }
-  return (
-    startOfGameMonth(year, month) + (day - 1) * realMsPerGameDay(year, month)
-  );
+  return startOfGameMonth(year, month) + (day - 1) * realMsPerGameDay(year, month);
 }
 
 /**
@@ -102,9 +95,6 @@ export function gameToReal(t: Omit<GameTime, "weekday">): number {
   if (t.day < 1 || t.day > dim) {
     throw new RangeError(`day must be 1-${dim}, got ${t.day}`);
   }
-  const gameIntoMonth =
-    (t.day - 1) * GAME_MS_PER_DAY +
-    t.hour * MS_PER_GAME_HOUR +
-    t.minute * MS_PER_GAME_MINUTE;
+  const gameIntoMonth = (t.day - 1) * GAME_MS_PER_DAY + t.hour * MS_PER_GAME_HOUR + t.minute * MS_PER_GAME_MINUTE;
   return startOfGameMonth(t.year, t.month) + Math.ceil(gameIntoMonth / dim);
 }
