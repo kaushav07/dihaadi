@@ -1,0 +1,19 @@
+/* Endorsements, Open to Work and viewers in the LinkedOut app */
+.lo-open-to-work {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: #2a9d4b;
+  color: #fff;
+  font-size: 11px;
+  line-height: 16px;
+}
+.lo button.lo-endorse {
+  margin-left: 6px;
+  padding: 0 6px;
+  font-size: 12px;
+}
+.lo button.lo-endorse[aria-pressed="true"] {
+  background: #0a66c2;
+  border-color: #0a66c2;
+}
