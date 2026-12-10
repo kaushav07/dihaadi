@@ -1,10 +1,11 @@
-// Generates placeholder tiles, the avatar sheet and the NPC sheets as PNGs (no dependencies).
+// Generates placeholder tiles, the avatar sheet, the NPC sheets and brand emblems as PNGs (no dependencies).
 // Run: node scripts/generate-placeholder-art.mjs
 // Real art replaces these files; see docs/art-pipeline.md.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { crc32, deflateSync } from "node:zlib";
+import { paintEmblems } from "./placeholder-emblems.mjs";
 
 const TILE = 16;
 const OUT = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "assets", "placeholder");
@@ -1367,4 +1368,10 @@ mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, "tileset.png"), tileset().png());
 writeFileSync(join(OUT, "avatar.png"), avatar().png());
 writeFileSync(join(OUT, "npcs.png"), npcs().png());
-console.log("Wrote tileset.png, avatar.png and npcs.png to", OUT);
+// Brand emblems: 16x16 frames, 8 per row, in the order of data/world/emblems.json (brands, companies, kinds).
+const EMBLEM_IDS = JSON.parse(
+  readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "data", "world", "emblems.json"), "utf8"),
+);
+const emblemOrder = [...EMBLEM_IDS.brands, ...EMBLEM_IDS.companies, ...EMBLEM_IDS.kinds];
+writeFileSync(join(OUT, "emblems.png"), paintEmblems(Canvas, emblemOrder).png());
+console.log("Wrote tileset.png, avatar.png, npcs.png and emblems.png to", OUT);
