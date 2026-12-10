@@ -1,0 +1,140 @@
+{
+  "residential": {
+    "aunty": {
+      "name": "Sharma Aunty",
+      "lines": [
+        "Beta, kitna kamate ho? Nahi nahi, aise hi pooch rahi thi.",
+        "Mera Pinku toh Canada chala gaya. Tum abhi bhi yahin ho?",
+        "Shaadi kab kar rahe ho? Meri ek bhatiji hai, engineer hai, gori hai, ghar ka kaam bhi karti hai.",
+        "Kal raat 11 baje kaun aaya tha tumhare yahan? Main toh bas dhoodh lene nikli thi.",
+        "Itne patle kyun ho gaye? PG ka khaana hai na. Aao kabhi, rajma banaya hai.",
+        "Society WhatsApp group pe tumhara naam aaya tha. Achha nahi, bura bhi nahi. Bas aaya tha.",
+        "Beta, yeh 'work from home' kya hota hai? Ghar pe kaam toh main bhi karti hoon, koi salary nahi deta.",
+        "Sabzi wale ne aaj phir dhaniya free nahi diya. Zamaana kharaab hai."
+      ]
+    },
+    "chaiwala": {
+      "name": "Raju Chaiwala",
+      "lines": [
+        "Ek cutting? Udhaar band hai, lekin aap ke liye... nahi, band hi hai.",
+        "Yahan IIT wale bhi chai peete hain, B.Com wale bhi. Chai sabke liye same hai. Salary nahi.",
+        "Main bhi startup hoon. Bootstrapped. Profitable. Investors ki zaroorat nahi.",
+        "UPI chalega, cash chalega, 'kal de dunga' nahi chalega.",
+        "Garam chai, thanda dimaag. Interview se pehle do pee lo.",
+        "Mera dhanda recession-proof hai. Log tension mein zyada chai peete hain.",
+        "Biscuit alag se. Parle-G ka bhi inflation hota hai, sahab."
+      ]
+    },
+    "kirana-uncle": {
+      "name": "Gupta Uncle",
+      "lines": [
+        "Haan beta, Maggi hai. Do minute mein nahi banegi, woh jhooth hai.",
+        "Quick commerce wale das minute mein laate hain. Main toh saamne hi hoon, zero minute.",
+        "Khulle paise nahi hain, toffee le lo.",
+        "Pichle mahine ka hisaab abhi bhi diary mein hai. Diary kabhi nahi bhoolti.",
+        "Doodh khatam. Bread khatam. Gyaan abhi bhi bahut hai.",
+        "Tumhare PG wale lado ne pura Maggi ka stock khatam kar diya. Exam chal rahe hain kya?",
+        "Online wale discount dete hain? Hum rishta dete hain. Woh bhi udhaar pe nahi."
+      ]
+    },
+    "pg-roommate": {
+      "name": "PG Roommate",
+      "lines": [
+        "Bhai, tera charger le liya tha. Wapas kar dunga. Kabhi.",
+        "Aaj dinner mein phir aloo hai. Kal bhi aloo tha. Aloo is the only constant.",
+        "Main LinkedOut pe 'Open to Work' laga ke so gaya. Kisi ne message nahi kiya.",
+        "Owner ne bola WiFi ka password badal diya. Naya password: 'rent-do-pehle'.",
+        "Bhai, kal mera interview hai. Tera formal shirt kahan hai? Naap ka chhodo.",
+        "Geyser 7 baje band ho jaata hai. Main 6:59 pe naha leta hoon. Discipline.",
+        "Main Sunday ko ghar ki safai karunga. Ye maine teen Sunday pehle bhi bola tha."
+      ]
+    }
+  },
+  "office": {
+    "intern": {
+      "name": "Intern",
+      "lines": [
+        "Stipend 8000 hai, lekin 'learning' unlimited hai. Aisa HR ne bola.",
+        "Mujhe 'quick task' diya tha. Teen din ho gaye.",
+        "Main yahan PPO ke liye hoon. PPO matlab 'Please Pay Opportunity'.",
+        "Manager ne bola 'take ownership'. Maine laptop le liya. Galat samjha shayad.",
+        "Free coffee machine hai, isliye abhi tak resign nahi kiya.",
+        "Mere LinkedOut pe likha hai 'Strategy Intern'. Kaam: Excel mein copy-paste.",
+        "Kal standup mein bola 'koi blocker nahi'. Blocker main khud hoon."
+      ]
+    },
+    "manager": {
+      "name": "Manager",
+      "lines": [
+        "Let's take this offline. Matlab mat poochho.",
+        "Quick call? Bas paanch minute. Ghante ka paanch minute.",
+        "Hum ek family hain. Appraisal ki baat mat karna family mein.",
+        "Weekend pe bas ek chhota sa deck. Slides 40 hongi bas.",
+        "Bandwidth hai tumhare paas? Nahi hai toh bhi hai.",
+        "Let's circle back. Aur phir circle karte rahenge.",
+        "Hamare yahan 'unlimited leave' hai. Lene ki permission limited hai.",
+        "Main tumhe growth mindset de raha hoon. Growth salary mein nahi aayegi abhi."
+      ]
+    },
+    "hr": {
+      "name": "HR",
+      "lines": [
+        "Aapka feedback bahut valuable hai. Isliye humne use folder mein safe rakh diya hai.",
+        "CTC aur in-hand mein farak? Woh 'benefits' hain. Gym jo kabhi khulta nahi.",
+        "Friday ko fun activity hai. Attendance compulsory hai. Fun bhi compulsory hai.",
+        "Hum aapke Notice Period ki respect karte hain. Teen mahine. Poore.",
+        "Appraisal cycle pe baat karte hain. Kaunsa cycle? Agla wala. Hamesha agla wala.",
+        "Wellness week chal raha hai. Deadline wahi hai.",
+        "Aapka resignation mila. Kya hum ek 'stay interview' kar sakte hain? Free pizza hai."
+      ]
+    },
+    "security-guard": {
+      "name": "Security Guard",
+      "lines": [
+        "ID card dikhao. Gale mein hai? Phir bhi dikhao.",
+        "Main yahan das saal se hoon. Teen CEO aaye, gaye. Main abhi bhi hoon.",
+        "Visitor ho? Register mein naam, number, aane ka kaaran, aur dil ki baat likho.",
+        "Lift 3 kharaab hai. Lift 4 'kharaab hone wali' hai.",
+        "Bag scanner mein daalo. Tiffin mein kya hai? Rajma? Achha hai.",
+        "Raat ki shift mein sab developer ko pehchaanta hoon. Woh mujhe nahi pehchaante.",
+        "Smoking zone wahan hai. Tension zone poori building hai."
+      ]
+    }
+  },
+  "station": {
+    "commuter": {
+      "name": "Commuter",
+      "lines": [
+        "Rajiv Chowk pe line change karna hai. Mann change karne ka option nahi hai.",
+        "Darwaze khulne se pehle hi andar ghusna, yahi survival hai.",
+        "Ek ghanta jaana, ek ghanta aana. Podcast khatam ho gaye, ab sochna padta hai.",
+        "Pehle utarne do, phir chadhna. Yeh rule sirf board pe likha hai.",
+        "Seat mili? Waah. Aaj ka din safal.",
+        "Smart card recharge karna bhool gaya. Ab line mein khada hoon. Smart nahi hoon.",
+        "Agla station: Naukri. Kripya dhyan dein, darwaze baayi taraf khulenge."
+      ]
+    },
+    "guard": {
+      "name": "Metro Guard",
+      "lines": [
+        "Bag scanner mein. Haan, laptop bhi. Haan, tiffin bhi.",
+        "Peeli line ke peeche raho. Haan, aap. Aur aap bhi.",
+        "Metro mein khaana mana hai. Woh samosa main nahi dekh raha.",
+        "Escalator pe left mein khade raho. Right wale jaldi mein hote hain.",
+        "Pichle hafte ek bhai ne gate pe ID card tap kiya. Metro card nahi. Office ka.",
+        "Bheed? Yeh toh kuch nahi. Monday 9 baje aana."
+      ]
+    },
+    "ticket-counter": {
+      "name": "Ticket Counter",
+      "lines": [
+        "Token chahiye? Khulle do. Khulle nahi? Line mein peeche jao.",
+        "QR ticket le lo phone pe. Haan, wahi phone jiski battery 2% hai.",
+        "Card recharge minimum 200. Haan, salary aane mein abhi time hai, pata hai.",
+        "Last metro 11 baje. Uske baad aap aur aapka auto wala.",
+        "Return ticket? Metro mein return nahi hota. Zindagi mein bhi nahi.",
+        "Lunch break hai. Woh doosri khidki bhi lunch break pe hai."
+      ]
+    }
+  }
+}
