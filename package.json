@@ -12,7 +12,8 @@
     "cf-typegen": "cf workers types",
     "deploy": "cf deploy",
     "lint": "biome check .",
-    "format": "biome check --write ."
+    "format": "biome check --write .",
+    "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
     "arctic": "^3.7.0",
