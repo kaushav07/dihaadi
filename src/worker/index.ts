@@ -16,6 +16,7 @@ const app = createApp({
   oauth: oauthProviderFromEnv,
   now: Date.now,
   newId: () => crypto.randomUUID(),
+  meter: import.meta.env.DEV ? {} : undefined,
 });
 
 export default {
