@@ -1,0 +1,54 @@
+/* Messages tab of the LinkedOut app */
+.lo-badge {
+  display: inline-block;
+  min-width: 16px;
+  margin-left: 4px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #e63946;
+  color: #fff;
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+}
+.lo-inbox {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.lo-inbox li {
+  margin: 4px 0;
+}
+.lo .lo-inbox-row {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+.lo-inbox-unread {
+  font-weight: 700;
+}
+.lo-inbox-preview {
+  display: block;
+  opacity: 0.8;
+  font-weight: 400;
+  font-size: 12px;
+}
+.lo-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.lo-msg {
+  max-width: 85%;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(244, 241, 222, 0.15);
+  align-self: flex-start;
+}
+.lo-msg-mine {
+  background: #0a66c2;
+  align-self: flex-end;
+}
