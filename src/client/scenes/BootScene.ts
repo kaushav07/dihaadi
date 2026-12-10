@@ -34,7 +34,7 @@ export class BootScene extends Phaser.Scene {
     this.load.tilemapTiledJSON(ASSETS.stationMap, "assets/maps/metro-station.json");
   }
 
-  /** Start where the Player is: Home, on the map while travelling, or inside a station or office. */
+  /** Start where the Player is: Home, on the map while travelling, or in the street of a station or hub. */
   create(): void {
     // Dev only, for screenshots: `?scene=map`, or `?scene=hub&id=cyber-city` / `?scene=station&id=rajiv-chowk`
     // for an interior.
@@ -63,7 +63,7 @@ export class BootScene extends Phaser.Scene {
         const view = found?.location;
         if (!view || (!view.trip && view.place.kind === "home")) this.scene.start("home");
         else if (view.trip) this.scene.start("map");
-        else this.scene.start("interior", { place: view.place });
+        else this.scene.start("street", { place: view.place } satisfies StreetData);
       })
       .catch(() => this.scene.start("home"));
   }
