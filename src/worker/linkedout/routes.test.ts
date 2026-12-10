@@ -1,0 +1,235 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { createApp } from "../app";
+import { SESSION_COOKIE } from "../auth/session";
+import type { Db } from "../db";
+import { playerAchievements } from "../db/schema";
+import { createTestDb } from "../db/test-db";
+
+const BASE = "https://dihaadi.test";
+const json = { "content-type": "application/json" };
+
+let db: Db;
+let app: ReturnType<typeof createApp>;
+const env = { DEV_LOGIN: "1" } as unknown as Env;
+
+beforeEach(() => {
+  db = createTestDb();
+  let ids = 0;
+  app = createApp({
+    presence: () => ({ ping: async () => "pong", fetch: async () => new Response(null) }),
+    identify: async () => null,
+    db: () => db,
+    oauth: () => null,
+    now: () => Date.UTC(2026, 0, 1),
+    newId: () => `p${++ids}`,
+  });
+});
+
+async function signIn(name: string): Promise<string> {
+  const res = await app.request(
+    `${BASE}/api/auth/dev-login`,
+    { method: "POST", headers: json, body: JSON.stringify({ name }) },
+    env,
+  );
+  const header = res.headers.getSetCookie().find((h) => h.startsWith(`${SESSION_COOKIE}=`)) ?? "";
+  return header.split(";")[0] ?? "";
+}
+
+function api(cookie: string | null, method: string, path: string, body?: unknown) {
+  return app.request(
+    `${BASE}/api/linkedout${path}`,
+    {
+      method,
+      headers: { ...json, ...(cookie ? { cookie } : {}) },
+      body: body === undefined || method === "GET" ? undefined : JSON.stringify(body),
+    },
+    env,
+  );
+}
+
+async function createLife(cookie: string) {
+  const res = await app.request(
+    `${BASE}/api/life`,
+    {
+      method: "POST",
+      headers: { ...json, cookie },
+      body: JSON.stringify({ degreeId: "btech-cse", collegeTierId: "tier-1", cityId: "delhi", areaId: "laxmi-nagar" }),
+    },
+    env,
+  );
+  expect(res.status).toBe(201);
+}
+
+const aspiring = {
+  templateId: "aspiring",
+  values: { role: "growth-hacker", college: "iit-ask-me", year: "2024" },
+};
+
+describe("/api/linkedout auth", () => {
+  it("rejects unauthenticated requests", async () => {
+    for (const [method, path] of [
+      ["GET", "/me"],
+      ["PATCH", "/me"],
+      ["GET", "/players/p1"],
+      ["GET", "/search?q=a"],
+    ] as const) {
+      expect((await api(null, method, path, {})).status, `${method} ${path}`).toBe(401);
+    }
+  });
+});
+
+describe("GET /me", () => {
+  it("shows a Fresher with the default headline and no Skills before a Life", async () => {
+    const cookie = await signIn("Asha");
+    const res = await api(cookie, "GET", "/me");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      id: "p1",
+      name: "Asha",
+      avatarUrl: null,
+      headline: { text: "Fresher | Open to opportunities", templateId: null, values: {} },
+      currentJob: null,
+      tenure: { totalDays: 0, label: "Fresher" },
+      skills: [],
+      achievements: [],
+    });
+  });
+
+  it("lists Skills from the Life with levels, highest first", async () => {
+    const cookie = await signIn("Asha");
+    await createLife(cookie);
+    const view = (await (await api(cookie, "GET", "/me")).json()) as { skills: { id: string; level: number }[] };
+    expect(view.skills[0]).toMatchObject({ id: "dsa", name: "DSA", level: 5, maxLevel: 10 });
+    const levels = view.skills.map((s) => s.level);
+    expect(levels).toEqual([...levels].sort((a, b) => b - a));
+  });
+
+  it("lists earned Achievements with their definitions", async () => {
+    const cookie = await signIn("Asha");
+    await db.insert(playerAchievements).values([
+      { playerId: "p1", achievementId: "first-job", earnedAt: new Date(2) },
+      { playerId: "p1", achievementId: "profile-created", earnedAt: new Date(1) },
+      { playerId: "p1", achievementId: "removed-from-data", earnedAt: new Date(3) },
+    ]);
+    const view = (await (await api(cookie, "GET", "/me")).json()) as { achievements: { id: string; name: string }[] };
+    expect(view.achievements.map((a) => a.id)).toEqual(["profile-created", "first-job"]);
+    expect(view.achievements[0]?.name).toBe("Joined LinkedOut");
+  });
+});
+
+describe("PATCH /me", () => {
+  it("sets the headline from a template and values", async () => {
+    const cookie = await signIn("Asha");
+    const res = await api(cookie, "PATCH", "/me", aspiring);
+    expect(res.status).toBe(200);
+    const view = (await res.json()) as { headline: unknown };
+    expect(view.headline).toEqual({
+      text: "Aspiring Growth Hacker | Open to opportunities | Some IIT (ask me which) '2024",
+      templateId: "aspiring",
+      values: aspiring.values,
+    });
+    // Changing it again replaces the old one.
+    await api(cookie, "PATCH", "/me", {
+      templateId: "passionate",
+      values: { vibe: "dreamer", role: "product-manager", mantra: "chai" },
+    });
+    const again = (await (await api(cookie, "GET", "/me")).json()) as { headline: { templateId: string } };
+    expect(again.headline.templateId).toBe("passionate");
+  });
+
+  it("drops values the template does not use", async () => {
+    const cookie = await signIn("Asha");
+    const res = await api(cookie, "PATCH", "/me", {
+      templateId: "aspiring",
+      values: { ...aspiring.values, mantra: "chai" },
+    });
+    const view = (await res.json()) as { headline: { values: Record<string, string> } };
+    expect(view.headline.values).toEqual(aspiring.values);
+  });
+
+  it("rejects bad bodies, unknown templates and unknown or missing values", async () => {
+    const cookie = await signIn("Asha");
+    expect((await api(cookie, "PATCH", "/me", { templateId: "aspiring" })).status).toBe(400);
+    expect((await api(cookie, "PATCH", "/me", { templateId: "nope", values: {} })).status).toBe(400);
+    expect(
+      (await api(cookie, "PATCH", "/me", { ...aspiring, values: { ...aspiring.values, role: "ceo" } })).status,
+    ).toBe(400);
+    expect(
+      (await api(cookie, "PATCH", "/me", { templateId: "aspiring", values: { role: "growth-hacker" } })).status,
+    ).toBe(400);
+    // Free text is not accepted as a value.
+    expect(
+      (await api(cookie, "PATCH", "/me", { ...aspiring, values: { ...aspiring.values, role: "My own title" } })).status,
+    ).toBe(400);
+  });
+});
+
+describe("GET /players/:id", () => {
+  it("shows another Player's profile", async () => {
+    const asha = await signIn("Asha");
+    const ravi = await signIn("Ravi");
+    await createLife(asha);
+    await api(asha, "PATCH", "/me", aspiring);
+    const res = await api(ravi, "GET", "/players/p1");
+    expect(res.status).toBe(200);
+    const view = (await res.json()) as Record<string, unknown>;
+    expect(view).toMatchObject({
+      id: "p1",
+      name: "Asha",
+      currentJob: null,
+      tenure: { label: "Fresher" },
+      headline: { templateId: "aspiring" },
+    });
+    expect(Object.keys(view).sort()).toEqual(
+      ["achievements", "avatarUrl", "currentJob", "headline", "id", "name", "skills", "tenure"].sort(),
+    );
+  });
+
+  it("is 404 for an unknown Player", async () => {
+    const cookie = await signIn("Asha");
+    expect((await api(cookie, "GET", "/players/nobody")).status).toBe(404);
+  });
+});
+
+describe("GET /search", () => {
+  it("matches names by prefix, ignoring case, in name order", async () => {
+    const cookie = await signIn("Rohan");
+    await signIn("ravi");
+    await signIn("Rahul");
+    await signIn("Asha");
+    const res = await api(cookie, "GET", "/search?q=RA");
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { players: { name: string }[]; nextCursor: string | null };
+    expect(body.players.map((p) => p.name)).toEqual(["Rahul", "ravi"]);
+    expect(body.nextCursor).toBeNull();
+    // A prefix, not a substring, and wildcards are plain characters.
+    const sub = (await (await api(cookie, "GET", "/search?q=han")).json()) as { players: unknown[] };
+    expect(sub.players).toEqual([]);
+    const wild = (await (await api(cookie, "GET", "/search?q=%25")).json()) as { players: unknown[] };
+    expect(wild.players).toEqual([]);
+  });
+
+  it("pages through results 20 at a time", async () => {
+    const cookie = await signIn("Pooja 00");
+    for (let i = 1; i < 25; i++) await signIn(`Pooja ${String(i).padStart(2, "0")}`);
+    const first = (await (await api(cookie, "GET", "/search?q=pooja")).json()) as {
+      players: { name: string }[];
+      nextCursor: string | null;
+    };
+    expect(first.players).toHaveLength(20);
+    expect(first.nextCursor).not.toBeNull();
+    const second = (await (
+      await api(cookie, "GET", `/search?q=pooja&after=${encodeURIComponent(first.nextCursor as string)}`)
+    ).json()) as { players: { name: string }[]; nextCursor: string | null };
+    expect(second.players.map((p) => p.name)).toEqual(["Pooja 20", "Pooja 21", "Pooja 22", "Pooja 23", "Pooja 24"]);
+    expect(second.nextCursor).toBeNull();
+  });
+
+  it("rejects an empty or too long query and a bad cursor", async () => {
+    const cookie = await signIn("Asha");
+    expect((await api(cookie, "GET", "/search")).status).toBe(400);
+    expect((await api(cookie, "GET", "/search?q=%20")).status).toBe(400);
+    expect((await api(cookie, "GET", `/search?q=${"a".repeat(41)}`)).status).toBe(400);
+    expect((await api(cookie, "GET", "/search?q=a&after=junk")).status).toBe(400);
+  });
+});
