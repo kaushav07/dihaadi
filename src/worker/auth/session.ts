@@ -39,11 +39,20 @@ export function checkSession(expiresAt: Date, now: number): SessionCheck {
   return { status: "valid" };
 }
 
+/**
+ * True when the request arrived over https. Cookies are only marked `Secure` then:
+ * Safari drops `Secure` cookies on plain http://localhost, which breaks local sign-in.
+ * Deployed traffic on workers.dev is always https, so production cookies stay `Secure`.
+ */
+export function isHttps(url: string): boolean {
+  return new URL(url).protocol === "https:";
+}
+
 /** Flags for the session cookie and the short-lived OAuth cookies. */
-export function cookieOptions(expires: Date) {
+export function cookieOptions(expires: Date, secure: boolean) {
   return {
     httpOnly: true,
-    secure: true,
+    secure,
     sameSite: "Lax",
     path: "/",
     expires,

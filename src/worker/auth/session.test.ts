@@ -4,6 +4,7 @@ import {
   cookieOptions,
   generateSessionToken,
   hashSessionToken,
+  isHttps,
   newSessionExpiry,
   SESSION_REFRESH_BELOW_MS,
   SESSION_TTL_MS,
@@ -56,6 +57,14 @@ describe("session expiry", () => {
 describe("cookie flags", () => {
   it("are HttpOnly, Secure, SameSite=Lax for the whole site", () => {
     const expires = new Date(0);
-    expect(cookieOptions(expires)).toEqual({ httpOnly: true, secure: true, sameSite: "Lax", path: "/", expires });
+    expect(cookieOptions(expires, true)).toEqual({ httpOnly: true, secure: true, sameSite: "Lax", path: "/", expires });
+    expect(cookieOptions(expires, false).secure).toBe(false);
+  });
+});
+
+describe("isHttps", () => {
+  it("is true only for https URLs", () => {
+    expect(isHttps("https://dihaadi.example.workers.dev/api/auth/me")).toBe(true);
+    expect(isHttps("http://localhost:5173/api/auth/me")).toBe(false);
   });
 });
