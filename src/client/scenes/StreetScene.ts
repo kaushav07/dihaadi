@@ -22,6 +22,7 @@ import { type Direction, directionFromVelocity } from "../game/direction";
 import { pixelToTile, tileCenter } from "../game/grid";
 import { findPath } from "../game/pathfinding";
 import { placeName } from "../game/places";
+import { roomZoom, streetZoom } from "../game/zoom";
 import { toast } from "../toasts";
 import { AVATAR_ROWS } from "./RoomScene";
 import { goTo } from "./transition";
@@ -236,6 +237,14 @@ export class StreetScene extends Phaser.Scene {
     }
   }
 
+  /** Whatever shows round the map when the screen is bigger than it. Streets show the plain void. */
+  protected drawBackdrop(): void {}
+
+  /** Rooms zoom in to fill the screen; streets keep a GBA-sized view and scroll. */
+  protected fitsWholeMap(): boolean {
+    return false;
+  }
+
   create(): void {
     const arrival = this.buildMap();
     if (!arrival) return;
@@ -248,6 +257,7 @@ export class StreetScene extends Phaser.Scene {
     this.route = [];
     this.onArrive = null;
 
+    this.drawBackdrop();
     this.drawMap();
     this.drawLabels();
     this.doorFronts = new Set(this.hood.doors.map((d) => this.key(doorFront(d))));
@@ -703,21 +713,20 @@ export class StreetScene extends Phaser.Scene {
   }
 
   /**
-   * Whole-number zoom that shows roughly a GBA screen or more, with the camera kept inside
-   * the map and the strip under the top bar and above the tab bar allowed to show past it.
+   * Streets: a whole-number zoom that shows roughly a GBA screen or more. Rooms: the zoom that
+   * fits the whole room between the top bar and the tab bar. Either way the camera stays inside
+   * the map, the strip under the top bar and above the tab bar allowed to show past it, and a
+   * map smaller than the screen sits in the middle of the play area.
    */
   private fitCamera(): void {
     const cam = this.cameras.main;
     const free = this.scale.height - UI_TOP - UI_BOTTOM;
-    const zoom = Phaser.Math.Clamp(
-      Math.floor(Math.min(this.scale.width / (TILE_SIZE * 15), free / (TILE_SIZE * 11))),
-      2,
-      4,
-    );
+    const zoom = this.fitsWholeMap()
+      ? roomZoom(this.scale.width, free, this.hood.width, this.hood.height)
+      : streetZoom(this.scale.width, free);
     cam.setZoom(zoom);
     const w = this.hood.width * TILE_SIZE;
     const h = this.hood.height * TILE_SIZE;
-    // A room smaller than the screen sits in the middle of it rather than in the top corner.
     const viewW = this.scale.width / zoom;
     const viewH = free / zoom;
     const bw = Math.max(w, viewW);
