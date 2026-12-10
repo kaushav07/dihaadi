@@ -379,3 +379,19 @@ body {
   opacity: 0.4;
   cursor: default;
 }
+.away p {
+  margin: 0 0 8px;
+  line-height: 1.4;
+}
+.away-list {
+  margin: 0 0 8px;
+  padding-left: 20px;
+  line-height: 1.5;
+}
+.away-unpaid {
+  color: #ef8354;
+}
+.away-balance {
+  font-size: 13px;
+  opacity: 0.8;
+}
