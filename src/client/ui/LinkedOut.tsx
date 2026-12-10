@@ -1,6 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { companies } from "../../shared/companies";
 import { headlineSlots, headlineTemplates, templateSlots } from "../../shared/linkedout";
+import { apiFetch } from "../api";
 import { formatCtc, JobPostings, MyApplications } from "./Jobs";
 
 type Profile = {
@@ -18,13 +19,20 @@ type Profile = {
   tenure: { totalDays: number; label: string };
   skills: { id: string; name: string; level: number; maxLevel: number }[];
   achievements: { id: string; name: string; description: string }[];
+  counts: { connections: number; followers: number };
+  /** How you stand with this Player; null on your own profile. */
+  relationship: Relationship | null;
 };
+
+type Relationship = { connection: "none" | "pending_out" | "pending_in" | "connected"; following: boolean };
+type NetworkPerson = { id: string; name: string; avatarUrl: string | null };
 
 type Hit = { id: string; name: string; avatarUrl: string | null };
 type Page =
   | { kind: "me" }
   | { kind: "player"; id: string }
   | { kind: "search" }
+  | { kind: "network" }
   | { kind: "jobs" }
   | { kind: "applications" };
 
@@ -54,10 +62,14 @@ export function LinkedOut() {
           <button type="button" onClick={() => setPage({ kind: "search" })} aria-current={page.kind === "search"}>
             Search
           </button>
+          <button type="button" onClick={() => setPage({ kind: "network" })} aria-current={page.kind === "network"}>
+            My Network
+          </button>
         </nav>
       </header>
       {page.kind === "me" && <ProfilePage url="/api/linkedout/me" own />}
       {page.kind === "player" && <ProfilePage key={page.id} url={`/api/linkedout/players/${page.id}`} />}
+      {page.kind === "network" && <Network onOpen={(id) => setPage({ kind: "player", id })} />}
       {page.kind === "search" && <Search onOpen={(id) => setPage({ kind: "player", id })} />}
       {page.kind === "jobs" && <JobPostings />}
       {page.kind === "applications" && <MyApplications onJob={() => setPage({ kind: "me" })} />}
@@ -101,6 +113,26 @@ function ProfilePage({ url, own }: { url: string; own?: boolean }) {
           )}
         </div>
       </div>
+      <p class="lo-muted">
+        {profile.counts.connections} {profile.counts.connections === 1 ? "connection" : "connections"} ·{" "}
+        {profile.counts.followers} {profile.counts.followers === 1 ? "follower" : "followers"}
+      </p>
+      {profile.relationship && (
+        <NetworkActions
+          id={profile.id}
+          relationship={profile.relationship}
+          onChange={(next, delta) =>
+            setProfile({
+              ...profile,
+              relationship: next,
+              counts: {
+                connections: profile.counts.connections + delta.connections,
+                followers: profile.counts.followers + delta.followers,
+              },
+            })
+          }
+        />
+      )}
       {own && !editing && (
         <button type="button" onClick={() => setEditing(true)}>
           Edit headline
@@ -143,6 +175,197 @@ function ProfilePage({ url, own }: { url: string; own?: boolean }) {
         </ul>
       )}
     </article>
+  );
+}
+
+type Delta = { connections?: number; followers?: number };
+
+/** Connect and Follow buttons for another Player's profile. */
+function NetworkActions(props: {
+  id: string;
+  relationship: Relationship;
+  onChange: (next: Relationship, delta: { connections: number; followers: number }) => void;
+}) {
+  const [error, setError] = useState<string | null>(null);
+  const { connection, following } = props.relationship;
+
+  async function call(method: string, path: string, next: Partial<Relationship>, delta: Delta) {
+    setError(null);
+    const res = await apiFetch(`/api/linkedout${path}`, { method });
+    if (!res.ok) {
+      const body = (await res.json().catch(() => null)) as { error?: string } | null;
+      setError(
+        body?.error === "too_many_pending"
+          ? "Too many requests waiting. Let some get answered."
+          : "That did not work. Try again.",
+      );
+      return;
+    }
+    props.onChange(
+      { ...props.relationship, ...next },
+      { connections: delta.connections ?? 0, followers: delta.followers ?? 0 },
+    );
+  }
+
+  const base = `/connections/${props.id}`;
+  return (
+    <div class="lo-actions">
+      {connection === "none" && (
+        <button type="button" onClick={() => call("POST", base, { connection: "pending_out" }, {})}>
+          Connect
+        </button>
+      )}
+      {connection === "pending_out" && (
+        <button type="button" onClick={() => call("DELETE", `${base}/request`, { connection: "none" }, {})}>
+          Pending (withdraw)
+        </button>
+      )}
+      {connection === "pending_in" && (
+        <>
+          <button
+            type="button"
+            onClick={() => call("POST", `${base}/accept`, { connection: "connected" }, { connections: 1 })}
+          >
+            Accept
+          </button>
+          <button type="button" onClick={() => call("POST", `${base}/decline`, { connection: "none" }, {})}>
+            Decline
+          </button>
+        </>
+      )}
+      {connection === "connected" && (
+        <button type="button" onClick={() => call("DELETE", base, { connection: "none" }, { connections: -1 })}>
+          Connected (remove)
+        </button>
+      )}
+      <button
+        type="button"
+        aria-pressed={following}
+        onClick={() =>
+          call(
+            following ? "DELETE" : "POST",
+            `/follows/${props.id}`,
+            { following: !following },
+            { followers: following ? -1 : 1 },
+          )
+        }
+      >
+        {following ? "Following" : "Follow"}
+      </button>
+      {error && <p role="alert">{error}</p>}
+    </div>
+  );
+}
+
+type NetworkPage = { items: NetworkPerson[]; nextCursor: string | null };
+type Section = "incoming" | "outgoing" | "connections";
+const SECTION_PATH: Record<Section, string> = {
+  incoming: "/api/linkedout/requests/incoming",
+  outgoing: "/api/linkedout/requests/outgoing",
+  connections: "/api/linkedout/connections",
+};
+
+/** The My Network tab: requests to answer, requests you sent, and your connections. */
+function Network({ onOpen }: { onOpen: (id: string) => void }) {
+  // Bumped after an answer so every list reloads.
+  const [version, setVersion] = useState(0);
+  const refresh = () => setVersion(version + 1);
+  return (
+    <div>
+      <NetworkSection
+        title="Requests for you"
+        section="incoming"
+        version={version}
+        onOpen={onOpen}
+        onAnswered={refresh}
+      />
+      <NetworkSection
+        title="Requests you sent"
+        section="outgoing"
+        version={version}
+        onOpen={onOpen}
+        onAnswered={refresh}
+      />
+      <NetworkSection
+        title="Connections"
+        section="connections"
+        version={version}
+        onOpen={onOpen}
+        onAnswered={refresh}
+      />
+    </div>
+  );
+}
+
+function NetworkSection(props: {
+  title: string;
+  section: Section;
+  version: number;
+  onOpen: (id: string) => void;
+  onAnswered: () => void;
+}) {
+  const [items, setItems] = useState<NetworkPerson[] | null>(null);
+  const [next, setNext] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function load(after?: string) {
+    setError(null);
+    const base = SECTION_PATH[props.section];
+    const res = await apiFetch(after ? `${base}?after=${encodeURIComponent(after)}` : base);
+    if (!res.ok) {
+      setError("Could not load this list.");
+      return;
+    }
+    const body = (await res.json()) as NetworkPage;
+    setItems(after ? [...(items ?? []), ...body.items] : body.items);
+    setNext(body.nextCursor);
+  }
+
+  useEffect(() => {
+    load();
+  }, [props.version]);
+
+  async function act(id: string, method: string, path: string) {
+    const res = await apiFetch(`/api/linkedout/connections/${id}${path}`, { method });
+    if (res.ok) props.onAnswered();
+    else setError("That did not work. Try again.");
+  }
+
+  return (
+    <section>
+      <h4>{props.title}</h4>
+      {error && <p role="alert">{error}</p>}
+      {items && items.length === 0 && <p class="lo-muted">Nobody here yet.</p>}
+      <ul class="lo-list">
+        {items?.map((p) => (
+          <li key={p.id} class="lo-person">
+            <button type="button" class="lo-link" onClick={() => props.onOpen(p.id)}>
+              {p.name}
+            </button>
+            {props.section === "incoming" && (
+              <span class="lo-actions">
+                <button type="button" onClick={() => act(p.id, "POST", "/accept")}>
+                  Accept
+                </button>
+                <button type="button" onClick={() => act(p.id, "POST", "/decline")}>
+                  Decline
+                </button>
+              </span>
+            )}
+            {props.section === "outgoing" && (
+              <button type="button" onClick={() => act(p.id, "DELETE", "/request")}>
+                Withdraw
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {next && (
+        <button type="button" onClick={() => load(next)}>
+          Load more
+        </button>
+      )}
+    </section>
   );
 }
 
