@@ -730,5 +730,131 @@
     "name": "Vaishali",
     "x": 656,
     "y": 244
+  },
+  {
+    "id": "ashok-park-main",
+    "name": "Ashok Park Main",
+    "x": 393,
+    "y": 209
+  },
+  {
+    "id": "punjabi-bagh",
+    "name": "Punjabi Bagh",
+    "x": 380,
+    "y": 206
+  },
+  {
+    "id": "punjabi-bagh-west",
+    "name": "Punjabi Bagh West",
+    "x": 372,
+    "y": 205
+  },
+  {
+    "id": "shivaji-park",
+    "name": "Shivaji Park",
+    "x": 358,
+    "y": 203
+  },
+  {
+    "id": "madipur",
+    "name": "Madipur",
+    "x": 342,
+    "y": 201
+  },
+  {
+    "id": "paschim-vihar-east",
+    "name": "Paschim Vihar East",
+    "x": 332,
+    "y": 199
+  },
+  {
+    "id": "paschim-vihar-west",
+    "name": "Paschim Vihar West",
+    "x": 317,
+    "y": 197
+  },
+  {
+    "id": "peeragarhi",
+    "name": "Peeragarhi",
+    "x": 304,
+    "y": 195
+  },
+  {
+    "id": "udyog-nagar",
+    "name": "Udyog Nagar",
+    "x": 287,
+    "y": 193
+  },
+  {
+    "id": "surajmal-stadium",
+    "name": "Surajmal Stadium",
+    "x": 277,
+    "y": 192
+  },
+  {
+    "id": "nangloi",
+    "name": "Nangloi",
+    "x": 264,
+    "y": 191
+  },
+  {
+    "id": "nangloi-railway-station",
+    "name": "Nangloi Railway Station",
+    "x": 252,
+    "y": 192
+  },
+  {
+    "id": "rajdhani-park",
+    "name": "Rajdhani Park",
+    "x": 234,
+    "y": 191
+  },
+  {
+    "id": "mundka",
+    "name": "Mundka",
+    "x": 215,
+    "y": 191
+  },
+  {
+    "id": "mundka-industrial-area",
+    "name": "Mundka Industrial Area",
+    "x": 196,
+    "y": 190
+  },
+  {
+    "id": "ghevra",
+    "name": "Ghevra",
+    "x": 166,
+    "y": 186
+  },
+  {
+    "id": "tikri-kalan",
+    "name": "Tikri Kalan",
+    "x": 139,
+    "y": 184
+  },
+  {
+    "id": "tikri-border",
+    "name": "Tikri Border",
+    "x": 120,
+    "y": 182
+  },
+  {
+    "id": "pandit-shree-ram-sharma",
+    "name": "Pandit Shree Ram Sharma",
+    "x": 102,
+    "y": 180
+  },
+  {
+    "id": "bahadurgarh-city",
+    "name": "Bahadurgarh City",
+    "x": 79,
+    "y": 178
+  },
+  {
+    "id": "brigadier-hoshiyar-singh",
+    "name": "Brigadier Hoshiyar Singh",
+    "x": 56,
+    "y": 167
   }
 ]
