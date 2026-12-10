@@ -1,0 +1,41 @@
+import type { Bridge } from "../../bridge";
+import type { Auth } from "../AuthPanel";
+import { AccountActions } from "../AuthPanel";
+import { Laptop } from "../Laptop";
+import { type Life, LifeSummary } from "../LifePanel";
+import type { PhoneApp } from "./apps";
+import type { PhoneLife } from "./usePhoneLife";
+import { WhatsUpp } from "./WhatsUpp";
+
+export type PhoneDeps = {
+  bridge: Bridge;
+  auth: Auth;
+  life: Life;
+  phone: PhoneLife;
+  onErased: () => void;
+  /** Put the phone away (an app that hands over to the game, like Ubar after booking). */
+  close: () => void;
+};
+
+/** What an open app shows inside the phone. Maaps never shows: it opens the NCR Map instead. */
+export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
+  switch (app) {
+    case "whatsupp":
+      return <WhatsUpp phone={deps.phone} />;
+    case "linkedout":
+      return <Laptop bridge={deps.bridge} app="linkedout" />;
+    case "work":
+      return <Laptop bridge={deps.bridge} app="work" />;
+    case "paisa":
+      return <Laptop bridge={deps.bridge} app="payslips" />;
+    case "settings":
+      return (
+        <div class="laptop">
+          <LifeSummary life={deps.life} onErased={deps.onErased} />
+          <AccountActions auth={deps.auth} />
+        </div>
+      );
+    default:
+      return <p class="phone-soon">Installing… 99% (since 2019)</p>;
+  }
+}
