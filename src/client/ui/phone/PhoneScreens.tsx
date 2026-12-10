@@ -3,7 +3,7 @@ import type { Auth } from "../AuthPanel";
 import { AccountActions } from "../AuthPanel";
 import { Laptop } from "../Laptop";
 import { type Life, LifeSummary } from "../LifePanel";
-import type { PhoneApp } from "./apps";
+import { BATTERY, CARRIER, type PhoneApp } from "./apps";
 import { CalendarApp } from "./CalendarApp";
 import { Instaglam } from "./Instaglam";
 import { Ubar } from "./Ubar";
@@ -33,7 +33,15 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
     case "work":
       return <Laptop bridge={deps.bridge} app="work" />;
     case "paisa":
-      return <Laptop bridge={deps.bridge} app="payslips" />;
+      return (
+        <>
+          <div class="phone-card phone-card-paisa">
+            <strong>UPI ID: {deps.auth.player?.name.toLowerCase().replace(/\s+/g, ".") ?? "you"}@paisa</strong>
+            <small>Scratch card won: ₹0. Better luck next time!</small>
+          </div>
+          <Laptop bridge={deps.bridge} app="payslips" />
+        </>
+      );
     case "zwiggy":
       return <Zwiggy bridge={deps.bridge} />;
     case "ubar":
@@ -43,6 +51,23 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
     case "settings":
       return (
         <div class="laptop">
+          <ul class="phone-settings">
+            <li>
+              🔋 Battery{" "}
+              <span>
+                {BATTERY}% (it has always been {BATTERY}%)
+              </span>
+            </li>
+            <li>
+              💾 Storage <span>99% full of Good Morning forwards</span>
+            </li>
+            <li>
+              ⬆️ Software update <span>Remind me tomorrow (forever)</span>
+            </li>
+            <li>
+              📶 Network <span>{CARRIER}, one bar, full confidence</span>
+            </li>
+          </ul>
           <LifeSummary life={deps.life} onErased={deps.onErased} />
           <AccountActions auth={deps.auth} />
         </div>
