@@ -36,6 +36,10 @@ Tables are defined with Drizzle in `src/worker/db/schema/`, one file per feature
 
 Tests run queries against an in-memory SQLite database with every migration applied (`src/worker/db/test-db.ts`), so a new table is ready to test as soon as its migration exists.
 
+## Live presence
+
+How Players see each other (WebSocket protocol, limits, free-tier budget) is in [docs/presence.md](docs/presence.md).
+
 ## Checks
 
 ```sh
