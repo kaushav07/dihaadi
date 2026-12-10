@@ -1,7 +1,8 @@
 import { Hono } from "hono";
+import { type AuthDeps, authRoutes } from "./auth/routes";
 
 /** What the API needs from the outside world, injected so tests can fake it. */
-export type Deps = {
+export type Deps = AuthDeps & {
   presence: (location: string) => { ping(): Promise<string> };
 };
 
@@ -13,6 +14,8 @@ export function createApp(deps: Deps) {
     const presence = await deps.presence("health").ping();
     return c.json({ ok: true, db: db?.ok === 1, presence: presence === "pong" });
   });
+
+  app.route("/auth", authRoutes(deps));
 
   app.notFound((c) => c.json({ error: "not_found" }, 404));
   return app;
