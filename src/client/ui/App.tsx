@@ -2,6 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { apiFetch } from "../api";
 import type { Bridge } from "../bridge";
 import { AccountActions, SignInSplash, useAuth } from "./AuthPanel";
+import { AutoRide } from "./AutoRide";
 import { CheckIn } from "./CheckIn";
 import { Dialogue } from "./Dialogue";
 import { Hud } from "./Hud";
@@ -100,6 +101,7 @@ function SignedIn(props: { bridge: Bridge; auth: ReturnType<typeof useAuth>; nam
         </Panel>
       )}
       <TabBar current={current} unread={unread} onTab={onTab} />
+      <AutoRide bridge={bridge} areaId={life.areaId} />
     </>
   );
 }
