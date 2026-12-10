@@ -14,13 +14,13 @@ Match `docs/design/art-style-reference.png`: bright, saturated colours, a dark 1
 
 ## Files
 
-| Purpose | Path |
-| --- | --- |
-| Tileset image (4 columns, 16px tiles) | `public/assets/placeholder/tileset.png` |
-| Avatar sheet (3 columns x 4 rows, 16px frames) | `public/assets/placeholder/avatar.png` |
-| Home room map (Tiled JSON) | `public/assets/maps/home-room.json` |
-| Asset keys | `src/client/game/assets.ts` |
-| Loading | `src/client/scenes/BootScene.ts` |
+| Purpose                                        | Path                                    |
+| ---------------------------------------------- | --------------------------------------- |
+| Tileset image (4 columns, 16px tiles)          | `public/assets/placeholder/tileset.png` |
+| Avatar sheet (3 columns x 4 rows, 16px frames) | `public/assets/placeholder/avatar.png`  |
+| Home room map (Tiled JSON)                     | `public/assets/maps/home-room.json`     |
+| Asset keys                                     | `src/client/game/assets.ts`             |
+| Loading                                        | `src/client/scenes/BootScene.ts`        |
 
 Tileset tile ids (0-based; Tiled shows the same ids, the JSON stores id + 1): 0 floor, 1 floor alt, 2 wall, 3 door, 4 bed head, 5 bed foot, 6 desk, 7 desk with laptop.
 
