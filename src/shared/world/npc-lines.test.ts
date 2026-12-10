@@ -36,6 +36,12 @@ describe("npc lines", () => {
     ]);
   });
 
+  it("has people and animals for markets and landmarks", () => {
+    for (const id of ["shopper", "tourist", "guard", "jogger", "peacock", "monkey", "nilgai", "duck", "sevadar"])
+      expect(npcLines.zone[id], id).toBeDefined();
+    expect(npcCharacter("zone.peacock")?.name).toBe("Mor");
+  });
+
   it("finds characters by line set id", () => {
     expect(npcCharacter("office.hr")?.name).toBe("HR");
     expect(npcCharacter("office.nobody")).toBeUndefined();
