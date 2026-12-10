@@ -12,8 +12,10 @@ import { skills } from "../../shared/skills";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
 import { jobView } from "../jobs/routes";
 import { jobsStore } from "../jobs/store";
+import { dmRoutes } from "./dm-routes";
 import { networkRoutes } from "./network-routes";
 import { networkStore } from "./network-store";
+import { postRoutes } from "./post-routes";
 import { ritualRoutes } from "./ritual-routes";
 import { ritualStore } from "./ritual-store";
 import { asciiLower, linkedoutStore, SEARCH_PAGE_SIZE } from "./store";
@@ -44,7 +46,7 @@ function parseCursor(raw: string) {
 }
 
 /** LinkedOut: the signed-in Player's profile (CV), other Players' profiles, and name search. */
-export function linkedoutRoutes(deps: SessionDeps) {
+export function linkedoutRoutes(deps: SessionDeps & { newId: () => string }) {
   const app = new Hono<{ Bindings: Env; Variables: { playerId: string } }>();
   app.use(requirePlayer(deps));
 
@@ -110,6 +112,8 @@ export function linkedoutRoutes(deps: SessionDeps) {
 
   app.route("/", networkRoutes(deps));
   app.route("/", ritualRoutes(deps));
+  app.route("/messages", dmRoutes(deps));
+  app.route("/", postRoutes(deps));
 
   app.get("/me", async (c) => {
     const view = await profileView(c, c.get("playerId"));
