@@ -27,3 +27,14 @@ const byId = new Map(scriptedCharacters.map((c) => [c.id, c]));
 export function scriptedCharacter(characterId: string): PlacedCharacter | undefined {
   return byId.get(characterId);
 }
+
+const byPlayerId = new Map(scriptedCharacters.map((c) => [c.playerId, c]));
+
+/** The character behind a Player id, or undefined for a real Player. */
+export function scriptedCharacterOf(playerId: string): PlacedCharacter | undefined {
+  return byPlayerId.get(playerId);
+}
+
+export function isScriptedPlayerId(playerId: string): boolean {
+  return byPlayerId.has(playerId);
+}
