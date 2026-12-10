@@ -5,6 +5,7 @@ import { apiFetch } from "../api";
 import { formatCtc, JobPostings, MyApplications } from "./Jobs";
 import { Feed, ProfilePosts } from "./LinkedOutFeed";
 import { Messages, useUnreadCount } from "./Messages";
+import { OpenToWorkBadge, OpenToWorkToggle, type ProfileSkill, SkillList, Viewers } from "./Rituals";
 
 type Profile = {
   id: string;
@@ -19,7 +20,8 @@ type Profile = {
     startedGameDate: string;
   } | null;
   tenure: { totalDays: number; label: string };
-  skills: { id: string; name: string; level: number; maxLevel: number }[];
+  skills: ProfileSkill[];
+  openToWork: boolean;
   achievements: { id: string; name: string; description: string }[];
   counts: { connections: number; followers: number };
   /** How you stand with this Player; null on your own profile. */
@@ -31,7 +33,7 @@ type Profile = {
 type Relationship = { connection: "none" | "pending_out" | "pending_in" | "connected"; following: boolean };
 type NetworkPerson = { id: string; name: string; avatarUrl: string | null };
 
-type Hit = { id: string; name: string; avatarUrl: string | null };
+type Hit = { id: string; name: string; avatarUrl: string | null; openToWork: boolean };
 type Page =
   | { kind: "feed" }
   | { kind: "me" }
@@ -40,6 +42,7 @@ type Page =
   | { kind: "network" }
   | { kind: "jobs" }
   | { kind: "applications" }
+  | { kind: "viewers" }
   | { kind: "messages" };
 
 /** The LinkedOut app on the laptop: your CV, other Players' CVs, and search. */
@@ -79,6 +82,9 @@ export function LinkedOut() {
             Messages
             {unread > 0 && <span class="lo-badge">{unread}</span>}
           </button>
+          <button type="button" onClick={() => setPage({ kind: "viewers" })} aria-current={page.kind === "viewers"}>
+            Viewers
+          </button>
         </nav>
       </header>
       {page.kind === "feed" && <Feed onOpen={(id) => setPage({ kind: "player", id })} />}
@@ -95,6 +101,7 @@ export function LinkedOut() {
       {page.kind === "network" && <Network onOpen={(id) => setPage({ kind: "player", id })} />}
       {page.kind === "messages" && <Messages unread={unread} onUnread={setUnread} />}
       {page.kind === "search" && <Search onOpen={(id) => setPage({ kind: "player", id })} />}
+      {page.kind === "viewers" && <Viewers onOpen={(id) => setPage({ kind: "player", id })} />}
       {page.kind === "jobs" && <JobPostings />}
       {page.kind === "applications" && <MyApplications onJob={() => setPage({ kind: "me" })} />}
     </div>
@@ -125,7 +132,7 @@ function ProfilePage({ url, own, onOpen }: { url: string; own?: boolean; onOpen:
         )}
         <div>
           <h3>
-            {profile.name} {profile.scripted && <ScriptedBadge />}
+            {profile.name} {profile.scripted && <ScriptedBadge />} {profile.openToWork && <OpenToWorkBadge />}
           </h3>
           <p class="lo-headline">{profile.headline.text}</p>
           <p class="lo-muted">
@@ -163,6 +170,12 @@ function ProfilePage({ url, own, onOpen }: { url: string; own?: boolean; onOpen:
           }
         />
       )}
+      {own && (
+        <OpenToWorkToggle
+          initial={profile.openToWork}
+          onChange={(openToWork) => setProfile({ ...profile, openToWork })}
+        />
+      )}
       {own && !editing && (
         <button type="button" onClick={() => setEditing(true)}>
           Edit headline
@@ -179,17 +192,12 @@ function ProfilePage({ url, own, onOpen }: { url: string; own?: boolean; onOpen:
         />
       )}
       <h4>Skills</h4>
-      {profile.skills.length === 0 ? (
-        <p class="lo-muted">No Skills listed yet.</p>
-      ) : (
-        <ul class="lo-list">
-          {profile.skills.map((s) => (
-            <li key={s.id}>
-              {s.name} <span class="lo-muted">level {s.level}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      <SkillList
+        key={profile.id}
+        playerId={profile.id}
+        skills={profile.skills}
+        canEndorse={profile.relationship?.connection === "connected"}
+      />
       <h4>Achievements</h4>
       {profile.achievements.length === 0 ? (
         <p class="lo-muted">No Achievements yet. Go get one.</p>
@@ -580,7 +588,8 @@ function Search({ onOpen }: { onOpen: (id: string) => void }) {
           <li key={h.id}>
             <button type="button" class="lo-link" onClick={() => onOpen(h.id)}>
               {h.name}
-            </button>
+            </button>{" "}
+            {h.openToWork && <OpenToWorkBadge />}
           </li>
         ))}
       </ul>
