@@ -68,6 +68,7 @@ export function networkRoutes(deps: SessionDeps) {
     if (!(await store.playerExists(other))) return c.json({ error: "not_found" }, 404);
     const result = await store.send(me, other, new Date(deps.now()));
     if (result === "sent") return c.json({ state: "pending_out" }, 201);
+    if (result === "accepted") return c.json({ state: "connected" }, 201);
     if (result === "too_many_pending") return c.json({ error: result }, 429);
     return c.json({ error: result }, 409);
   });
