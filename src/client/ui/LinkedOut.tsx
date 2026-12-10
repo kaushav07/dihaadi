@@ -4,6 +4,7 @@ import { headlineSlots, headlineTemplates, templateSlots } from "../../shared/li
 import { apiFetch } from "../api";
 import { formatCtc, JobPostings, MyApplications } from "./Jobs";
 import { Feed, ProfilePosts } from "./LinkedOutFeed";
+import { Messages, useUnreadCount } from "./Messages";
 
 type Profile = {
   id: string;
@@ -36,11 +37,13 @@ type Page =
   | { kind: "search" }
   | { kind: "network" }
   | { kind: "jobs" }
-  | { kind: "applications" };
+  | { kind: "applications" }
+  | { kind: "messages" };
 
 /** The LinkedOut app on the laptop: your CV, other Players' CVs, and search. */
 export function LinkedOut() {
   const [page, setPage] = useState<Page>({ kind: "feed" });
+  const [unread, setUnread] = useUnreadCount();
   return (
     <div class="lo">
       <header class="lo-bar">
@@ -70,6 +73,10 @@ export function LinkedOut() {
           <button type="button" onClick={() => setPage({ kind: "network" })} aria-current={page.kind === "network"}>
             My Network
           </button>
+          <button type="button" onClick={() => setPage({ kind: "messages" })} aria-current={page.kind === "messages"}>
+            Messages
+            {unread > 0 && <span class="lo-badge">{unread}</span>}
+          </button>
         </nav>
       </header>
       {page.kind === "feed" && <Feed onOpen={(id) => setPage({ kind: "player", id })} />}
@@ -84,6 +91,7 @@ export function LinkedOut() {
         />
       )}
       {page.kind === "network" && <Network onOpen={(id) => setPage({ kind: "player", id })} />}
+      {page.kind === "messages" && <Messages unread={unread} onUnread={setUnread} />}
       {page.kind === "search" && <Search onOpen={(id) => setPage({ kind: "player", id })} />}
       {page.kind === "jobs" && <JobPostings />}
       {page.kind === "applications" && <MyApplications onJob={() => setPage({ kind: "me" })} />}

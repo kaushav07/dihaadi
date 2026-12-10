@@ -1,4 +1,6 @@
 import achievementData from "../../data/linkedout/achievements.json";
+import dmSlotData from "../../data/linkedout/dm-slots.json";
+import dmTemplateData from "../../data/linkedout/dm-templates.json";
 import slotData from "../../data/linkedout/headline-slots.json";
 import templateData from "../../data/linkedout/headline-templates.json";
 import postData from "../../data/linkedout/posts.json";
@@ -7,6 +9,8 @@ import { gameDaysBetween } from "./jobs/game-time";
 import {
   type AchievementDef,
   achievementSchema,
+  type DmTemplate,
+  dmTemplateSchema,
   type HeadlineSlots,
   type HeadlineTemplate,
   headlineSlotsSchema,
@@ -20,6 +24,8 @@ import {
 /** Everything in `data/linkedout/`, validated against the schemas. */
 export const headlineSlots: HeadlineSlots = headlineSlotsSchema.parse(slotData);
 export const headlineTemplates: HeadlineTemplate[] = headlineTemplateSchema.array().parse(templateData);
+export const dmSlots: HeadlineSlots = headlineSlotsSchema.parse(dmSlotData);
+export const dmTemplates: DmTemplate[] = dmTemplateSchema.array().parse(dmTemplateData);
 export const postTemplates: PostTemplate[] = postTemplateSchema.array().parse(postData);
 export const reactions: ReactionDef[] = reactionSchema.array().parse(reactionData);
 export const achievements: AchievementDef[] = achievementSchema.array().parse(achievementData);
@@ -90,4 +96,25 @@ export function computeTenure(stints: Stint[], now: number): Tenure {
   }
   const label = stints.length === 0 ? "Fresher" : tenureLabel(totalDays);
   return { totalDays, months: tenureMonths(totalDays), label, byCompany };
+}
+
+/** A chosen direct message: a template and one option id per slot it uses. */
+export type DmChoice = { templateId: string; values: Record<string, string> };
+
+/** Slot names a DM template uses, in order of appearance. */
+export function dmTemplateSlots(template: DmTemplate): string[] {
+  return [...template.text.matchAll(/\{([a-z0-9-]+)\}/g)].map((m) => m[1] as string);
+}
+
+/** Fills a DM template. Null if the template or any value is unknown, or a slot is missing. */
+export function renderDm(choice: DmChoice): string | null {
+  const template = dmTemplates.find((t) => t.id === choice.templateId);
+  if (!template) return null;
+  let missing = false;
+  const text = template.text.replace(/\{([a-z0-9-]+)\}/g, (_, slot: string) => {
+    const option = dmSlots[slot]?.find((o) => o.id === choice.values[slot]);
+    if (!option) missing = true;
+    return option?.label ?? "";
+  });
+  return missing ? null : text;
 }
