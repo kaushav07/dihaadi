@@ -1,0 +1,56 @@
+[
+  {
+    "id": "ghaziabad-vaishali",
+    "name": "Vaishali",
+    "cityId": "ghaziabad",
+    "nearestStationIds": ["vaishali"]
+  },
+  {
+    "id": "ghaziabad-kaushambi",
+    "name": "Kaushambi",
+    "cityId": "ghaziabad",
+    "nearestStationIds": ["kaushambi"]
+  },
+  {
+    "id": "ghaziabad-indirapuram",
+    "name": "Indirapuram",
+    "cityId": "ghaziabad",
+    "nearestStationIds": ["vaishali", "kaushambi"]
+  },
+  {
+    "id": "ghaziabad-vasundhara",
+    "name": "Vasundhara",
+    "cityId": "ghaziabad",
+    "nearestStationIds": ["vaishali"]
+  },
+  {
+    "id": "ghaziabad-shalimar-garden",
+    "name": "Shalimar Garden",
+    "cityId": "ghaziabad",
+    "nearestStationIds": ["shaheed-nagar"]
+  },
+  {
+    "id": "ghaziabad-rajendra-nagar",
+    "name": "Rajendra Nagar",
+    "cityId": "ghaziabad",
+    "nearestStationIds": ["rajendra-nagar"]
+  },
+  {
+    "id": "ghaziabad-mohan-nagar",
+    "name": "Mohan Nagar",
+    "cityId": "ghaziabad",
+    "nearestStationIds": ["mohan-nagar"]
+  },
+  {
+    "id": "ghaziabad-kavi-nagar",
+    "name": "Kavi Nagar",
+    "cityId": "ghaziabad",
+    "nearestStationIds": ["arthala", "shaheed-sthal"]
+  },
+  {
+    "id": "ghaziabad-raj-nagar-extension",
+    "name": "Raj Nagar Extension",
+    "cityId": "ghaziabad",
+    "nearestStationIds": ["shaheed-sthal"]
+  }
+]
