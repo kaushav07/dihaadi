@@ -1,0 +1,42 @@
+[
+  {
+    "id": "hope-well-opener",
+    "kind": "opener",
+    "text": "Hi, hope you're doing well. {greeting-time}! I came across your profile and wanted to ask for {ask}."
+  },
+  {
+    "id": "chai-opener",
+    "kind": "opener",
+    "text": "Let's connect over {snack} at {place}. Strictly networking, no agenda."
+  },
+  {
+    "id": "pfa-cv",
+    "kind": "opener",
+    "text": "PFA {attachment}. Kindly revert {deadline}. {thanks}."
+  },
+  {
+    "id": "circling-back",
+    "kind": "opener",
+    "text": "Just circling back on my last message. Kindly revert {deadline}."
+  },
+  {
+    "id": "kindly-revert",
+    "kind": "reply",
+    "text": "Noted. Will revert {deadline}. {thanks}."
+  },
+  {
+    "id": "will-check",
+    "kind": "reply",
+    "text": "Will check and get back to you {deadline}. Meanwhile, {snack}?"
+  },
+  {
+    "id": "no-openings",
+    "kind": "reply",
+    "text": "Thanks for reaching out. No openings right now, but let's keep in touch. {thanks}."
+  },
+  {
+    "id": "happy-to-help",
+    "kind": "reply",
+    "text": "Happy to help with {ask}. Let's talk over {snack} at {place}."
+  }
+]

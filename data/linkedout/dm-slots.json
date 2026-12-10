@@ -1,0 +1,40 @@
+{
+  "greeting-time": [
+    { "id": "morning", "label": "Good morning" },
+    { "id": "evening", "label": "Good evening" },
+    { "id": "hope-well", "label": "Hope you're doing well" }
+  ],
+  "ask": [
+    { "id": "referral", "label": "a referral" },
+    { "id": "five-minutes", "label": "five minutes of your time" },
+    { "id": "coffee-chat", "label": "a quick coffee chat" },
+    { "id": "mentorship", "label": "your mentorship" }
+  ],
+  "snack": [
+    { "id": "chai", "label": "chai" },
+    { "id": "samosa", "label": "samosa" },
+    { "id": "filter-coffee", "label": "filter coffee" },
+    { "id": "maggi", "label": "Maggi" }
+  ],
+  "place": [
+    { "id": "cyber-hub", "label": "Cyber Hub" },
+    { "id": "cp", "label": "Connaught Place" },
+    { "id": "sector-18", "label": "Sector 18 Noida" },
+    { "id": "office-canteen", "label": "the office canteen" }
+  ],
+  "attachment": [
+    { "id": "cv", "label": "my CV" },
+    { "id": "portfolio", "label": "my portfolio" },
+    { "id": "marksheets", "label": "my marksheets (all of them)" }
+  ],
+  "deadline": [
+    { "id": "eod", "label": "EOD" },
+    { "id": "this-week", "label": "this week" },
+    { "id": "asap", "label": "ASAP" }
+  ],
+  "thanks": [
+    { "id": "thanks", "label": "Thanks a ton" },
+    { "id": "regards", "label": "Warm regards" },
+    { "id": "grateful", "label": "Forever grateful" }
+  ]
+}
