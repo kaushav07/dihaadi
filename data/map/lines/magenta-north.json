@@ -1,0 +1,16 @@
+{
+  "id": "magenta-north",
+  "name": "Magenta Line (Majlis Park section)",
+  "colour": "#C2185B",
+  "operator": "DMRC",
+  "branchOf": "magenta",
+  "stations": [
+    "majlis-park",
+    "bhalaswa",
+    "haiderpur-badli-mor",
+    "haiderpur-village",
+    "north-pitampura-prashant-vihar",
+    "madhuban-chowk",
+    "deepali-chowk"
+  ]
+}

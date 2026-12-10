@@ -1,0 +1,37 @@
+# NCR Map data
+
+The NCR Map (see [ADR 0002](../../docs/adr/0002-stylised-ncr-map.md)): cities, the areas where a Home can be, work hubs, and the Delhi Metro. The schema is in `src/shared/schema/map.ts`; `src/shared/map.ts` loads it all as `ncrMap`.
+
+| File                 | What it holds                                                         |
+| -------------------- | --------------------------------------------------------------------- |
+| `cities.json`        | Delhi, Noida, Greater Noida, Ghaziabad, Gurugram, Faridabad           |
+| `stations.json`      | Every metro station: id, name, old names (`aliases`), map position    |
+| `lines/<line>.json`  | One metro line or branch: colour, operator, station ids in order      |
+| `walking-links.json` | Walks between stations that share no line (e.g. Noida Sector 51 - 52) |
+| `areas/<city>.json`  | Areas where a Home can be, with their nearest station(s)              |
+| `hubs/<city>.json`   | Work hubs, with a map position and their nearest station(s)           |
+
+## Rules
+
+- Ids are kebab-case and never change once added; other files refer to them.
+- An interchange is one station id listed on two or more lines. Do not add a second station with the same name.
+- A branch is its own line file with `branchOf` set (`blue-branch`, `green-branch`, `magenta-north`).
+- A line may end on a station it already passed to close a loop: the Pink Line ends back at Maujpur - Babarpur, Rapid Metro back at Sikanderpur.
+- `npm test` checks the schema, that every reference exists, the interchanges, and that every station can be reached from Rajiv Chowk.
+
+## Map positions
+
+`x` and `y` are on a 0-1000 grid, roughly geographic (east is right, south is down). From a real latitude and longitude:
+
+```
+x = round((lon - 76.88) * cos(28.5°) * 1625)
+y = round((28.80 - lat) * 1625)
+```
+
+## Source
+
+As of 10 December 2026. Stations, their order and positions come from the Delhi Metro, Noida Metro and Rapid Metro Gurugram route relations in [OpenStreetMap](https://www.openstreetmap.org/copyright) (© OpenStreetMap contributors, ODbL), with names tidied (line suffixes dropped, sponsor names replaced by place names) and old names kept as `aliases`. Lines and sections still under construction are left out. The Delhi-Meerut RRTS (Namo Bharat) is not a metro line and is not included. Areas and hubs are hand-picked; their nearest stations are judgement calls, not survey data.
+
+## Licence
+
+The station lists, order and positions in this folder are derived from OpenStreetMap, so this folder is licensed under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/), not the CC BY 4.0 that covers the project's other data. Credit "© OpenStreetMap contributors" wherever the map is shown.

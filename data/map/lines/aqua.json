@@ -1,0 +1,29 @@
+{
+  "id": "aqua",
+  "name": "Aqua Line",
+  "colour": "#00B5C8",
+  "operator": "NMRC",
+  "stations": [
+    "noida-sector-51",
+    "noida-sector-50",
+    "noida-sector-76",
+    "noida-sector-101",
+    "noida-sector-81",
+    "nsez",
+    "noida-sector-83",
+    "noida-sector-137",
+    "noida-sector-142",
+    "noida-sector-143",
+    "noida-sector-144",
+    "noida-sector-145",
+    "noida-sector-146",
+    "noida-sector-147",
+    "noida-sector-148",
+    "knowledge-park-ii",
+    "pari-chowk",
+    "alpha-1",
+    "delta-1",
+    "gnida-office",
+    "depot"
+  ]
+}
