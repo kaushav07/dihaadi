@@ -1,0 +1,26 @@
+import { ncrMap } from "../../shared/map";
+import type { Place } from "../../shared/travel";
+
+const stations = new Map(ncrMap.stations.map((s) => [s.id, s]));
+const hubs = new Map(ncrMap.hubs.map((h) => [h.id, h]));
+const areas = new Map(ncrMap.areas.map((a) => [a.id, a]));
+
+/** A place's display name. */
+export function placeName(place: Place, homeAreaId: string | null): string {
+  if (place.kind === "station") return `${stations.get(place.id)?.name ?? place.id} metro station`;
+  if (place.kind === "hub") return hubs.get(place.id)?.name ?? place.id;
+  const area = homeAreaId ? areas.get(homeAreaId) : undefined;
+  return area ? `Home (${area.name})` : "Home";
+}
+
+/**
+ * A place's position on the 0-1000 map grid. Areas have no position of their
+ * own, so Home is drawn just beside its first nearest station.
+ */
+export function placePoint(place: Place, homeAreaId: string | null): { x: number; y: number } | null {
+  if (place.kind === "station") return stations.get(place.id) ?? null;
+  if (place.kind === "hub") return hubs.get(place.id) ?? null;
+  const stationId = homeAreaId ? areas.get(homeAreaId)?.nearestStationIds[0] : undefined;
+  const station = stationId ? stations.get(stationId) : undefined;
+  return station ? { x: station.x + 6, y: station.y + 6 } : null;
+}

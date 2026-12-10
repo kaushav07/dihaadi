@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "d086fc53-d4f0-425e-8894-56c147185d1d",
+  "id": "df05950e-4e74-47a2-bf88-9e8c322d00b1",
   "prevId": "90648537-6100-4f8d-91d9-d7f2724a85e5",
   "tables": {
     "oauth_accounts": {
@@ -267,6 +267,72 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "player_locations": {
+      "name": "player_locations",
+      "columns": {
+        "player_id": {
+          "name": "player_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "place": {
+          "name": "place",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "trip_from": {
+          "name": "trip_from",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "departs_at": {
+          "name": "departs_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "arrives_at": {
+          "name": "arrives_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "fare": {
+          "name": "fare",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "player_locations_player_id_lives_player_id_fk": {
+          "name": "player_locations_player_id_lives_player_id_fk",
+          "tableFrom": "player_locations",
+          "tableTo": "lives",
+          "columnsFrom": [
+            "player_id"
+          ],
+          "columnsTo": [
+            "player_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "linkedout_profiles": {
       "name": "linkedout_profiles",
       "columns": {
@@ -369,222 +435,6 @@
           "name": "player_achievements_player_id_achievement_id_pk"
         }
       },
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "conversations": {
-      "name": "conversations",
-      "columns": {
-        "pair_key": {
-          "name": "pair_key",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "low_id": {
-          "name": "low_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "high_id": {
-          "name": "high_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "last_message_at": {
-          "name": "last_message_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "last_sender_id": {
-          "name": "last_sender_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "last_template_id": {
-          "name": "last_template_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "last_values": {
-          "name": "last_values",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "low_last_read_at": {
-          "name": "low_last_read_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "high_last_read_at": {
-          "name": "high_last_read_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "conversations_low": {
-          "name": "conversations_low",
-          "columns": [
-            "low_id",
-            "last_message_at",
-            "pair_key"
-          ],
-          "isUnique": false
-        },
-        "conversations_high": {
-          "name": "conversations_high",
-          "columns": [
-            "high_id",
-            "last_message_at",
-            "pair_key"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "conversations_low_id_players_id_fk": {
-          "name": "conversations_low_id_players_id_fk",
-          "tableFrom": "conversations",
-          "tableTo": "players",
-          "columnsFrom": [
-            "low_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "conversations_high_id_players_id_fk": {
-          "name": "conversations_high_id_players_id_fk",
-          "tableFrom": "conversations",
-          "tableTo": "players",
-          "columnsFrom": [
-            "high_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "messages": {
-      "name": "messages",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "pair_key": {
-          "name": "pair_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "sender_id": {
-          "name": "sender_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "template_id": {
-          "name": "template_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "slot_values": {
-          "name": "slot_values",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "messages_thread": {
-          "name": "messages_thread",
-          "columns": [
-            "pair_key",
-            "created_at",
-            "id"
-          ],
-          "isUnique": false
-        },
-        "messages_sender": {
-          "name": "messages_sender",
-          "columns": [
-            "sender_id",
-            "created_at"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "messages_pair_key_conversations_pair_key_fk": {
-          "name": "messages_pair_key_conversations_pair_key_fk",
-          "tableFrom": "messages",
-          "tableTo": "conversations",
-          "columnsFrom": [
-            "pair_key"
-          ],
-          "columnsTo": [
-            "pair_key"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "messages_sender_id_players_id_fk": {
-          "name": "messages_sender_id_players_id_fk",
-          "tableFrom": "messages",
-          "tableTo": "players",
-          "columnsFrom": [
-            "sender_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
