@@ -206,3 +206,24 @@ export function totalAttendance(months: readonly MonthAttendance[]): Omit<MonthA
   }
   return t;
 }
+
+/** What `POST /api/check-in` answers: this real day's Check-in and what happened since the last visit. */
+export type CheckInSummary = {
+  /** Today's real day (IST date). */
+  day: string;
+  /** True on the first Check-in of this real day. */
+  firstToday: boolean;
+  /** The last real day before today with a Check-in, or null on a first visit. */
+  lastVisit: string | null;
+  /** Real days between the last visit and today. */
+  daysAway: number;
+  /** Null when the Player has no Job: with no Job, nothing is lost. */
+  job: {
+    companyName: string;
+    title: string;
+    /** Workdays resolved by this Check-in, in total and per game month. */
+    resolved: Omit<MonthAttendance, "month">;
+    months: MonthAttendance[];
+    leaveBalance: LeaveBalance;
+  } | null;
+};
