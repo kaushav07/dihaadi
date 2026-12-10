@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { REAL_DAY_MS } from "../../shared/clock";
+import { companies } from "../../shared/companies";
+import { gameDateKey } from "../../shared/jobs/game-time";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
-import { playerAchievements } from "../db/schema";
+import { jobs, playerAchievements } from "../db/schema";
 import { createTestDb } from "../db/test-db";
 
 const BASE = "https://dihaadi.test";
@@ -11,6 +14,7 @@ const json = { "content-type": "application/json" };
 let db: Db;
 let app: ReturnType<typeof createApp>;
 const env = { DEV_LOGIN: "1" } as unknown as Env;
+const NOW = Date.UTC(2026, 0, 1);
 
 beforeEach(() => {
   db = createTestDb();
@@ -20,7 +24,7 @@ beforeEach(() => {
     identify: async () => null,
     db: () => db,
     oauth: () => null,
-    now: () => Date.UTC(2026, 0, 1),
+    now: () => NOW,
     newId: () => `p${++ids}`,
   });
 });
@@ -58,6 +62,23 @@ async function createLife(cookie: string) {
     env,
   );
   expect(res.status).toBe(201);
+}
+
+/** Starts a Job one real day (one game month) ago, as accepting an Offer would. */
+async function giveJob(playerId: string, companyId: string) {
+  const company = companies.find((c) => c.id === companyId);
+  if (!company) throw new Error(companyId);
+  await db.insert(jobs).values({
+    playerId,
+    companyId,
+    roleId: "software-engineer",
+    level: "junior",
+    title: "Systems Engineer",
+    ctc: 400000,
+    workSchedule: company.workSchedule,
+    startedAt: new Date(NOW - REAL_DAY_MS),
+    startedGameDate: gameDateKey(NOW - REAL_DAY_MS),
+  });
 }
 
 const aspiring = {
@@ -183,6 +204,21 @@ describe("GET /players/:id", () => {
     expect(Object.keys(view).sort()).toEqual(
       ["achievements", "avatarUrl", "currentJob", "headline", "id", "name", "skills", "tenure"].sort(),
     );
+  });
+
+  it("shows the current Job and Tenure, with CTC only to its own Player", async () => {
+    const asha = await signIn("Asha");
+    const ravi = await signIn("Ravi");
+    await createLife(asha);
+    await giveJob("p1", "infosus");
+    const own = (await (await api(asha, "GET", "/me")).json()) as Record<string, unknown>;
+    expect(own.currentJob).toMatchObject({ companyId: "infosus", companyName: "Infosus", title: "Systems Engineer" });
+    expect(own.currentJob).toHaveProperty("ctc", 400000);
+    // One real day is one game month: 31 game days of December.
+    expect(own.tenure).toEqual({ totalDays: 31, months: 1, label: "1 mo", byCompany: { infosus: 31 } });
+    const other = (await (await api(ravi, "GET", "/players/p1")).json()) as Record<string, unknown>;
+    expect(other.currentJob).toMatchObject({ companyId: "infosus", level: "junior" });
+    expect(other.currentJob).not.toHaveProperty("ctc");
   });
 
   it("is 404 for an unknown Player", async () => {
