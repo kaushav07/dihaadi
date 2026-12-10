@@ -89,7 +89,8 @@ export function reachableFrom(n: Pick<Neighbourhood, "width" | "height" | "colli
   return seen;
 }
 
-type BuildingStyle = { roof: number; wall: number; wallRows: number };
+/** `walls`, when given, picks the wall tile per wall row from the top, instead of `wall` throughout. */
+type BuildingStyle = { roof: number; wall: number; wallRows: number; walls?: number[] };
 type Band = { top: number; bottom: number };
 
 const HOUSE_WALLS = [T.wallCream, T.wallPink, T.wallBlue];
@@ -176,7 +177,8 @@ class Builder {
     const y = bottom - h + 1;
     const roofRows = h - style.wallRows;
     for (let yy = y; yy <= bottom; yy++)
-      for (let xx = x; xx < x + w; xx++) this.solid(xx, yy, yy < y + roofRows ? style.roof : style.wall);
+      for (let xx = x; xx < x + w; xx++)
+        this.solid(xx, yy, yy < y + roofRows ? style.roof : (style.walls?.[yy - y - roofRows] ?? style.wall));
     const b = { x, y, w, h, roofRows };
     this.buildings.push(b);
     return b;
@@ -386,7 +388,7 @@ function residential(b: Builder, name: string, isHome: boolean): GridTile {
 
   // One special lot per (band, segment) slot; the Player's building is always mid-street.
   type Special = { w: number; place: (x: number, band: Band) => void };
-  const slots = rng.shuffle(bands.flatMap((band, bi) => segments.map((_, si) => ({ bi, si }))));
+  const slots = rng.shuffle(bands.flatMap((_band, bi) => segments.map((_, si) => ({ bi, si }))));
   const homeSlot = { bi: 1, si: 1 };
   const taken = new Map<string, Special>();
   const key = (s: { bi: number; si: number }) => `${s.bi}:${s.si}`;
@@ -473,6 +475,8 @@ function tower(b: Builder, x: number, band: Band, w: number, label: string): voi
   b.door(doorX, band.bottom, T.glassDoor, "interior", label);
   b.sign(doorX - 1, band.bottom, `${label}. Visitors: ID card, selfie, aadhaar, khoon ka sample.`);
   b.garden(x, band.top, w, building.y - band.top, 0.3);
+  // A few water tanks and plant rooms on the roof.
+  for (let n = rng.int(1, 2); n > 0; n--) b.tank(building);
 }
 
 function office(b: Builder, name: string): GridTile {
@@ -597,6 +601,7 @@ function station(b: Builder, name: string): GridTile {
     roof: T.stationRoof,
     wall: T.stationWall,
     wallRows: 3,
+    walls: [T.stationWall, T.glass, T.stationWall],
   });
   b.garden(1, 1, b.width - 2, 1, 0.2);
   const label = `${name} metro station`;
@@ -605,7 +610,6 @@ function station(b: Builder, name: string): GridTile {
   }
   b.overlay(x0 + 1, wallBottom - 2, T.metroSign, true);
   b.overlay(x0 + w - 2, wallBottom - 2, T.metroSign, true);
-  for (let xx = x0 + 2; xx < x0 + w - 2; xx += 2) if (xx < 18 || xx > 21) b.overlay(xx, wallBottom - 1, T.window, true);
   b.sign(18, wallBottom, `${label}. Kripya darwaze se hatkar khade hon. Haan, aap hi.`);
   b.sign(21, wallBottom, `${label}. Gate 2 band hai. Gate 2 hamesha band hai.`);
 
@@ -642,7 +646,12 @@ function station(b: Builder, name: string): GridTile {
   houses(b, band, parkX + parkW, lane2 - 1);
   houses(b, band, lane2 + 2, b.width - 2);
 
-  // Planters in rows on the plaza, benches, lamps, and an auto stand on the road.
+  // Flower beds either side of the entrance, planters in rows, benches, lamps, and an auto stand.
+  for (const bx of [rng.int(4, 9), rng.int(25, 30)]) {
+    b.paint(bx, 13, 4, 2, T.flowers);
+    b.overlay(bx, 13, T.bush, true);
+    b.overlay(bx + 3, 14, T.bush, true);
+  }
   for (const y of [12, 15]) {
     for (let x = rng.int(2, 4); x < b.width - 2; x += rng.int(5, 7)) {
       if (x >= 17 && x <= 22) continue;
