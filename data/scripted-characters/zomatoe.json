@@ -1,0 +1,84 @@
+{
+  "companyId": "zomatoe",
+  "characters": [
+    {
+      "id": "zomatoe-hr-shabnam",
+      "name": "Shabnam Ansari",
+      "kind": "hr",
+      "level": "senior",
+      "headline": {
+        "templateId": "passionate",
+        "values": {
+          "vibe": "hustler",
+          "role": "growth-hacker",
+          "mantra": "chai"
+        }
+      },
+      "persona": {
+        "postsPerDay": 0.35,
+        "templates": [
+          "hiring-humblebrag",
+          "role-announcement",
+          "thank-you-manager",
+          "monday-motivation",
+          "townhall-recap"
+        ]
+      }
+    },
+    {
+      "id": "zomatoe-manager-bhaskar",
+      "name": "Bhaskar Rao",
+      "kind": "manager",
+      "level": "manager",
+      "roleId": "software-engineer",
+      "headline": {
+        "templateId": "alumni",
+        "values": {
+          "college": "tier-3-tier-1-dreams",
+          "year": "2020",
+          "vibe": "grinder"
+        }
+      },
+      "persona": {
+        "postsPerDay": 0.25,
+        "templates": ["standup-lesson", "appraisal-season", "rating-rant", "chai-leadership", "buzzword-bingo"]
+      }
+    },
+    {
+      "id": "zomatoe-coworker-ishita",
+      "name": "Ishita Malhotra",
+      "kind": "coworker",
+      "level": "mid",
+      "roleId": "software-engineer",
+      "headline": {
+        "templateId": "aspiring",
+        "values": {
+          "role": "full-stack-ninja",
+          "college": "open-university-hustle",
+          "year": "2024"
+        }
+      },
+      "persona": {
+        "postsPerDay": 0.3,
+        "templates": ["chai-break", "friday-deploy", "reply-all-confession", "worked-hours", "perk-brag"]
+      }
+    },
+    {
+      "id": "zomatoe-founder-kabir",
+      "name": "Kabir Thakur",
+      "kind": "founder",
+      "level": "ceo",
+      "headline": {
+        "templateId": "serving-notice",
+        "values": {
+          "role": "thought-leader",
+          "mantra": "jugaad"
+        }
+      },
+      "persona": {
+        "postsPerDay": 0.2,
+        "templates": ["viral-lesson", "failure-story", "year-in-review", "unpopular-opinion", "humbled-honoured"]
+      }
+    }
+  ]
+}

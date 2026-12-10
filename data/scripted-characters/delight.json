@@ -1,0 +1,83 @@
+{
+  "companyId": "delight",
+  "characters": [
+    {
+      "id": "delight-hr-meera",
+      "name": "Meera Iyer",
+      "kind": "hr",
+      "level": "senior",
+      "headline": {
+        "templateId": "passionate",
+        "values": {
+          "vibe": "dreamer",
+          "role": "thought-leader",
+          "mantra": "chai"
+        }
+      },
+      "persona": {
+        "postsPerDay": 0.35,
+        "templates": [
+          "hiring-humblebrag",
+          "role-announcement",
+          "thank-you-manager",
+          "monday-motivation",
+          "townhall-recap"
+        ]
+      }
+    },
+    {
+      "id": "delight-manager-harpreet",
+      "name": "Harpreet Kaur Sandhu",
+      "kind": "manager",
+      "level": "manager",
+      "headline": {
+        "templateId": "alumni",
+        "values": {
+          "college": "premier-institute",
+          "year": "2019",
+          "vibe": "grinder"
+        }
+      },
+      "persona": {
+        "postsPerDay": 0.25,
+        "templates": ["standup-lesson", "appraisal-season", "rating-rant", "chai-leadership", "buzzword-bingo"]
+      }
+    },
+    {
+      "id": "delight-coworker-tanmay",
+      "name": "Tanmay Deshpande",
+      "kind": "coworker",
+      "level": "mid",
+      "headline": {
+        "templateId": "aspiring",
+        "values": {
+          "role": "growth-hacker",
+          "college": "tier-3-tier-1-dreams",
+          "year": "2023"
+        }
+      },
+      "persona": {
+        "postsPerDay": 0.3,
+        "templates": ["chai-break", "friday-deploy", "reply-all-confession", "worked-hours", "perk-brag"]
+      }
+    },
+    {
+      "id": "delight-founder-rajiv",
+      "name": "Rajiv Menon",
+      "kind": "founder",
+      "level": "ceo",
+      "headline": {
+        "templateId": "passionate",
+        "values": {
+          "vibe": "hustler",
+          "role": "thought-leader",
+          "mantra": "pivot"
+        }
+      },
+      "persona": {
+        "postsPerDay": 0.2,
+        "templates": ["viral-lesson", "failure-story", "year-in-review", "unpopular-opinion", "humbled-honoured"]
+      }
+    }
+  ]
+}

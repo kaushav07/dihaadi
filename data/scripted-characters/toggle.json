@@ -1,0 +1,85 @@
+{
+  "companyId": "toggle",
+  "characters": [
+    {
+      "id": "toggle-hr-pooja",
+      "name": "Pooja Chaturvedi",
+      "kind": "hr",
+      "level": "senior",
+      "headline": {
+        "templateId": "passionate",
+        "values": {
+          "vibe": "dreamer",
+          "role": "thought-leader",
+          "mantra": "hard-work"
+        }
+      },
+      "persona": {
+        "postsPerDay": 0.35,
+        "templates": [
+          "hiring-humblebrag",
+          "role-announcement",
+          "thank-you-manager",
+          "monday-motivation",
+          "townhall-recap"
+        ]
+      }
+    },
+    {
+      "id": "toggle-manager-arjun",
+      "name": "Arjun Pillai",
+      "kind": "manager",
+      "level": "manager",
+      "roleId": "software-engineer",
+      "headline": {
+        "templateId": "alumni",
+        "values": {
+          "college": "iit-ask-me",
+          "year": "2019",
+          "vibe": "learner"
+        }
+      },
+      "persona": {
+        "postsPerDay": 0.25,
+        "templates": ["standup-lesson", "appraisal-season", "rating-rant", "chai-leadership", "buzzword-bingo"]
+      }
+    },
+    {
+      "id": "toggle-coworker-rituparna",
+      "name": "Rituparna Das",
+      "kind": "coworker",
+      "level": "senior",
+      "roleId": "software-engineer",
+      "headline": {
+        "templateId": "aspiring",
+        "values": {
+          "role": "data-scientist",
+          "college": "premier-institute",
+          "year": "2022"
+        }
+      },
+      "persona": {
+        "postsPerDay": 0.3,
+        "templates": ["chai-break", "friday-deploy", "reply-all-confession", "worked-hours", "perk-brag"]
+      }
+    },
+    {
+      "id": "toggle-founder-vikram",
+      "name": "Vikram Singhania",
+      "kind": "founder",
+      "level": "ceo",
+      "headline": {
+        "templateId": "passionate",
+        "values": {
+          "vibe": "hustler",
+          "role": "thought-leader",
+          "mantra": "pivot"
+        }
+      },
+      "persona": {
+        "postsPerDay": 0.2,
+        "templates": ["viral-lesson", "failure-story", "year-in-review", "unpopular-opinion", "humbled-honoured"]
+      }
+    }
+  ]
+}
