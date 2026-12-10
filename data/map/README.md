@@ -32,6 +32,10 @@ y = round((28.80 - lat) * 1625)
 
 `src/shared/metro.ts` routes trips over this data: the quickest path over lines, interchanges and walking links, 2 World Clock minutes per stop, 5 per change of line, 8 per walking link, plus 10 to walk between a Home or hub and its station (`src/shared/travel.ts`). The fare is one DMRC-style distance band for the distance ridden, in whole rupees (August 2025 bands: up to 2 km ₹11, 5 km ₹21, 12 km ₹32, 21 km ₹43, 32 km ₹54, more ₹64), applied to every operator. `POST /api/travel` charges it from the Life's bank balance; `GET /api/location` reports where the Player is, with arrival worked out from timestamps.
 
+## Fare check
+
+Checked on 10 December 2026. The official fare table on delhimetrorail.com loads its chart with JavaScript, so it could not be read from here. The bands were instead checked against press coverage of DMRC's revision effective 25 August 2025, which all agree on the weekday slabs (up to 2 km ₹11, 2-5 km ₹21, 5-12 km ₹32, 12-21 km ₹43, 21-32 km ₹54, over 32 km ₹64), for example [Business Today, 25 August 2025](https://www.businesstoday.in/amp/india/story/delhi-metro-fare-hike-dmrc-increases-prices-by-up-to-rs-4-from-aug-25-check-details-490867-2025-08-25). The bands in `src/shared/metro.ts` match, so they are unchanged. The same reports give lower Sunday and national-holiday fares (₹11 up to 5 km, ₹21 for 5-12 km, ₹32 for 12-21 km, ₹43 for 21-32 km, ₹54 beyond); the game does not model them. Re-check against the official chart at <https://www.delhimetrorail.com/fare-structure> when it can be read.
+
 ## Source
 
 As of 10 December 2026. Stations, their order and positions come from the Delhi Metro, Noida Metro and Rapid Metro Gurugram route relations in [OpenStreetMap](https://www.openstreetmap.org/copyright) (© OpenStreetMap contributors, ODbL), with names tidied (line suffixes dropped, sponsor names replaced by place names) and old names kept as `aliases`. Lines and sections still under construction are left out. The Delhi-Meerut RRTS (Namo Bharat) is not a metro line and is not included. Areas and hubs are hand-picked; their nearest stations are judgement calls, not survey data.

@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "f15c93d7-f343-4fb9-b54b-55f7cc9305d4",
+  "id": "46b0a793-0dc3-420e-af87-31f32ef590aa",
   "prevId": "e543322d-955b-45b5-b88b-7d83becc924c",
   "tables": {
     "oauth_accounts": {
@@ -1257,59 +1257,6 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "scripted_characters": {
-      "name": "scripted_characters",
-      "columns": {
-        "player_id": {
-          "name": "player_id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "character_id": {
-          "name": "character_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "retired_at": {
-          "name": "retired_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "scripted_characters_character_id_unique": {
-          "name": "scripted_characters_character_id_unique",
-          "columns": [
-            "character_id"
-          ],
-          "isUnique": true
-        }
-      },
-      "foreignKeys": {
-        "scripted_characters_player_id_players_id_fk": {
-          "name": "scripted_characters_player_id_players_id_fk",
-          "tableFrom": "scripted_characters",
-          "tableTo": "players",
-          "columnsFrom": [
-            "player_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
     "endorsements": {
       "name": "endorsements",
       "columns": {
@@ -1511,6 +1458,110 @@
             "day"
           ],
           "name": "profile_views_viewed_id_viewer_id_day_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "work_completions": {
+      "name": "work_completions",
+      "columns": {
+        "player_id": {
+          "name": "player_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "item_id": {
+          "name": "item_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "game_month": {
+          "name": "game_month",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "template_id": {
+          "name": "template_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "urgency": {
+          "name": "urgency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "approach_id": {
+          "name": "approach_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "quality": {
+          "name": "quality",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "outcome": {
+          "name": "outcome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "completed_at": {
+          "name": "completed_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "work_completions_player_month": {
+          "name": "work_completions_player_month",
+          "columns": [
+            "player_id",
+            "game_month"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "work_completions_player_id_lives_player_id_fk": {
+          "name": "work_completions_player_id_lives_player_id_fk",
+          "tableFrom": "work_completions",
+          "tableTo": "lives",
+          "columnsFrom": [
+            "player_id"
+          ],
+          "columnsTo": [
+            "player_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "work_completions_player_id_item_id_pk": {
+          "columns": [
+            "player_id",
+            "item_id"
+          ],
+          "name": "work_completions_player_id_item_id_pk"
         }
       },
       "uniqueConstraints": {},

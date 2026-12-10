@@ -20,6 +20,8 @@ export type BridgeEvents = {
   "travel:started": LocationView;
   /** Anything that changed the Life (a fare paid): panels showing it should reload. */
   "life:changed": undefined;
+  /** UI to UI: the Player just started a Life, so today can be Checked in. */
+  "life:started": undefined;
   /** Game to UI: the Player used the laptop. */
   "laptop:open": undefined;
   /** UI to game: the open panel was closed. */
