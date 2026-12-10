@@ -33,6 +33,14 @@ describe("buildBoard", () => {
     }
   });
 
+  it("puts each city name clear of the other cities' places", () => {
+    for (const island of board.islands) {
+      const others = board.stations.filter((s) => s.cityId !== island.cityId);
+      const room = Math.min(...others.map((s) => Math.hypot(s.x - island.label.x, s.y - island.label.y)));
+      expect(room, island.cityId).toBeGreaterThan(20);
+    }
+  });
+
   it("is the same every time", () => {
     expect(buildBoard(ncrMap).islands[0]?.trees).toEqual(board.islands[0]?.trees);
   });
