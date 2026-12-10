@@ -154,6 +154,18 @@ describe("POST /api/check-in", () => {
     expect(rows.map((r) => r.month).sort()).toEqual(["2027-04", "2027-05"]);
   });
 
+  it("counts Check-ins made before the first catch-up of a new Job", async () => {
+    const cookie = await signIn();
+    await createLife(cookie);
+    await giveJob(START);
+    await db.insert(checkIns).values({ playerId: "p1", day: "2027-01-04", checkedInAt: new Date(START) });
+    now = START + 2 * REAL_DAY_MS;
+    const back = await summary(cookie);
+    const workdays = workdaysBetween(SCHEDULE, START, now, rosterSeed("p1"));
+    const present = workdays.filter((w) => w.realDay !== "2027-01-05").length;
+    expect(back.job?.resolved.present).toBe(present);
+  });
+
   it("goes unpaid once the Leave Balance runs out", async () => {
     const cookie = await signIn();
     await createLife(cookie);
