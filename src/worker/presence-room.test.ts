@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MAX_PLAYERS_PER_ROOM, MIN_MOVE_INTERVAL_MS } from "../shared/presence/protocol";
 import { applyMove, hasRoom, moveAllowed, snapshotFor, spawn } from "./presence-room";
 
-const asha = spawn({ playerId: "p1", name: "Asha" }, 0);
+const asha = spawn({ playerId: "p1", name: "Asha" });
 
 describe("move throttle", () => {
   it("blocks moves faster than the minimum interval", () => {

@@ -51,7 +51,7 @@ export class Presence extends DurableObject<Env> {
       ws.close(CLOSE_ROOM_FULL, "room full");
       return;
     }
-    const me = spawn(identity, Date.now());
+    const me = spawn(identity);
     ws.serializeAttachment(me);
     const others = live.flatMap((s) => this.attachment(s) ?? []);
     this.send(ws, snapshotFor(me.id, [...others, me]));
