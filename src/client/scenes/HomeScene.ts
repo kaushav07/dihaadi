@@ -1,8 +1,9 @@
 import Phaser from "phaser";
+import type { Bridge } from "../bridge";
 import { ASSETS, LAYERS } from "../game/assets";
 import { WALK_SPEED } from "../game/constants";
 import { type Direction, directionFromVelocity } from "../game/direction";
-import { integerZoom, pixelToTile, type Tile, tileCenter } from "../game/grid";
+import { integerZoom, isAdjacent, pixelToTile, type Tile, tileCenter } from "../game/grid";
 import { findPath } from "../game/pathfinding";
 
 type MapLayer = NonNullable<ReturnType<Phaser.Tilemaps.Tilemap["createLayer"]>>;
@@ -23,6 +24,11 @@ export class HomeScene extends Phaser.Scene {
   private facing: Direction = "down";
   /** Remaining tiles of a click/tap-to-move route. */
   private path: Tile[] = [];
+  private bridge!: Bridge;
+  private laptopTile!: Tile;
+  /** True while a UI panel covers the game; the avatar stands still. */
+  private panelOpen = false;
+  private interactKeys!: Phaser.Input.Keyboard.Key[];
   private onArrive: (() => void) | null = null;
 
   constructor() {
@@ -53,6 +59,15 @@ export class HomeScene extends Phaser.Scene {
 
     this.createAnimations();
 
+    const laptop = this.map.findObject(LAYERS.objects, (o) => o.name === "laptop");
+    if (!laptop) throw new Error("Home map needs a laptop object");
+    this.laptopTile = pixelToTile(laptop.x ?? 0, laptop.y ?? 0);
+    this.bridge = this.registry.get("bridge") as Bridge;
+    const offClosed = this.bridge.on("panel:closed", () => {
+      this.panelOpen = false;
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, offClosed);
+
     const kb = this.input.keyboard;
     if (!kb) throw new Error("Keyboard input unavailable");
     this.keys = {
@@ -62,6 +77,7 @@ export class HomeScene extends Phaser.Scene {
       s: kb.addKey("S"),
       d: kb.addKey("D"),
     };
+    this.interactKeys = [kb.addKey("E"), kb.addKey("SPACE")];
 
     this.input.on(Phaser.Input.Events.POINTER_DOWN, this.onPointerDown, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
@@ -76,6 +92,19 @@ export class HomeScene extends Phaser.Scene {
   }
 
   update(): void {
+    if (this.panelOpen) {
+      this.cancelRoute();
+      this.avatar.setVelocity(0, 0);
+      this.animate();
+      return;
+    }
+    if (
+      this.interactKeys.some((k) => Phaser.Input.Keyboard.JustDown(k)) &&
+      isAdjacent(this.avatarTile(), this.laptopTile)
+    ) {
+      this.openLaptop();
+      return;
+    }
     const { cursors, w, a, s, d } = this.keys;
     const dx = Number(cursors.right.isDown || d.isDown) - Number(cursors.left.isDown || a.isDown);
     const dy = Number(cursors.down.isDown || s.isDown) - Number(cursors.up.isDown || w.isDown);
@@ -142,9 +171,18 @@ export class HomeScene extends Phaser.Scene {
     this.avatar.setVelocity(dx, dy);
   }
 
+  private openLaptop(): void {
+    this.cancelRoute();
+    this.panelOpen = true;
+    this.bridge.emit("laptop:open", undefined);
+  }
+
   private onPointerDown(pointer: Phaser.Input.Pointer): void {
+    if (this.panelOpen) return;
     const world = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
-    this.walkTo(pixelToTile(world.x, world.y));
+    const tile = pixelToTile(world.x, world.y);
+    const onLaptop = tile.x === this.laptopTile.x && tile.y === this.laptopTile.y;
+    this.walkTo(tile, onLaptop ? () => this.openLaptop() : null);
   }
 
   /** Sheet rows are down, left, right, up; frame 0 of each row is the idle pose. */
