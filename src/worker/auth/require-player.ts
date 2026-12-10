@@ -2,7 +2,7 @@ import type { Context } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { createMiddleware } from "hono/factory";
 import type { Db } from "../db";
-import { checkSession, cookieOptions, hashSessionToken, SESSION_COOKIE } from "./session";
+import { checkSession, cookieOptions, hashSessionToken, isHttps, SESSION_COOKIE } from "./session";
 import { authStore } from "./store";
 
 /** What session lookup needs from the outside world. */
@@ -11,7 +11,7 @@ export type SessionDeps = { db: (env: Env) => Db; now: () => number };
 type C = Context<{ Bindings: Env; Variables?: never }> | Context<{ Bindings: Env; Variables: { playerId: string } }>;
 
 export function clearSessionCookie(c: C) {
-  deleteCookie(c, SESSION_COOKIE, { path: "/", secure: true });
+  deleteCookie(c, SESSION_COOKIE, { path: "/", secure: isHttps(c.req.url) });
 }
 
 /** The signed-in session, if any. Expired sessions are removed; old ones slide forward. */
@@ -29,7 +29,7 @@ export async function loadSession(c: C, deps: SessionDeps): Promise<{ id: string
   }
   if (check.status === "refresh") {
     await store.extendSession(id, check.expiresAt);
-    setCookie(c, SESSION_COOKIE, token, cookieOptions(check.expiresAt));
+    setCookie(c, SESSION_COOKIE, token, cookieOptions(check.expiresAt, isHttps(c.req.url)));
   }
   return { id, playerId: session.playerId };
 }
