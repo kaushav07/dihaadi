@@ -1,0 +1,75 @@
+[
+  {
+    "id": "by-the-book",
+    "label": "Do it properly",
+    "hint": "Read the code, write the test, sleep never. Rewards the Skills the work needs.",
+    "skills": "item",
+    "base": 15,
+    "skillWeight": 70,
+    "variance": 6,
+    "urgencyBonus": { "low": 8, "medium": 0, "high": -6, "critical": -14 },
+    "outcomes": {
+      "great": [
+        "Clean diff, green tests, and a reviewer who only wrote 'LGTM'. Suspicious, but accepted.",
+        "You even updated the docs. Someone will read them in 2031."
+      ],
+      "ok": [
+        "It works. The tests pass. Nobody cheers, which in this industry is the highest praise.",
+        "Merged after only two rounds of nitpicks about variable names."
+      ],
+      "sloppy": [
+        "Done properly, in theory. In practice it missed the one case the client actually uses.",
+        "Thorough, slow, and still wrong. The standup will hear about this."
+      ]
+    }
+  },
+  {
+    "id": "quick-hack",
+    "label": "Slap a quick fix and pray",
+    "hint": "Fast and loose. Helps under pressure, but results swing wildly.",
+    "skills": "item",
+    "base": 42,
+    "skillWeight": 22,
+    "variance": 24,
+    "urgencyBonus": { "low": -8, "medium": 0, "high": 6, "critical": 12 },
+    "outcomes": {
+      "great": [
+        "A TODO comment and a prayer, and somehow it holds. Never touch it again.",
+        "You hardcoded the fix, it shipped, and the metric went green. Do not ask why."
+      ],
+      "ok": [
+        "Works on your machine, and the client's. Ship it, ticket closed, regret deferred.",
+        "Duct tape holds for now. Future you has been added to the thread."
+      ],
+      "sloppy": [
+        "The hack fixed one thing and quietly broke three others. Rollback, with feeling.",
+        "You pushed straight to main. The channel is typing..."
+      ]
+    }
+  },
+  {
+    "id": "sweet-talk",
+    "label": "Manage up and negotiate scope",
+    "hint": "Less code, more calendar invites. Rewards people Skills over technical ones.",
+    "skills": ["communication", "office-politics", "stakeholder-management"],
+    "requiredLevel": 5,
+    "base": 25,
+    "skillWeight": 55,
+    "variance": 10,
+    "urgencyBonus": { "low": 0, "medium": 4, "high": 4, "critical": -4 },
+    "outcomes": {
+      "great": [
+        "One call, three agreed trade-offs, and the deadline became 'a guideline'. Masterful.",
+        "You reframed it as a 'phase two' and everyone nodded. Nothing was built, all were happy."
+      ],
+      "ok": [
+        "Scope trimmed, expectations reset, and the ask became somebody else's problem. Fair.",
+        "A meeting that could have been an email resolved it. You will be invited to the follow-up."
+      ],
+      "sloppy": [
+        "The client saw through it. The manager saw through it. The intern saw through it.",
+        "You talked for 40 minutes and committed to more work than you started with."
+      ]
+    }
+  }
+]
