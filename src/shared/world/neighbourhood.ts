@@ -16,18 +16,26 @@ export type GridTile = { x: number; y: number };
 
 /**
  * Where a door leads: the Player's Home, an office tower, the station interior, an Outlet,
- * or (inside a building) back out to the street.
+ * a Zone's gate (a market or landmark), or (inside a building or Zone) back out to the street.
  */
-export type DoorTarget = "home" | "interior" | "station" | "outlet" | "exit";
+export type DoorTarget = "home" | "interior" | "station" | "outlet" | "exit" | "zone";
 /**
  * `outlet` is the index into the neighbourhood's `outlets` when the target is "outlet".
  * Doors face down (the Player walks up into them) unless `facing` is "up", as an exit in
- * a room's bottom wall is.
+ * a room's bottom wall is. `zone` is the Zone id when the target is "zone".
  */
-export type StreetDoor = { tile: GridTile; target: DoorTarget; label: string; outlet?: number; facing?: "up" };
+export type StreetDoor = {
+  tile: GridTile;
+  target: DoorTarget;
+  label: string;
+  outlet?: number;
+  facing?: "up";
+  zone?: string;
+};
 /**
  * A person standing in the street. `lineSetId` is "<theme>.<character>" in data/world/npc-lines.json.
  * Someone who stays put can hold one `facing` (at a desk, in a queue); `seated` people sit on a chair.
+ * `name` and `lines`, when given, are what they say instead of their line set (a market hawker).
  */
 export type StreetNpc = {
   tile: GridTile;
@@ -36,6 +44,8 @@ export type StreetNpc = {
   wander: boolean;
   facing?: "up" | "down" | "left" | "right";
   seated?: boolean;
+  name?: string;
+  lines?: string[];
 };
 /** Text the Player reads by facing the tile (a signboard or a shop front). */
 export type StreetSign = { tile: GridTile; text: string };
@@ -119,15 +129,15 @@ export function reachableFrom(n: Pick<Neighbourhood, "width" | "height" | "colli
 }
 
 /** `walls`, when given, picks the wall tile per wall row from the top, instead of `wall` throughout. */
-type BuildingStyle = { roof: number; wall: number; wallRows: number; walls?: number[] };
-type Band = { top: number; bottom: number };
+export type BuildingStyle = { roof: number; wall: number; wallRows: number; walls?: number[] };
+export type Band = { top: number; bottom: number };
 
-const HOUSE_WALLS = [T.wallCream, T.wallPink, T.wallBlue];
-const HOUSE_ROOFS = [T.roofRed, T.roofTerrace, T.roofTerrace, T.roofGreen];
-const GRASSES = [T.grass, T.grass, T.grass, T.grassTufts];
+export const HOUSE_WALLS = [T.wallCream, T.wallPink, T.wallBlue];
+export const HOUSE_ROOFS = [T.roofRed, T.roofTerrace, T.roofTerrace, T.roofGreen];
+export const GRASSES = [T.grass, T.grass, T.grass, T.grassTufts];
 
 /** Mutable map under construction, with helpers for painting it. */
-class Builder {
+export class Builder {
   height: number;
   rng: Rng;
   readonly ground: number[];
@@ -394,7 +404,7 @@ function parkedAuto(b: Builder, x: number, y: number): boolean {
 }
 
 /** Lamp posts every few tiles along a footpath row, where there is room. */
-function lamps(b: Builder, y: number, every: number): void {
+export function lamps(b: Builder, y: number, every: number): void {
   for (let x = b.rng.int(2, every); x < b.width - 2; x += every) {
     if (b.groundAt(x, y) === T.footpath && b.isFree(x, y)) b.overlay(x, y, T.lamp, true);
   }
@@ -418,7 +428,7 @@ function freeNear(b: Builder, x: number, y: number): number | null {
   return null;
 }
 
-function footpathRow(b: Builder, y: number): void {
+export function footpathRow(b: Builder, y: number): void {
   b.paint(1, y, b.width - 2, 1, T.footpath);
 }
 
@@ -927,7 +937,7 @@ function market(b: Builder, plan: MarketPlan, spawn: GridTile): void {
 }
 
 /** The nearest walkable, unreserved tile to `to` (searching outward). */
-function nearestFree(b: Builder, to: GridTile): GridTile {
+export function nearestFree(b: Builder, to: GridTile): GridTile {
   for (let d = 0; d < Math.max(b.width, b.height); d++)
     for (let dy = -d; dy <= d; dy++)
       for (let dx = -d; dx <= d; dx++) {
@@ -945,7 +955,7 @@ function randomFree(b: Builder, reach: Set<number>, spawn: GridTile): GridTile |
 }
 
 /** Like `randomFree`, between rows `minY` and `maxY`. */
-function randomFreeIn(b: Builder, reach: Set<number>, spawn: GridTile, minY: number, maxY: number): GridTile | null {
+export function randomFreeIn(b: Builder, reach: Set<number>, spawn: GridTile, minY: number, maxY: number): GridTile | null {
   for (let tries = 0; tries < 200; tries++) {
     const x = b.rng.int(1, b.width - 2);
     const y = b.rng.int(minY, maxY);
