@@ -14,15 +14,15 @@ Match `docs/design/art-style-reference.png`: bright, saturated colours, a dark 1
 
 ## Files
 
-| Purpose                                        | Path                                    |
-| ---------------------------------------------- | --------------------------------------- |
-| Tileset image (4 columns, 16px tiles)          | `public/assets/placeholder/tileset.png` |
-| Avatar sheet (3 columns x 4 rows, 16px frames) | `public/assets/placeholder/avatar.png`  |
-| NPC sheets (six avatar-style sheets in a row)  | `public/assets/placeholder/npcs.png`    |
-| Brand emblems (8 columns, 16px frames)         | `public/assets/placeholder/emblems.png` |
-| Home room map (Tiled JSON)                     | `public/assets/maps/home-room.json`     |
-| Asset keys                                     | `src/client/game/assets.ts`             |
-| Loading                                        | `src/client/scenes/BootScene.ts`        |
+| Purpose                                          | Path                                    |
+| ------------------------------------------------ | --------------------------------------- |
+| Tileset image (4 columns, 16px tiles)            | `public/assets/placeholder/tileset.png` |
+| Avatar sheet (3 columns x 4 rows, 16px frames)   | `public/assets/placeholder/avatar.png`  |
+| NPC sheets (twenty avatar-style sheets in a row) | `public/assets/placeholder/npcs.png`    |
+| Brand emblems (8 columns, 16px frames)           | `public/assets/placeholder/emblems.png` |
+| Home room map (Tiled JSON)                       | `public/assets/maps/home-room.json`     |
+| Asset keys                                       | `src/client/game/assets.ts`             |
+| Loading                                          | `src/client/scenes/BootScene.ts`        |
 
 Tileset tile ids (0-based; Tiled shows the same ids, the JSON stores id + 1). Ids 0-11 are indoor and used by the Tiled rooms; 12-63 are outdoor and used by the generated neighbourhoods (`src/shared/world/tiles.ts` names them). New tiles are always appended, so existing ids never move.
 
@@ -83,9 +83,35 @@ Ids 104-127 furnish the generated offices.
 | 110 | glass door \*       | 118 | green carpet      | 126 | cafeteria table \*  |
 | 111 | brand wall          | 119 | orange carpet     | 127 | visitor sofa \*     |
 
+Ids 128-143 are reserved and left blank. Ids 144-204 are for markets, landmarks and parks (205-207 are blank):
+
+| Id  | Tile                    | Id  | Tile                | Id  | Tile              |
+| --- | ----------------------- | --- | ------------------- | --- | ----------------- |
+| 144 | market stall, red \*    | 165 | handicraft stall \* | 186 | ghat steps        |
+| 145 | market stall, blue \*   | 166 | sweets counter \*   | 187 | temple wall       |
+| 146 | market stall, yellow \* | 167 | chai cart \*        | 188 | shikhara roof     |
+| 147 | market stall, green \*  | 168 | sandstone wall      | 189 | gold dome         |
+| 148 | market stall, pink \*   | 169 | rampart             | 190 | church wall       |
+| 149 | clothes rack \*         | 170 | marble wall         | 191 | shoe stand \*     |
+| 150 | shoe pile \*            | 171 | marble dome         | 192 | langar counter \* |
+| 151 | jewellery tray \*       | 172 | archway \*          | 193 | ice-cream cart \* |
+| 152 | chaat cart \*           | 173 | ruin pillar \*      | 194 | balloons \*       |
+| 153 | momo steamer \*         | 174 | water channel       | 195 | picnic mat        |
+| 154 | juice cart \*           | 175 | fountain \*         | 196 | bridge pylon      |
+| 155 | book pile \*            | 176 | gravel path         | 197 | bridge deck       |
+| 156 | spice sacks \*          | 177 | dirt trail          | 198 | railing \*        |
+| 157 | phone-cover board \*    | 178 | tall grass          | 199 | eternal flame \*  |
+| 158 | tarp roof \*            | 179 | rock \*             | 200 | zone gate \*      |
+| 159 | crowd barrier \*        | 180 | dense trees         | 201 | hedge             |
+| 160 | cycle rickshaw \*       | 181 | ledge               | 202 | lawn              |
+| 161 | market floor            | 182 | lake water          | 203 | statue \*         |
+| 162 | utensil stack \*        | 183 | boat \*             | 204 | sandstone floor   |
+| 163 | garland stall \*        | 184 | jetty               |     |                   |
+| 164 | gadget table \*         | 185 | reeds \*            |     |                   |
+
 \* Overlay tiles: transparent around the object, painted on top of a ground or wall tile.
 
-Avatar sheet rows are down, left, right, up. In each row, frame 0 is the idle pose and frames 1 and 2 are the walk steps. `npcs.png` holds six sheets in the same layout side by side (aunty, uncle, office guy, security guard, student, office woman), so it is 18 frames wide.
+Avatar sheet rows are down, left, right, up. In each row, frame 0 is the idle pose and frames 1 and 2 are the walk steps. `npcs.png` holds twenty sheets in the same layout side by side, so it is 60 frames wide. The order is in `NPC_SPRITES` (`src/shared/world/tiles.ts`): 0 aunty, 1 uncle, 2 office guy, 3 security guard, 4 student, 5 office woman, 6-7 blank (reserved), 8 hawker, 9 tourist, 10 jogger, 11 priest, 12 peacock, 13 monkey, 14 nilgai, 15 deer, 16 duck, 17 dog, 18 cow, 19 kid. The animal sheets use the same rows and frames, drawn four-legged (or winged) inside 16x16.
 
 `emblems.png` holds original 16x16 pixel badges that evoke a brand (yellow arches on red, a domino tile, a striped bucket), never a copy of a real logo. Frames follow `data/world/emblems.json`: brands, then the parody Companies, then one icon per Outlet kind, which is what any other Outlet shows. `src/shared/world/emblems.ts` matches names to frames. To add a brand, append its id to `brands` (that shifts the Company and kind frames, which are looked up by id, so nothing else changes) and add a painter in `scripts/placeholder-emblems.mjs`.
 
