@@ -4,6 +4,7 @@ import { AccountActions } from "../AuthPanel";
 import { Laptop } from "../Laptop";
 import { type Life, LifeSummary } from "../LifePanel";
 import type { PhoneApp } from "./apps";
+import { Instaglam } from "./Instaglam";
 import type { PhoneLife } from "./usePhoneLife";
 import { WhatsUpp } from "./WhatsUpp";
 
@@ -22,6 +23,8 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
   switch (app) {
     case "whatsupp":
       return <WhatsUpp phone={deps.phone} />;
+    case "instaglam":
+      return <Instaglam />;
     case "linkedout":
       return <Laptop bridge={deps.bridge} app="linkedout" />;
     case "work":
