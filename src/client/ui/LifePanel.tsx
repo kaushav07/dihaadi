@@ -4,13 +4,14 @@ import { collegeTiers, degrees } from "../../shared/backgrounds";
 import { START_OVER_PHRASE } from "../../shared/life";
 import type { Area, City } from "../../shared/schema/map";
 import { formatLevel } from "../../shared/skill-level";
+import { skills as allSkills } from "../../shared/skills";
 import type { Bridge } from "../bridge";
 
 const areaFiles = import.meta.glob<Area[]>("../../../data/map/areas/*.json", { eager: true, import: "default" });
 const areas: Area[] = Object.values(areaFiles).flat();
 const cityList = cities as City[];
 
-type Life = {
+export type Life = {
   degreeId: string;
   collegeTierId: string;
   cityId: string;
@@ -19,39 +20,37 @@ type Life = {
   skills: Record<string, number>;
 };
 
+const maxLevelOf = (id: string) => allSkills.find((s) => s.id === id)?.maxLevel ?? 10;
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const titleCase = (id: string) => id.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
 
-/** Start your Life when you have none; show it (with a way to start over) when you do. */
-export function LifePanel({ bridge }: { bridge: Bridge }) {
-  // undefined = loading, null = no Life (or not signed in)
+/** The Player's Life: undefined while loading, null when there is none (or nobody is signed in). */
+export function useLife(bridge: Bridge): [Life | null | undefined, (life: Life | null) => void] {
   const [life, setLife] = useState<Life | null | undefined>(undefined);
 
-  async function load() {
-    const res = await fetch("/api/life");
-    setLife(res.ok ? ((await res.json()) as Life) : null);
-  }
-
   useEffect(() => {
+    const load = async () => {
+      const res = await fetch("/api/life");
+      setLife(res.ok ? ((await res.json()) as Life) : null);
+    };
     load().catch(() => setLife(null));
-  }, []);
+    // A fare, pay day or rent changed the bank balance.
+    return bridge.on("life:changed", () => void load().catch(() => {}));
+  }, [bridge]);
 
-  // A fare (or anything else) changed the bank balance.
-  useEffect(() => bridge.on("life:changed", () => void load().catch(() => {})), [bridge]);
+  return [life, setLife];
+}
 
-  if (life === undefined) return null;
+/** The first screen of a new Player: pick a background and a home. */
+export function StartLifeCard({ bridge, onCreated }: { bridge: Bridge; onCreated: (life: Life) => void }) {
   return (
-    <div class="life-panel">
-      {life ? (
-        <LifeSummary life={life} onErased={() => setLife(null)} />
-      ) : (
-        <StartLife
-          onCreated={(created) => {
-            setLife(created);
-            bridge.emit("life:started", undefined);
-          }}
-        />
-      )}
+    <div class="life-panel start-life">
+      <StartLife
+        onCreated={(created) => {
+          onCreated(created);
+          bridge.emit("life:started", undefined);
+        }}
+      />
     </div>
   );
 }
@@ -134,7 +133,7 @@ function StartLife({ onCreated }: { onCreated: (life: Life) => void }) {
   );
 }
 
-function LifeSummary({ life, onErased }: { life: Life; onErased: () => void }) {
+export function LifeSummary({ life, onErased }: { life: Life; onErased: () => void }) {
   const [confirming, setConfirming] = useState(false);
   const [typed, setTyped] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -142,7 +141,7 @@ function LifeSummary({ life, onErased }: { life: Life; onErased: () => void }) {
   const city = cityList.find((c) => c.id === life.cityId);
   const topSkills = Object.entries(life.skills)
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, 3);
+    .slice(0, 5);
 
   async function startOver(e: Event) {
     e.preventDefault();
@@ -157,13 +156,23 @@ function LifeSummary({ life, onErased }: { life: Life; onErased: () => void }) {
   }
 
   return (
-    <div>
-      <h2>Your Life</h2>
+    <div class="profile">
       <p>
         Single room in {area?.name ?? life.areaId}, {city?.name ?? life.cityId}
       </p>
       <p>Bank balance: {rupees(life.bankBalance)}</p>
-      <p>Top skills: {topSkills.map(([id, level]) => `${titleCase(id)} ${formatLevel(level)}`).join(", ")}</p>
+      <h3>Top skills</h3>
+      <ul class="skill-bars">
+        {topSkills.map(([id, level]) => (
+          <li key={id}>
+            <span>{titleCase(id)}</span>
+            <span class="skill-bar">
+              <span style={{ width: `${Math.min(100, (level / maxLevelOf(id)) * 100)}%` }} />
+            </span>
+            <span>{formatLevel(level).split(" ")[0]}</span>
+          </li>
+        ))}
+      </ul>
       {!confirming && (
         <button type="button" onClick={() => setConfirming(true)}>
           Start over

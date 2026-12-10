@@ -5,8 +5,13 @@ import { WALK_SPEED } from "../game/constants";
 import { type Direction, directionFromVelocity } from "../game/direction";
 import { integerZoom, isAdjacent, pixelToTile, type Tile, tileCenter } from "../game/grid";
 import { findPath } from "../game/pathfinding";
+import { goTo } from "./transition";
 
 type MapLayer = NonNullable<ReturnType<Phaser.Tilemaps.Tilemap["createLayer"]>>;
+
+/** Screen pixels covered by the top bar and the bottom tab bar (see theme.css). */
+const UI_TOP = 64;
+const UI_BOTTOM = 100;
 
 /** Something in the room the Player uses by standing next to it and pressing E/Space, or by clicking it. */
 export type Interactable = { tile: Tile; use: () => void };
@@ -53,6 +58,7 @@ export abstract class RoomScene extends Phaser.Scene {
   private interactKeys!: Phaser.Input.Keyboard.Key[];
   private onArrive: (() => void) | null = null;
   private interactables: Interactable[] = [];
+  private breath: Phaser.Tweens.Tween | null = null;
 
   /** The Tiled map's cache key. */
   protected abstract mapKey(): string;
@@ -89,10 +95,30 @@ export abstract class RoomScene extends Phaser.Scene {
     createAvatarAnimations(this);
 
     this.bridge = this.registry.get("bridge") as Bridge;
-    const offClosed = this.bridge.on("panel:closed", () => {
-      this.panelOpen = false;
+    this.bridge.emit("scene:changed", this.scene.key);
+    const offs = [
+      this.bridge.on("panel:closed", () => {
+        this.panelOpen = false;
+      }),
+      this.bridge.on("panel:opened", () => {
+        this.panelOpen = true;
+      }),
+      this.bridge.on("nav:map", () => goTo(this, "map")),
+    ];
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      for (const off of offs) off();
     });
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, offClosed);
+
+    // Standing still, the avatar breathes; walking pauses it.
+    this.breath = this.tweens.add({
+      targets: this.avatar,
+      scaleY: 1.06,
+      scaleX: 0.97,
+      duration: 1100,
+      yoyo: true,
+      repeat: -1,
+      ease: "Sine.easeInOut",
+    });
 
     const kb = this.input.keyboard;
     if (!kb) throw new Error("Keyboard input unavailable");
@@ -226,16 +252,27 @@ export abstract class RoomScene extends Phaser.Scene {
     if (x === 0 && y === 0) {
       this.avatar.anims.stop();
       this.avatar.setFrame(AVATAR_ROWS.indexOf(this.facing) * 3);
+      if (this.breath?.isPaused()) this.breath.resume();
       return;
+    }
+    if (this.breath && !this.breath.isPaused()) {
+      this.breath.pause();
+      this.avatar.setScale(1);
     }
     this.facing = directionFromVelocity(x, y, this.facing);
     this.avatar.anims.play(`walk-${this.facing}`, true);
   }
 
-  /** Centre the room and zoom to the largest whole number that fits. */
+  /**
+   * Centre the room in the space between the top bar and the tab bar, zoomed to the largest
+   * whole number that fits, so the bars never hide a door.
+   */
   private fitCamera(): void {
     const cam = this.cameras.main;
-    cam.setZoom(integerZoom(this.scale.width, this.scale.height, this.map.widthInPixels, this.map.heightInPixels));
-    cam.centerOn(this.map.widthInPixels / 2, this.map.heightInPixels / 2);
+    const free = this.scale.height - UI_TOP - UI_BOTTOM;
+    const zoom = integerZoom(this.scale.width, free, this.map.widthInPixels, this.map.heightInPixels);
+    cam.setZoom(zoom);
+    // Shift the view so the room's centre lands in the middle of the free band.
+    cam.centerOn(this.map.widthInPixels / 2, this.map.heightInPixels / 2 + (UI_BOTTOM - UI_TOP) / 2 / zoom);
   }
 }

@@ -13,8 +13,17 @@ const ERRORS: Record<string, string> = {
   provider_already_linked: "You already linked an account there.",
 };
 
-/** Sign in, link a second provider, sign out. */
-export function AuthPanel({ onPlayerChange }: { onPlayerChange?: (playerId: string | null) => void }) {
+export type Auth = {
+  /** undefined while loading, null when signed out. */
+  player: Player | null | undefined;
+  config: AuthConfig | null;
+  error: string | null;
+  devLogin: () => Promise<void>;
+  signOut: () => Promise<void>;
+};
+
+/** Who is signed in, and the actions that change it. */
+export function useAuth(): Auth {
   const [config, setConfig] = useState<AuthConfig | null>(null);
   const [player, setPlayer] = useState<Player | null | undefined>(undefined);
   const [error] = useState(() => new URLSearchParams(location.search).get("auth_error"));
@@ -33,50 +42,75 @@ export function AuthPanel({ onPlayerChange }: { onPlayerChange?: (playerId: stri
     if (error) history.replaceState(null, "", location.pathname);
   }, [error]);
 
-  async function devLogin() {
-    await apiFetch("/api/auth/dev-login", { method: "POST" });
-    await refresh();
-  }
+  return {
+    player,
+    config,
+    error,
+    async devLogin() {
+      await apiFetch("/api/auth/dev-login", { method: "POST" });
+      await refresh();
+    },
+    async signOut() {
+      await apiFetch("/api/auth/logout", { method: "POST" });
+      setPlayer(null);
+    },
+  };
+}
 
-  async function signOut() {
-    await apiFetch("/api/auth/logout", { method: "POST" });
-    setPlayer(null);
-  }
-
-  useEffect(() => {
-    if (player !== undefined) onPlayerChange?.(player?.id ?? null);
-  }, [player, onPlayerChange]);
-
-  if (player === undefined) return null;
-  const providers = (Object.keys(LABELS) as Provider[]).filter((p) => !player?.providers.includes(p));
-
+function ProviderLinks({ auth }: { auth: Auth }) {
+  const providers = (Object.keys(LABELS) as Provider[]).filter((p) => !auth.player?.providers.includes(p));
   return (
-    <div class="auth-panel">
-      {error && <p role="alert">{ERRORS[error] ?? "Sign-in failed."}</p>}
-      {player && (
-        <p>
-          Signed in as <strong>{player.name}</strong>{" "}
-          <button type="button" onClick={signOut}>
-            Sign out
-          </button>
-        </p>
-      )}
+    <>
       {providers.map((p) => (
         <a
           key={p}
           class="auth-button"
           href={`/api/auth/${p}`}
-          aria-disabled={config?.providers[p] === false}
-          title={config?.providers[p] === false ? "Not configured on this server" : undefined}
+          aria-disabled={auth.config?.providers[p] === false}
+          title={auth.config?.providers[p] === false ? "Not configured on this server" : undefined}
         >
-          {player ? `Link ${LABELS[p]}` : `Sign in with ${LABELS[p]}`}
+          {auth.player ? `Link ${LABELS[p]}` : `Sign in with ${LABELS[p]}`}
         </a>
       ))}
-      {!player && config?.devLogin && (
-        <button type="button" onClick={devLogin}>
-          Dev login
-        </button>
-      )}
+    </>
+  );
+}
+
+/** The title screen while signed out. */
+export function SignInSplash({ auth }: { auth: Auth }) {
+  return (
+    <div class="splash">
+      <div class="splash-card">
+        <h1 class="logo">Dihaadi</h1>
+        <p class="logo-tag">Naukri, chai, metro. Ek game life in Delhi NCR.</p>
+        {auth.error && (
+          <p class="auth-error" role="alert">
+            {ERRORS[auth.error] ?? "Sign-in failed."}
+          </p>
+        )}
+        <ProviderLinks auth={auth} />
+        {auth.config?.devLogin && (
+          <button type="button" class="btn-gold" onClick={() => void auth.devLogin()}>
+            Dev login
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Account settings for a signed-in Player: link another provider, sign out. */
+export function AccountActions({ auth }: { auth: Auth }) {
+  if (!auth.player) return null;
+  return (
+    <div class="profile-section">
+      <p>
+        Signed in as <strong>{auth.player.name}</strong>
+      </p>
+      <ProviderLinks auth={auth} />
+      <button type="button" onClick={() => void auth.signOut()}>
+        Sign out
+      </button>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import type { Bridge, TravelChoice } from "../bridge";
 import { type Point, pointAlong } from "../game/interpolate";
 import { placeName, placePoint } from "../game/places";
 import { fetchLife, fetchLocation } from "../net/api";
+import { goTo } from "./transition";
 
 const network = metroNetwork(ncrMap);
 const stationById = new Map(ncrMap.stations.map((s) => [s.id, s]));
@@ -67,6 +68,7 @@ export class MapScene extends Phaser.Scene {
 
   create(): void {
     this.bridge = this.registry.get("bridge") as Bridge;
+    this.bridge.emit("scene:changed", this.scene.key);
     this.cameras.main.setBackgroundColor(COLOURS.background);
     this.selected = null;
     this.location = null;
@@ -172,8 +174,8 @@ export class MapScene extends Phaser.Scene {
 
   /** Go inside a place: Home, or the shared office or station interior. */
   private enter(place: Place): void {
-    if (place.kind === "home") this.scene.start("home");
-    else this.scene.start("interior", { place });
+    if (place.kind === "home") goTo(this, "home");
+    else goTo(this, "interior", { place });
   }
 
   // ---- Drawing ----
