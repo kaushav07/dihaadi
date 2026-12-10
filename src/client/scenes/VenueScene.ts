@@ -1,11 +1,21 @@
+import type Phaser from "phaser";
 import { companies } from "../../shared/companies";
 import { brandStyle } from "../../shared/world/brands";
+import { companyEmblem, outletEmblem } from "../../shared/world/emblems";
 import type { StreetDoor, StreetNpc } from "../../shared/world/neighbourhood";
 import { T } from "../../shared/world/tiles";
 import { generateVenue, type Venue } from "../../shared/world/venue";
 import { ASSETS } from "../game/assets";
 import { TILE_SIZE } from "../game/constants";
-import { type Arrival, addLabel, neighbourhoodFor, type StreetData, StreetScene, type VenueData } from "./StreetScene";
+import {
+  type Arrival,
+  addEmblem,
+  addLabel,
+  neighbourhoodFor,
+  type StreetData,
+  StreetScene,
+  type VenueData,
+} from "./StreetScene";
 
 /** How far the backdrop reaches past the room on every side, in tiles. */
 const BACKDROP_TILES = 64;
@@ -17,6 +27,9 @@ const EXTERIOR: Record<string, number> = {
   mall: T.mallWall,
   cinema: T.cinemaWall,
 };
+
+/** Room names on glass: dark text on frosted white. */
+const GLASS_SIGN = { bg: "#eef7fb", fg: "#1f2a44" };
 
 /** Plaque colours for an office: quiet corporate navy. */
 const OFFICE_PLAQUE = { bg: "#1f2a44", fg: "#f4f1de" };
@@ -31,6 +44,8 @@ export class VenueScene extends StreetScene {
   private venue!: Venue;
   private plaqueStyle = OFFICE_PLAQUE;
   private exterior: number = T.wallCream;
+  /** The emblem frame on the wall: the brand's, the Company's, or none for a plain tower. */
+  private emblem: number | undefined;
 
   constructor() {
     super("venue");
@@ -55,11 +70,13 @@ export class VenueScene extends StreetScene {
       this.venue = generateVenue({ kind: "outlet", outlet, seed: `${place.kind}:${place.id}:${door.outlet}` });
       this.plaqueStyle = brandStyle(outlet.name, outlet.kind);
       this.exterior = EXTERIOR[outlet.kind] ?? T.wallCream;
+      this.emblem = outletEmblem(outlet.name, outlet.kind);
     } else {
       const company = companies.find((c) => c.name === door.label && c.officeHubId === place.id);
       this.venue = generateVenue({ kind: "office", label: door.label, ...(company ? { company: company.id } : {}) });
       this.plaqueStyle = OFFICE_PLAQUE;
       this.exterior = EXTERIOR.office as number;
+      this.emblem = companyEmblem(company?.id);
     }
     this.hood = this.venue;
     return { banner: this.venue.title };
@@ -109,7 +126,7 @@ export class VenueScene extends StreetScene {
 
   protected drawLabels(): void {
     const { plaque, title } = this.venue;
-    addLabel(
+    const name = addLabel(
       this,
       (plaque.x + plaque.w / 2) * TILE_SIZE,
       (plaque.y + 0.5) * TILE_SIZE,
@@ -117,6 +134,24 @@ export class VenueScene extends StreetScene {
       title,
       this.plaqueStyle,
     );
+    this.emblemBeside(name);
+    for (const label of this.venue.labels) {
+      const text = addLabel(
+        this,
+        (label.x + label.w / 2) * TILE_SIZE,
+        (label.y + 0.5) * TILE_SIZE,
+        label.w * TILE_SIZE - 2,
+        label.text,
+        label.tone === "brand" ? OFFICE_PLAQUE : GLASS_SIGN,
+      );
+      if (label.tone === "brand") this.emblemBeside(text);
+    }
+  }
+
+  /** The emblem just left of a name on the wall, when there is one. */
+  private emblemBeside(name: Phaser.GameObjects.Text): void {
+    if (this.emblem === undefined) return;
+    addEmblem(this, name.x - name.displayWidth / 2 - TILE_SIZE / 2 - 1, name.y, this.emblem, false);
   }
 
   protected enter(door: StreetDoor): void {
