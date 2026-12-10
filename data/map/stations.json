@@ -1420,5 +1420,23 @@
     "name": "Deepali Chowk",
     "x": 340,
     "y": 166
+  },
+  {
+    "id": "nangli",
+    "name": "Nangli",
+    "x": 186,
+    "y": 297
+  },
+  {
+    "id": "najafgarh",
+    "name": "Najafgarh",
+    "x": 152,
+    "y": 305
+  },
+  {
+    "id": "dhansa-bus-stand",
+    "name": "Dhansa Bus Stand",
+    "x": 141,
+    "y": 306
   }
 ]
