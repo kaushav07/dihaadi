@@ -1,0 +1,38 @@
+{
+  "role": [
+    { "id": "software-engineer", "label": "Software Engineer" },
+    { "id": "full-stack-ninja", "label": "Full Stack Ninja" },
+    { "id": "growth-hacker", "label": "Growth Hacker" },
+    { "id": "product-manager", "label": "Product Manager" },
+    { "id": "data-scientist", "label": "Data Scientist" },
+    { "id": "thought-leader", "label": "Thought Leader" }
+  ],
+  "college": [
+    { "id": "premier-institute", "label": "Premier Institute of Technology" },
+    { "id": "iit-ask-me", "label": "Some IIT (ask me which)" },
+    { "id": "tier-3-tier-1-dreams", "label": "Tier-3 College, Tier-1 Dreams" },
+    { "id": "open-university-hustle", "label": "Open University of Hustle" }
+  ],
+  "year": [
+    { "id": "2019", "label": "2019" },
+    { "id": "2020", "label": "2020" },
+    { "id": "2021", "label": "2021" },
+    { "id": "2022", "label": "2022" },
+    { "id": "2023", "label": "2023" },
+    { "id": "2024", "label": "2024" },
+    { "id": "2025", "label": "2025" },
+    { "id": "2026", "label": "2026" }
+  ],
+  "vibe": [
+    { "id": "hustler", "label": "Hustler" },
+    { "id": "dreamer", "label": "Dreamer" },
+    { "id": "learner", "label": "Lifelong Learner" },
+    { "id": "grinder", "label": "Grinder" }
+  ],
+  "mantra": [
+    { "id": "hard-work", "label": "Hard work beats talent" },
+    { "id": "pivot", "label": "Always be pivoting" },
+    { "id": "chai", "label": "Powered by chai" },
+    { "id": "jugaad", "label": "Jugaad is a strategy" }
+  ]
+}
