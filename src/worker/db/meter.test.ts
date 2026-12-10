@@ -9,9 +9,18 @@ function fakeD1(meta: FakeResult["meta"]) {
   const statement = (sql: string) => {
     const stmt = {
       bind: () => stmt,
-      run: async (): Promise<FakeResult> => (executed.push(`run ${sql}`), { results: [], meta }),
-      all: async (): Promise<FakeResult> => (executed.push(`all ${sql}`), { results: [{ id: 1 }], meta }),
-      raw: async () => (executed.push(`raw ${sql}`), [[1]]),
+      run: async (): Promise<FakeResult> => {
+        executed.push(`run ${sql}`);
+        return { results: [], meta };
+      },
+      all: async (): Promise<FakeResult> => {
+        executed.push(`all ${sql}`);
+        return { results: [{ id: 1 }], meta };
+      },
+      raw: async () => {
+        executed.push(`raw ${sql}`);
+        return [[1]];
+      },
     };
     return stmt;
   };
