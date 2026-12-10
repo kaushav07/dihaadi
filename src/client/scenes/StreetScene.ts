@@ -235,7 +235,8 @@ export class StreetScene extends Phaser.Scene {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.fitCamera, this),
     );
 
-    toast(this.data_.place.kind === "home" ? `${name} · Home Area` : name, "blue", "⌖");
+    // The place-name banner is for arriving, not for stepping back out of a building here.
+    if (!door) toast(this.data_.place.kind === "home" ? `${name} · Home Area` : name, "blue", "⌖");
   }
 
   update(time: number): void {
