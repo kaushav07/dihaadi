@@ -1396,5 +1396,29 @@
     "name": "Krishna Park Extension",
     "x": 292,
     "y": 247
+  },
+  {
+    "id": "bhalaswa",
+    "name": "Bhalaswa",
+    "x": 411,
+    "y": 103
+  },
+  {
+    "id": "haiderpur-village",
+    "name": "Haiderpur Village",
+    "x": 375,
+    "y": 122
+  },
+  {
+    "id": "north-pitampura-prashant-vihar",
+    "name": "North Pitampura - Prashant Vihar",
+    "x": 369,
+    "y": 141
+  },
+  {
+    "id": "deepali-chowk",
+    "name": "Deepali Chowk",
+    "x": 340,
+    "y": 166
   }
 ]
