@@ -98,3 +98,27 @@ export function gameToReal(t: Omit<GameTime, "weekday">): number {
   const gameIntoMonth = (t.day - 1) * GAME_MS_PER_DAY + t.hour * MS_PER_GAME_HOUR + t.minute * MS_PER_GAME_MINUTE;
   return startOfGameMonth(t.year, t.month) + Math.ceil(gameIntoMonth / dim);
 }
+
+/**
+ * The real timestamp `minutes` game minutes after `realMs`. Game time runs at a
+ * different real speed in each game month (a month is always one real day), so
+ * a span that crosses a month boundary is stepped month by month. Rounds up to
+ * a whole millisecond.
+ */
+export function addGameMinutes(realMs: number, minutes: number): number {
+  if (minutes < 0) throw new RangeError(`minutes must not be negative, got ${minutes}`);
+  let t = realMs;
+  let gameMsLeft = minutes * MS_PER_GAME_MINUTE;
+  for (;;) {
+    const monthIndex = floorDiv(t - WORLD_EPOCH_REAL_MS, REAL_DAY_MS);
+    const year = WORLD_EPOCH_GAME_YEAR + floorDiv(monthIndex, MONTHS_PER_YEAR);
+    const month = floorMod(monthIndex, MONTHS_PER_YEAR) + 1;
+    const dim = daysInMonth(year, month);
+    const monthEnd = WORLD_EPOCH_REAL_MS + (monthIndex + 1) * REAL_DAY_MS;
+    // Game ms that still fit before this month ends.
+    const capacity = (monthEnd - t) * dim;
+    if (gameMsLeft <= capacity) return t + Math.ceil(gameMsLeft / dim);
+    gameMsLeft -= capacity;
+    t = monthEnd;
+  }
+}
