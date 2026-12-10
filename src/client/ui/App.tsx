@@ -2,6 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { apiFetch } from "../api";
 import type { Bridge } from "../bridge";
 import { AuthPanel } from "./AuthPanel";
+import { CheckIn } from "./CheckIn";
 import { Laptop } from "./Laptop";
 import { LifePanel } from "./LifePanel";
 import { Panel } from "./Panel";
@@ -34,6 +35,7 @@ export function App({ bridge }: { bridge: Bridge }) {
       <WorldResting />
       <AuthPanel onPlayerChange={setPlayerId} />
       {playerId && <LifePanel key={playerId} bridge={bridge} />}
+      {playerId && <CheckIn key={playerId} bridge={bridge} />}
       <TravelPanel bridge={bridge} />
       <div className="health-badge">
         {health

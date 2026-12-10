@@ -1,5 +1,6 @@
+import { shiftOn } from "../attendance";
 import { addGameMinutes, realToGame, startOfGameDay, weekdayOf } from "../clock";
-import { type Weekday, type WorkSchedule, weekdays } from "../schema/companies";
+import type { Weekday, WorkSchedule } from "../schema/companies";
 
 /** A game date, e.g. { year: 2027, month: 3, day: 14 }. */
 export type GameDate = { year: number; month: number; day: number };
@@ -27,19 +28,13 @@ export function weekdayName(d: GameDate): Weekday {
   return WEEKDAY_BY_INDEX[weekdayOf(d.year, d.month, d.day)] ?? "sun";
 }
 
-/** Whole weeks since the Unix epoch, counted from a Monday, used to rotate shifts and off days. */
-function weekIndex(d: GameDate): number {
-  const days = Math.floor(Date.UTC(d.year, d.month - 1, d.day) / 86_400_000);
-  return Math.floor((days + 3) / 7);
-}
-
-/** Whether the Work Schedule gives the Player this game date off. Rotational off days move three steps every week. */
-export function isWeekOff(schedule: WorkSchedule, d: GameDate): boolean {
-  const off = schedule.weekOff;
-  if (off.kind === "fixed") return off.days.includes(weekdayName(d));
-  const start = (weekIndex(d) * 3) % 7;
-  const index = weekdays.indexOf(weekdayName(d));
-  return (index - start + 7) % 7 < off.offDaysPerWeek;
+/**
+ * Whether the Work Schedule gives the Player this game date off. Week-offs and shift rotation come from
+ * `shiftOn` in `../attendance`, so Work Items arrive on exactly the workdays Attendance counts.
+ * `seed` is the Player's roster seed (`rosterSeed`).
+ */
+export function isWeekOff(schedule: WorkSchedule, d: GameDate, seed = 0): boolean {
+  return shiftOn(schedule, d, seed) === null;
 }
 
 function minutesOf(hhmm: string): number {
@@ -51,10 +46,8 @@ function minutesOf(hhmm: string): number {
  * The working window on a game date, in game minutes after midnight, or null on a week-off.
  * A night shift ends after midnight, so `end` can pass 1440.
  */
-export function workWindow(schedule: WorkSchedule, d: GameDate): { start: number; end: number } | null {
-  if (isWeekOff(schedule, d)) return null;
-  const shift =
-    schedule.shiftRotation === "weekly" ? schedule.shifts[weekIndex(d) % schedule.shifts.length] : schedule.shifts[0];
+export function workWindow(schedule: WorkSchedule, d: GameDate, seed = 0): { start: number; end: number } | null {
+  const shift = shiftOn(schedule, d, seed);
   if (!shift) return null;
   const start = minutesOf(shift.start);
   const end = minutesOf(shift.end);
@@ -63,12 +56,11 @@ export function workWindow(schedule: WorkSchedule, d: GameDate): { start: number
 
 /**
  * Whether a real instant falls inside the Player's working hours.
- * Written for Work Items; it may be unified with the attendance helper (Check-in, #19).
  */
-export function isWithinWorkingHours(schedule: WorkSchedule, realMs: number): boolean {
+export function isWithinWorkingHours(schedule: WorkSchedule, realMs: number, seed = 0): boolean {
   const today = dateOf(realMs);
   for (const day of [shiftDate(today, -1), today]) {
-    const window = workWindow(schedule, day);
+    const window = workWindow(schedule, day, seed);
     if (!window) continue;
     const midnight = startOfGameDay(day.year, day.month, day.day);
     if (realMs >= addGameMinutes(midnight, window.start) && realMs < addGameMinutes(midnight, window.end)) return true;

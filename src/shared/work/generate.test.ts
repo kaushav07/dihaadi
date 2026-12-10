@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { rosterSeed, shiftOn } from "../attendance";
 import { MS_PER_GAME_HOUR, realToGame, startOfGameDay, startOfGameMonth } from "../clock";
 import { companies } from "../companies";
 import { roles } from "../roles";
@@ -142,14 +143,29 @@ describe("schedule helpers", () => {
       breaks: [],
       wfhDays: [],
     };
+    // Two Monday-to-Sunday weeks (5 to 18 April 2027): each has exactly offDaysPerWeek days off.
     let offDays = 0;
-    for (let d = 1; d <= 14; d++) if (isWeekOff(night, { year: 2027, month: 4, day: d })) offDays++;
+    for (let d = 5; d <= 18; d++) if (isWeekOff(night, { year: 2027, month: 4, day: d })) offDays++;
     expect(offDays).toBe(4);
     const windows = new Set<string>();
-    for (let d = 1; d <= 14; d++) {
+    for (let d = 5; d <= 18; d++) {
       const w = workWindow(night, { year: 2027, month: 4, day: d });
       if (w) windows.add(`${w.start}-${w.end}`);
     }
     expect(windows).toEqual(new Set(["1320-1800", "540-1020"]));
+  });
+});
+
+describe("Work Items and Attendance agree on workdays", () => {
+  it("hands over items exactly on the days Attendance counts as workdays", () => {
+    const rotational: WorkSchedule = { ...schedule, weekOff: { kind: "rotational", offDaysPerWeek: 2 } };
+    for (const playerId of ["p1", "p2", "p3"]) {
+      const c: WorkContext = { ...ctx, playerId, schedule: rotational };
+      for (let day = 1; day <= 30; day++) {
+        const date = { year: 2027, month: 4, day };
+        const working = shiftOn(rotational, date, rosterSeed(playerId)) !== null;
+        expect(workItemsForDay(c, date).length > 0).toBe(working);
+      }
+    }
   });
 });

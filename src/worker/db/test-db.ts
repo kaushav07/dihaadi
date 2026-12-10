@@ -16,18 +16,32 @@ export function createTestDb(): Db {
   const files = readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql"));
   for (const file of files.sort()) sqlite.exec(readFileSync(join(MIGRATIONS, file), "utf8"));
 
+  const run = (sql: string, params: unknown[], method: "run" | "all" | "values" | "get") => {
+    const stmt = sqlite.prepare(sql);
+    const args = params as SQLInputValue[];
+    if (method === "run") {
+      stmt.run(...args);
+      return { rows: [] };
+    }
+    stmt.setReturnArrays(true);
+    // drizzle treats `rows: undefined` as "no row".
+    if (method === "get") return { rows: stmt.get(...args) as unknown as unknown[] };
+    return { rows: stmt.all(...args) as unknown as unknown[][] };
+  };
+
   return drizzle(
-    async (sql, params, method) => {
-      const stmt = sqlite.prepare(sql);
-      const args = params as SQLInputValue[];
-      if (method === "run") {
-        stmt.run(...args);
-        return { rows: [] };
+    async (sql, params, method) => run(sql, params, method),
+    // Like D1's batch: every statement or none.
+    async (queries) => {
+      sqlite.exec("BEGIN");
+      try {
+        const results = queries.map((q) => run(q.sql, q.params, q.method));
+        sqlite.exec("COMMIT");
+        return results;
+      } catch (e) {
+        sqlite.exec("ROLLBACK");
+        throw e;
       }
-      stmt.setReturnArrays(true);
-      // drizzle treats `rows: undefined` as "no row".
-      if (method === "get") return { rows: stmt.get(...args) as unknown as unknown[] };
-      return { rows: stmt.all(...args) as unknown as unknown[][] };
     },
     { schema },
   );
