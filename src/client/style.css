@@ -167,3 +167,122 @@ body {
   font-size: 12px;
   opacity: 0.7;
 }
+
+/* LinkedOut app on the laptop */
+.lo {
+  color: #f4f1de;
+  font-size: 14px;
+}
+.lo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.lo-logo {
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: -0.5px;
+}
+.lo-logo span {
+  display: inline-block;
+  margin-left: 2px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: #0a66c2;
+  color: #fff;
+}
+.lo-bar nav {
+  display: flex;
+  gap: 6px;
+}
+.lo button,
+.lo input,
+.lo select {
+  padding: 5px 8px;
+  border: 1px solid #f4f1de;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.lo button {
+  cursor: pointer;
+}
+.lo button[aria-current="true"] {
+  background: #0a66c2;
+  border-color: #0a66c2;
+}
+.lo select option {
+  color: #1b1b2f;
+}
+.lo h3,
+.lo h4 {
+  margin: 0;
+}
+.lo h4 {
+  margin-top: 12px;
+}
+.lo-head {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.lo-avatar {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.lo-avatar-blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a66c2;
+  font-size: 24px;
+  font-weight: 700;
+}
+.lo-headline {
+  margin: 2px 0;
+}
+.lo-muted {
+  margin: 2px 0;
+  opacity: 0.7;
+  font-size: 12px;
+}
+.lo-list {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.lo-list li {
+  margin: 3px 0;
+}
+.lo-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0;
+}
+.lo-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-transform: capitalize;
+}
+.lo-search {
+  flex-direction: row;
+}
+.lo-search input {
+  flex: 1;
+}
+.lo-actions {
+  display: flex;
+  gap: 6px;
+}
+.lo button.lo-link {
+  padding: 0;
+  border: 0;
+  text-decoration: underline;
+  color: #7cc0ff;
+}

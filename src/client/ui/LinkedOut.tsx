@@ -1,0 +1,231 @@
+import { useEffect, useState } from "preact/hooks";
+import { headlineSlots, headlineTemplates, templateSlots } from "../../shared/linkedout";
+
+type Profile = {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
+  headline: { text: string; templateId: string | null; values: Record<string, string> };
+  currentJob: null;
+  tenure: { totalDays: number; label: string };
+  skills: { id: string; name: string; level: number; maxLevel: number }[];
+  achievements: { id: string; name: string; description: string }[];
+};
+
+type Hit = { id: string; name: string; avatarUrl: string | null };
+type Page = { kind: "me" } | { kind: "player"; id: string } | { kind: "search" };
+
+/** The LinkedOut app on the laptop: your CV, other Players' CVs, and search. */
+export function LinkedOut() {
+  const [page, setPage] = useState<Page>({ kind: "me" });
+  return (
+    <div class="lo">
+      <header class="lo-bar">
+        <span class="lo-logo">
+          Linked<span>Out</span>
+        </span>
+        <nav>
+          <button type="button" onClick={() => setPage({ kind: "me" })} aria-current={page.kind === "me"}>
+            Me
+          </button>
+          <button type="button" onClick={() => setPage({ kind: "search" })} aria-current={page.kind === "search"}>
+            Search
+          </button>
+        </nav>
+      </header>
+      {page.kind === "me" && <ProfilePage url="/api/linkedout/me" own />}
+      {page.kind === "player" && <ProfilePage key={page.id} url={`/api/linkedout/players/${page.id}`} />}
+      {page.kind === "search" && <Search onOpen={(id) => setPage({ kind: "player", id })} />}
+    </div>
+  );
+}
+
+function ProfilePage({ url, own }: { url: string; own?: boolean }) {
+  // undefined = loading, null = could not load
+  const [profile, setProfile] = useState<Profile | null | undefined>(undefined);
+  const [editing, setEditing] = useState(false);
+
+  useEffect(() => {
+    fetch(url)
+      .then((r) => (r.ok ? (r.json() as Promise<Profile>) : null))
+      .then(setProfile)
+      .catch(() => setProfile(null));
+  }, [url]);
+
+  if (profile === undefined) return <p>Loading…</p>;
+  if (profile === null) return <p role="alert">Could not load this profile.</p>;
+  return (
+    <article class="lo-profile">
+      <div class="lo-head">
+        {profile.avatarUrl ? (
+          <img class="lo-avatar" src={profile.avatarUrl} alt="" />
+        ) : (
+          <div class="lo-avatar lo-avatar-blank">{profile.name.slice(0, 1).toUpperCase()}</div>
+        )}
+        <div>
+          <h3>{profile.name}</h3>
+          <p class="lo-headline">{profile.headline.text}</p>
+          <p class="lo-muted">
+            {profile.currentJob ? "Working" : "No current Job"} · Tenure: {profile.tenure.label}
+          </p>
+        </div>
+      </div>
+      {own && !editing && (
+        <button type="button" onClick={() => setEditing(true)}>
+          Edit headline
+        </button>
+      )}
+      {own && editing && (
+        <HeadlineEditor
+          profile={profile}
+          onSaved={(p) => {
+            setProfile(p);
+            setEditing(false);
+          }}
+          onCancel={() => setEditing(false)}
+        />
+      )}
+      <h4>Skills</h4>
+      {profile.skills.length === 0 ? (
+        <p class="lo-muted">No Skills listed yet.</p>
+      ) : (
+        <ul class="lo-list">
+          {profile.skills.map((s) => (
+            <li key={s.id}>
+              {s.name} <span class="lo-muted">level {s.level}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <h4>Achievements</h4>
+      {profile.achievements.length === 0 ? (
+        <p class="lo-muted">No Achievements yet. Go get one.</p>
+      ) : (
+        <ul class="lo-list">
+          {profile.achievements.map((a) => (
+            <li key={a.id}>
+              {a.name}
+              <br />
+              <span class="lo-muted">{a.description}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </article>
+  );
+}
+
+function HeadlineEditor(props: { profile: Profile; onSaved: (p: Profile) => void; onCancel: () => void }) {
+  const [templateId, setTemplateId] = useState(props.profile.headline.templateId ?? headlineTemplates[0]?.id ?? "");
+  const [values, setValues] = useState<Record<string, string>>(props.profile.headline.values);
+  const [error, setError] = useState<string | null>(null);
+  const template = headlineTemplates.find((t) => t.id === templateId);
+  const slots = template ? templateSlots(template) : [];
+
+  /** The chosen option for a slot, falling back to the first so every dropdown shows a real value. */
+  const chosen = (slot: string) => values[slot] ?? headlineSlots[slot]?.[0]?.id ?? "";
+
+  async function save(e: Event) {
+    e.preventDefault();
+    setError(null);
+    const res = await fetch("/api/linkedout/me", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ templateId, values: Object.fromEntries(slots.map((s) => [s, chosen(s)])) }),
+    });
+    if (res.ok) props.onSaved((await res.json()) as Profile);
+    else setError("Could not save your headline. Try again.");
+  }
+
+  return (
+    <form class="lo-form" onSubmit={save}>
+      <label>
+        Headline style
+        <select value={templateId} onChange={(e) => setTemplateId(e.currentTarget.value)}>
+          {headlineTemplates.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.text}
+            </option>
+          ))}
+        </select>
+      </label>
+      {slots.map((slot) => (
+        <label key={slot}>
+          {slot}
+          <select value={chosen(slot)} onChange={(e) => setValues({ ...values, [slot]: e.currentTarget.value })}>
+            {headlineSlots[slot]?.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      ))}
+      {error && <p role="alert">{error}</p>}
+      <div class="lo-actions">
+        <button type="submit">Save</button>
+        <button type="button" onClick={props.onCancel}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function Search({ onOpen }: { onOpen: (id: string) => void }) {
+  const [q, setQ] = useState("");
+  const [hits, setHits] = useState<Hit[] | null>(null);
+  const [next, setNext] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function run(after?: string) {
+    setError(null);
+    const params = new URLSearchParams({ q: q.trim() });
+    if (after) params.set("after", after);
+    const res = await fetch(`/api/linkedout/search?${params}`);
+    if (!res.ok) {
+      setError("Search failed. Try again.");
+      return;
+    }
+    const body = (await res.json()) as { players: Hit[]; nextCursor: string | null };
+    setHits(after ? [...(hits ?? []), ...body.players] : body.players);
+    setNext(body.nextCursor);
+  }
+
+  return (
+    <div>
+      <form
+        class="lo-form lo-search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (q.trim()) run();
+        }}
+      >
+        <input
+          type="search"
+          placeholder="Search people by name"
+          value={q}
+          maxLength={40}
+          onInput={(e) => setQ(e.currentTarget.value)}
+        />
+        <button type="submit">Search</button>
+      </form>
+      {error && <p role="alert">{error}</p>}
+      {hits && hits.length === 0 && <p class="lo-muted">No one by that name. Try networking harder.</p>}
+      <ul class="lo-list">
+        {hits?.map((h) => (
+          <li key={h.id}>
+            <button type="button" class="lo-link" onClick={() => onOpen(h.id)}>
+              {h.name}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {next && (
+        <button type="button" onClick={() => run(next)}>
+          Load more
+        </button>
+      )}
+    </div>
+  );
+}

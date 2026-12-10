@@ -1,0 +1,18 @@
+[
+  {
+    "id": "aspiring",
+    "text": "Aspiring {role} | Open to opportunities | {college} '{year}"
+  },
+  {
+    "id": "passionate",
+    "text": "{vibe} | {role} | Passionate about passion | {mantra}"
+  },
+  {
+    "id": "serving-notice",
+    "text": "{role} | Immediate joiner (ask me about my notice period) | {mantra}"
+  },
+  {
+    "id": "alumni",
+    "text": "{college} Alumnus '{year} | {vibe} | Views are my employer's"
+  }
+]
