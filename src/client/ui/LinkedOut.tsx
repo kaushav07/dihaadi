@@ -24,6 +24,8 @@ type Profile = {
   counts: { connections: number; followers: number };
   /** How you stand with this Player; null on your own profile. */
   relationship: Relationship | null;
+  /** Set when this is a Scripted Character rather than a real Player. */
+  scripted: { companyName: string; title: string } | null;
 };
 
 type Relationship = { connection: "none" | "pending_out" | "pending_in" | "connected"; following: boolean };
@@ -122,10 +124,16 @@ function ProfilePage({ url, own, onOpen }: { url: string; own?: boolean; onOpen:
           <div class="lo-avatar lo-avatar-blank">{profile.name.slice(0, 1).toUpperCase()}</div>
         )}
         <div>
-          <h3>{profile.name}</h3>
+          <h3>
+            {profile.name} {profile.scripted && <ScriptedBadge />}
+          </h3>
           <p class="lo-headline">{profile.headline.text}</p>
           <p class="lo-muted">
-            {profile.currentJob ? `${profile.currentJob.title} at ${profile.currentJob.companyName}` : "No current Job"}{" "}
+            {profile.currentJob
+              ? `${profile.currentJob.title} at ${profile.currentJob.companyName}`
+              : profile.scripted
+                ? `${profile.scripted.title} at ${profile.scripted.companyName}`
+                : "No current Job"}{" "}
             · Tenure: {profile.tenure.label}
           </p>
           {profile.currentJob?.ctc !== undefined && (
@@ -224,9 +232,12 @@ function NetworkActions(props: {
       );
       return;
     }
+    // A Scripted Character accepts at once, so a request can come back already connected.
+    const sent = (await res.json().catch(() => null)) as { state?: string } | null;
+    const accepted = next.connection === "pending_out" && sent?.state === "connected";
     props.onChange(
-      { ...props.relationship, ...next },
-      { connections: delta.connections ?? 0, followers: delta.followers ?? 0 },
+      { ...props.relationship, ...(accepted ? { connection: "connected" as const } : next) },
+      { connections: accepted ? 1 : (delta.connections ?? 0), followers: delta.followers ?? 0 },
     );
   }
 
@@ -295,6 +306,7 @@ function Network({ onOpen }: { onOpen: (id: string) => void }) {
   const refresh = () => setVersion(version + 1);
   return (
     <div>
+      <Suggestions version={version} onOpen={onOpen} onConnected={refresh} />
       <NetworkSection
         title="Requests for you"
         section="incoming"
@@ -317,6 +329,69 @@ function Network({ onOpen }: { onOpen: (id: string) => void }) {
         onAnswered={refresh}
       />
     </div>
+  );
+}
+
+/** A small "Scripted" marker: the world is honest about who is a game-controlled person. */
+function ScriptedBadge() {
+  return (
+    <span class="lo-scripted" title="A Scripted Character: a game-controlled person, not a real Player">
+      Scripted
+    </span>
+  );
+}
+
+type Suggestion = {
+  id: string;
+  name: string;
+  headline: string;
+  scripted: { companyName: string; title: string };
+};
+
+/** Scripted Characters to connect with, so a new Player has someone to start with. */
+function Suggestions(props: { version: number; onOpen: (id: string) => void; onConnected: () => void }) {
+  const [items, setItems] = useState<Suggestion[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    apiFetch("/api/linkedout/suggestions")
+      .then((r) => (r.ok ? (r.json() as Promise<{ items: Suggestion[] }>) : null))
+      .then((body) => setItems(body?.items ?? []))
+      .catch(() => setItems([]));
+  }, [props.version]);
+
+  async function connect(id: string) {
+    setError(null);
+    const res = await apiFetch(`/api/linkedout/connections/${id}`, { method: "POST" });
+    if (res.ok) props.onConnected();
+    else setError("That did not work. Try again.");
+  }
+
+  if (!items || items.length === 0) return null;
+  return (
+    <section>
+      <h4>Suggested people</h4>
+      {error && <p role="alert">{error}</p>}
+      <ul class="lo-list">
+        {items.map((p) => (
+          <li key={p.id} class="lo-person">
+            <span>
+              <button type="button" class="lo-link" onClick={() => props.onOpen(p.id)}>
+                {p.name}
+              </button>{" "}
+              <ScriptedBadge />
+              <br />
+              <span class="lo-muted">
+                {p.scripted.title} at {p.scripted.companyName}
+              </span>
+            </span>
+            <button type="button" onClick={() => connect(p.id)}>
+              Connect
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
