@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { ncrMap } from "../../shared/map";
 import type { Place } from "../../shared/travel";
+import { brandStyle } from "../../shared/world/brands";
 import {
   doorFront,
   EMPTY,
@@ -10,6 +11,7 @@ import {
   type StreetDoor,
   type StreetNpc,
   type StreetPlace,
+  type WalkMap,
 } from "../../shared/world/neighbourhood";
 import { npcCharacter, npcLines } from "../../shared/world/npc-lines";
 import { T } from "../../shared/world/tiles";
@@ -29,6 +31,8 @@ import { goTo } from "./transition";
  * and the door the Player just came out of, if any (an index into the neighbourhood's doors).
  */
 export type StreetData = { place: Place; areaId?: string | null; door?: number };
+/** What the venue scene needs: the street outside, with `door` the street door that was used. */
+export type VenueData = { street: StreetData & { door: number } };
 
 /** Milliseconds for one NPC step; people in the street amble. */
 const NPC_STEP_MS = 260;
@@ -66,7 +70,7 @@ export function streetPlaceOf(place: Place, areaId: string | null | undefined): 
   return { kind: place.kind, id: place.id };
 }
 
-function streetName(place: StreetPlace): string {
+export function streetName(place: StreetPlace): string {
   if (place.kind === "area") return ncrMap.areas.find((a) => a.id === place.id)?.name ?? place.id;
   if (place.kind === "hub") return placeName({ kind: "hub", id: place.id }, null);
   return ncrMap.stations.find((s) => s.id === place.id)?.name ?? place.id;
@@ -106,15 +110,57 @@ function createNpcAnimations(scene: Phaser.Scene, sheet: number): void {
   }
 }
 
+/** The neighbourhood for street data, or null when Home's Area is unknown. */
+export function neighbourhoodFor(data: StreetData): { place: StreetPlace; name: string; hood: Neighbourhood } | null {
+  const place = streetPlaceOf(data.place, data.areaId);
+  if (!place) return null;
+  const name = streetName(place);
+  return { place, name, hood: generateNeighbourhood(place, { isHomeArea: data.place.kind === "home", name }) };
+}
+
+/** What the Player arrived through: a door's index, for the tile in front of it, or nothing for the spawn. */
+export type Arrival = { door?: number; banner: string | null };
+
+/** The direction to step to go through a door. */
+function doorStep(door: StreetDoor): Direction {
+  return door.facing === "up" ? "down" : "up";
+}
+
+/** World-space text over a sign or plaque, kept crisp at the camera's zoom. */
+export function addLabel(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  maxWidth: number,
+  text: string,
+  style: { bg: string; fg: string },
+): Phaser.GameObjects.Text {
+  const label = scene.add
+    .text(x, y, text, {
+      fontFamily: "system-ui, sans-serif",
+      fontSize: "7px",
+      fontStyle: "bold",
+      color: style.fg,
+      backgroundColor: style.bg,
+      padding: { x: 2, y: 1 },
+      resolution: 4 * Math.max(1, window.devicePixelRatio || 1),
+    })
+    .setOrigin(0.5)
+    .setDepth(6);
+  if (label.width > maxWidth) label.setScale(maxWidth / label.width);
+  return label;
+}
+
 /**
  * A place's outdoor neighbourhood (ADR 0007): generated from the place's id, walked
- * GBA style one tile per step. Doors lead into Home, an office or the station.
+ * GBA style one tile per step. Doors lead into Home, an office tower, an Outlet or the
+ * station. Subclasses walk other generated maps (the insides of Outlets and offices).
  */
 export class StreetScene extends Phaser.Scene {
   protected bridge!: Bridge;
-  private data_!: StreetData;
-  private place!: StreetPlace;
-  private hood!: Neighbourhood;
+  protected data_!: StreetData;
+  protected hood!: WalkMap;
+  private outlets: Neighbourhood["outlets"] = [];
   private avatar!: Phaser.GameObjects.Sprite;
   private tile: GridTile = { x: 0, y: 0 };
   private facing: Direction = "down";
@@ -146,22 +192,53 @@ export class StreetScene extends Phaser.Scene {
   };
   private interactKeys!: Phaser.Input.Keyboard.Key[];
 
-  constructor() {
-    super("street");
+  constructor(key = "street") {
+    super(key);
   }
 
   init(data: StreetData): void {
     this.data_ = data;
   }
 
-  create(): void {
-    const place = streetPlaceOf(this.data_.place, this.data_.areaId);
-    if (!place) {
+  /**
+   * Builds the map to walk (setting `hood`) and says where the Player arrives, or returns
+   * null to bail out (the scene has started another).
+   */
+  protected buildMap(): Arrival | null {
+    const found = neighbourhoodFor(this.data_);
+    if (!found) {
       // Home without a known Area: fall back to the room itself.
       this.scene.start("home");
-      return;
+      return null;
     }
-    this.place = place;
+    this.hood = found.hood;
+    this.outlets = found.hood.outlets;
+    const door = this.data_.door;
+    // The place-name banner is for arriving, not for stepping back out of a building here.
+    const banner =
+      door !== undefined ? null : this.data_.place.kind === "home" ? `${found.name} · Home Area` : found.name;
+    return { ...(door === undefined ? {} : { door }), banner };
+  }
+
+  /** Names on the shopfronts, in each brand's colours. */
+  protected drawLabels(): void {
+    for (const door of this.hood.doors) {
+      if (door.target !== "outlet" && door.target !== "interior") continue;
+      const outlet = door.outlet === undefined ? undefined : this.outlets[door.outlet];
+      if (door.target === "interior" && door.label.includes(" Tower ")) continue;
+      const b = this.hood.buildings.find(
+        (bb) => door.tile.x >= bb.x && door.tile.x < bb.x + bb.w && door.tile.y === bb.y + bb.h - 1,
+      );
+      if (!b) continue;
+      const style = outlet ? brandStyle(outlet.name, outlet.kind) : { bg: "#2b2d42", fg: "#f4f1de" };
+      const y = (b.y + b.roofRows) * TILE_SIZE + 4;
+      addLabel(this, (b.x + b.w / 2) * TILE_SIZE, y, b.w * TILE_SIZE - 2, door.label, style);
+    }
+  }
+
+  create(): void {
+    const arrival = this.buildMap();
+    if (!arrival) return;
     this.panelOpen = false;
     this.dialogueOpen = false;
     this.talkingTo = null;
@@ -170,15 +247,14 @@ export class StreetScene extends Phaser.Scene {
     this.fromTile = null;
     this.route = [];
     this.onArrive = null;
-    const name = streetName(place);
-    this.hood = generateNeighbourhood(place, { isHomeArea: this.data_.place.kind === "home", name });
 
     this.drawMap();
+    this.drawLabels();
     this.doorFronts = new Set(this.hood.doors.map((d) => this.key(doorFront(d))));
 
-    const door = this.data_.door === undefined ? undefined : this.hood.doors[this.data_.door];
+    const door = arrival.door === undefined ? undefined : this.hood.doors[arrival.door];
     this.tile = door ? doorFront(door) : this.hood.spawn;
-    this.facing = "down";
+    this.facing = door?.facing === "up" ? "up" : "down";
     const start = tileCenter(this.tile);
     this.avatar = this.add.sprite(start.x, start.y, ASSETS.avatar, 0);
     this.avatar.setDepth(this.depthFor(this.tile.y));
@@ -235,8 +311,7 @@ export class StreetScene extends Phaser.Scene {
       this.scale.off(Phaser.Scale.Events.RESIZE, this.fitCamera, this),
     );
 
-    // The place-name banner is for arriving, not for stepping back out of a building here.
-    if (!door) toast(this.data_.place.kind === "home" ? `${name} · Home Area` : name, "blue", "⌖");
+    if (arrival.banner) toast(arrival.banner, "blue", "⌖");
   }
 
   update(time: number): void {
@@ -356,7 +431,7 @@ export class StreetScene extends Phaser.Scene {
     const d = DELTAS[dir];
     const target = { x: this.tile.x + d.x, y: this.tile.y + d.y };
     const door = this.doorAt(target);
-    if (door && dir === "up") {
+    if (door && dir === doorStep(door)) {
       this.enter(door);
       return;
     }
@@ -416,6 +491,15 @@ export class StreetScene extends Phaser.Scene {
       this.enter(door);
       return;
     }
+    // Staff behind a counter: talk across it.
+    if (this.isBlocked(ahead)) {
+      const d = DELTAS[this.facing];
+      const across = this.walkerAt({ x: ahead.x + d.x, y: ahead.y + d.y });
+      if (across && !across.npc.wander) {
+        this.talkTo(across);
+        return;
+      }
+    }
     const sign = this.hood.signs.find((s) => sameTile(s.tile, ahead));
     if (sign) {
       this.say("", [sign.text]);
@@ -433,14 +517,18 @@ export class StreetScene extends Phaser.Scene {
   private onPointerDown(pointer: Phaser.Input.Pointer): void {
     if (this.panelOpen || this.dialogueOpen || this.leaving) return;
     const world = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
-    const target = pixelToTile(world.x, world.y);
+    let target = pixelToTile(world.x, world.y);
+    // Staff behind a counter: walk up to the counter in front of them instead.
+    const staff = this.walkerAt(target);
+    const below = { x: target.x, y: target.y + 1 };
+    if (staff && !staff.npc.wander && this.isBlocked(below) && !this.walkerAt(below)) target = below;
     const door = this.doorAt(target);
     let goal = target;
     let arrive: (() => void) | null = null;
     if (door) {
-      // Walk to the doorstep, then step up through the door.
+      // Walk to the doorstep, then step through the door.
       goal = doorFront(door);
-      arrive = () => this.step("up");
+      arrive = () => this.step(doorStep(door));
     } else if (this.walkerAt(target) || this.isBlocked(target)) {
       // Someone, a sign or a shop: stop beside it, face it and use it.
       arrive = () => this.faceAndInteract(target);
@@ -598,14 +686,16 @@ export class StreetScene extends Phaser.Scene {
 
   // ---- Leaving ----
 
-  private enter(door: StreetDoor): void {
+  protected enter(door: StreetDoor): void {
     const index = this.hood.doors.indexOf(door);
     if (door.target === "home") this.leave("home");
-    else if (this.data_.place.kind !== "home")
+    else if (door.target === "outlet" || door.target === "interior")
+      this.leave("venue", { street: { ...this.data_, door: index } } satisfies VenueData);
+    else if (door.target === "station" && this.data_.place.kind !== "home")
       this.leave("interior", { place: this.data_.place, door: index } satisfies StreetData);
   }
 
-  private leave(key: string, data?: object): void {
+  protected leave(key: string, data?: object): void {
     if (this.leaving) return;
     this.leaving = true;
     this.idle();
@@ -627,6 +717,11 @@ export class StreetScene extends Phaser.Scene {
     cam.setZoom(zoom);
     const w = this.hood.width * TILE_SIZE;
     const h = this.hood.height * TILE_SIZE;
-    cam.setBounds(0, -UI_TOP / zoom, w, h + (UI_TOP + UI_BOTTOM) / zoom);
+    // A room smaller than the screen sits in the middle of it rather than in the top corner.
+    const viewW = this.scale.width / zoom;
+    const viewH = free / zoom;
+    const bw = Math.max(w, viewW);
+    const bh = Math.max(h, viewH);
+    cam.setBounds((w - bw) / 2, (h - bh) / 2 - UI_TOP / zoom, bw, bh + (UI_TOP + UI_BOTTOM) / zoom);
   }
 }
