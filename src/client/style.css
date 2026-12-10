@@ -286,3 +286,9 @@ body {
   text-decoration: underline;
   color: #7cc0ff;
 }
+.lo-person {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
