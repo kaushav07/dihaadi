@@ -83,7 +83,7 @@ export function shiftOn(
   schedule: WorkSchedule,
   date: { year: number; month: number; day: number },
   seed: number,
-): { name: string; start: string } | null {
+): { name: string; start: string; end: string } | null {
   const dayNum = dayNumber(date.year, date.month, date.day);
   const week = weekOf(dayNum);
   const weekdayIndex = (weekdayOf(date.year, date.month, date.day) + 6) % 7; // mon = 0
@@ -99,7 +99,7 @@ export function shiftOn(
   const shifts = schedule.shifts;
   const index = schedule.shiftRotation === "weekly" ? (week + seed) % shifts.length : 0;
   const shift = shifts[index] ?? shifts[0];
-  return shift ? { name: shift.name, start: shift.start } : null;
+  return shift ? { name: shift.name, start: shift.start, end: shift.end } : null;
 }
 
 /** Every workday whose shift starts in [fromMs, toMs), in order. */
