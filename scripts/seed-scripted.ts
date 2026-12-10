@@ -7,7 +7,7 @@
 //
 // Safe to run again: it only writes rows that are missing or changed. See
 // data/scripted-characters/README.md.
-import { execFileSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { scriptedSeedSql } from "../src/worker/linkedout/scripted-seed";
 
 /** The placeholder id in cloudflare.config.ts, used by local dev. */
@@ -17,7 +17,15 @@ const args = process.argv.slice(2);
 const sql = scriptedSeedSql();
 
 function run(extra: string[]): void {
-  execFileSync("npx", ["cf", "d1", "query", ...extra, "--sql", sql], { stdio: "inherit" });
+  // `cf d1 raw` runs the statements as one batch and, with --local, works on the local D1.
+  const result = spawnSync("npx", ["cf", "d1", "raw", ...extra, "--sql", sql], {
+    stdio: ["ignore", "ignore", "inherit"],
+  });
+  if (result.status !== 0) {
+    console.error("Seeding failed. Locally, run `npm run db:migrate:local` first.");
+    process.exit(result.status ?? 1);
+  }
+  console.log("Seeded the Scripted Characters.");
 }
 
 if (args.includes("--local")) {

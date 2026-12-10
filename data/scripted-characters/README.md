@@ -28,7 +28,7 @@ The seed is idempotent: it only writes rows that are missing or changed, and nev
 
 ```
 npm run db:migrate:local
-npm run db:seed:local                 # local D1, through the cf CLI
+npm run db:seed:local                 # local D1, through `cf d1 raw --local`
 npm run db:seed:scripted              # just print the SQL
 ```
 
@@ -38,14 +38,14 @@ For production, once, after the migration is applied (find the id with `npx cf d
 npm run db:seed:scripted -- --remote <database-id>
 ```
 
-That runs the same SQL with `cf d1 query <database-id> --sql ...`. Run it again after adding or renaming characters.
+That runs the same SQL with `cf d1 raw <database-id> --sql ...`. Run it again after adding or renaming characters.
 
 ## Replacing them with real Players
 
 A character stays until real Players fill their place. When enough real Players hold that Role at that Company (the maker's call; a handful of real Players in the same Level is a good sign), retire the character:
 
 ```
-cf d1 query <database-id> --sql "UPDATE scripted_characters SET retired_at = <now in ms> WHERE character_id = '<id>'"
+cf d1 raw <database-id> --sql "UPDATE scripted_characters SET retired_at = <now in ms> WHERE character_id = '<id>'"
 ```
 
 From `retired_at` on they stop posting and stop being suggested; their earlier Posts and Connections stay, so nobody's network breaks. Once nobody connects to a retired character any more, remove them from the JSON and delete their `players` row (everything else cascades). Never reuse a retired character's id.
