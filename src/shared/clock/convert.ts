@@ -58,3 +58,36 @@ export function realToGame(realMs: number): GameTime {
     weekday: weekdayOf(year, month, day),
   };
 }
+
+/** Real timestamp of the start of a game month (`month` is 1-12). */
+export function startOfGameMonth(year: number, month: number): number {
+  daysInMonth(year, month);
+  const monthIndex =
+    (year - WORLD_EPOCH_GAME_YEAR) * MONTHS_PER_YEAR + (month - 1);
+  return WORLD_EPOCH_REAL_MS + monthIndex * REAL_DAY_MS;
+}
+
+/** Real milliseconds one game day lasts in the given game month. */
+export function realMsPerGameDay(year: number, month: number): number {
+  return REAL_DAY_MS / daysInMonth(year, month);
+}
+
+/** Real milliseconds one game hour lasts in the given game month. */
+export function realMsPerGameHour(year: number, month: number): number {
+  return realMsPerGameDay(year, month) / GAME_HOURS_PER_DAY;
+}
+
+/** Real timestamp of the start of a game day. */
+export function startOfGameDay(
+  year: number,
+  month: number,
+  day: number,
+): number {
+  const dim = daysInMonth(year, month);
+  if (day < 1 || day > dim) {
+    throw new RangeError(`day must be 1-${dim}, got ${day}`);
+  }
+  return (
+    startOfGameMonth(year, month) + (day - 1) * realMsPerGameDay(year, month)
+  );
+}
