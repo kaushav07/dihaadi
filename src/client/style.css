@@ -493,6 +493,9 @@ body {
 }
 .work-line {
   font-style: italic;
+}
+
+/* LinkedOut feed */
 .lo-composer {
   padding-bottom: 8px;
   border-bottom: 1px solid #ffffff22;
