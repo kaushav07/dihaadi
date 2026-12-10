@@ -112,7 +112,7 @@ function awning(c, x, y, a, b) {
 }
 
 function outdoorTiles(c, at) {
-  // 12 road, 13 road with a horizontal centre dash, 14 vertical dash, 15 zebra crossing
+  // 12 road, 13 road with a horizontal centre dash, 14 vertical dash, 15 zebra crossing (for a left-right road)
   for (const i of [12, 13, 14, 15]) road(c, ...at(i));
   {
     const [x, y] = at(13);
@@ -123,8 +123,9 @@ function outdoorTiles(c, at) {
     c.rect(x + 7, y + 3, 2, 10, 0xf4f1de);
   }
   {
+    // Stripes run along the traffic, so on a left-right road they lie flat.
     const [x, y] = at(15);
-    for (let i = 1; i < TILE; i += 5) c.rect(x + i, y + 1, 3, 14, 0xf4f1de);
+    for (let j = 1; j < TILE; j += 5) c.rect(x + 1, y + j, 14, 3, 0xf4f1de);
   }
   // 16 footpath: interlocking pavers in staggered rows, with a kerb on top
   {
