@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { type Identity, locationIdSchema } from "../shared/presence/protocol";
 import { type AuthDeps, authRoutes } from "./auth/routes";
 import { D1_WARN_ROWS_READ, D1_WARN_ROWS_WRITTEN, meterD1, newUsage } from "./db/meter";
+import { lifeRoutes } from "./life/routes";
 import { handleError } from "./limits";
 
 /** The part of a Presence Durable Object stub the API uses. */
@@ -54,6 +55,7 @@ export function createApp(deps: Deps) {
   });
 
   app.route("/auth", authRoutes(deps));
+  app.route("/life", lifeRoutes(deps));
 
   // Live Players at a location (office or metro station) over a WebSocket.
   app.get("/presence/:locationId", async (c) => {

@@ -2,6 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { apiFetch } from "../api";
 import type { Bridge } from "../bridge";
 import { AuthPanel } from "./AuthPanel";
+import { LifePanel } from "./LifePanel";
 import { Panel } from "./Panel";
 import { WorldResting } from "./WorldResting";
 
@@ -9,6 +10,7 @@ type Health = { ok: boolean; db: boolean; presence: boolean };
 
 export function App({ bridge }: { bridge: Bridge }) {
   const [health, setHealth] = useState<Health | null>(null);
+  const [playerId, setPlayerId] = useState<string | null>(null);
   const [laptopOpen, setLaptopOpen] = useState(false);
 
   useEffect(() => bridge.on("laptop:open", () => setLaptopOpen(true)), [bridge]);
@@ -28,7 +30,8 @@ export function App({ bridge }: { bridge: Bridge }) {
   return (
     <>
       <WorldResting />
-      <AuthPanel />
+      <AuthPanel onPlayerChange={setPlayerId} />
+      {playerId && <LifePanel key={playerId} />}
       <div className="health-badge">
         {health
           ? `api ${health.ok ? "✓" : "✗"} · db ${health.db ? "✓" : "✗"} · presence ${health.presence ? "✓" : "✗"}`
