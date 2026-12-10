@@ -54,6 +54,10 @@ Rows written is the limit that binds first. If the game needs more writes per Pl
 8. **Keep every request small.** One API call should read tens of rows and write a handful. In development the meter (below) warns when one request goes over.
 9. **Handle running out.** Never retry in a loop on a limit error. The API answers 503 `world_resting` and the client shows the resting screen until 00:00 UTC.
 
+## Worked example: Work Items
+
+Work Items (`src/shared/work/`) follow rule 1 to the letter. They are generated from the Player, Job and game day, so arrival costs nothing and a missed deadline is just an arrived item with no completion row. Listing the inbox reads one Job row, one Life row and a few completion rows by item id. Completing writes one `work_completions` row, one Life update (Skills) and at most a few Achievement rows. The monthly done/missed summary is computed on demand from at most a month of completion rows (one index range), so no summary rows are stored; Appraisals can reuse `monthSummary`.
+
 ## LinkedOut feed
 
 - **Reaction counts are counted, not stored.** A counter on `posts` would add a second written row to every react, change and unreact; a Post page counts its reactions with one grouped read (a row per reaction). Writes are the scarcest budget and reads have 50x the room.
