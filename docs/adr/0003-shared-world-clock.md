@@ -6,3 +6,7 @@ Because Players must be able to meet in the same place and work at the same Comp
 
 - Exactly real time: rejected, as no Player would ever see a promotion.
 - Each Player on their own clock with fast-forward: rejected, as Players could not share offices.
+
+## Implementation
+
+The clock lives in `src/shared/clock/` and is a pure function of the real UTC timestamp. The epoch is real 2027-01-01T00:00:00Z = game 2027-01-01 00:00. Each real day is exactly one game month, whatever its length, so a game day lasts 24h / days-in-month of real time (about 48 real minutes in a 30-day month, about 51 in February). Leap years follow the Gregorian rule. Clients add a measured `serverNow - clientNow` offset to their own clock to correct drift.
