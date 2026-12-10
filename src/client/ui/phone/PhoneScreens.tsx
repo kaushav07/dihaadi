@@ -7,6 +7,7 @@ import type { PhoneApp } from "./apps";
 import { Instaglam } from "./Instaglam";
 import type { PhoneLife } from "./usePhoneLife";
 import { WhatsUpp } from "./WhatsUpp";
+import { Zwiggy } from "./Zwiggy";
 
 export type PhoneDeps = {
   bridge: Bridge;
@@ -31,6 +32,8 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
       return <Laptop bridge={deps.bridge} app="work" />;
     case "paisa":
       return <Laptop bridge={deps.bridge} app="payslips" />;
+    case "zwiggy":
+      return <Zwiggy bridge={deps.bridge} />;
     case "settings":
       return (
         <div class="laptop">
