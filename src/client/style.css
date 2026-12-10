@@ -422,3 +422,74 @@ body {
   border-color: #7cc0ff;
   color: #7cc0ff;
 }
+.laptop-apps,
+.pay-months {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.laptop-apps button,
+.pay-months button {
+  padding: 4px 8px;
+  border: 1px solid #f4f1de;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.laptop-apps button[aria-current="true"],
+.pay-months button[aria-current="true"] {
+  background: #f4f1de;
+  color: #2b2d42;
+}
+.pay {
+  max-height: 60vh;
+  overflow-y: auto;
+  font-size: 14px;
+}
+.pay p {
+  margin: 0 0 8px;
+}
+.pay-balance {
+  font-weight: bold;
+}
+.pay-negative,
+.pay-negative span {
+  color: #ef8354;
+}
+.pay-negative span {
+  font-weight: normal;
+}
+.pay-note {
+  opacity: 0.8;
+}
+.pay-table {
+  width: 100%;
+  margin-bottom: 12px;
+  border-collapse: collapse;
+}
+.pay-table caption {
+  text-align: left;
+  font-weight: bold;
+  padding-bottom: 4px;
+}
+.pay-table th,
+.pay-table td {
+  padding: 3px 4px;
+  border-bottom: 1px solid #ffffff22;
+  text-align: left;
+  font-weight: normal;
+}
+.pay-table td {
+  text-align: right;
+}
+.pay-strong th,
+.pay-strong td {
+  font-weight: bold;
+}
+.pay-muted {
+  opacity: 0.6;
+}

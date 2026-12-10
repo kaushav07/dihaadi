@@ -6,6 +6,7 @@ import { CheckIn } from "./CheckIn";
 import { LifePanel } from "./LifePanel";
 import { LinkedOut } from "./LinkedOut";
 import { Panel } from "./Panel";
+import { Payslips } from "./Payslips";
 import { TravelPanel } from "./TravelPanel";
 import { WorldResting } from "./WorldResting";
 
@@ -44,9 +45,27 @@ export function App({ bridge }: { bridge: Bridge }) {
       </div>
       {laptopOpen && (
         <Panel title="Laptop" onClose={closeLaptop}>
-          <LinkedOut />
+          <Laptop />
         </Panel>
       )}
+    </>
+  );
+}
+
+/** The laptop's apps: LinkedOut and Payslips. */
+function Laptop() {
+  const [app, setApp] = useState<"linkedout" | "payslips">("linkedout");
+  return (
+    <>
+      <nav class="laptop-apps">
+        <button type="button" aria-current={app === "linkedout"} onClick={() => setApp("linkedout")}>
+          LinkedOut
+        </button>
+        <button type="button" aria-current={app === "payslips"} onClick={() => setApp("payslips")}>
+          Payslips
+        </button>
+      </nav>
+      {app === "linkedout" ? <LinkedOut /> : <Payslips />}
     </>
   );
 }
