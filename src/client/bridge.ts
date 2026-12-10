@@ -24,8 +24,14 @@ export type BridgeEvents = {
   "life:started": undefined;
   /** Game to UI: the Player used the laptop. */
   "laptop:open": undefined;
+  /** UI to game: a panel now covers the game, so the avatar stands still. */
+  "panel:opened": undefined;
   /** UI to game: the open panel was closed. */
   "panel:closed": undefined;
+  /** Game to UI: a scene started ("home", "map", "interior"), so the tab bar can follow. */
+  "scene:changed": string;
+  /** UI to game: show the NCR Map (the Map tab). */
+  "nav:map": undefined;
 };
 
 type Handler<T> = (payload: T) => void;
