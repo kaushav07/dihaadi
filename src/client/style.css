@@ -286,3 +286,39 @@ body {
   text-decoration: underline;
   color: #7cc0ff;
 }
+.lo-cards {
+  margin: 6px 0;
+  padding: 0;
+  list-style: none;
+}
+.lo-card {
+  margin: 0 0 8px;
+  padding: 8px;
+  border: 1px solid rgba(244, 241, 222, 0.3);
+  border-radius: 6px;
+}
+.lo-card h4 {
+  margin-top: 0;
+}
+.lo-jd p {
+  margin: 2px 0;
+}
+.lo-actions span {
+  align-self: center;
+}
+.lo button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.lo-status {
+  margin: 2px 0;
+  font-weight: 700;
+}
+.lo-status-offered,
+.lo-status-accepted {
+  color: #7ee08a;
+}
+.lo-status-rejected,
+.lo-status-expired {
+  color: #ff8a80;
+}
