@@ -1438,5 +1438,36 @@
     "name": "Dhansa Bus Stand",
     "x": 141,
     "y": 306
+  },
+  {
+    "id": "yashobhoomi-dwarka-sector-25",
+    "name": "Yashobhoomi Dwarka Sector 25",
+    "aliases": ["Dwarka Sector 25"],
+    "x": 236,
+    "y": 405
+  },
+  {
+    "id": "igi-airport",
+    "name": "IGI Airport",
+    "x": 295,
+    "y": 396
+  },
+  {
+    "id": "delhi-aerocity",
+    "name": "Delhi Aerocity",
+    "x": 344,
+    "y": 408
+  },
+  {
+    "id": "dhaula-kuan",
+    "name": "Dhaula Kuan",
+    "x": 402,
+    "y": 338
+  },
+  {
+    "id": "shivaji-stadium",
+    "name": "Shivaji Stadium",
+    "x": 473,
+    "y": 278
   }
 ]
