@@ -4,13 +4,13 @@ Read [CONTEXT.md](CONTEXT.md) first: use its words (Player, Life, Job, Work Item
 
 ## Layout
 
-| Folder | What goes there |
-|---|---|
-| `src/client` | The game (Phaser scenes in `scenes/`) and menus/panels (Preact in `ui/`) |
-| `src/worker` | The API (Hono), Durable Objects, and the database (`db/`) |
-| `src/shared` | Rules both client and server must agree on (World Clock, pay), plus data schemas |
-| `data/` | Game content as JSON (map, Companies, Roles, Skills). Contributors edit these without touching code |
-| `migrations/` | D1 SQL migrations |
+| Folder        | What goes there                                                                                     |
+| ------------- | --------------------------------------------------------------------------------------------------- |
+| `src/client`  | The game (Phaser scenes in `scenes/`) and menus/panels (Preact in `ui/`)                            |
+| `src/worker`  | The API (Hono), Durable Objects, and the database (`db/`)                                           |
+| `src/shared`  | Rules both client and server must agree on (World Clock, pay), plus data schemas                    |
+| `data/`       | Game content as JSON (map, Companies, Roles, Skills). Contributors edit these without touching code |
+| `migrations/` | D1 SQL migrations                                                                                   |
 
 ## Game data
 
