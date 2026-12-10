@@ -3,6 +3,7 @@ import { apiFetch } from "../api";
 import type { Bridge } from "../bridge";
 import { AccountActions, SignInSplash, useAuth } from "./AuthPanel";
 import { CheckIn } from "./CheckIn";
+import { Dialogue } from "./Dialogue";
 import { Hud } from "./Hud";
 import { APP_TITLES, Laptop, type LaptopApp } from "./Laptop";
 import { LifeSummary, StartLifeCard, useLife } from "./LifePanel";
@@ -39,6 +40,7 @@ export function App({ bridge }: { bridge: Bridge }) {
         <SignedIn key={auth.player.id} bridge={bridge} auth={auth} name={auth.player.name} scene={scene} />
       )}
       <TravelPanel bridge={bridge} />
+      <Dialogue bridge={bridge} />
       <Toasts />
       <div class="health-badge">
         {health

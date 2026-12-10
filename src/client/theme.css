@@ -763,3 +763,78 @@ body {
     transition: none !important;
   }
 }
+
+/* ---------- Street dialogue box ---------- */
+#ui .dialogue {
+  position: absolute;
+  left: 50%;
+  bottom: 104px;
+  transform: translateX(-50%);
+  width: min(640px, calc(100vw - 24px));
+  min-height: 96px;
+  box-sizing: border-box;
+  display: block;
+  padding: 18px 22px 22px;
+  text-align: left;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1.45;
+  letter-spacing: 0;
+  color: #1a1238;
+  text-shadow: none;
+  background: var(--cream);
+  border: 4px solid var(--line);
+  border-radius: 16px;
+  box-shadow:
+    0 6px 0 var(--line),
+    inset 0 0 0 3px #fff8e6,
+    inset 0 0 0 5px #e6cfa0;
+  z-index: 6;
+  animation: dialogue-in 200ms var(--ease-back);
+}
+#ui .dialogue:active {
+  transform: translateX(-50%);
+}
+.dialogue-name {
+  position: absolute;
+  top: -17px;
+  left: 18px;
+  padding: 2px 12px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 15px;
+  color: #fff;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.35);
+  background: var(--pink);
+  border: 3px solid var(--line);
+  border-radius: 10px;
+}
+.dialogue-text {
+  white-space: pre-wrap;
+}
+.dialogue-more {
+  position: absolute;
+  right: 16px;
+  bottom: 6px;
+  font-size: 14px;
+  color: var(--pink2);
+  animation: dialogue-bob 700ms ease-in-out infinite alternate;
+}
+@keyframes dialogue-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(20px);
+  }
+}
+@keyframes dialogue-bob {
+  to {
+    transform: translateY(3px);
+  }
+}
+@media (max-width: 520px) {
+  #ui .dialogue {
+    font-size: 16px;
+    bottom: 96px;
+  }
+}
