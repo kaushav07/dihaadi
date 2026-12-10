@@ -1,7 +1,9 @@
 import Phaser from "phaser";
+import { HOME } from "../../shared/travel";
 import { ASSETS } from "../game/assets";
 import { TILE_SIZE } from "../game/constants";
 import { fetchLocation } from "../net/api";
+import type { StreetData } from "./StreetScene";
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -30,7 +32,8 @@ export class BootScene extends Phaser.Scene {
 
   /** Start where the Player is: Home, on the map while travelling, or inside a station or office. */
   create(): void {
-    // Dev only, for screenshots: `?scene=map`, or `?scene=hub&id=cyber-city` / `?scene=station&id=rajiv-chowk`.
+    // Dev only, for screenshots: `?scene=map`, or `?scene=hub&id=cyber-city` / `?scene=station&id=rajiv-chowk`
+    // for an interior.
     if (import.meta.env.DEV) {
       const params = new URLSearchParams(location.search);
       const jump = params.get("scene");
@@ -41,6 +44,13 @@ export class BootScene extends Phaser.Scene {
       }
       if ((jump === "hub" || jump === "station") && id) {
         this.scene.start("interior", { place: { kind: jump, id } });
+        return;
+      }
+      // `?scene=street&kind=hub&id=cyber-city`, `kind=station`, or `kind=area` for that Area as Home.
+      const kind = params.get("kind");
+      if (jump === "street" && id && (kind === "hub" || kind === "station" || kind === "area")) {
+        const data: StreetData = kind === "area" ? { place: HOME, areaId: id } : { place: { kind, id } };
+        this.scene.start("street", data);
         return;
       }
     }
