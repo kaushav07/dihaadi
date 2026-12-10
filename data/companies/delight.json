@@ -1,0 +1,97 @@
+{
+  "id": "delight",
+  "name": "Delight & Touché",
+  "parodyOf": "Deloitte",
+  "tagline": "Making an impact that matters, billed hourly.",
+  "officeHubId": "connaught-place",
+  "workSchedule": {
+    "weekOff": {
+      "kind": "fixed",
+      "days": ["sat", "sun"]
+    },
+    "shifts": [
+      {
+        "name": "Client hours",
+        "start": "09:30",
+        "end": "20:30"
+      }
+    ],
+    "shiftRotation": "none",
+    "breaks": [
+      {
+        "name": "Lunch",
+        "start": "13:30",
+        "minutes": 60
+      },
+      {
+        "name": "Dinner at desk",
+        "start": "19:00",
+        "minutes": 15
+      }
+    ],
+    "wfhDays": []
+  },
+  "leaveBalance": {
+    "casual": 8,
+    "sick": 8,
+    "earned": 15
+  },
+  "noticePeriodDays": 60,
+  "variablePayPercent": 25,
+  "levels": [
+    {
+      "level": "intern",
+      "title": "Summer Intern",
+      "ctcMin": 50000,
+      "ctcMax": 80000
+    },
+    {
+      "level": "junior",
+      "title": "Analyst",
+      "ctcMin": 700000,
+      "ctcMax": 1100000
+    },
+    {
+      "level": "mid",
+      "title": "Consultant",
+      "ctcMin": 1100000,
+      "ctcMax": 1800000
+    },
+    {
+      "level": "senior",
+      "title": "Senior Consultant",
+      "ctcMin": 1800000,
+      "ctcMax": 3000000
+    },
+    {
+      "level": "lead",
+      "title": "Manager (Utilisation 110%)",
+      "ctcMin": 3000000,
+      "ctcMax": 5000000
+    },
+    {
+      "level": "manager",
+      "title": "Senior Manager",
+      "ctcMin": 5000000,
+      "ctcMax": 8500000
+    },
+    {
+      "level": "director",
+      "title": "Director",
+      "ctcMin": 8500000,
+      "ctcMax": 16000000
+    },
+    {
+      "level": "vp",
+      "title": "Partner",
+      "ctcMin": 16000000,
+      "ctcMax": 40000000
+    },
+    {
+      "level": "ceo",
+      "title": "CEO (Chief Engagement Officer)",
+      "ctcMin": 80000000,
+      "ctcMax": 250000000
+    }
+  ]
+}
