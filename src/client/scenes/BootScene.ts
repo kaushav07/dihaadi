@@ -29,6 +29,10 @@ export class BootScene extends Phaser.Scene {
       frameWidth: TILE_SIZE,
       frameHeight: TILE_SIZE,
     });
+    this.load.spritesheet(ASSETS.emblems, "assets/placeholder/emblems.png", {
+      frameWidth: TILE_SIZE,
+      frameHeight: TILE_SIZE,
+    });
     this.load.tilemapTiledJSON(ASSETS.homeMap, "assets/maps/home-room.json");
     this.load.tilemapTiledJSON(ASSETS.officeMap, "assets/maps/office-hub.json");
     this.load.tilemapTiledJSON(ASSETS.stationMap, "assets/maps/metro-station.json");

@@ -6,7 +6,17 @@ import { npcCharacter, npcLines } from "./npc-lines";
 describe("npc lines", () => {
   it("has every character the brief asks for", () => {
     expect(Object.keys(npcLines.residential).sort()).toEqual(["aunty", "chaiwala", "kirana-uncle", "pg-roommate"]);
-    expect(Object.keys(npcLines.office).sort()).toEqual(["hr", "intern", "manager", "security-guard"]);
+    expect(Object.keys(npcLines.office).sort()).toEqual([
+      "candidate",
+      "canteen",
+      "employee",
+      "hr",
+      "intern",
+      "manager",
+      "meeting",
+      "security-guard",
+      "trainer",
+    ]);
     expect(Object.keys(npcLines.station).sort()).toEqual(["commuter", "guard", "ticket-counter"]);
     expect(Object.keys(npcLines.venue).sort()).toEqual([
       "barista",
@@ -16,6 +26,7 @@ describe("npc lines", () => {
       "concierge",
       "customer",
       "dhaba-owner",
+      "guest",
       "halwai",
       "receptionist",
       "shopkeeper",

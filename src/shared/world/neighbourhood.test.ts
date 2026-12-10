@@ -142,4 +142,30 @@ describe("generateNeighbourhood", () => {
       if (place.kind !== "area" || isHomeArea) expect(n.doors.length, place.id).toBeGreaterThan(0);
     }
   });
+
+  it("is busier round towers and stations than in the colonies", () => {
+    const people = (kind: "area" | "hub" | "station", ids: string[]) =>
+      ids.reduce((sum, id) => sum + generateNeighbourhood({ kind, id }, { outlets: [] }).npcs.length, 0) / ids.length;
+    const areas = people(
+      "area",
+      ncrMap.areas.slice(0, 8).map((a) => a.id),
+    );
+    const hubs = people(
+      "hub",
+      ncrMap.hubs.slice(0, 8).map((h) => h.id),
+    );
+    const stations = people(
+      "station",
+      ncrMap.stations.slice(0, 8).map((s) => s.id),
+    );
+    expect(hubs).toBeGreaterThan(areas);
+    expect(stations).toBeGreaterThan(areas);
+  });
+
+  it("puts window-shoppers by the shops, facing in", () => {
+    const n = generateNeighbourhood({ kind: "station", id: "rajiv-chowk" });
+    const lookers = n.npcs.filter((p) => p.lineSetId === "venue.shopper" && !p.wander);
+    expect(lookers.length).toBeGreaterThan(0);
+    for (const p of lookers) expect(p.facing).toBe("up");
+  });
 });
