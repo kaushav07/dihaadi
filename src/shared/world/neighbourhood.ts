@@ -955,7 +955,13 @@ function randomFree(b: Builder, reach: Set<number>, spawn: GridTile): GridTile |
 }
 
 /** Like `randomFree`, between rows `minY` and `maxY`. */
-export function randomFreeIn(b: Builder, reach: Set<number>, spawn: GridTile, minY: number, maxY: number): GridTile | null {
+export function randomFreeIn(
+  b: Builder,
+  reach: Set<number>,
+  spawn: GridTile,
+  minY: number,
+  maxY: number,
+): GridTile | null {
   for (let tries = 0; tries < 200; tries++) {
     const x = b.rng.int(1, b.width - 2);
     const y = b.rng.int(minY, maxY);
