@@ -379,6 +379,139 @@ body {
   opacity: 0.4;
   cursor: default;
 }
+.away p {
+  margin: 0 0 8px;
+  line-height: 1.4;
+}
+.away-list {
+  margin: 0 0 8px;
+  padding-left: 20px;
+  line-height: 1.5;
+}
+.away-unpaid {
+  color: #ef8354;
+}
+.away-balance {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+/* Laptop dock and the Work app */
+.laptop-dock {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(244, 241, 222, 0.25);
+}
+.laptop-dock button,
+.work button {
+  padding: 5px 8px;
+  border: 1px solid #f4f1de;
+  border-radius: 4px;
+  background: transparent;
+  color: #f4f1de;
+  font: inherit;
+  cursor: pointer;
+}
+.laptop-dock button[aria-current="true"],
+.work-approach[aria-pressed="true"] {
+  background: #0a66c2;
+  border-color: #0a66c2;
+}
+.work {
+  color: #f4f1de;
+  font-size: 14px;
+}
+.work h3,
+.work h4 {
+  margin: 6px 0;
+}
+.work button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.work-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.work-muted {
+  margin: 2px 0;
+  opacity: 0.7;
+  font-size: 12px;
+}
+.work-error {
+  color: #ff8a80;
+}
+.work-inbox,
+.work-list {
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+}
+.work-inbox li {
+  margin: 4px 0;
+}
+.work-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+}
+.work-row[data-status="done"],
+.work-row[data-status="missed"] {
+  opacity: 0.55;
+}
+.work-title {
+  flex: 1;
+}
+.work-due {
+  font-size: 12px;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+.work-urgency {
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: #3d405b;
+  font-size: 11px;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+.work-urgency[data-urgency="high"] {
+  background: #e07a1f;
+}
+.work-urgency[data-urgency="critical"] {
+  background: #c0392b;
+}
+.work-approaches {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.work-approach {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+.work-quality {
+  font-size: 18px;
+  font-weight: 700;
+}
+.work-quality[data-outcome="great"] {
+  color: #81c784;
+}
+.work-quality[data-outcome="sloppy"] {
+  color: #ff8a80;
+}
+.work-line {
+  font-style: italic;
+}
+
+/* LinkedOut feed */
 .lo-composer {
   padding-bottom: 8px;
   border-bottom: 1px solid #ffffff22;
@@ -416,4 +549,72 @@ body {
   font-weight: normal;
   opacity: 0.6;
   vertical-align: middle;
+}
+.pay-months {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.pay-months button {
+  padding: 4px 8px;
+  border: 1px solid #f4f1de;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.pay-months button[aria-current="true"] {
+  background: #f4f1de;
+  color: #2b2d42;
+}
+.pay {
+  max-height: 60vh;
+  overflow-y: auto;
+  font-size: 14px;
+}
+.pay p {
+  margin: 0 0 8px;
+}
+.pay-balance {
+  font-weight: bold;
+}
+.pay-negative,
+.pay-negative span {
+  color: #ef8354;
+}
+.pay-negative span {
+  font-weight: normal;
+}
+.pay-note {
+  opacity: 0.8;
+}
+.pay-table {
+  width: 100%;
+  margin-bottom: 12px;
+  border-collapse: collapse;
+}
+.pay-table caption {
+  text-align: left;
+  font-weight: bold;
+  padding-bottom: 4px;
+}
+.pay-table th,
+.pay-table td {
+  padding: 3px 4px;
+  border-bottom: 1px solid #ffffff22;
+  text-align: left;
+  font-weight: normal;
+}
+.pay-table td {
+  text-align: right;
+}
+.pay-strong th,
+.pay-strong td {
+  font-weight: bold;
+}
+.pay-muted {
+  opacity: 0.6;
 }
