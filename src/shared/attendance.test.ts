@@ -1,0 +1,152 @@
+import { describe, expect, it } from "vitest";
+import {
+  istDateKey,
+  istDayStart,
+  istDaysBetween,
+  resolveAttendance,
+  shiftOn,
+  totalAttendance,
+  type Workday,
+  workdaysBetween,
+} from "./attendance";
+import { gameToReal, startOfGameMonth } from "./clock";
+import type { WorkSchedule } from "./schema/companies";
+
+const general = { name: "General", start: "10:00", end: "19:00" };
+const fiveDay: WorkSchedule = {
+  weekOff: { kind: "fixed", days: ["sat", "sun"] },
+  shifts: [general],
+  shiftRotation: "none",
+  breaks: [],
+  wfhDays: ["fri"],
+};
+const sixDay: WorkSchedule = { ...fiveDay, weekOff: { kind: "fixed", days: ["sun"] }, wfhDays: [] };
+const rotational: WorkSchedule = {
+  weekOff: { kind: "rotational", offDaysPerWeek: 1 },
+  shifts: [
+    { name: "Morning", start: "07:00", end: "16:00" },
+    { name: "Evening", start: "14:00", end: "23:00" },
+  ],
+  shiftRotation: "weekly",
+  breaks: [],
+  wfhDays: [],
+};
+const night: WorkSchedule = {
+  ...fiveDay,
+  weekOff: { kind: "fixed", days: ["sat"] },
+  shifts: [{ name: "Night", start: "21:30", end: "06:30" }],
+};
+
+const JAN = startOfGameMonth(2027, 1);
+const FEB = startOfGameMonth(2027, 2);
+
+describe("IST real days", () => {
+  it("turns the date at 18:30 UTC all year, with no daylight saving", () => {
+    expect(istDateKey(Date.UTC(2027, 0, 1, 18, 29, 59, 999))).toBe("2027-01-01");
+    expect(istDateKey(Date.UTC(2027, 0, 1, 18, 30))).toBe("2027-01-02");
+    expect(istDayStart("2027-01-02")).toBe(Date.UTC(2027, 0, 1, 18, 30));
+    expect(istDayStart("2027-07-15")).toBe(Date.UTC(2027, 6, 14, 18, 30));
+    expect(istDateKey(istDayStart("2027-03-28"))).toBe("2027-03-28");
+  });
+
+  it("counts real days between dates", () => {
+    expect(istDaysBetween("2027-01-01", "2027-01-04")).toBe(3);
+    expect(istDaysBetween("2027-01-04", "2027-01-01")).toBe(0);
+  });
+});
+
+describe("workdaysBetween", () => {
+  it("gives 21 workdays in January 2027 on a 5-day week", () => {
+    const days = workdaysBetween(fiveDay, JAN, FEB, 0);
+    expect(days).toHaveLength(21);
+    expect(days[0]).toMatchObject({ date: "2027-01-01", month: "2027-01", shift: "General", wfh: true });
+    expect(days[1]?.date).toBe("2027-01-04");
+    expect(days.every((d) => d.startsAt >= JAN && d.startsAt < FEB)).toBe(true);
+  });
+
+  it("gives 26 workdays in January 2027 on a 6-day week", () => {
+    expect(workdaysBetween(sixDay, JAN, FEB, 0)).toHaveLength(26);
+  });
+
+  it("only counts shifts that start inside the window", () => {
+    const tenAm = gameToReal({ year: 2027, month: 1, day: 4, hour: 10, minute: 0 });
+    expect(workdaysBetween(fiveDay, tenAm, tenAm + 1, 0).map((d) => d.date)).toEqual(["2027-01-04"]);
+    expect(workdaysBetween(fiveDay, tenAm + 1, tenAm + 2, 0)).toEqual([]);
+    expect(workdaysBetween(fiveDay, FEB, JAN, 0)).toEqual([]);
+  });
+
+  it("gives one rotating day off a week and rotates shifts weekly", () => {
+    // 2027-01-04 is a Monday; take four whole weeks.
+    const from = gameToReal({ year: 2027, month: 1, day: 4, hour: 0, minute: 0 });
+    const to = gameToReal({ year: 2027, month: 2, day: 1, hour: 0, minute: 0 });
+    for (const seed of [0, 3, 6]) {
+      const days = workdaysBetween(rotational, from, to, seed);
+      expect(days).toHaveLength(24);
+      const offs: number[] = [];
+      for (let d = 4; d <= 31; d++) {
+        if (!shiftOn(rotational, { year: 2027, month: 1, day: d }, seed)) offs.push(d);
+      }
+      expect(offs).toHaveLength(4);
+      // The off day moves one weekday later each week.
+      const weekdayIndex = offs.map((d) => (d - 4) % 7);
+      const firstOff = weekdayIndex[0] as number;
+      expect(weekdayIndex).toEqual([0, 1, 2, 3].map((i) => (firstOff + i) % 7));
+      const shifts = new Set(days.map((d) => d.shift));
+      expect(shifts).toEqual(new Set(["Morning", "Evening"]));
+    }
+  });
+
+  it("puts a night shift on the real day it starts, across IST midnight", () => {
+    const days = workdaysBetween(night, JAN, FEB, 0);
+    // Game 2027-01-24 21:30 is exactly 2027-01-01T18:30Z, which is IST midnight.
+    const sun = days.find((d) => d.date === "2027-01-24");
+    expect(sun?.startsAt).toBe(Date.UTC(2027, 0, 1, 18, 30));
+    expect(sun?.realDay).toBe("2027-01-02");
+    expect(days.find((d) => d.date === "2027-01-22")?.realDay).toBe("2027-01-01");
+    expect(days.find((d) => d.date === "2027-01-23")).toBeUndefined();
+  });
+});
+
+function day(realDay: string, month = "2027-01"): Workday {
+  return { date: `${month}-01`, month, shift: "General", startsAt: 0, realDay, wfh: false };
+}
+
+describe("resolveAttendance", () => {
+  it("marks Check-in days present and keeps the Leave Balance", () => {
+    const r = resolveAttendance([day("2027-01-01"), day("2027-01-01")], new Set(["2027-01-01"]), {
+      casual: 1,
+      sick: 1,
+      earned: 1,
+    });
+    expect(r.days.map((d) => d.outcome)).toEqual(["present", "present"]);
+    expect(r.balance).toEqual({ casual: 1, sick: 1, earned: 1 });
+  });
+
+  it("uses casual, then earned, then sick leave, then goes unpaid", () => {
+    const r = resolveAttendance(
+      Array.from({ length: 6 }, () => day("2027-01-02")),
+      new Set(),
+      {
+        casual: 2,
+        sick: 1,
+        earned: 1,
+      },
+    );
+    expect(r.days.map((d) => d.outcome)).toEqual(["casual", "casual", "earned", "sick", "unpaid", "unpaid"]);
+    expect(r.balance).toEqual({ casual: 0, sick: 0, earned: 0 });
+    expect(r.months).toEqual([{ month: "2027-01", present: 0, casual: 2, sick: 1, earned: 1, unpaid: 2 }]);
+  });
+
+  it("sums per game month", () => {
+    const r = resolveAttendance(
+      [day("2027-01-01"), day("2027-01-02"), day("2027-01-02", "2027-02")],
+      new Set(["2027-01-01"]),
+      { casual: 0, sick: 0, earned: 0 },
+    );
+    expect(r.months.map((m) => [m.month, m.present, m.unpaid])).toEqual([
+      ["2027-01", 1, 1],
+      ["2027-02", 0, 1],
+    ]);
+    expect(totalAttendance(r.months)).toEqual({ present: 1, casual: 0, sick: 0, earned: 0, unpaid: 2 });
+  });
+});
