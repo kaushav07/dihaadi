@@ -9,6 +9,10 @@ import { goTo } from "./transition";
 
 type MapLayer = NonNullable<ReturnType<Phaser.Tilemaps.Tilemap["createLayer"]>>;
 
+/** Screen pixels covered by the top bar and the bottom tab bar (see theme.css). */
+const UI_TOP = 64;
+const UI_BOTTOM = 100;
+
 /** Something in the room the Player uses by standing next to it and pressing E/Space, or by clicking it. */
 export type Interactable = { tile: Tile; use: () => void };
 
@@ -259,10 +263,16 @@ export abstract class RoomScene extends Phaser.Scene {
     this.avatar.anims.play(`walk-${this.facing}`, true);
   }
 
-  /** Centre the room and zoom to the largest whole number that fits. */
+  /**
+   * Centre the room in the space between the top bar and the tab bar, zoomed to the largest
+   * whole number that fits, so the bars never hide a door.
+   */
   private fitCamera(): void {
     const cam = this.cameras.main;
-    cam.setZoom(integerZoom(this.scale.width, this.scale.height, this.map.widthInPixels, this.map.heightInPixels));
-    cam.centerOn(this.map.widthInPixels / 2, this.map.heightInPixels / 2);
+    const free = this.scale.height - UI_TOP - UI_BOTTOM;
+    const zoom = integerZoom(this.scale.width, free, this.map.widthInPixels, this.map.heightInPixels);
+    cam.setZoom(zoom);
+    // Shift the view so the room's centre lands in the middle of the free band.
+    cam.centerOn(this.map.widthInPixels / 2, this.map.heightInPixels / 2 + (UI_BOTTOM - UI_TOP) / 2 / zoom);
   }
 }
