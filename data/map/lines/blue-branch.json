@@ -1,0 +1,17 @@
+{
+  "id": "blue-branch",
+  "name": "Blue Line (Vaishali branch)",
+  "colour": "#1E5BC6",
+  "operator": "DMRC",
+  "branchOf": "blue",
+  "stations": [
+    "yamuna-bank",
+    "laxmi-nagar",
+    "nirman-vihar",
+    "preet-vihar",
+    "karkarduma",
+    "anand-vihar",
+    "kaushambi",
+    "vaishali"
+  ]
+}

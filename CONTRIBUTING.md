@@ -52,3 +52,14 @@ CI runs all four on every pull request; it must be green before merging.
 - Small commits, one logical change each, with a plain imperative message ("Add metro line data").
 - Branch per issue: `feat/<issue>-<short-name>`. PR description says `Closes #<issue>`.
 - Merge with **Create a merge commit**, never squash.
+
+## Adding a Company
+
+1. Create `data/companies/<id>.json`; the file name must match the `id` (kebab-case). Copy an existing file as a starting point.
+2. Make it a clear parody: a made-up `name` with the real employer in `parodyOf`, never the real trademark.
+3. Set `officeHubId` to an id from the NCR Map hubs.
+4. Give every Level from `intern` to `ceo` (the nine ids in `src/shared/schema/companies.ts`) a title in the Company's own flavour and a CTC band in INR per year. Bands must not go down as Levels go up.
+5. Fill in the Work Schedule (week-offs, shifts, breaks, WFH days), Leave Balance, Notice Period days and variable pay %. Try to make it feel different from the existing Companies.
+6. Run `npm test`. `src/shared/schema/companies.test.ts` checks the file against the schema.
+
+Roles and Skills work the same way in `data/roles/` and `data/skills/`: a Role's Skills and every Work Item's Skills must exist in `data/skills/`.

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "faridabad-nit-faridabad",
+    "name": "NIT Faridabad",
+    "cityId": "faridabad",
+    "nearestStationIds": ["neelam-chowk-ajronda", "bata-chowk"]
+  },
+  {
+    "id": "faridabad-old-faridabad",
+    "name": "Old Faridabad",
+    "cityId": "faridabad",
+    "nearestStationIds": ["old-faridabad"]
+  },
+  {
+    "id": "faridabad-sector-15",
+    "name": "Sector 15",
+    "cityId": "faridabad",
+    "nearestStationIds": ["badhkal-mor"]
+  },
+  {
+    "id": "faridabad-sector-28",
+    "name": "Sector 28",
+    "cityId": "faridabad",
+    "nearestStationIds": ["sector-28"]
+  },
+  {
+    "id": "faridabad-sector-37",
+    "name": "Sector 37",
+    "cityId": "faridabad",
+    "nearestStationIds": ["mewala-maharajpur"]
+  },
+  {
+    "id": "faridabad-ballabhgarh",
+    "name": "Ballabhgarh",
+    "cityId": "faridabad",
+    "nearestStationIds": ["raja-nahar-singh"]
+  },
+  {
+    "id": "faridabad-greater-faridabad",
+    "name": "Greater Faridabad",
+    "cityId": "faridabad",
+    "nearestStationIds": ["sant-surdas-sihi", "raja-nahar-singh"]
+  }
+]

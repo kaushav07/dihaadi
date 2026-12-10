@@ -1,0 +1,10 @@
+[
+  {
+    "id": "knowledge-park",
+    "name": "Knowledge Park",
+    "cityId": "greater-noida",
+    "x": 873,
+    "y": 547,
+    "nearestStationIds": ["knowledge-park-ii", "pari-chowk"]
+  }
+]

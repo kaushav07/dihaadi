@@ -1,0 +1,20 @@
+{
+  "id": "rapid-metro",
+  "name": "Rapid Metro Gurugram",
+  "colour": "#5C6670",
+  "operator": "Rapid Metro Gurugram (run by DMRC)",
+  "stations": [
+    "sector-55-56",
+    "sector-54-chowk",
+    "sector-53-54",
+    "sector-42-43",
+    "dlf-phase-1",
+    "sikanderpur",
+    "dlf-phase-2",
+    "belvedere-towers",
+    "cyber-city",
+    "moulsari-avenue",
+    "dlf-phase-3",
+    "sikanderpur"
+  ]
+}
