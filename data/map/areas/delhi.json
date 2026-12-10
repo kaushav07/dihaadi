@@ -1,0 +1,254 @@
+[
+  {
+    "id": "laxmi-nagar",
+    "name": "Laxmi Nagar",
+    "cityId": "delhi",
+    "nearestStationIds": ["laxmi-nagar", "nirman-vihar"]
+  },
+  {
+    "id": "preet-vihar",
+    "name": "Preet Vihar",
+    "cityId": "delhi",
+    "nearestStationIds": ["preet-vihar"]
+  },
+  {
+    "id": "mayur-vihar-phase-1",
+    "name": "Mayur Vihar Phase 1",
+    "cityId": "delhi",
+    "nearestStationIds": ["mayur-vihar-i", "mayur-vihar-extension"]
+  },
+  {
+    "id": "mayur-vihar-phase-2",
+    "name": "Mayur Vihar Phase 2",
+    "cityId": "delhi",
+    "nearestStationIds": ["east-vinod-nagar-mayur-vihar-ii"]
+  },
+  {
+    "id": "patparganj",
+    "name": "Patparganj",
+    "cityId": "delhi",
+    "nearestStationIds": ["mayur-vihar-extension", "ip-extension"]
+  },
+  {
+    "id": "krishna-nagar",
+    "name": "Krishna Nagar",
+    "cityId": "delhi",
+    "nearestStationIds": ["krishna-nagar"]
+  },
+  {
+    "id": "shahdara",
+    "name": "Shahdara",
+    "cityId": "delhi",
+    "nearestStationIds": ["shahdara"]
+  },
+  {
+    "id": "dilshad-garden",
+    "name": "Dilshad Garden",
+    "cityId": "delhi",
+    "nearestStationIds": ["dilshad-garden"]
+  },
+  {
+    "id": "rohini",
+    "name": "Rohini",
+    "cityId": "delhi",
+    "nearestStationIds": ["rohini-east", "rohini-west", "rithala"]
+  },
+  {
+    "id": "pitampura",
+    "name": "Pitampura",
+    "cityId": "delhi",
+    "nearestStationIds": ["madhuban-chowk", "kohat-enclave", "north-pitampura-prashant-vihar"]
+  },
+  {
+    "id": "shalimar-bagh",
+    "name": "Shalimar Bagh",
+    "cityId": "delhi",
+    "nearestStationIds": ["shalimar-bagh"]
+  },
+  {
+    "id": "model-town",
+    "name": "Model Town",
+    "cityId": "delhi",
+    "nearestStationIds": ["model-town"]
+  },
+  {
+    "id": "mukherjee-nagar",
+    "name": "Mukherjee Nagar",
+    "cityId": "delhi",
+    "nearestStationIds": ["gtb-nagar"]
+  },
+  {
+    "id": "kamla-nagar",
+    "name": "Kamla Nagar",
+    "cityId": "delhi",
+    "nearestStationIds": ["vishwa-vidyalaya"]
+  },
+  {
+    "id": "burari",
+    "name": "Burari",
+    "cityId": "delhi",
+    "nearestStationIds": ["burari"]
+  },
+  {
+    "id": "karol-bagh",
+    "name": "Karol Bagh",
+    "cityId": "delhi",
+    "nearestStationIds": ["karol-bagh"]
+  },
+  {
+    "id": "patel-nagar",
+    "name": "Patel Nagar",
+    "cityId": "delhi",
+    "nearestStationIds": ["patel-nagar"]
+  },
+  {
+    "id": "rajouri-garden",
+    "name": "Rajouri Garden",
+    "cityId": "delhi",
+    "nearestStationIds": ["rajouri-garden"]
+  },
+  {
+    "id": "punjabi-bagh",
+    "name": "Punjabi Bagh",
+    "cityId": "delhi",
+    "nearestStationIds": ["punjabi-bagh", "punjabi-bagh-west"]
+  },
+  {
+    "id": "paschim-vihar",
+    "name": "Paschim Vihar",
+    "cityId": "delhi",
+    "nearestStationIds": ["paschim-vihar-east", "paschim-vihar-west"]
+  },
+  {
+    "id": "tilak-nagar",
+    "name": "Tilak Nagar",
+    "cityId": "delhi",
+    "nearestStationIds": ["tilak-nagar"]
+  },
+  {
+    "id": "janakpuri",
+    "name": "Janakpuri",
+    "cityId": "delhi",
+    "nearestStationIds": ["janakpuri-east", "janakpuri-west", "dabri-mor-janakpuri-south"]
+  },
+  {
+    "id": "uttam-nagar",
+    "name": "Uttam Nagar",
+    "cityId": "delhi",
+    "nearestStationIds": ["uttam-nagar-east", "uttam-nagar-west"]
+  },
+  {
+    "id": "dwarka",
+    "name": "Dwarka",
+    "cityId": "delhi",
+    "nearestStationIds": ["dwarka-sector-10", "dwarka-sector-12", "dwarka-sector-21"]
+  },
+  {
+    "id": "najafgarh",
+    "name": "Najafgarh",
+    "cityId": "delhi",
+    "nearestStationIds": ["najafgarh"]
+  },
+  {
+    "id": "nangloi",
+    "name": "Nangloi",
+    "cityId": "delhi",
+    "nearestStationIds": ["nangloi"]
+  },
+  {
+    "id": "lajpat-nagar",
+    "name": "Lajpat Nagar",
+    "cityId": "delhi",
+    "nearestStationIds": ["lajpat-nagar"]
+  },
+  {
+    "id": "jangpura",
+    "name": "Jangpura",
+    "cityId": "delhi",
+    "nearestStationIds": ["jangpura"]
+  },
+  {
+    "id": "greater-kailash",
+    "name": "Greater Kailash",
+    "cityId": "delhi",
+    "nearestStationIds": ["greater-kailash", "kailash-colony"]
+  },
+  {
+    "id": "kalkaji",
+    "name": "Kalkaji",
+    "cityId": "delhi",
+    "nearestStationIds": ["kalkaji-mandir"]
+  },
+  {
+    "id": "govindpuri",
+    "name": "Govindpuri",
+    "cityId": "delhi",
+    "nearestStationIds": ["govind-puri"]
+  },
+  {
+    "id": "malviya-nagar",
+    "name": "Malviya Nagar",
+    "cityId": "delhi",
+    "nearestStationIds": ["malviya-nagar"]
+  },
+  {
+    "id": "saket",
+    "name": "Saket",
+    "cityId": "delhi",
+    "nearestStationIds": ["saket"]
+  },
+  {
+    "id": "hauz-khas",
+    "name": "Hauz Khas",
+    "cityId": "delhi",
+    "nearestStationIds": ["hauz-khas", "green-park"]
+  },
+  {
+    "id": "munirka",
+    "name": "Munirka",
+    "cityId": "delhi",
+    "nearestStationIds": ["munirka"]
+  },
+  {
+    "id": "r-k-puram",
+    "name": "R.K. Puram",
+    "cityId": "delhi",
+    "nearestStationIds": ["r-k-puram"]
+  },
+  {
+    "id": "sarojini-nagar",
+    "name": "Sarojini Nagar",
+    "cityId": "delhi",
+    "nearestStationIds": ["sarojini-nagar"]
+  },
+  {
+    "id": "vasant-kunj",
+    "name": "Vasant Kunj",
+    "cityId": "delhi",
+    "nearestStationIds": ["chhatarpur", "vasant-vihar"]
+  },
+  {
+    "id": "chhatarpur",
+    "name": "Chhatarpur",
+    "cityId": "delhi",
+    "nearestStationIds": ["chhatarpur"]
+  },
+  {
+    "id": "jamia-nagar",
+    "name": "Jamia Nagar",
+    "cityId": "delhi",
+    "nearestStationIds": ["jamia-millia-islamia", "okhla-vihar"]
+  },
+  {
+    "id": "sarita-vihar",
+    "name": "Sarita Vihar",
+    "cityId": "delhi",
+    "nearestStationIds": ["sarita-vihar"]
+  },
+  {
+    "id": "badarpur",
+    "name": "Badarpur",
+    "cityId": "delhi",
+    "nearestStationIds": ["badarpur"]
+  }
+]
