@@ -1,0 +1,22 @@
+[
+  {
+    "id": "celebrate",
+    "label": "Celebrate"
+  },
+  {
+    "id": "insightful",
+    "label": "Insightful"
+  },
+  {
+    "id": "support",
+    "label": "Support"
+  },
+  {
+    "id": "funny",
+    "label": "Funny"
+  },
+  {
+    "id": "chai-pe-charcha",
+    "label": "Chai pe charcha"
+  }
+]
