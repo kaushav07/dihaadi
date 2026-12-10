@@ -37,9 +37,12 @@ export function samePosition(a: Position, b: Position): boolean {
 
 export type PresenceClientOptions = {
   locationId: string;
-  /** TODO(#4): drop once the session cookie identifies the Player. */
-  playerId: string;
-  name: string;
+  /**
+   * Ignored by the server, which identifies the Player from the session cookie
+   * (docs/presence.md); kept only for older callers. Leave out in new code.
+   */
+  playerId?: string;
+  name?: string;
   /** Defaults to the current page's host. */
   baseUrl?: string;
   /** Injectable for tests. */
@@ -165,7 +168,7 @@ export class PresenceClient {
     const base = new URL(baseUrl ?? window.location.href);
     base.protocol = base.protocol === "https:" ? "wss:" : "ws:";
     base.pathname = `/api/presence/${locationId}`;
-    base.search = new URLSearchParams({ playerId, name }).toString();
+    base.search = playerId && name ? new URLSearchParams({ playerId, name }).toString() : "";
     return base.toString();
   }
 

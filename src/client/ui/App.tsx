@@ -5,6 +5,7 @@ import { AuthPanel } from "./AuthPanel";
 import { LifePanel } from "./LifePanel";
 import { LinkedOut } from "./LinkedOut";
 import { Panel } from "./Panel";
+import { TravelPanel } from "./TravelPanel";
 import { WorldResting } from "./WorldResting";
 
 type Health = { ok: boolean; db: boolean; presence: boolean };
@@ -32,7 +33,8 @@ export function App({ bridge }: { bridge: Bridge }) {
     <>
       <WorldResting />
       <AuthPanel onPlayerChange={setPlayerId} />
-      {playerId && <LifePanel key={playerId} />}
+      {playerId && <LifePanel key={playerId} bridge={bridge} />}
+      <TravelPanel bridge={bridge} />
       <div className="health-badge">
         {health
           ? `api ${health.ok ? "✓" : "✗"} · db ${health.db ? "✓" : "✗"} · presence ${health.presence ? "✓" : "✗"}`
