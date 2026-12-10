@@ -41,7 +41,16 @@ export function LifePanel({ bridge }: { bridge: Bridge }) {
   if (life === undefined) return null;
   return (
     <div class="life-panel">
-      {life ? <LifeSummary life={life} onErased={() => setLife(null)} /> : <StartLife onCreated={setLife} />}
+      {life ? (
+        <LifeSummary life={life} onErased={() => setLife(null)} />
+      ) : (
+        <StartLife
+          onCreated={(created) => {
+            setLife(created);
+            bridge.emit("life:started", undefined);
+          }}
+        />
+      )}
     </div>
   );
 }
