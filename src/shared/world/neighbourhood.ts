@@ -1,3 +1,4 @@
+import { companies } from "../companies";
 import type { Outlet, OutletKind } from "../schema/world";
 import { outletsFor } from "./outlets";
 import { type Rng, seededRng } from "./random";
@@ -13,10 +14,17 @@ export type StreetPlace = { kind: "area" | "hub" | "station"; id: string };
 export type Theme = "residential" | "office" | "station";
 export type GridTile = { x: number; y: number };
 
-/** Where a door leads: the Player's Home, an office tower, the station interior, or an Outlet. */
-export type DoorTarget = "home" | "interior" | "station" | "outlet";
-/** `outlet` is the index into the neighbourhood's `outlets` when the target is "outlet". */
-export type StreetDoor = { tile: GridTile; target: DoorTarget; label: string; outlet?: number };
+/**
+ * Where a door leads: the Player's Home, an office tower, the station interior, an Outlet,
+ * or (inside a building) back out to the street.
+ */
+export type DoorTarget = "home" | "interior" | "station" | "outlet" | "exit";
+/**
+ * `outlet` is the index into the neighbourhood's `outlets` when the target is "outlet".
+ * Doors face down (the Player walks up into them) unless `facing` is "up", as an exit in
+ * a room's bottom wall is.
+ */
+export type StreetDoor = { tile: GridTile; target: DoorTarget; label: string; outlet?: number; facing?: "up" };
 /** A person standing in the street. `lineSetId` is "<theme>.<character>" in data/world/npc-lines.json. */
 export type StreetNpc = { tile: GridTile; sprite: number; lineSetId: string; wander: boolean };
 /** Text the Player reads by facing the tile (a signboard or a shop front). */
@@ -46,6 +54,9 @@ export type Neighbourhood = {
   spawn: GridTile;
 };
 
+/** What a walkable grid map has, outdoors or in: everything but the neighbourhood's theme and Outlets. */
+export type WalkMap = Omit<Neighbourhood, "theme" | "outlets">;
+
 export type NeighbourhoodOptions = {
   /** Only the Player's own Home Area has their building, with a door to Home. */
   isHomeArea?: boolean;
@@ -64,9 +75,9 @@ export function themeOf(kind: StreetPlace["kind"]): Theme {
   return kind === "area" ? "residential" : kind === "hub" ? "office" : "station";
 }
 
-/** The walkable tile in front of a door (doors face down, GBA style). */
-export function doorFront(door: { tile: GridTile }): GridTile {
-  return { x: door.tile.x, y: door.tile.y + 1 };
+/** The walkable tile in front of a door: below it (GBA style), or above an exit facing up. */
+export function doorFront(door: { tile: GridTile; facing?: "up" }): GridTile {
+  return { x: door.tile.x, y: door.tile.y + (door.facing === "up" ? -1 : 1) };
 }
 
 const STEPS: GridTile[] = [
@@ -518,7 +529,8 @@ function tower(b: Builder, x: number, band: Band, w: number, label: string): voi
   for (let n = rng.int(1, 2); n > 0; n--) b.tank(building);
 }
 
-function office(b: Builder, name: string): GridTile {
+/** `tenants` are the Companies with offices here; the first towers carry their names. */
+function office(b: Builder, name: string, tenants: string[]): GridTile {
   const { rng } = b;
   const top: Band = { top: 1, bottom: 8 };
   const bottom: Band = { top: 17, bottom: 24 };
@@ -535,7 +547,9 @@ function office(b: Builder, name: string): GridTile {
 
   const letters = rng.shuffle(["A", "B", "C", "D", "5", "9B", "10", "Infinity", "Epitome", "Ambition"]);
   let towerN = 0;
-  const nextLabel = () => `${name} Tower ${letters[towerN++ % letters.length]}`;
+  let tenantN = 0;
+  const nextLabel = () =>
+    tenantN < tenants.length ? (tenants[tenantN++] as string) : `${name} Tower ${letters[towerN++ % letters.length]}`;
 
   // Top band: towers on the left, the food court and café on the right (or the other way).
   const left: [number, number] = [1, xc - 1];
@@ -941,7 +955,11 @@ export function generateNeighbourhood(place: StreetPlace, opts: NeighbourhoodOpt
     theme === "residential"
       ? residential(b, name, opts.isHomeArea === true)
       : theme === "office"
-        ? office(b, name)
+        ? office(
+            b,
+            name,
+            companies.filter((c) => c.officeHubId === place.id).map((c) => c.name),
+          )
         : station(b, name);
   const outlets = opts.outlets ?? outletsFor(place);
   if (outlets.length > 0) {
