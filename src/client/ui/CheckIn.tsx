@@ -2,6 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import type { CheckInSummary } from "../../shared/attendance";
 import { apiFetch } from "../api";
 import type { Bridge } from "../bridge";
+import { toast } from "../toasts";
 import { Panel } from "./Panel";
 
 const rupees = (n: number) => `${n < 0 ? "-" : ""}₹${Math.abs(n).toLocaleString("en-IN")}`;
@@ -36,6 +37,10 @@ export function CheckIn({ bridge }: { bridge: Bridge }) {
         if (worthShowing(s)) setSummary(s);
         // Pay day and rent changed the bank balance.
         if (s.settled.length > 0) bridge.emit("life:changed", undefined);
+        for (const m of s.settled) {
+          if (m.inHand > 0) toast(`Salary aaya! ${rupees(m.inHand)} in hand`, "green", "₹");
+          if (m.rent > 0) toast(`Rent paid: ${rupees(m.rent)}`, "pink", "🏠");
+        }
       } finally {
         busy = false;
       }
