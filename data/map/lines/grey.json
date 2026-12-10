@@ -1,0 +1,7 @@
+{
+  "id": "grey",
+  "name": "Grey Line",
+  "colour": "#8A8D91",
+  "operator": "DMRC",
+  "stations": ["dwarka-kakrola", "nangli", "najafgarh", "dhansa-bus-stand"]
+}
