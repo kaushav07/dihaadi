@@ -16,6 +16,8 @@ import { dmRoutes } from "./dm-routes";
 import { networkRoutes } from "./network-routes";
 import { networkStore } from "./network-store";
 import { postRoutes } from "./post-routes";
+import { ritualRoutes } from "./ritual-routes";
+import { ritualStore } from "./ritual-store";
 import { scriptedInfo, scriptedStore } from "./scripted-store";
 import { asciiLower, linkedoutStore, SEARCH_PAGE_SIZE } from "./store";
 
@@ -68,11 +70,20 @@ export function linkedoutRoutes(deps: SessionDeps & { newId: () => string }) {
             following: await network.isFollowing(viewerId, playerId),
           }
         : null;
+    // Endorsement counts per Skill; `endorsedByMe` only means something on someone else's profile.
+    const rituals = ritualStore(db);
+    const [endorsementCounts, openToWork, mine] = await Promise.all([
+      rituals.endorsementCounts(playerId),
+      rituals.isOpenToWork(playerId),
+      viewerId && viewerId !== playerId ? rituals.endorsedBy(viewerId, playerId) : new Set<string>(),
+    ]);
     const choice = parts.headline;
     return {
       id: parts.player.id,
       counts,
       relationship,
+      // Shown as a badge. HR will filter on it too once the HR Role exists.
+      openToWork,
       name: parts.player.name,
       avatarUrl: parts.player.avatarUrl,
       headline: {
@@ -86,7 +97,14 @@ export function linkedoutRoutes(deps: SessionDeps & { newId: () => string }) {
       tenure: computeTenure(stints, deps.now()),
       skills: skills
         .filter((s) => parts.skills[s.id] !== undefined)
-        .map((s) => ({ id: s.id, name: s.name, level: parts.skills[s.id] as number, maxLevel: s.maxLevel }))
+        .map((s) => ({
+          id: s.id,
+          name: s.name,
+          level: parts.skills[s.id] as number,
+          maxLevel: s.maxLevel,
+          endorsements: endorsementCounts[s.id] ?? 0,
+          endorsedByMe: mine.has(s.id),
+        }))
         .sort((a, b) => b.level - a.level || a.name.localeCompare(b.name)),
       achievements: parts.achievements.flatMap((a) => {
         const def = achievements.find((d) => d.id === a.achievementId);
@@ -96,6 +114,7 @@ export function linkedoutRoutes(deps: SessionDeps & { newId: () => string }) {
   }
 
   app.route("/", networkRoutes(deps));
+  app.route("/", ritualRoutes(deps));
   app.route("/messages", dmRoutes(deps));
   app.route("/", postRoutes(deps));
 
@@ -149,11 +168,15 @@ export function linkedoutRoutes(deps: SessionDeps & { newId: () => string }) {
     const hits = rows.slice(0, SEARCH_PAGE_SIZE);
     const last = hits.at(-1);
     const nextCursor = rows.length > SEARCH_PAGE_SIZE && last ? JSON.stringify([asciiLower(last.name), last.id]) : null;
-    return c.json({ players: hits, nextCursor });
+    const open = await ritualStore(deps.db(c.env)).openToWorkAmong(hits.map((h) => h.id));
+    return c.json({ players: hits.map((h) => ({ ...h, openToWork: open.has(h.id) })), nextCursor });
   });
 
   app.get("/players/:id", async (c) => {
-    const view = await profileView(c, c.req.param("id"), c.get("playerId"));
+    const me = c.get("playerId");
+    const view = await profileView(c, c.req.param("id"), me);
+    // Record who looked: one row per viewer and day at most, never for your own profile.
+    if (view && view.id !== me) await ritualStore(deps.db(c.env)).recordView(me, view.id, new Date(deps.now()));
     return view ? c.json(view) : c.json({ error: "not_found" }, 404);
   });
 
