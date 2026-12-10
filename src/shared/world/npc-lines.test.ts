@@ -7,8 +7,8 @@ describe("npc lines", () => {
   it("has every character the brief asks for", () => {
     expect(Object.keys(npcLines.residential).sort()).toEqual(["aunty", "chaiwala", "kirana-uncle", "pg-roommate"]);
     expect(Object.keys(npcLines.office).sort()).toEqual([
-      "canteen",
       "candidate",
+      "canteen",
       "employee",
       "hr",
       "intern",
