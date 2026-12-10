@@ -1,0 +1,1119 @@
+[
+  {
+    "id": "india-gate",
+    "name": "India Gate",
+    "category": "monument",
+    "terrain": "sandstone war memorial arch, wide lawns, fountains, ice-cream carts",
+    "features": [
+      "Eternal flame memorial",
+      "Evening picnic on the lawns",
+      "Balloon and toy sellers",
+      "Ice-cream and kulfi carts",
+      "Pedal boats at the Princes Park pond",
+      "Night illumination"
+    ],
+    "nearestStationIds": ["central-secretariat", "khan-market", "lok-kalyan-marg"],
+    "city": "Delhi",
+    "x": 500,
+    "y": 305,
+    "wild": false
+  },
+  {
+    "id": "kartavya-path",
+    "name": "Kartavya Path (Rajpath)",
+    "category": "other",
+    "terrain": "long ceremonial avenue, red sandstone, canals, green lawns, lamp posts",
+    "features": [
+      "Walk from Rashtrapati Bhavan to India Gate",
+      "Lawns with food kiosks",
+      "Republic Day parade route",
+      "Boat club canal",
+      "Vijay Chowk lawns",
+      "Light installations at night"
+    ],
+    "nearestStationIds": ["central-secretariat", "seva-teerth", "patel-chowk"],
+    "city": "Delhi",
+    "x": 488,
+    "y": 302,
+    "wild": false
+  },
+  {
+    "id": "national-war-memorial",
+    "name": "National War Memorial",
+    "category": "monument",
+    "terrain": "circular stone memorial, tiered walls, eternal flame, lawns",
+    "features": [
+      "Eternal flame",
+      "Wall of martyrs names",
+      "Param Vir Chakra busts",
+      "Circular Tyag Chakra",
+      "Evening quiet walk"
+    ],
+    "nearestStationIds": ["central-secretariat", "khan-market"],
+    "city": "Delhi",
+    "x": 503,
+    "y": 303,
+    "wild": false
+  },
+  {
+    "id": "red-fort",
+    "name": "Red Fort (Lal Qila)",
+    "category": "fort",
+    "terrain": "red sandstone fort walls, moat, Lahori Gate, lawns, museums",
+    "features": [
+      "Lahori Gate entry",
+      "Chhatta Chowk arcade bazaar",
+      "Diwan-i-Aam and Diwan-i-Khas",
+      "Light and sound show in the evening",
+      "Independence Day flag hoisting",
+      "Museums inside barracks",
+      "Sunday Lal Qila Chor Bazaar opposite"
+    ],
+    "nearestStationIds": ["lal-quila", "chandni-chowk", "jama-masjid"],
+    "city": "Delhi",
+    "x": 509,
+    "y": 232,
+    "wild": false
+  },
+  {
+    "id": "jama-masjid",
+    "name": "Jama Masjid",
+    "category": "mosque",
+    "terrain": "huge red sandstone mosque, three domes, steps, courtyard, pigeons",
+    "features": [
+      "Climb the minaret",
+      "Pigeon flocks in the courtyard",
+      "Steps with food vendors",
+      "Karim's and Old Delhi kebab lanes at Gate 1",
+      "Meena Bazaar behind",
+      "Friday namaaz crowds"
+    ],
+    "nearestStationIds": ["jama-masjid", "lal-quila", "chawri-bazaar"],
+    "city": "Delhi",
+    "x": 511,
+    "y": 244,
+    "wild": false
+  },
+  {
+    "id": "qutub-minar",
+    "name": "Qutub Minar Complex",
+    "category": "monument",
+    "terrain": "tall red sandstone minaret, ruined arches, lawns, iron pillar",
+    "features": [
+      "Climb-view of the 73 m minaret",
+      "Iron Pillar that never rusts",
+      "Alai Darwaza",
+      "Quwwat-ul-Islam ruins",
+      "Light show on festival nights",
+      "Parakeets in ruins",
+      "Chaat stalls at the gate"
+    ],
+    "nearestStationIds": ["qutab-minar", "chhatarpur"],
+    "city": "Delhi",
+    "x": 438,
+    "y": 466,
+    "wild": false
+  },
+  {
+    "id": "humayuns-tomb",
+    "name": "Humayun's Tomb",
+    "category": "tomb",
+    "terrain": "Mughal garden tomb, red sandstone and white marble, char-bagh lawns, water channels",
+    "features": [
+      "Char-bagh garden walk",
+      "Double dome main tomb",
+      "Barber's Tomb",
+      "Isa Khan's Tomb",
+      "Neighbouring Sunder Nursery",
+      "Sunset photography"
+    ],
+    "nearestStationIds": ["jangpura", "sarai-kale-khan-nizamuddin", "jawaharlal-nehru-stadium"],
+    "city": "Delhi",
+    "x": 525,
+    "y": 345,
+    "wild": false
+  },
+  {
+    "id": "purana-qila",
+    "name": "Purana Qila",
+    "category": "fort",
+    "terrain": "ruined sandstone fort walls, moat lake, ruins, lawns, boating",
+    "features": [
+      "Pedal boating in the moat lake",
+      "Qila-i-Kuhna mosque",
+      "Sher Mandal",
+      "Evening light and sound show",
+      "Archaeological museum",
+      "Next to the Zoo"
+    ],
+    "nearestStationIds": ["ito", "jawaharlal-nehru-stadium", "supreme-court"],
+    "city": "Delhi",
+    "x": 520,
+    "y": 310,
+    "wild": false
+  },
+  {
+    "id": "lodhi-garden",
+    "name": "Lodhi Garden",
+    "category": "garden",
+    "terrain": "Lodi-era tombs in green park, big trees, ponds, jogging paths, glasshouse",
+    "features": [
+      "Bara Gumbad and Sheesh Gumbad",
+      "Morning joggers and yoga",
+      "Bonsai garden",
+      "Glass House",
+      "Birdwatching: parakeets and kingfishers",
+      "Picnic groups"
+    ],
+    "nearestStationIds": ["jor-bagh", "khan-market", "jangpura"],
+    "city": "Delhi",
+    "x": 480,
+    "y": 355,
+    "wild": false
+  },
+  {
+    "id": "sunder-nursery",
+    "name": "Sunder Nursery",
+    "category": "garden",
+    "terrain": "restored Mughal garden, heritage tombs, lawns, nursery, water channels",
+    "features": [
+      "Sunder Burj and Mirza Muzaffar tombs",
+      "Rare tree collection",
+      "Butterfly zone",
+      "Open-air events",
+      "Cafes in the garden",
+      "Walk-through to Humayun's Tomb"
+    ],
+    "nearestStationIds": ["jangpura", "sarai-kale-khan-nizamuddin"],
+    "city": "Delhi",
+    "x": 520,
+    "y": 348,
+    "wild": false
+  },
+  {
+    "id": "nizamuddin-dargah",
+    "name": "Hazrat Nizamuddin Dargah",
+    "category": "dargah",
+    "terrain": "dense old lanes, marble shrine, rose and chadar stalls, qawwali courtyard",
+    "features": [
+      "Thursday evening qawwali",
+      "Rose petals and chadar sellers",
+      "Amir Khusro tomb",
+      "Kebab and biryani lanes of the basti",
+      "Langar-style free meals",
+      "Narrow bazaar approach"
+    ],
+    "nearestStationIds": ["sarai-kale-khan-nizamuddin", "jangpura"],
+    "city": "Delhi",
+    "x": 528,
+    "y": 343,
+    "wild": false
+  },
+  {
+    "id": "hauz-khas-fort",
+    "name": "Hauz Khas Fort and Lake",
+    "category": "fort",
+    "terrain": "medieval sandstone madrasa ruins over a reservoir, domes, trees, cafes nearby",
+    "features": [
+      "Firoz Shah Tughlaq's tomb",
+      "Madrasa arcades overlooking the lake",
+      "Ducks and cormorants",
+      "Hauz Khas Village cafes next door",
+      "Sunset on the ruins"
+    ],
+    "nearestStationIds": ["hauz-khas", "green-park"],
+    "city": "Delhi",
+    "x": 466,
+    "y": 420,
+    "wild": false
+  },
+  {
+    "id": "deer-park-hauz-khas",
+    "name": "Deer Park (Hauz Khas)",
+    "category": "park",
+    "terrain": "wooded park with deer enclosure, rabbits, peacocks, lake and tombs",
+    "features": [
+      "Spotted deer behind fences",
+      "Rabbits, ducks, peacocks",
+      "Bagh-i-Alam ka Gumbad",
+      "Lakeside walking paths",
+      "Joggers and dog walkers",
+      "Cut-through to the fort"
+    ],
+    "nearestStationIds": ["hauz-khas", "green-park"],
+    "city": "Delhi",
+    "x": 462,
+    "y": 412,
+    "wild": true
+  },
+  {
+    "id": "safdarjung-tomb",
+    "name": "Safdarjung's Tomb",
+    "category": "tomb",
+    "terrain": "late-Mughal garden tomb, sandstone and marble, geometric garden",
+    "features": [
+      "Char-bagh lawns",
+      "Last of the Mughal garden tombs",
+      "Pavilions Moti Mahal and Jangli Mahal",
+      "Boat-house ruins",
+      "Quiet photo spot"
+    ],
+    "nearestStationIds": ["aiims", "jor-bagh"],
+    "city": "Delhi",
+    "x": 472,
+    "y": 370,
+    "wild": false
+  },
+  {
+    "id": "raj-ghat",
+    "name": "Raj Ghat",
+    "category": "monument",
+    "terrain": "black marble memorial platform, huge lawns, peacocks, trees",
+    "features": [
+      "Gandhi's samadhi",
+      "Peacocks on the lawns",
+      "Shanti Van, Shakti Sthal and other memorials nearby",
+      "Barefoot walk",
+      "Gandhi museum"
+    ],
+    "nearestStationIds": ["delhi-gate", "lal-quila", "ito"],
+    "city": "Delhi",
+    "x": 522,
+    "y": 248,
+    "wild": false
+  },
+  {
+    "id": "lotus-temple",
+    "name": "Lotus Temple",
+    "category": "temple",
+    "terrain": "white marble lotus-shaped Bahai temple, nine pools, lawns",
+    "features": [
+      "Silent prayer hall",
+      "Reflecting pools",
+      "Landscaped gardens",
+      "Shoes-off queue",
+      "Nearby ISKCON and Kalkaji"
+    ],
+    "nearestStationIds": ["kalkaji-mandir", "nehru-place"],
+    "city": "Delhi",
+    "x": 537,
+    "y": 418,
+    "wild": false
+  },
+  {
+    "id": "akshardham",
+    "name": "Swaminarayan Akshardham",
+    "category": "temple",
+    "terrain": "carved pink sandstone temple, fountains, boat ride, gardens",
+    "features": [
+      "Musical fountain show",
+      "Boat ride through ancient India",
+      "Carved monolith halls",
+      "Large gardens",
+      "No phones allowed"
+    ],
+    "nearestStationIds": ["akshardham", "yamuna-bank"],
+    "city": "Delhi",
+    "x": 571,
+    "y": 296,
+    "wild": false
+  },
+  {
+    "id": "iskcon-delhi",
+    "name": "ISKCON Temple, East of Kailash",
+    "category": "temple",
+    "terrain": "white and gold ISKCON temple, marble halls, prasad counters",
+    "features": [
+      "Daily aarti and kirtan",
+      "Prasad and vegetarian restaurant",
+      "Radha-Parthasarathi deities",
+      "Janmashtami festival crowds",
+      "Book and incense shop"
+    ],
+    "nearestStationIds": ["kailash-colony", "nehru-place"],
+    "city": "Delhi",
+    "x": 517,
+    "y": 402,
+    "wild": false
+  },
+  {
+    "id": "kalkaji-mandir",
+    "name": "Kalkaji Mandir",
+    "category": "temple",
+    "terrain": "hilltop-like old temple, red spire, marigold stalls, Navratri fair",
+    "features": [
+      "Navratri night fairs",
+      "Flower and chunri vendors",
+      "Shakti Peeth darshan",
+      "Prasad stalls",
+      "Crowded lanes"
+    ],
+    "nearestStationIds": ["kalkaji-mandir", "nehru-place"],
+    "city": "Delhi",
+    "x": 541,
+    "y": 409,
+    "wild": false
+  },
+  {
+    "id": "chhatarpur-mandir",
+    "name": "Chhatarpur Mandir (Katyayani)",
+    "category": "temple",
+    "terrain": "vast temple complex, pink and white shrines, big trees, wide courtyards",
+    "features": [
+      "Katyayani shrine",
+      "Statue of Hanuman",
+      "Many sub-shrines",
+      "Navratri fair",
+      "Prasad and ethnic shops",
+      "Huge crowds on Tuesdays"
+    ],
+    "nearestStationIds": ["chhatarpur", "qutab-minar"],
+    "city": "Delhi",
+    "x": 424,
+    "y": 485,
+    "wild": false
+  },
+  {
+    "id": "gurudwara-bangla-sahib",
+    "name": "Gurudwara Bangla Sahib",
+    "category": "gurudwara",
+    "terrain": "white marble gurudwara, golden dome, sarovar pool, langar hall",
+    "features": ["Free langar meal", "Sarovar pool", "Kirtan in the hall", "Golden dome", "Head covering at the gate"],
+    "nearestStationIds": ["patel-chowk", "rajiv-chowk", "janpath"],
+    "city": "Delhi",
+    "x": 478,
+    "y": 279,
+    "wild": false
+  },
+  {
+    "id": "gurudwara-sis-ganj",
+    "name": "Gurudwara Sis Ganj Sahib",
+    "category": "gurudwara",
+    "terrain": "white gurudwara in chandni chowk, golden dome, busy road",
+    "features": [
+      "Langar",
+      "Martyrdom site of Guru Tegh Bahadur",
+      "Opposite Sunehri Masjid",
+      "Chandni Chowk chaos at gate"
+    ],
+    "nearestStationIds": ["chandni-chowk", "lal-quila"],
+    "city": "Delhi",
+    "x": 500,
+    "y": 235,
+    "wild": false
+  },
+  {
+    "id": "birla-mandir-delhi",
+    "name": "Laxminarayan (Birla) Mandir",
+    "category": "temple",
+    "terrain": "tall orange and cream temple, pink spires, gardens",
+    "features": ["Marble Lakshmi-Narayan shrine", "Large gardens", "Janmashtami lights", "Close to Gole Market"],
+    "nearestStationIds": ["ramakrishna-ashram-marg", "rajiv-chowk"],
+    "city": "Delhi",
+    "x": 466,
+    "y": 262,
+    "wild": false
+  },
+  {
+    "id": "jantar-mantar",
+    "name": "Jantar Mantar",
+    "category": "monument",
+    "terrain": "red and white astronomical instruments, open lawns, Connaught Place skyline",
+    "features": ["Giant sundial Samrat Yantra", "Mishra and Ram Yantra", "Lawns", "Photo spot", "Protest stage nearby"],
+    "nearestStationIds": ["patel-chowk", "rajiv-chowk", "janpath"],
+    "city": "Delhi",
+    "x": 483,
+    "y": 280,
+    "wild": false
+  },
+  {
+    "id": "agrasen-ki-baoli",
+    "name": "Agrasen ki Baoli",
+    "category": "monument",
+    "terrain": "narrow stone step-well, 103 steps in three levels, arches, pigeons",
+    "features": [
+      "103 steps down",
+      "Dark arched niches",
+      "Pigeons and bats",
+      "Hailey Road high-rises around",
+      "Bollywood film spot"
+    ],
+    "nearestStationIds": ["janpath", "barakhambha-road", "rajiv-chowk"],
+    "city": "Delhi",
+    "x": 487,
+    "y": 283,
+    "wild": false
+  },
+  {
+    "id": "feroz-shah-kotla",
+    "name": "Feroz Shah Kotla",
+    "category": "fort",
+    "terrain": "ruined sandstone fort with Ashoka pillar, lawns, cricket stadium next door",
+    "features": [
+      "Ashokan pillar on a pyramid",
+      "Jami Masjid ruin",
+      "Baoli",
+      "Djinn offerings on Thursdays",
+      "Arun Jaitley stadium"
+    ],
+    "nearestStationIds": ["ito", "delhi-gate", "mandi-house"],
+    "city": "Delhi",
+    "x": 512,
+    "y": 271,
+    "wild": false
+  },
+  {
+    "id": "mehrauli-archaeological-park",
+    "name": "Mehrauli Archaeological Park",
+    "category": "monument",
+    "terrain": "scrubby ridge land with 440 ruins, tombs, stepwells, mosques, old trees",
+    "features": [
+      "Jamali-Kamali mosque and tomb",
+      "Rajon ki Baoli",
+      "Balban's Tomb",
+      "Quli Khan's Tomb",
+      "Gandhak ki Baoli",
+      "Peacocks and monkeys",
+      "Rocky trails"
+    ],
+    "nearestStationIds": ["qutab-minar", "saket"],
+    "city": "Delhi",
+    "x": 432,
+    "y": 470,
+    "wild": true
+  },
+  {
+    "id": "sultan-ghari-tomb",
+    "name": "Sultan Ghari Tomb",
+    "category": "tomb",
+    "terrain": "fortified old tomb, octagonal chamber, scrub, village lanes",
+    "features": [
+      "India's oldest Islamic mausoleum",
+      "Sunken octagonal tomb",
+      "Pigeons and peacocks",
+      "Village road approach",
+      "Quiet ruin"
+    ],
+    "nearestStationIds": ["chhatarpur", "ghitorni"],
+    "city": "Delhi",
+    "x": 408,
+    "y": 468,
+    "wild": false
+  },
+  {
+    "id": "tughlaqabad-fort",
+    "name": "Tughlaqabad Fort",
+    "category": "fort",
+    "terrain": "massive rough stone fort walls, ruined citadel, bastions, scrub forest",
+    "features": [
+      "Bastion walks",
+      "Ghiyasuddin Tughlaq's tomb",
+      "Underground passages",
+      "Monkeys and peacocks",
+      "Views of Delhi south",
+      "Adilabad Fort nearby"
+    ],
+    "nearestStationIds": ["tughlakabad", "govind-puri"],
+    "city": "Delhi",
+    "x": 585,
+    "y": 478,
+    "wild": true
+  },
+  {
+    "id": "siri-fort",
+    "name": "Siri Fort Wall and Sports Complex",
+    "category": "fort",
+    "terrain": "remains of Khilji city wall, park, big auditorium, trees",
+    "features": ["Fragments of old city wall", "Film festivals and shows", "Sports complex", "Park and jogging track"],
+    "nearestStationIds": ["panchsheel-park", "greater-kailash"],
+    "city": "Delhi",
+    "x": 488,
+    "y": 432,
+    "wild": false
+  },
+  {
+    "id": "khirki-masjid",
+    "name": "Khirki Masjid",
+    "category": "mosque",
+    "terrain": "Tughlaq-era mosque, square domes, urban village lanes",
+    "features": ["Covered mosque with window screens", "Urban village lanes", "Cheap momos in Khirki", "Pigeons"],
+    "nearestStationIds": ["malviya-nagar", "saket"],
+    "city": "Delhi",
+    "x": 470,
+    "y": 446,
+    "wild": false
+  },
+  {
+    "id": "sanjay-van",
+    "name": "Sanjay Van",
+    "category": "forest",
+    "terrain": "dense urban forest, rocky ridge paths, jamun and babool, monkeys, peacocks",
+    "features": [
+      "Walking trails",
+      "Ruined Qutb wall",
+      "Peacocks and nilgai",
+      "Nature paths",
+      "Surrounded by JNU and Vasant Kunj"
+    ],
+    "nearestStationIds": ["munirka", "qutab-minar", "vasant-vihar"],
+    "city": "Delhi",
+    "x": 415,
+    "y": 455,
+    "wild": true
+  },
+  {
+    "id": "aravalli-biodiversity-park-delhi",
+    "name": "Aravalli Biodiversity Park, Delhi",
+    "category": "forest",
+    "terrain": "regenerated Aravalli scrub forest, rocky hills, trails, ponds, birds",
+    "features": [
+      "Nature trails",
+      "Over 200 native plant species",
+      "Peacocks, nilgai, jackal rarely",
+      "Bird hide",
+      "Old quarry pits",
+      "Butterfly walks"
+    ],
+    "nearestStationIds": ["vasant-vihar", "munirka", "iit-delhi"],
+    "city": "Delhi",
+    "x": 418,
+    "y": 385,
+    "wild": true
+  },
+  {
+    "id": "central-ridge",
+    "name": "Central Ridge (Buddha Jayanti Park)",
+    "category": "ridge",
+    "terrain": "wooded Aravalli ridge, tall trees, monkeys, stupa, rose garden",
+    "features": ["Buddha Jayanti Park stupa", "Hanuman temple on the ridge", "Monkeys", "Quiet ridge road", "Peacocks"],
+    "nearestStationIds": ["dhaula-kuan", "sadar-bazar-cantonment", "naraina-vihar"],
+    "city": "Delhi",
+    "x": 400,
+    "y": 330,
+    "wild": true
+  },
+  {
+    "id": "northern-ridge",
+    "name": "Northern Ridge (Kamla Nehru Ridge)",
+    "category": "ridge",
+    "terrain": "thick babool ridge forest, 1857 monuments, Flagstaff Tower, trails",
+    "features": [
+      "Flagstaff Tower 1828",
+      "Chauburji Masjid",
+      "Mutiny memorial",
+      "Jungle trails",
+      "Neelgai and peafowl",
+      "Bird watchers"
+    ],
+    "nearestStationIds": ["vishwa-vidyalaya", "civil-lines"],
+    "city": "Delhi",
+    "x": 478,
+    "y": 180,
+    "wild": true
+  },
+  {
+    "id": "asola-bhatti-wildlife-sanctuary",
+    "name": "Asola Bhatti Wildlife Sanctuary",
+    "category": "wildlife",
+    "terrain": "rocky Aravalli scrub forest, ponds, old mine pits, trails",
+    "features": [
+      "Leopard sightings (rare)",
+      "Nilgai herds",
+      "Peacocks and jackals",
+      "Cycle track",
+      "Birding trails",
+      "Old mining pits",
+      "Entry gate near Sanjay Colony"
+    ],
+    "nearestStationIds": ["sultanpur", "ghitorni", "arjan-garh", "tughlakabad"],
+    "city": "Delhi",
+    "x": 395,
+    "y": 525,
+    "wild": true
+  },
+  {
+    "id": "yamuna-biodiversity-park",
+    "name": "Yamuna Biodiversity Park",
+    "category": "wildlife",
+    "terrain": "Yamuna floodplain wetlands, grassland, wooded patches, birds",
+    "features": ["Wetland pond", "Bird hides", "Nilgai and jackal", "Rare grasses", "Floodplain walks", "Butterflies"],
+    "nearestStationIds": ["jagatpur-wazirabad", "soorghat", "nanaksar-sonia-vihar"],
+    "city": "Delhi",
+    "x": 530,
+    "y": 165,
+    "wild": true
+  },
+  {
+    "id": "tilpath-valley-biodiversity-park",
+    "name": "Tilpath Valley Biodiversity Park",
+    "category": "forest",
+    "terrain": "hilly Aravalli scrub forest, lake, trails, peacocks",
+    "features": ["Hiking trails", "Hilltop viewpoint", "Peacocks", "Small lake", "Cactus and succulent areas"],
+    "nearestStationIds": ["tughlakabad", "badarpur"],
+    "city": "Delhi",
+    "x": 520,
+    "y": 498,
+    "wild": true
+  },
+  {
+    "id": "neela-hauz-biodiversity-park",
+    "name": "Neela Hauz Biodiversity Park",
+    "category": "lake",
+    "terrain": "restored wetland, reedbeds, ducks, small lake, walking path",
+    "features": ["Water birds", "Reed fringe", "Boardwalk", "Ducks and moorhens", "Between Vasant Vihar and JNU"],
+    "nearestStationIds": ["munirka", "vasant-vihar"],
+    "city": "Delhi",
+    "x": 424,
+    "y": 402,
+    "wild": true
+  },
+  {
+    "id": "sanjay-lake",
+    "name": "Sanjay Lake",
+    "category": "lake",
+    "terrain": "wide artificial lake in East Delhi, palm trees, boats, paths",
+    "features": ["Pedal and row boats", "Ducks and egrets", "Evening walkers", "Chaat stalls", "Park around the lake"],
+    "nearestStationIds": ["trilokpuri-sanjay-lake", "mandawali-west-vinod-nagar"],
+    "city": "Delhi",
+    "x": 613,
+    "y": 303,
+    "wild": false
+  },
+  {
+    "id": "bhalswa-lake",
+    "name": "Bhalswa Horseshoe Lake",
+    "category": "lake",
+    "terrain": "horseshoe-shaped lake, boats, dry grasses, landfill hill behind",
+    "features": ["Pedal boats and motor boats", "Ducks and waders", "Quiet picnic bank", "Distant landfill hill"],
+    "nearestStationIds": ["bhalaswa", "jahangirpuri", "adarsh-nagar"],
+    "city": "Delhi",
+    "x": 411,
+    "y": 103,
+    "wild": false
+  },
+  {
+    "id": "nehru-park",
+    "name": "Nehru Park (Chanakyapuri)",
+    "category": "park",
+    "terrain": "landscaped diplomatic area park, big lawns, rock garden, walking path",
+    "features": [
+      "Morning joggers",
+      "Open-air music concerts",
+      "Flowering trees",
+      "Landscaped lawns",
+      "Embassy neighbourhood"
+    ],
+    "nearestStationIds": ["dhaula-kuan", "lok-kalyan-marg"],
+    "city": "Delhi",
+    "x": 450,
+    "y": 335,
+    "wild": false
+  },
+  {
+    "id": "garden-of-five-senses",
+    "name": "Garden of Five Senses",
+    "category": "garden",
+    "terrain": "sculpture garden, rocky terrain, rock trail, cactus, fountains, cafes",
+    "features": [
+      "Sculptures and art",
+      "Rock garden",
+      "Spiral garden",
+      "Cactus garden",
+      "Evening festivals (Spring Festival)",
+      "Kids' play area"
+    ],
+    "nearestStationIds": ["saket", "qutab-minar", "mg-road"],
+    "city": "Delhi",
+    "x": 448,
+    "y": 462,
+    "wild": false
+  },
+  {
+    "id": "waste-to-wonder-park",
+    "name": "Waste to Wonder Park",
+    "category": "park",
+    "terrain": "scrap-metal replicas of seven wonders, lawns, benches",
+    "features": [
+      "Mini Taj Mahal, Eiffel Tower, Pyramid etc.",
+      "Scrap metal art",
+      "Evening lighting",
+      "Next to Sarai Kale Khan"
+    ],
+    "nearestStationIds": ["sarai-kale-khan-nizamuddin", "jangpura"],
+    "city": "Delhi",
+    "x": 540,
+    "y": 342,
+    "wild": false
+  },
+  {
+    "id": "national-zoological-park",
+    "name": "National Zoological Park (Delhi Zoo)",
+    "category": "zoo",
+    "terrain": "large zoo with enclosures, lakes, tall trees, tiger and rhino enclosures",
+    "features": [
+      "White tigers",
+      "Rhinos and elephants",
+      "Birds in the lake",
+      "Walking paths",
+      "Battery-van rides",
+      "Beside Purana Qila"
+    ],
+    "nearestStationIds": ["ito", "jawaharlal-nehru-stadium"],
+    "city": "Delhi",
+    "x": 523,
+    "y": 318,
+    "wild": true
+  },
+  {
+    "id": "rashtrapati-bhavan-amrit-udyan",
+    "name": "Rashtrapati Bhavan and Amrit Udyan",
+    "category": "garden",
+    "terrain": "Lutyens palace, red sandstone, terraced Mughal gardens, tulips and roses",
+    "features": [
+      "Spring Amrit Udyan bloom (Feb-Mar)",
+      "Changing of the guard",
+      "Sandstone palace",
+      "Musical fountain",
+      "Bonsai garden",
+      "Museum"
+    ],
+    "nearestStationIds": ["central-secretariat", "patel-chowk", "lok-kalyan-marg"],
+    "city": "Delhi",
+    "x": 470,
+    "y": 305,
+    "wild": false
+  },
+  {
+    "id": "national-museum",
+    "name": "National Museum, New Delhi",
+    "category": "museum",
+    "terrain": "large museum buildings, shady lawns",
+    "features": ["Harappan collection", "Miniature paintings", "Weapons gallery", "Janpath's Janpath market nearby"],
+    "nearestStationIds": ["central-secretariat", "janpath"],
+    "city": "Delhi",
+    "x": 495,
+    "y": 307,
+    "wild": false
+  },
+  {
+    "id": "national-rail-museum",
+    "name": "National Rail Museum",
+    "category": "museum",
+    "terrain": "open-air railway yard with old locomotives, toy train, lawns",
+    "features": ["Vintage steam engines", "Toy train ride", "Royal saloons", "Fairy Queen engine"],
+    "nearestStationIds": ["dhaula-kuan", "delhi-cantt"],
+    "city": "Delhi",
+    "x": 440,
+    "y": 340,
+    "wild": false
+  },
+  {
+    "id": "signature-bridge",
+    "name": "Signature Bridge",
+    "category": "bridge",
+    "terrain": "tall pylon cable-stayed bridge over Yamuna, riverside, lights",
+    "features": ["154 m viewing tower", "Cable-stayed design", "Night lighting", "Yamuna riverfront", "Photo spot"],
+    "nearestStationIds": ["nanaksar-sonia-vihar", "jagatpur-wazirabad"],
+    "city": "Delhi",
+    "x": 518,
+    "y": 142,
+    "wild": false
+  },
+  {
+    "id": "yamuna-ghats-old-delhi",
+    "name": "Yamuna Ghats (Qudsia and Vasudev Ghat)",
+    "category": "ghat",
+    "terrain": "river steps, brown Yamuna, boats, pigeons, old fort wall",
+    "features": [
+      "Qudsia Ghat steps",
+      "Vasudev Ghat",
+      "Boat rides at dawn",
+      "Pilgrim bathing on Chhath",
+      "Riverfront redevelopment"
+    ],
+    "nearestStationIds": ["civil-lines", "kashmere-gate"],
+    "city": "Delhi",
+    "x": 515,
+    "y": 208,
+    "wild": false
+  },
+  {
+    "id": "nigambodh-ghat",
+    "name": "Nigambodh Ghat",
+    "category": "ghat",
+    "terrain": "cremation ghat on the Yamuna, burning pyres, old temples",
+    "features": ["Ancient cremation ghat", "Yamuna riverfront", "Pilgrim rituals", "Old Delhi Kashmere Gate lanes"],
+    "nearestStationIds": ["kashmere-gate", "lal-quila"],
+    "city": "Delhi",
+    "x": 514,
+    "y": 218,
+    "wild": false
+  },
+  {
+    "id": "st-james-church",
+    "name": "St. James' Church",
+    "category": "church",
+    "terrain": "yellow-cream colonial church, red dome, Kashmere Gate",
+    "features": ["1836 church", "Cruciform plan", "Neighbouring Kashmere Gate bus terminal", "Old cemetery"],
+    "nearestStationIds": ["kashmere-gate", "chandni-chowk"],
+    "city": "Delhi",
+    "x": 497,
+    "y": 220,
+    "wild": false
+  },
+  {
+    "id": "coronation-park",
+    "name": "Coronation Park",
+    "category": "park",
+    "terrain": "dusty open lawns with British-era statues, trees",
+    "features": ["Statues of British viceroys", "Durbar ground of 1911", "Open lawns", "Quiet park"],
+    "nearestStationIds": ["burari", "jharoda-majra"],
+    "city": "Delhi",
+    "x": 452,
+    "y": 118,
+    "wild": false
+  },
+  {
+    "id": "jahaz-mahal",
+    "name": "Jahaz Mahal, Mehrauli",
+    "category": "monument",
+    "terrain": "Lodi-era pavilion by Hauz-i-Shamsi, ruins, reservoir",
+    "features": ["Hauz-i-Shamsi tank", "Phoolwalon ki Sair festival", "Pigeons", "Ruined arches"],
+    "nearestStationIds": ["qutab-minar", "chhatarpur"],
+    "city": "Delhi",
+    "x": 436,
+    "y": 473,
+    "wild": false
+  },
+  {
+    "id": "okhla-bird-sanctuary",
+    "name": "Okhla Bird Sanctuary",
+    "category": "wildlife",
+    "terrain": "Yamuna barrage wetland, reeds, mudflats, islands, birds",
+    "features": [
+      "Migratory ducks and waders (winter)",
+      "Boating spot",
+      "Bird hides",
+      "Sarus crane and painted storks",
+      "Barrage walk",
+      "Nature walks"
+    ],
+    "nearestStationIds": ["okhla-bird-sanctuary", "kalindi-kunj"],
+    "city": "Noida",
+    "x": 631,
+    "y": 401,
+    "wild": true
+  },
+  {
+    "id": "kalindi-kunj-yamuna-ghat",
+    "name": "Kalindi Kunj Yamuna Ghat",
+    "category": "ghat",
+    "terrain": "Yamuna bank, stone steps, foam in winter, pilgrims",
+    "features": ["Chhath festival ghat", "Foam on the Yamuna", "Boat rentals", "Delhi-Noida bridge views"],
+    "nearestStationIds": ["kalindi-kunj", "okhla-vihar"],
+    "city": "Delhi",
+    "x": 614,
+    "y": 420,
+    "wild": false
+  },
+  {
+    "id": "botanical-garden-noida",
+    "name": "Botanical Garden of Indian Republic",
+    "category": "garden",
+    "terrain": "big botanical garden, gardens, trees, greenhouse, stone paths",
+    "features": ["Noida's famous garden", "Greenhouse", "Flower beds", "Metro station name", "Morning joggers"],
+    "nearestStationIds": ["botanical-garden", "noida-sector-18"],
+    "city": "Noida",
+    "x": 650,
+    "y": 386,
+    "wild": false
+  },
+  {
+    "id": "worlds-of-wonder-noida",
+    "name": "Worlds of Wonder",
+    "category": "other",
+    "terrain": "amusement and water park, slides, rides, big signs",
+    "features": ["Water slides and wave pool", "Around 20 rides", "Lazy river", "Sector 38A", "Kids' play zone"],
+    "nearestStationIds": ["noida-sector-34", "noida-city-centre"],
+    "city": "Noida",
+    "x": 672,
+    "y": 368,
+    "wild": false
+  },
+  {
+    "id": "dalit-prerna-sthal",
+    "name": "Rashtriya Dalit Prerna Sthal",
+    "category": "monument",
+    "terrain": "big memorial park, 18 ft elephant statues, lawns, stone pavilions",
+    "features": ["Elephant statues", "Huge memorial park", "Big museum and statues", "Sector 95 green space"],
+    "nearestStationIds": ["noida-sector-101", "noida-sector-76"],
+    "city": "Noida",
+    "x": 712,
+    "y": 396,
+    "wild": false
+  },
+  {
+    "id": "noida-golf-course-park",
+    "name": "Noida Golf Course and Sector 18 green belt",
+    "category": "park",
+    "terrain": "golf course greens, fairways, lawns",
+    "features": ["Golf greens", "Metro station", "Lawns", "Morning walkers"],
+    "nearestStationIds": ["noida-golf-course", "noida-sector-18"],
+    "city": "Noida",
+    "x": 666,
+    "y": 380,
+    "wild": false
+  },
+  {
+    "id": "swarna-jayanti-park-indirapuram",
+    "name": "Swarna Jayanti Park, Indirapuram",
+    "category": "park",
+    "terrain": "city park with lake, lawns, tracks",
+    "features": ["Lake and walking track", "Lawns and play area", "Fitness corners", "Family picnic"],
+    "nearestStationIds": ["vaishali", "kaushambi"],
+    "city": "Ghaziabad",
+    "x": 670,
+    "y": 264,
+    "wild": false
+  },
+  {
+    "id": "hindon-river-ghat",
+    "name": "Hindon River Ghat, Ghaziabad",
+    "category": "ghat",
+    "terrain": "river bank, ghat, dry trees",
+    "features": ["River ghat", "Mandir on the bank", "Tributary of the Yamuna", "Religious rituals"],
+    "nearestStationIds": ["hindon-river", "shaheed-sthal"],
+    "city": "Ghaziabad",
+    "x": 752,
+    "y": 208,
+    "wild": false
+  },
+  {
+    "id": "leisure-valley-park-gurugram",
+    "name": "Leisure Valley Park",
+    "category": "park",
+    "terrain": "long linear park, lawns, fountains, jogging track, sports courts",
+    "features": ["Musical fountain", "Sector 29 stretch", "Jogging track", "Badminton and cricket", "Evening families"],
+    "nearestStationIds": ["dlf-phase-1", "sector-42-43"],
+    "city": "Gurugram",
+    "x": 305,
+    "y": 526,
+    "wild": false
+  },
+  {
+    "id": "aravalli-biodiversity-park-gurugram",
+    "name": "Aravalli Biodiversity Park, Gurugram",
+    "category": "forest",
+    "terrain": "reclaimed Aravalli scrub forest, trails, peacocks, mining pits",
+    "features": [
+      "Peacocks and birds",
+      "Native tree trails",
+      "India's first OECM site",
+      "Guru Dronacharya metro stop",
+      "Old mining pits",
+      "Weekend nature walks"
+    ],
+    "nearestStationIds": ["guru-dronacharya", "sikanderpur", "arjan-garh"],
+    "city": "Gurugram",
+    "x": 330,
+    "y": 520,
+    "wild": true
+  },
+  {
+    "id": "sheetla-mata-mandir-gurugram",
+    "name": "Sheetla Mata Mandir, Gurugram",
+    "category": "temple",
+    "terrain": "old temple complex, Navratri fair, tank",
+    "features": ["Large Navratri fair", "Prasad stalls", "Old Gurgaon lanes", "Temple tank"],
+    "nearestStationIds": ["sector-53-54", "sector-42-43"],
+    "city": "Gurugram",
+    "x": 300,
+    "y": 570,
+    "wild": false
+  },
+  {
+    "id": "sultanpur-national-park",
+    "name": "Sultanpur National Park",
+    "category": "wildlife",
+    "terrain": "shallow wetland lake, scrub, islands, birds, watchtowers",
+    "features": [
+      "Over 250 bird species",
+      "Painted storks",
+      "Sarus cranes",
+      "Watchtowers",
+      "Winter flocks",
+      "Walking trail around the lake"
+    ],
+    "nearestStationIds": ["sultanpur", "ghitorni", "arjan-garh"],
+    "city": "Gurugram",
+    "x": 335,
+    "y": 575,
+    "wild": true
+  },
+  {
+    "id": "damdama-lake",
+    "name": "Damdama Lake",
+    "category": "lake",
+    "terrain": "large lake in Aravalli hills, scrub, boat jetty, picnic bank",
+    "features": ["Boating", "Around 190 bird species", "Weekend picnic", "Hilltop fort ruins", "Aravalli trails"],
+    "nearestStationIds": ["sector-55-56", "sector-54-chowk"],
+    "city": "Gurugram",
+    "x": 285,
+    "y": 650,
+    "wild": true
+  },
+  {
+    "id": "kingdom-of-dreams",
+    "name": "Kingdom of Dreams",
+    "category": "other",
+    "terrain": "themed culture and entertainment complex near DLF",
+    "features": ["Live Bollywood-style shows", "Food street from states", "Theme bazaars", "Evening crowds"],
+    "nearestStationIds": ["moulsari-avenue", "dlf-phase-3", "cyber-city"],
+    "city": "Gurugram",
+    "x": 297,
+    "y": 505,
+    "wild": false
+  },
+  {
+    "id": "surajkund",
+    "name": "Surajkund",
+    "category": "lake",
+    "terrain": "semi-circular stone reservoir, Aravalli hills, craft fair grounds",
+    "features": [
+      "Surajkund Crafts Mela (Feb)",
+      "Old stone steps",
+      "Pond and hills",
+      "Craft stalls",
+      "Peacock Lake nearby"
+    ],
+    "nearestStationIds": ["tughlakabad", "sarai"],
+    "city": "Faridabad",
+    "x": 575,
+    "y": 510,
+    "wild": true
+  },
+  {
+    "id": "badkhal-lake",
+    "name": "Badkhal Lake",
+    "category": "lake",
+    "terrain": "lake in Faridabad, reeds, hills around, benches",
+    "features": ["Boating", "Ducks", "Picnic spots", "Aravalli foothills"],
+    "nearestStationIds": ["badhkal-mor", "sector-28"],
+    "city": "Faridabad",
+    "x": 590,
+    "y": 630,
+    "wild": true
+  },
+  {
+    "id": "anangpur-dam",
+    "name": "Anangpur Dam and Aravalli Trail",
+    "category": "forest",
+    "terrain": "old stone dam in scrub Aravalli hills, dry lake, trails",
+    "features": ["Old dam and stone wall", "Dry lake bed", "Trekking trails", "Peacocks and nilgai"],
+    "nearestStationIds": ["mewala-maharajpur", "sector-28"],
+    "city": "Faridabad",
+    "x": 575,
+    "y": 560,
+    "wild": true
+  }
+]
