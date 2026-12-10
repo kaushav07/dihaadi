@@ -10,7 +10,9 @@
     "typecheck": "cf workers types && tsc --noEmit",
     "test": "vitest run",
     "cf-typegen": "cf workers types",
-    "deploy": "cf deploy"
+    "deploy": "cf deploy",
+    "lint": "biome check .",
+    "format": "biome check --write ."
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
@@ -19,6 +21,7 @@
     "preact": "^11.3.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
     "@cloudflare/vite-plugin": "^2.0.0",
     "@preact/preset-vite": "^2.10.6",
     "cf": "^1.0.0",
@@ -26,5 +29,8 @@
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }
