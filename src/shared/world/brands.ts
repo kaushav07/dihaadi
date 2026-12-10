@@ -4,8 +4,8 @@ import type { OutletKind } from "../schema/world";
 export type BrandStyle = { bg: string; fg: string };
 
 /**
- * Colours that make well-known names recognisable on a pixel signboard. Text only: no logos
- * are ever drawn. Keys are lower-case letters and digits; a name matches the longest key it
+ * Colours that make well-known names recognisable on a pixel signboard. Emblems (original
+ * pixel art, never a real logo) live in emblems.ts. Keys are lower-case letters and digits; a name matches the longest key it
  * contains, so "Radisson Blu Marina" finds "radisson" and "PVR Plaza" finds "pvr".
  */
 const BRANDS: Record<string, BrandStyle> = {
@@ -100,9 +100,17 @@ function hasKey(c: { text: string; starts: Set<number> }, key: string): boolean 
   return false;
 }
 
+/**
+ * The key in `keys` that a name contains (starting at a word), longest first, or undefined.
+ * Keys are lower-case letters and digits, like "cafecoffeeday".
+ */
+export function matchBrandKey(name: string, keys: readonly string[]): string | undefined {
+  const c = compact(name);
+  return [...keys].sort((a, b) => b.length - a.length).find((k) => hasKey(c, k));
+}
+
 /** The signboard colours for an Outlet: its brand's when known, else its kind's. */
 export function brandStyle(name: string, kind: OutletKind): BrandStyle {
-  const c = compact(name);
-  const key = KEYS.find((k) => hasKey(c, k));
+  const key = matchBrandKey(name, KEYS);
   return (key ? BRANDS[key] : undefined) ?? KINDS[kind];
 }
