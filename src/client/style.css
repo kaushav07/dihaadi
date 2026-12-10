@@ -1,5 +1,22 @@
-html, body { margin: 0; height: 100%; background: #1b1b2f; color: #f4f1de; font-family: system-ui, sans-serif; }
-#game, #ui { position: fixed; inset: 0; }
-#game canvas { image-rendering: pixelated; }
-#ui { pointer-events: none; }
-#ui > * { pointer-events: auto; }
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #1b1b2f;
+  color: #f4f1de;
+  font-family: system-ui, sans-serif;
+}
+#game,
+#ui {
+  position: fixed;
+  inset: 0;
+}
+#game canvas {
+  image-rendering: pixelated;
+}
+#ui {
+  pointer-events: none;
+}
+#ui > * {
+  pointer-events: auto;
+}
