@@ -18,6 +18,7 @@ import { networkStore } from "./network-store";
 import { postRoutes } from "./post-routes";
 import { ritualRoutes } from "./ritual-routes";
 import { ritualStore } from "./ritual-store";
+import { scriptedInfo, scriptedStore } from "./scripted-store";
 import { asciiLower, linkedoutStore, SEARCH_PAGE_SIZE } from "./store";
 
 const SetHeadlineBody = z.object({
@@ -90,6 +91,8 @@ export function linkedoutRoutes(deps: SessionDeps & { newId: () => string }) {
         templateId: choice?.templateId ?? null,
         values: choice?.values ?? {},
       },
+      /** Set for a Scripted Character, so the world stays honest about who is real. */
+      scripted: scriptedInfo(parts.player.id),
       currentJob: job ? jobView(job, own) : null,
       tenure: computeTenure(stints, deps.now()),
       skills: skills
@@ -114,6 +117,14 @@ export function linkedoutRoutes(deps: SessionDeps & { newId: () => string }) {
   app.route("/", ritualRoutes(deps));
   app.route("/messages", dmRoutes(deps));
   app.route("/", postRoutes(deps));
+
+  /** Scripted Characters to connect with, the Player's own Company first. */
+  app.get("/suggestions", async (c) => {
+    const me = c.get("playerId");
+    const db = deps.db(c.env);
+    const job = await jobsStore(db).currentJob(me);
+    return c.json({ items: await scriptedStore(db).suggest(me, job?.companyId ?? null) });
+  });
 
   app.get("/me", async (c) => {
     const view = await profileView(c, c.get("playerId"));

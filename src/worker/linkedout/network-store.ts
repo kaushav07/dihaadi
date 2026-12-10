@@ -1,4 +1,5 @@
 import { type AnyColumn, and, count, desc, eq, lt, or } from "drizzle-orm";
+import { isScriptedPlayerId } from "../../shared/scripted-characters";
 import type { Db } from "../db";
 import { connections, follows, players } from "../db/schema";
 
@@ -16,7 +17,13 @@ export type NetworkItem = { id: string; name: string; avatarUrl: string | null; 
 /** Where a list continues: the last item's time and pair key (newest first). */
 export type NetworkCursor = { createdAt: number; key: string };
 
-export type SendResult = "sent" | "already_connected" | "already_requested" | "request_from_them" | "too_many_pending";
+export type SendResult =
+  | "sent"
+  | "accepted"
+  | "already_connected"
+  | "already_requested"
+  | "request_from_them"
+  | "too_many_pending";
 
 /** All D1 access for connections and follows. */
 export function networkStore(db: Db) {
@@ -103,6 +110,24 @@ export function networkStore(db: Db) {
       if (current === "connected") return "already_connected";
       if (current === "pending_out") return "already_requested";
       if (current === "pending_in") return "request_from_them";
+      // A Scripted Character always says yes, and straight away: the answer is worked out here
+      // when the request is made, so there is no pending row to answer later (and no write
+      // beyond the one the request needs anyway).
+      if (isScriptedPlayerId(other)) {
+        const inserted = await db
+          .insert(connections)
+          .values({
+            pairKey: pairKey(me, other),
+            requesterId: me,
+            addresseeId: other,
+            status: "accepted",
+            createdAt: now,
+            respondedAt: now,
+          })
+          .onConflictDoNothing()
+          .returning({ k: connections.pairKey });
+        return inserted.length > 0 ? "accepted" : "already_connected";
+      }
       const pending = await db
         .select({ n: count() })
         .from(connections)
