@@ -6,19 +6,19 @@ Dihaadi must never cost money ([ADR 0005](adr/0005-free-tier-only-hosting.md)). 
 
 All daily limits reset at **00:00 UTC (05:30 IST)**. When one is used up, calls of that kind fail until then; nothing is billed.
 
-| Resource                      | Free limit                                      | Source                                                                                                             |
-| ----------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Worker requests               | 100,000 / day; beyond that Cloudflare returns Error 1027 | https://developers.cloudflare.com/workers/platform/limits/#daily-requests                                |
-| Worker CPU time               | 10 ms per invocation                            | https://developers.cloudflare.com/workers/platform/pricing/#workers                                                |
-| Static asset requests         | Free and unlimited (they do not invoke the Worker, unless `run_worker_first` matches them) | https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/#billing |
-| D1 rows read                  | 5,000,000 / day                                 | https://developers.cloudflare.com/d1/platform/pricing/                                                             |
-| D1 rows written               | 100,000 / day                                   | https://developers.cloudflare.com/d1/platform/pricing/                                                             |
-| D1 storage                    | 500 MB per database, 5 GB per account           | https://developers.cloudflare.com/d1/platform/limits/                                                              |
-| D1 queries per invocation     | 50 (a `batch()` counts as one)                  | https://developers.cloudflare.com/d1/platform/limits/                                                              |
-| Durable Object requests       | 100,000 / day (HTTP, RPC calls, alarms; incoming WebSocket messages count 1 per 20) | https://developers.cloudflare.com/durable-objects/platform/pricing/        |
-| Durable Object duration       | 13,000 GB-s / day (128 MB each, so about 101,000 object-seconds) | https://developers.cloudflare.com/durable-objects/platform/pricing/                               |
-| Durable Object SQLite rows    | 5,000,000 read / 100,000 written per day (same pool rules as D1) | https://developers.cloudflare.com/durable-objects/platform/pricing/                               |
-| Durable Object storage        | 5 GB per account (SQLite-backed objects only)   | https://developers.cloudflare.com/durable-objects/platform/limits/                                                 |
+| Resource                   | Free limit                                                                                 | Source                                                                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| Worker requests            | 100,000 / day; beyond that Cloudflare returns Error 1027                                   | https://developers.cloudflare.com/workers/platform/limits/#daily-requests                |
+| Worker CPU time            | 10 ms per invocation                                                                       | https://developers.cloudflare.com/workers/platform/pricing/#workers                      |
+| Static asset requests      | Free and unlimited (they do not invoke the Worker, unless `run_worker_first` matches them) | https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/#billing |
+| D1 rows read               | 5,000,000 / day                                                                            | https://developers.cloudflare.com/d1/platform/pricing/                                   |
+| D1 rows written            | 100,000 / day                                                                              | https://developers.cloudflare.com/d1/platform/pricing/                                   |
+| D1 storage                 | 500 MB per database, 5 GB per account                                                      | https://developers.cloudflare.com/d1/platform/limits/                                    |
+| D1 queries per invocation  | 50 (a `batch()` counts as one)                                                             | https://developers.cloudflare.com/d1/platform/limits/                                    |
+| Durable Object requests    | 100,000 / day (HTTP, RPC calls, alarms; incoming WebSocket messages count 1 per 20)        | https://developers.cloudflare.com/durable-objects/platform/pricing/                      |
+| Durable Object duration    | 13,000 GB-s / day (128 MB each, so about 101,000 object-seconds)                           | https://developers.cloudflare.com/durable-objects/platform/pricing/                      |
+| Durable Object SQLite rows | 5,000,000 read / 100,000 written per day (same pool rules as D1)                           | https://developers.cloudflare.com/durable-objects/platform/pricing/                      |
+| Durable Object storage     | 5 GB per account (SQLite-backed objects only)                                              | https://developers.cloudflare.com/durable-objects/platform/limits/                       |
 
 Notes that shape the design:
 
@@ -32,13 +32,13 @@ Notes that shape the design:
 
 The tightest limit decides. Target **500 daily active Players** (N = 500), keeping 20% of every limit as headroom for spikes and cron-free maintenance.
 
-| Resource              | Usable (80%) | Per Player per day | What that means                                  |
-| --------------------- | ------------ | ------------------ | ------------------------------------------------ |
-| Worker requests       | 80,000       | 160                | About one API call every 9 minutes over 24 hours, or a 20-minute session at 8 calls/minute |
-| D1 rows written       | 80,000       | 160                | The scarcest budget: a Check-in, a Job result and a purchase must each stay in single digits of rows |
-| D1 rows read          | 4,000,000    | 8,000              | 50 rows per request on average: every query needs an index |
-| Durable Object requests | 80,000     | 160                | Presence updates are WebSocket messages (20 messages = 1 request), so about 3,200 messages |
-| Durable Object duration | 10,400 GB-s | 20.8 GB-s          | About 160 object-seconds per Player; hibernation makes idle time free |
+| Resource                | Usable (80%) | Per Player per day | What that means                                                                                      |
+| ----------------------- | ------------ | ------------------ | ---------------------------------------------------------------------------------------------------- |
+| Worker requests         | 80,000       | 160                | About one API call every 9 minutes over 24 hours, or a 20-minute session at 8 calls/minute           |
+| D1 rows written         | 80,000       | 160                | The scarcest budget: a Check-in, a Job result and a purchase must each stay in single digits of rows |
+| D1 rows read            | 4,000,000    | 8,000              | 50 rows per request on average: every query needs an index                                           |
+| Durable Object requests | 80,000       | 160                | Presence updates are WebSocket messages (20 messages = 1 request), so about 3,200 messages           |
+| Durable Object duration | 10,400 GB-s  | 20.8 GB-s          | About 160 object-seconds per Player; hibernation makes idle time free                                |
 
 Rows written is the limit that binds first. If the game needs more writes per Player, the answer is fewer Players per day, not a paid plan; batch and compute instead (below). Revisit N once real usage shows up in the dashboard.
 
