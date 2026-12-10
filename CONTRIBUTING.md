@@ -16,6 +16,10 @@ Read [CONTEXT.md](CONTEXT.md) first: use its words (Player, Life, Job, Work Item
 
 Each kind of content has a folder in `data/` and a zod schema in `src/shared/schema/`. A test in `src/shared/schema/` loads every file in the folder and validates it, so CI catches broken data.
 
+## Live presence
+
+How Players see each other (WebSocket protocol, limits, free-tier budget) is in [docs/presence.md](docs/presence.md).
+
 ## Checks
 
 ```sh
