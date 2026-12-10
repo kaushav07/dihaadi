@@ -5,5 +5,6 @@ export * from "./jobs";
 export * from "./life";
 export * from "./linkedout";
 export * from "./location";
+export * from "./messages";
 export * from "./network";
 export * from "./posts";
