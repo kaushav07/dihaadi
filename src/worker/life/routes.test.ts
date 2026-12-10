@@ -16,7 +16,8 @@ beforeEach(() => {
   db = createTestDb();
   let ids = 0;
   app = createApp({
-    presence: () => ({ ping: async () => "pong" }),
+    presence: () => ({ ping: async () => "pong", fetch: async () => new Response(null) }),
+    identify: async () => null,
     db: () => db,
     oauth: () => null,
     now: () => Date.UTC(2026, 0, 1),
