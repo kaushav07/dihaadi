@@ -81,6 +81,13 @@ describe("sizes", () => {
     expect(sizes(1.5).tier).toBe(1);
     expect(sizes(4).tier).toBe(2);
   });
+  it("keeps landmarks and city names a sensible size on screen", () => {
+    for (const s of [0.3, 1, 3, 10]) {
+      const lm = sizes(s).landmark * 26 * s;
+      expect(lm).toBeGreaterThan(9);
+      expect(lm).toBeLessThan(140);
+    }
+  });
   it("keeps pins at least a few px on screen", () => {
     for (const s of [0.3, 1, 3, 10]) {
       const px = sizes(s).pin * 6 * s;
