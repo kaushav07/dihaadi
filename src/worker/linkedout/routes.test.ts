@@ -89,7 +89,7 @@ describe("GET /me", () => {
       avatarUrl: null,
       headline: { text: "Fresher | Open to opportunities", templateId: null, values: {} },
       currentJob: null,
-      tenure: { totalDays: 0, label: "Fresher" },
+      tenure: { totalDays: 0, months: 0, label: "Fresher", byCompany: {} },
       skills: [],
       achievements: [],
     });

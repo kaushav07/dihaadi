@@ -53,7 +53,7 @@ export function linkedoutRoutes(deps: SessionDeps) {
       },
       // Seam for #17: the Player's current Job, once Jobs exist.
       currentJob: null,
-      tenure: computeTenure(),
+      tenure: computeTenure([], deps.now()),
       skills: skills
         .filter((s) => parts.skills[s.id] !== undefined)
         .map((s) => ({ id: s.id, name: s.name, level: parts.skills[s.id] as number, maxLevel: s.maxLevel }))
