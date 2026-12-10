@@ -182,9 +182,6 @@
   background: rgb(255 255 255 / 0.16);
   backdrop-filter: blur(8px);
 }
-.phone-dock .phone-app-label {
-  display: none;
-}
 #ui .phone-app {
   display: grid;
   justify-items: center;
@@ -408,4 +405,7 @@
     width: 34px;
     height: 44px;
   }
+}
+.phone-dock .phone-app-label {
+  display: none;
 }
