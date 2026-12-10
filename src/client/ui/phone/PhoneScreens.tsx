@@ -4,6 +4,7 @@ import { AccountActions } from "../AuthPanel";
 import { Laptop } from "../Laptop";
 import { type Life, LifeSummary } from "../LifePanel";
 import type { PhoneApp } from "./apps";
+import { CalendarApp } from "./CalendarApp";
 import { Instaglam } from "./Instaglam";
 import { Ubar } from "./Ubar";
 import type { PhoneLife } from "./usePhoneLife";
@@ -37,6 +38,8 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
       return <Zwiggy bridge={deps.bridge} />;
     case "ubar":
       return <Ubar bridge={deps.bridge} areaId={deps.life.areaId} close={deps.close} />;
+    case "calendar":
+      return <CalendarApp />;
     case "settings":
       return (
         <div class="laptop">
