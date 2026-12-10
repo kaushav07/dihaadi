@@ -106,6 +106,27 @@ describe("generateVenue", () => {
     }
   });
 
+  it("fills Outlets with customers at tables, in queues and with luggage", () => {
+    const qsr = generateVenue({
+      kind: "outlet",
+      outlet: { name: "McDonald's", kind: "qsr" },
+      seed: "station:rajiv-chowk:0",
+    });
+    const queued = qsr.npcs.filter((n) => n.lineSetId === "venue.customer" && n.facing === "up" && !n.seated);
+    expect(queued.length).toBeGreaterThanOrEqual(1);
+    // Queues stand right in front of the counter.
+    for (const n of queued) expect(n.tile.y).toBeGreaterThanOrEqual(5);
+    const seatedAnywhere = outletKindSchema.options.flatMap((kind) =>
+      ["a", "b", "c"].flatMap(
+        (seed) => generateVenue({ kind: "outlet", outlet: { name: `Test ${kind}`, kind }, seed }).npcs,
+      ),
+    );
+    expect(seatedAnywhere.filter((n) => n.seated).length).toBeGreaterThan(10);
+    const hotel = generateVenue({ kind: "outlet", outlet: { name: "The Lalit", kind: "hotel" }, seed: "x" });
+    expect(hotel.npcs.some((n) => n.lineSetId === "venue.guest")).toBe(true);
+    expect(hotel.deco).toContain(T.suitcase);
+  });
+
   describe("offices", () => {
     const office = (label: string, company?: string) =>
       generateVenue({ kind: "office", label, ...(company ? { company } : {}) });
