@@ -26,7 +26,7 @@ export function App({ bridge }: { bridge: Bridge }) {
   return (
     <>
       <AuthPanel />
-      <div style={{ position: "absolute", top: 8, right: 8, fontSize: 12, opacity: 0.7 }}>
+      <div className="health-badge">
         {health
           ? `api ${health.ok ? "✓" : "✗"} · db ${health.db ? "✓" : "✗"} · presence ${health.presence ? "✓" : "✗"}`
           : "connecting…"}
