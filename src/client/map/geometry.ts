@@ -27,13 +27,16 @@ export function centroid(points: Point[]): Point {
 
 /**
  * The outline of an island holding every point: the star-shaped envelope, seen from the
- * points' centre, of a disc of radius `margin` round each point. Returns `steps` vertices,
- * one per ray, so the shape follows the city's metro arms instead of a plain circle.
+ * points' centre, of a disc of radius `margin` round each point. Returns at least `minSteps`
+ * vertices, one per ray, so the shape follows the city's metro arms instead of a plain circle.
  * `smoothing` averages each ray with its neighbours so the coast is not jagged.
  */
-export function islandOutline(points: Point[], margin: number, steps = 72, smoothing = 2): Point[] {
+export function islandOutline(points: Point[], margin: number, minSteps = 72, smoothing = 2): Point[] {
   const c = centroid(points);
   const discs = [{ x: c.x, y: c.y }, ...points];
+  // Enough rays that even the farthest disc is crossed by a few of them.
+  const far = Math.max(0, ...points.map((p) => Math.hypot(p.x - c.x, p.y - c.y)));
+  const steps = Math.max(minSteps, Math.ceil((Math.PI * 2 * far) / (margin * 0.5)));
   const radii: number[] = [];
   for (let i = 0; i < steps; i++) {
     const a = (i / steps) * Math.PI * 2;
