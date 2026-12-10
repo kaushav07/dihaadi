@@ -3,6 +3,7 @@ import cities from "../../../data/map/cities.json";
 import { collegeTiers, degrees } from "../../shared/backgrounds";
 import { START_OVER_PHRASE } from "../../shared/life";
 import type { Area, City } from "../../shared/schema/map";
+import type { Bridge } from "../bridge";
 
 const areaFiles = import.meta.glob<Area[]>("../../../data/map/areas/*.json", { eager: true, import: "default" });
 const areas: Area[] = Object.values(areaFiles).flat();
@@ -21,7 +22,7 @@ const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const titleCase = (id: string) => id.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
 
 /** Start your Life when you have none; show it (with a way to start over) when you do. */
-export function LifePanel() {
+export function LifePanel({ bridge }: { bridge: Bridge }) {
   // undefined = loading, null = no Life (or not signed in)
   const [life, setLife] = useState<Life | null | undefined>(undefined);
 
@@ -33,6 +34,9 @@ export function LifePanel() {
   useEffect(() => {
     load().catch(() => setLife(null));
   }, []);
+
+  // A fare (or anything else) changed the bank balance.
+  useEffect(() => bridge.on("life:changed", () => void load().catch(() => {})), [bridge]);
 
   if (life === undefined) return null;
   return (
