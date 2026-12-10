@@ -103,6 +103,7 @@ function AppButton(props: { id: PhoneApp; order: number; badge: number; onOpen: 
     <button
       type="button"
       class="phone-app"
+      aria-label={props.badge > 0 ? `${look.label}, ${props.badge} new` : look.label}
       style={{ animationDelay: `${60 + props.order * 45}ms` }}
       onClick={() => props.onOpen(props.id)}
     >
