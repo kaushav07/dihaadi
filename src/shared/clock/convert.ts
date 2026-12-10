@@ -91,3 +91,20 @@ export function startOfGameDay(
     startOfGameMonth(year, month) + (day - 1) * realMsPerGameDay(year, month)
   );
 }
+
+/**
+ * Inverse of `realToGame`: the earliest real timestamp at which the clock
+ * shows this game time. Rounds up to a whole millisecond, so
+ * `realToGame(gameToReal(t))` equals `t` for any valid minute-precision time.
+ */
+export function gameToReal(t: Omit<GameTime, "weekday">): number {
+  const dim = daysInMonth(t.year, t.month);
+  if (t.day < 1 || t.day > dim) {
+    throw new RangeError(`day must be 1-${dim}, got ${t.day}`);
+  }
+  const gameIntoMonth =
+    (t.day - 1) * GAME_MS_PER_DAY +
+    t.hour * MS_PER_GAME_HOUR +
+    t.minute * MS_PER_GAME_MINUTE;
+  return startOfGameMonth(t.year, t.month) + Math.ceil(gameIntoMonth / dim);
+}
