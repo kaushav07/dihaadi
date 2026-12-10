@@ -28,6 +28,10 @@ x = round((lon - 76.88) * cos(28.5°) * 1625)
 y = round((28.80 - lat) * 1625)
 ```
 
+## Travel
+
+`src/shared/metro.ts` routes trips over this data: the quickest path over lines, interchanges and walking links, 2 World Clock minutes per stop, 5 per change of line, 8 per walking link, plus 10 to walk between a Home or hub and its station (`src/shared/travel.ts`). The fare is one DMRC-style distance band for the distance ridden, in whole rupees (August 2025 bands: up to 2 km ₹11, 5 km ₹21, 12 km ₹32, 21 km ₹43, 32 km ₹54, more ₹64), applied to every operator. `POST /api/travel` charges it from the Life's bank balance; `GET /api/location` reports where the Player is, with arrival worked out from timestamps.
+
 ## Source
 
 As of 10 December 2026. Stations, their order and positions come from the Delhi Metro, Noida Metro and Rapid Metro Gurugram route relations in [OpenStreetMap](https://www.openstreetmap.org/copyright) (© OpenStreetMap contributors, ODbL), with names tidied (line suffixes dropped, sponsor names replaced by place names) and old names kept as `aliases`. Lines and sections still under construction are left out. The Delhi-Meerut RRTS (Namo Bharat) is not a metro line and is not included. Areas and hubs are hand-picked; their nearest stations are judgement calls, not survey data.
