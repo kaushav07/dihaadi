@@ -1,0 +1,132 @@
+/**
+ * Shapes for the diorama map: island outlines grown around a city's places, smooth SVG paths,
+ * and a seeded random source so trees and clouds land in the same spots every visit. Pure.
+ */
+
+export type Point = { x: number; y: number };
+
+/** A small deterministic random source (Park-Miller), returning 0-1. */
+export function seeded(seed: number): () => number {
+  let s = Math.max(1, Math.floor(seed) % 2147483647);
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return s / 2147483647;
+  };
+}
+
+export function centroid(points: Point[]): Point {
+  if (points.length === 0) return { x: 0, y: 0 };
+  let x = 0;
+  let y = 0;
+  for (const p of points) {
+    x += p.x;
+    y += p.y;
+  }
+  return { x: x / points.length, y: y / points.length };
+}
+
+/**
+ * The outline of an island holding every point: the star-shaped envelope, seen from the
+ * points' centre, of a disc of radius `margin` round each point. Returns `steps` vertices,
+ * one per ray, so the shape follows the city's metro arms instead of a plain circle.
+ * `smoothing` averages each ray with its neighbours so the coast is not jagged.
+ */
+export function islandOutline(points: Point[], margin: number, steps = 72, smoothing = 2): Point[] {
+  const c = centroid(points);
+  const discs = [{ x: c.x, y: c.y }, ...points];
+  const radii: number[] = [];
+  for (let i = 0; i < steps; i++) {
+    const a = (i / steps) * Math.PI * 2;
+    const ux = Math.cos(a);
+    const uy = Math.sin(a);
+    let best = margin;
+    for (const p of discs) {
+      const dx = p.x - c.x;
+      const dy = p.y - c.y;
+      // Where the ray from the centre leaves this disc, if it meets it at all.
+      const along = dx * ux + dy * uy;
+      const across = dx * uy - dy * ux;
+      if (Math.abs(across) >= margin) continue;
+      const out = along + Math.sqrt(margin * margin - across * across);
+      if (out > best) best = out;
+    }
+    radii.push(best);
+  }
+  // Smoothing only ever grows a ray, so every point stays inside.
+  let r = radii;
+  for (let pass = 0; pass < smoothing; pass++) {
+    r = r.map((v, i) => {
+      const prev = r[(i - 1 + steps) % steps] as number;
+      const next = r[(i + 1) % steps] as number;
+      return Math.max(v, (prev + v * 2 + next) / 4);
+    });
+  }
+  return r.map((len, i) => {
+    const a = (i / steps) * Math.PI * 2;
+    return { x: c.x + Math.cos(a) * len, y: c.y + Math.sin(a) * len };
+  });
+}
+
+/** Ray casting: is the point inside the polygon? */
+export function insidePolygon(p: Point, poly: Point[]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i] as Point;
+    const b = poly[j] as Point;
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+
+export function bounds(points: Point[]): { minX: number; minY: number; maxX: number; maxY: number } {
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  for (const p of points) {
+    minX = Math.min(minX, p.x);
+    minY = Math.min(minY, p.y);
+    maxX = Math.max(maxX, p.x);
+    maxY = Math.max(maxY, p.y);
+  }
+  return { minX, minY, maxX, maxY };
+}
+
+const f = (n: number) => n.toFixed(1);
+
+/** A closed blob through the midpoints of a polygon's edges, bending at each vertex. */
+export function closedCurve(poly: Point[]): string {
+  const n = poly.length;
+  if (n < 3) return "";
+  const mid = (a: Point, b: Point) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  const start = mid(poly[n - 1] as Point, poly[0] as Point);
+  let d = `M${f(start.x)} ${f(start.y)}`;
+  for (let i = 0; i < n; i++) {
+    const p = poly[i] as Point;
+    const m = mid(p, poly[(i + 1) % n] as Point);
+    d += ` Q${f(p.x)} ${f(p.y)} ${f(m.x)} ${f(m.y)}`;
+  }
+  return `${d}Z`;
+}
+
+/** An open Catmull-Rom curve through every point, as cubic Béziers. */
+export function openCurve(points: Point[]): string {
+  if (points.length === 0) return "";
+  const first = points[0] as Point;
+  let d = `M${f(first.x)} ${f(first.y)}`;
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[Math.max(0, i - 1)] as Point;
+    const p1 = points[i] as Point;
+    const p2 = points[i + 1] as Point;
+    const p3 = points[Math.min(points.length - 1, i + 2)] as Point;
+    const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 };
+    const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 };
+    d += ` C${f(c1.x)} ${f(c1.y)} ${f(c2.x)} ${f(c2.y)} ${f(p2.x)} ${f(p2.y)}`;
+  }
+  return d;
+}
+
+/** A straight polyline path. */
+export function polyline(points: Point[]): string {
+  return points.map((p, i) => `${i ? "L" : "M"}${f(p.x)} ${f(p.y)}`).join(" ");
+}
