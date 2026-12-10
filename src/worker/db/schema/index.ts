@@ -1,6 +1,7 @@
 // One file per feature; every table is re-exported here so Drizzle sees the whole schema.
 export * from "./attendance";
 export * from "./auth";
+export * from "./food";
 export * from "./jobs";
 export * from "./life";
 export * from "./linkedout";
