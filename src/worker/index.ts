@@ -18,6 +18,7 @@ const app = createApp({
   oauth: oauthProviderFromEnv,
   now: Date.now,
   newId: () => crypto.randomUUID(),
+  meter: import.meta.env.DEV ? {} : undefined,
   identify: async (c) => {
     const player = await currentPlayer(c, getDb(c.env.DB), Date.now());
     const who = identitySchema.safeParse({ playerId: player?.id, name: player?.name.slice(0, MAX_NAME_LENGTH) });
