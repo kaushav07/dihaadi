@@ -48,26 +48,26 @@ Tileset tile ids (0-based; Tiled shows the same ids, the JSON stores id + 1). Id
 
 Ids 52-63 are outlet shopfronts in the street; 64 onward are furniture and floors for the generated interiors (outlets and offices, `src/shared/world/venue.ts`).
 
-| Id  | Tile                | Id  | Tile                | Id  | Tile                |
-| --- | ------------------- | --- | ------------------- | --- | ------------------- |
-| 52  | shop window \*      | 70  | coffee machine \*   | 88  | bean bag \*         |
-| 53  | shop door \*        | 71  | fryer \*            | 89  | ping-pong table \*  |
-| 54  | awning, red \*      | 72  | menu board \*       | 90  | pantry counter \*   |
-| 55  | awning, green \*    | 73  | table \*            | 91  | server rack \*      |
-| 56  | awning, blue \*     | 74  | chair \*            | 92  | boxes \*            |
-| 57  | awning, yellow \*   | 75  | sofa \*             | 93  | storage shelf \*    |
-| 58  | hotel wall          | 76  | bookshelf \*        | 94  | lift doors \*       |
-| 59  | hotel entrance \*   | 77  | display case \*     | 95  | escalator           |
-| 60  | mall glass wall     | 78  | reception desk \*   | 96  | tandoor \*          |
-| 61  | cinema wall         | 79  | bar counter \*      | 97  | plastic table \*    |
-| 62  | marquee lights \*   | 80  | bar stool \*        | 98  | blue carpet         |
-| 63  | plant pot \*        | 81  | rug                 | 99  | polished concrete   |
-| 64  | wooden floor        | 82  | cinema screen       | 100 | exit doors \*       |
-| 65  | checker floor       | 83  | cinema seats \*     | 101 | wall plaque \*      |
-| 66  | red carpet          | 84  | cubicle partition \* | 102 | back bar \*         |
-| 67  | marble floor        | 85  | desk pod, monitor \* | 103 | snack counter \*    |
-| 68  | interior wall       | 86  | glass meeting wall  |     |                     |
-| 69  | service counter \*  | 87  | whiteboard \*       |     |                     |
+| Id  | Tile               | Id  | Tile                 | Id  | Tile               |
+| --- | ------------------ | --- | -------------------- | --- | ------------------ |
+| 52  | shop window \*     | 70  | coffee machine \*    | 88  | bean bag \*        |
+| 53  | shop door \*       | 71  | fryer \*             | 89  | ping-pong table \* |
+| 54  | awning, red \*     | 72  | menu board \*        | 90  | pantry counter \*  |
+| 55  | awning, green \*   | 73  | table \*             | 91  | server rack \*     |
+| 56  | awning, blue \*    | 74  | chair \*             | 92  | boxes \*           |
+| 57  | awning, yellow \*  | 75  | sofa \*              | 93  | storage shelf \*   |
+| 58  | hotel wall         | 76  | bookshelf \*         | 94  | lift doors \*      |
+| 59  | hotel entrance \*  | 77  | display case \*      | 95  | escalator          |
+| 60  | mall glass wall    | 78  | reception desk \*    | 96  | tandoor \*         |
+| 61  | cinema wall        | 79  | bar counter \*       | 97  | plastic table \*   |
+| 62  | marquee lights \*  | 80  | bar stool \*         | 98  | blue carpet        |
+| 63  | plant pot \*       | 81  | rug                  | 99  | polished concrete  |
+| 64  | wooden floor       | 82  | cinema screen        | 100 | exit doors \*      |
+| 65  | checker floor      | 83  | cinema seats \*      | 101 | wall plaque \*     |
+| 66  | red carpet         | 84  | cubicle partition \* | 102 | back bar \*        |
+| 67  | marble floor       | 85  | desk pod, monitor \* | 103 | snack counter \*   |
+| 68  | interior wall      | 86  | glass meeting wall   |     |                    |
+| 69  | service counter \* | 87  | whiteboard \*        |     |                    |
 
 \* Overlay tiles: transparent around the object, painted on top of a ground or wall tile.
 
