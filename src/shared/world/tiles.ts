@@ -1,6 +1,6 @@
 /**
  * Tile ids in the shared tileset (see docs/art-pipeline.md). Ids 0-11 belong to the Tiled rooms;
- * 12-63 are outdoor and 64 onward furnish the generated interiors.
+ * 12-63 are outdoor, 64-103 furnish the generated interiors and 104 onward the offices.
  * Tiles marked "overlay" are transparent around the object and go on the deco layer.
  */
 export const T = {
@@ -152,6 +152,51 @@ export const T = {
   backBar: 102,
   /** Overlay. */
   snackCounter: 103,
+  // Ids 104 onward: offices.
+  /** Overlay, on the top wall. */
+  officeWindow: 104,
+  /** Overlay: desk, monitor, keyboard, low partition behind. */
+  workstation: 105,
+  /** Overlay. */
+  workstationMug: 106,
+  /** Overlay. */
+  officeChair: 107,
+  /** Overlay; joins side by side. */
+  confTable: 108,
+  /** Overlay, on a wall. */
+  wallTv: 109,
+  /** Overlay, walk-through, in a glass wall. */
+  glassDoorIn: 110,
+  brandWall: 111,
+  /** Overlay. */
+  printer: 112,
+  /** Overlay. */
+  waterCooler: 113,
+  /** Overlay. */
+  chaiCounter: 114,
+  /** Overlay. */
+  foosball: 115,
+  /** Overlay, in a wall. */
+  washroomDoor: 116,
+  carpetGrey: 117,
+  carpetGreen: 118,
+  carpetOrange: 119,
+  /** Overlay. */
+  managerDesk: 120,
+  /** Overlay, in a wall. */
+  serverDoor: 121,
+  /** Overlay. */
+  turnstile: 122,
+  /** Overlay, over a shut shop's door. */
+  shutter: 123,
+  /** Overlay. */
+  suitcase: 124,
+  /** Overlay, on a wall. */
+  noticeBoard: 125,
+  /** Overlay. */
+  cafeteriaTable: 126,
+  /** Overlay. */
+  visitorSofa: 127,
 } as const;
 
 /** Sheets in npcs.png, left to right. */
