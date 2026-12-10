@@ -81,30 +81,40 @@ function HomeScreen(props: {
         <div class="phone-widget-aqi">AQI 412 · Severe · "Fresh air" (sarcastic)</div>
       </div>
       <div class="phone-grid">
-        {PHONE_APPS.map((id, i) => {
-          const look = APP_LOOKS[id];
-          const badge = props.badges[id] ?? 0;
-          return (
-            <button
-              type="button"
-              key={id}
-              class="phone-app"
-              style={{ animationDelay: `${60 + i * 45}ms` }}
-              onClick={() => props.onOpen(id)}
-            >
-              <span
-                class="phone-app-icon"
-                style={{ background: `linear-gradient(160deg, ${look.colours[0]}, ${look.colours[1]})` }}
-              >
-                <AppGlyph look={look} />
-                {badge > 0 && <span class="phone-badge">{badge > 9 ? "9+" : badge}</span>}
-              </span>
-              <span class="phone-app-label">{look.label}</span>
-            </button>
-          );
-        })}
+        {PHONE_APPS.filter((id) => !DOCK.includes(id)).map((id, i) => (
+          <AppButton key={id} id={id} order={i} badge={props.badges[id] ?? 0} onOpen={props.onOpen} />
+        ))}
+      </div>
+      <div class="phone-dock">
+        {DOCK.map((id, i) => (
+          <AppButton key={id} id={id} order={8 + i} badge={props.badges[id] ?? 0} onOpen={props.onOpen} />
+        ))}
       </div>
     </div>
+  );
+}
+
+/** The four apps on the dock at the bottom of the home screen. */
+const DOCK: readonly PhoneApp[] = ["whatsupp", "maaps", "zwiggy", "ubar"];
+
+function AppButton(props: { id: PhoneApp; order: number; badge: number; onOpen: (app: PhoneApp) => void }) {
+  const look = APP_LOOKS[props.id];
+  return (
+    <button
+      type="button"
+      class="phone-app"
+      style={{ animationDelay: `${60 + props.order * 45}ms` }}
+      onClick={() => props.onOpen(props.id)}
+    >
+      <span
+        class="phone-app-icon"
+        style={{ background: `linear-gradient(160deg, ${look.colours[0]}, ${look.colours[1]})` }}
+      >
+        <AppGlyph look={look} />
+        {props.badge > 0 && <span class="phone-badge">{props.badge > 9 ? "9+" : props.badge}</span>}
+      </span>
+      <span class="phone-app-label">{look.label}</span>
+    </button>
   );
 }
 
