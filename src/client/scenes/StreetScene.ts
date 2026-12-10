@@ -423,6 +423,8 @@ export class StreetScene extends Phaser.Scene {
 
   /** Wanderers take a step now and then; shopkeepers and guards just look around. */
   private updateWalkers(time: number): void {
+    // Everyone holds still while someone is talking, GBA style.
+    if (this.dialogueOpen) return;
     for (const w of this.walkers) {
       if (w.from || w.talking || time < w.nextAt) continue;
       w.nextAt = time + 900 + Math.random() * 2200;
