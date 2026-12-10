@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { ASSETS, LAYERS } from "../game/assets";
 import { WALK_SPEED } from "../game/constants";
+import { type Direction, directionFromVelocity } from "../game/direction";
 import { integerZoom } from "../game/grid";
 
 export class HomeScene extends Phaser.Scene {
@@ -13,6 +14,8 @@ export class HomeScene extends Phaser.Scene {
     s: Phaser.Input.Keyboard.Key;
     d: Phaser.Input.Keyboard.Key;
   };
+
+  private facing: Direction = "down";
 
   constructor() {
     super("home");
@@ -38,6 +41,8 @@ export class HomeScene extends Phaser.Scene {
       this.physics.add.collider(this.avatar, layer);
     }
 
+    this.createAnimations();
+
     const kb = this.input.keyboard;
     if (!kb) throw new Error("Keyboard input unavailable");
     this.keys = {
@@ -61,6 +66,32 @@ export class HomeScene extends Phaser.Scene {
     const dy = Number(cursors.down.isDown || s.isDown) - Number(cursors.up.isDown || w.isDown);
     this.avatar.setVelocity(dx, dy);
     this.avatar.body?.velocity.normalize().scale(WALK_SPEED);
+    this.animate();
+  }
+
+  /** Sheet rows are down, left, right, up; frame 0 of each row is the idle pose. */
+  private createAnimations(): void {
+    const rows: Direction[] = ["down", "left", "right", "up"];
+    rows.forEach((dir, row) => {
+      if (this.anims.exists(`walk-${dir}`)) return;
+      this.anims.create({
+        key: `walk-${dir}`,
+        frames: [row * 3 + 1, row * 3, row * 3 + 2, row * 3].map((frame) => ({ key: ASSETS.avatar, frame })),
+        frameRate: 8,
+        repeat: -1,
+      });
+    });
+  }
+
+  private animate(): void {
+    const { x, y } = this.avatar.body?.velocity ?? { x: 0, y: 0 };
+    if (x === 0 && y === 0) {
+      this.avatar.anims.stop();
+      this.avatar.setFrame(["down", "left", "right", "up"].indexOf(this.facing) * 3);
+      return;
+    }
+    this.facing = directionFromVelocity(x, y, this.facing);
+    this.avatar.anims.play(`walk-${this.facing}`, true);
   }
 
   /** Centre the room and zoom to the largest whole number that fits. */
