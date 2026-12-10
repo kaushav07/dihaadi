@@ -4,3 +4,10 @@ node_modules/
 .env.*
 .claude/settings.local.json
 .claude/notes/
+dist/
+.wrangler/
+
+.dev.vars*
+!.dev.vars.example
+!.env.example
+.cloudflare/
