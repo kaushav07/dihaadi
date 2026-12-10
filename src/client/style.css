@@ -50,3 +50,51 @@ body {
   opacity: 0.4;
   pointer-events: none;
 }
+.life-panel {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 320px;
+  padding: 10px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.6);
+  font-size: 14px;
+}
+.life-panel h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.life-panel p {
+  margin: 4px 0;
+}
+.life-panel form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.life-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.life-panel select,
+.life-panel input,
+.life-panel button {
+  padding: 6px 8px;
+  border: 1px solid #f4f1de;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.life-panel select option {
+  color: #1b1b2f;
+}
+.life-panel button {
+  cursor: pointer;
+}
+.life-panel button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
