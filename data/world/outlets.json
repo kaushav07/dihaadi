@@ -1,0 +1,7414 @@
+{
+  "adarsh-nagar": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "aerocity": [
+    {
+      "name": "JW Marriott Aerocity",
+      "kind": "hotel"
+    },
+    {
+      "name": "Andaz Delhi",
+      "kind": "hotel"
+    },
+    {
+      "name": "Pullman New Delhi Aerocity",
+      "kind": "hotel"
+    },
+    {
+      "name": "Roseate House",
+      "kind": "hotel"
+    },
+    {
+      "name": "Holiday Inn Aerocity",
+      "kind": "hotel"
+    },
+    {
+      "name": "Novotel Aerocity",
+      "kind": "hotel"
+    },
+    {
+      "name": "Pride Plaza Aerocity",
+      "kind": "hotel"
+    },
+    {
+      "name": "Lemon Tree Premier",
+      "kind": "hotel"
+    },
+    {
+      "name": "Aloft Aerocity",
+      "kind": "hotel"
+    },
+    {
+      "name": "ibis Aerocity",
+      "kind": "hotel"
+    },
+    {
+      "name": "Annamaya",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Farmers Basket",
+      "kind": "restaurant"
+    },
+    {
+      "name": "One8 Commune",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Worldmark Aerocity",
+      "kind": "mall"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "Social Aerocity",
+      "kind": "bar"
+    }
+  ],
+  "aiims": [
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Subway",
+      "kind": "qsr"
+    }
+  ],
+  "akshardham": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Subway",
+      "kind": "qsr"
+    }
+  ],
+  "arjan-garh": [
+    {
+      "name": "Ambience Mall Vasant Kunj",
+      "kind": "mall"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "ashok-park-main": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "ashram": [
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "azadpur": [
+    {
+      "name": "Azadpur Mandi",
+      "kind": "store"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "badarpur": [
+    {
+      "name": "Raju Dhaba",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Neeraj Bhojnalaya",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Love Kush Sweets",
+      "kind": "sweets"
+    },
+    {
+      "name": "Vrindavan Sweets & Restaurant",
+      "kind": "sweets"
+    },
+    {
+      "name": "Magadh Rasoi",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Suprasaad",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Ram Rasoi",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Janta Hotel",
+      "kind": "dhaba"
+    },
+    {
+      "name": "The World Pizza Hub",
+      "kind": "qsr"
+    },
+    {
+      "name": "Badarpur Border Market",
+      "kind": "store"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "bahadurgarh-city": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "bhajanpura": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "bhalaswa": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "bhikaji-cama-place": [
+    {
+      "name": "Hyatt Regency Delhi",
+      "kind": "hotel"
+    },
+    {
+      "name": "Jeevan Bharti Food Court",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Sagar Ratna",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Subway",
+      "kind": "qsr"
+    },
+    {
+      "name": "Sarojini Nagar Market",
+      "kind": "store"
+    },
+    {
+      "name": "South Extension Market",
+      "kind": "store"
+    },
+    {
+      "name": "Moti Mahal Delux",
+      "kind": "restaurant"
+    }
+  ],
+  "brigadier-hoshiyar-singh": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "burari": [
+    {
+      "name": "Apni Rasoi",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Yadav Da Dhaba",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Daddy's Delicious Food House",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Tasty Bite",
+      "kind": "qsr"
+    },
+    {
+      "name": "Taste of Burari",
+      "kind": "restaurant"
+    },
+    {
+      "name": "The Food Baba",
+      "kind": "qsr"
+    },
+    {
+      "name": "Kashyap's Chaat",
+      "kind": "qsr"
+    },
+    {
+      "name": "Pizza Slice",
+      "kind": "qsr"
+    },
+    {
+      "name": "Da Pizza Palace",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Burari Bazaar",
+      "kind": "store"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "central-secretariat": [
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "chandni-chowk": [
+    {
+      "name": "Paranthe Wali Gali",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Old Famous Jalebi Wala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Ghantewala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Natraj Dahi Bhalle Wala",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Karim's",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bishan Swaroop Chaat Bhandar",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Kuremal Mohan Lal Kulfi Wale",
+      "kind": "sweets"
+    },
+    {
+      "name": "Chaina Ram Sindhi Confectioner",
+      "kind": "sweets"
+    },
+    {
+      "name": "Kanwarji Raj Kumar",
+      "kind": "sweets"
+    },
+    {
+      "name": "Lotan Kulche Wala",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Moti Mahal Daryaganj",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Hotel Broadway",
+      "kind": "hotel"
+    },
+    {
+      "name": "Chandni Chowk Main Bazaar",
+      "kind": "store"
+    },
+    {
+      "name": "Chawri Bazaar",
+      "kind": "store"
+    },
+    {
+      "name": "Pandit Gaya Prasad Shiv Charan",
+      "kind": "dhaba"
+    }
+  ],
+  "chhatarpur": [
+    {
+      "name": "Diggin Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "Avnoor Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "Chhatarpur Temple Market",
+      "kind": "store"
+    },
+    {
+      "name": "Mehrauli Terrace Cafes",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "KFC",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Pizza Hut",
+      "kind": "qsr"
+    },
+    {
+      "name": "Farmhouse Restaurant Mehrauli Road",
+      "kind": "restaurant"
+    }
+  ],
+  "chirag-delhi": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "civil-lines": [
+    {
+      "name": "The Oberoi Maidens",
+      "kind": "hotel"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "connaught-place": [
+    {
+      "name": "Wenger's",
+      "kind": "bakery"
+    },
+    {
+      "name": "Cafe Hawkers",
+      "kind": "cafe"
+    },
+    {
+      "name": "Oxford Bookstore",
+      "kind": "bookstore"
+    },
+    {
+      "name": "Kwality",
+      "kind": "restaurant"
+    },
+    {
+      "name": "United Coffee House",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Indian Coffee House",
+      "kind": "cafe"
+    },
+    {
+      "name": "Saravana Bhavan",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "The Lalit",
+      "kind": "hotel"
+    },
+    {
+      "name": "The Park",
+      "kind": "hotel"
+    },
+    {
+      "name": "Le Meridien",
+      "kind": "hotel"
+    },
+    {
+      "name": "Radisson Blu Marina",
+      "kind": "hotel"
+    },
+    {
+      "name": "The Imperial",
+      "kind": "hotel"
+    },
+    {
+      "name": "PVR Plaza",
+      "kind": "cinema"
+    }
+  ],
+  "cyber-city": [
+    {
+      "name": "Cyber Hub",
+      "kind": "mall"
+    },
+    {
+      "name": "Social",
+      "kind": "bar"
+    },
+    {
+      "name": "Burma Burma",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Farzi Cafe",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Soi 7",
+      "kind": "bar"
+    },
+    {
+      "name": "The Wine Company",
+      "kind": "bar"
+    },
+    {
+      "name": "SodaBottleOpenerWala",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Punjab Grill",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Mamagoto",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "Blue Tokai",
+      "kind": "cafe"
+    },
+    {
+      "name": "Raasta",
+      "kind": "bar"
+    },
+    {
+      "name": "The Leela Ambience Gurugram",
+      "kind": "hotel"
+    },
+    {
+      "name": "Trident Gurgaon",
+      "kind": "hotel"
+    },
+    {
+      "name": "Hyatt Place Gurgaon Udyog Vihar",
+      "kind": "hotel"
+    }
+  ],
+  "dashrath-puri": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "deepali-chowk": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "delhi-cantt": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "delhi-gate": [
+    {
+      "name": "Bademiya Kebab",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Karim's",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "depot": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "dhansa-bus-stand": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "dhaula-kuan": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "dilli-haat-ina": [
+    {
+      "name": "Dilli Haat INA",
+      "kind": "store"
+    },
+    {
+      "name": "INA Market",
+      "kind": "store"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Burger King",
+      "kind": "qsr"
+    }
+  ],
+  "dilshad-garden": [
+    {
+      "name": "Imperial Restaurant",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Grand Buket Biryani",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Kovilakam",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Pummy Sweets & Restaurant",
+      "kind": "sweets"
+    },
+    {
+      "name": "Satvik Rasoi",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Aggarwal Fast Food",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Shipra Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Mahagun Metro Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    }
+  ],
+  "dlf-phase-2": [
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "durgabai-deshmukh-south-campus": [
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "dwarka": [
+    {
+      "name": "Pacific D21 Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "City Centre Mall Dwarka",
+      "kind": "mall"
+    },
+    {
+      "name": "Vegas Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Vivanta Dwarka",
+      "kind": "hotel"
+    },
+    {
+      "name": "Radisson Blu Dwarka",
+      "kind": "hotel"
+    },
+    {
+      "name": "Welcomhotel by ITC Dwarka",
+      "kind": "hotel"
+    },
+    {
+      "name": "Queenstown Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "PVR Pacific D21",
+      "kind": "cinema"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "Barbeque Nation",
+      "kind": "restaurant"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Chaayos",
+      "kind": "cafe"
+    }
+  ],
+  "dwarka-kakrola": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "dwarka-mor": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "dwarka-sector-11": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "dwarka-sector-13": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "dwarka-sector-14": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "dwarka-sector-8": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "dwarka-sector-9": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "east-azad-nagar": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bata",
+      "kind": "store"
+    }
+  ],
+  "esi-basaidarapur": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "faridabad-ballabhgarh": [
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Bata",
+      "kind": "store"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    }
+  ],
+  "faridabad-greater-faridabad": [
+    {
+      "name": "Taj Surajkund Resort & Spa",
+      "kind": "hotel"
+    },
+    {
+      "name": "Park Plaza Faridabad",
+      "kind": "hotel"
+    },
+    {
+      "name": "Hotel Green Vegas",
+      "kind": "hotel"
+    },
+    {
+      "name": "Crown Interiorz Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "faridabad-industrial-area": [
+    {
+      "name": "SRS Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Crown Plaza Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Park Plaza Faridabad",
+      "kind": "hotel"
+    },
+    {
+      "name": "Hotel Sewa Grand",
+      "kind": "hotel"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "faridabad-nit-faridabad": [
+    {
+      "name": "Pacific Mall NIT",
+      "kind": "mall"
+    },
+    {
+      "name": "Gola Sizzlers",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Neelam Chowk Chole Kulche",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Bata",
+      "kind": "store"
+    }
+  ],
+  "faridabad-old-faridabad": [
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Bata",
+      "kind": "store"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "faridabad-sector-15": [
+    {
+      "name": "Crown Plaza Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Chickenette",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Perfect Bake",
+      "kind": "bakery"
+    },
+    {
+      "name": "Sethi's Delicacy",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Choudhary Dhaba",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Anupam Sweets",
+      "kind": "sweets"
+    },
+    {
+      "name": "Subway",
+      "kind": "qsr"
+    },
+    {
+      "name": "Park Plaza Faridabad",
+      "kind": "hotel"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "faridabad-sector-28": [
+    {
+      "name": "SRS Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "SRS Cinemas",
+      "kind": "cinema"
+    },
+    {
+      "name": "Silk Restaurant",
+      "kind": "restaurant"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Hotel Shore I",
+      "kind": "hotel"
+    }
+  ],
+  "faridabad-sector-37": [
+    {
+      "name": "Crown Interiorz Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Hotel Sewa Grand",
+      "kind": "hotel"
+    },
+    {
+      "name": "Hotel Shore I",
+      "kind": "hotel"
+    },
+    {
+      "name": "Taj Surajkund Resort & Spa",
+      "kind": "hotel"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "film-city": [
+    {
+      "name": "Radisson Blu Noida",
+      "kind": "hotel"
+    },
+    {
+      "name": "Mosaic Hotel",
+      "kind": "hotel"
+    },
+    {
+      "name": "Savoy Suites Noida",
+      "kind": "hotel"
+    },
+    {
+      "name": "Fortune Sector 27",
+      "kind": "hotel"
+    },
+    {
+      "name": "DLF Mall of India",
+      "kind": "mall"
+    },
+    {
+      "name": "Great India Place",
+      "kind": "mall"
+    },
+    {
+      "name": "Atta Market",
+      "kind": "store"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "ghaziabad-indirapuram": [
+    {
+      "name": "Shipra Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "World Square Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Mahagun Metro Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "PVR Cinemas Shipra Mall",
+      "kind": "cinema"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "KFC",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "ghaziabad-kaushambi": [
+    {
+      "name": "Pacific Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "East Delhi Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Wave Mall Kaushambi",
+      "kind": "mall"
+    },
+    {
+      "name": "Barista",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Momo Stall",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "PVR Cinemas",
+      "kind": "cinema"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    }
+  ],
+  "ghaziabad-kavi-nagar": [
+    {
+      "name": "Snow World",
+      "kind": "qsr"
+    },
+    {
+      "name": "Champions Restaurant & Bar",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Sankalp",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "ghaziabad-mohan-nagar": [
+    {
+      "name": "Pacific Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "World Square Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "ghaziabad-raj-nagar-extension": [
+    {
+      "name": "Champions Restaurant & Bar",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Sankalp",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Snow World",
+      "kind": "qsr"
+    }
+  ],
+  "ghaziabad-rajendra-nagar": [
+    {
+      "name": "Baithak Chai Lounge",
+      "kind": "cafe"
+    },
+    {
+      "name": "Madras Cafe",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Delhi Diner",
+      "kind": "restaurant"
+    },
+    {
+      "name": "World Square Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Pacific Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bata",
+      "kind": "store"
+    }
+  ],
+  "ghaziabad-shalimar-garden": [
+    {
+      "name": "Aradhyam Shopping Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Pacific Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Pristine Complex",
+      "kind": "mall"
+    },
+    {
+      "name": "Gaur Aero Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Baithak Chai Lounge",
+      "kind": "cafe"
+    },
+    {
+      "name": "Madras Cafe",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "ghaziabad-vaishali": [
+    {
+      "name": "Mahagun Metro Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Wave Mall Kaushambi",
+      "kind": "mall"
+    },
+    {
+      "name": "Mahagun Sarovar Portico Suites",
+      "kind": "hotel"
+    },
+    {
+      "name": "The Vaishali Inn",
+      "kind": "hotel"
+    },
+    {
+      "name": "Hotel Abhay Palace",
+      "kind": "hotel"
+    },
+    {
+      "name": "PVR Cinemas Mahagun Metro Mall",
+      "kind": "cinema"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "ghaziabad-vasundhara": [
+    {
+      "name": "Ramada by Wyndham Ghaziabad Vasundhara",
+      "kind": "hotel"
+    },
+    {
+      "name": "Sandal Suites by Lemon Tree Hotels",
+      "kind": "hotel"
+    },
+    {
+      "name": "Vasundhara Market",
+      "kind": "store"
+    },
+    {
+      "name": "Shipra Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "ghevra": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "ghitorni": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "gnida-office": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "gokulpuri": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "golf-course-extension-road": [
+    {
+      "name": "Ardee Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Bestech Central Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "M3M Cosmopolitan Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Baani Square",
+      "kind": "mall"
+    },
+    {
+      "name": "Mall Fifty One",
+      "kind": "mall"
+    },
+    {
+      "name": "Shriram Dhaba",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Om Sweets",
+      "kind": "sweets"
+    },
+    {
+      "name": "Naivedyam",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "golf-course-road": [
+    {
+      "name": "The Westin Gurgaon",
+      "kind": "hotel"
+    },
+    {
+      "name": "ibis Gurgaon Golf Course Road",
+      "kind": "hotel"
+    },
+    {
+      "name": "The Oberoi Gurgaon",
+      "kind": "hotel"
+    },
+    {
+      "name": "The Leela Ambience Gurugram",
+      "kind": "hotel"
+    },
+    {
+      "name": "Mega Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "South Point Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Southend Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "AMPM Cafe & Bar",
+      "kind": "bar"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "Barista",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "govindpuri": [
+    {
+      "name": "Cafe Belmonte",
+      "kind": "cafe"
+    },
+    {
+      "name": "Chowki",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Blue Parrott Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "Bikaneri Sweets",
+      "kind": "sweets"
+    },
+    {
+      "name": "Chandra Sweets",
+      "kind": "sweets"
+    },
+    {
+      "name": "Big Dragon",
+      "kind": "restaurant"
+    },
+    {
+      "name": "The Food Factory Kitchen",
+      "kind": "restaurant"
+    },
+    {
+      "name": "The Pizza Kings",
+      "kind": "qsr"
+    },
+    {
+      "name": "Barista",
+      "kind": "cafe"
+    },
+    {
+      "name": "Pizza Hut",
+      "kind": "qsr"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Mainland China",
+      "kind": "restaurant"
+    }
+  ],
+  "greater-kailash": [
+    {
+      "name": "Cafe Loco",
+      "kind": "cafe"
+    },
+    {
+      "name": "Getafix",
+      "kind": "cafe"
+    },
+    {
+      "name": "BED",
+      "kind": "bar"
+    },
+    {
+      "name": "Shibuya",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Artusi",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Karma Kismet",
+      "kind": "bar"
+    },
+    {
+      "name": "Coffee Island",
+      "kind": "cafe"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Dunkin' Donuts",
+      "kind": "bakery"
+    },
+    {
+      "name": "Theobroma",
+      "kind": "bakery"
+    },
+    {
+      "name": "Greater Kailash M Block Market",
+      "kind": "store"
+    },
+    {
+      "name": "N Block Market",
+      "kind": "store"
+    },
+    {
+      "name": "Big Chill Cafe",
+      "kind": "cafe"
+    }
+  ],
+  "greater-noida-alpha-1": [
+    {
+      "name": "Khadak Singh Da Dhaba",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Dragon Noodles",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Tikka Shikka",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Treebo Sunny Feast",
+      "kind": "hotel"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "greater-noida-alpha-2": [
+    {
+      "name": "Ginger Greater Noida Pari Chowk",
+      "kind": "hotel"
+    },
+    {
+      "name": "Gallontree",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Khadak Singh Da Dhaba",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "greater-noida-beta-1": [
+    {
+      "name": "Gallontree",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Dragon Hut",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Ginger Greater Noida Pari Chowk",
+      "kind": "hotel"
+    },
+    {
+      "name": "Treebo Sunny Feast",
+      "kind": "hotel"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "greater-noida-delta-1": [
+    {
+      "name": "Radisson Blu Greater Noida",
+      "kind": "hotel"
+    },
+    {
+      "name": "Ginger Greater Noida Pari Chowk",
+      "kind": "hotel"
+    },
+    {
+      "name": "Rubaab Restaurant",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Gallontree",
+      "kind": "restaurant"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "greater-noida-gamma-1": [
+    {
+      "name": "Rubaab Restaurant",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Saffron The Restaurant",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Gallontree",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "greater-noida-knowledge-park-iii": [
+    {
+      "name": "Holiday Inn Express Greater Noida Knowledge Park",
+      "kind": "hotel"
+    },
+    {
+      "name": "The Nest Knowledge Park",
+      "kind": "hotel"
+    },
+    {
+      "name": "Radisson Blu Greater Noida",
+      "kind": "hotel"
+    },
+    {
+      "name": "Hong Kong Bar & Restaurant",
+      "kind": "bar"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "greater-noida-west": [
+    {
+      "name": "Gaur City Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Gaur City Center",
+      "kind": "mall"
+    },
+    {
+      "name": "Taco Bell",
+      "kind": "qsr"
+    },
+    {
+      "name": "Wendy's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Barbeque Nation",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Pind Balluchi",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Punjab Grill",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Biryani Blues",
+      "kind": "restaurant"
+    },
+    {
+      "name": "PVR Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "PVR Cinemas Gaur City",
+      "kind": "cinema"
+    }
+  ],
+  "guru-dronacharya": [
+    {
+      "name": "Sahara Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "KFC",
+      "kind": "qsr"
+    }
+  ],
+  "gurugram-chakkarpur": [
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cyber Hub",
+      "kind": "mall"
+    }
+  ],
+  "gurugram-dlf-phase-1": [
+    {
+      "name": "DLF Qutab Plaza",
+      "kind": "store"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "Barista",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "gurugram-dlf-phase-3": [
+    {
+      "name": "Ambience Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "PVR Ambience",
+      "kind": "cinema"
+    },
+    {
+      "name": "The Leela Ambience Gurugram",
+      "kind": "hotel"
+    },
+    {
+      "name": "Cyber Hub",
+      "kind": "mall"
+    },
+    {
+      "name": "Cafe Omi",
+      "kind": "cafe"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    }
+  ],
+  "gurugram-dlf-phase-4": [
+    {
+      "name": "Galleria Market",
+      "kind": "mall"
+    },
+    {
+      "name": "Downtown Galleria",
+      "kind": "restaurant"
+    },
+    {
+      "name": "AMPM Cafe & Bar",
+      "kind": "bar"
+    },
+    {
+      "name": "Tossin Pizza",
+      "kind": "qsr"
+    },
+    {
+      "name": "Amritsari Lassi & Banarasi Kachori",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Crowne Plaza Gurgaon",
+      "kind": "hotel"
+    }
+  ],
+  "gurugram-nathupur": [
+    {
+      "name": "Cyber Hub",
+      "kind": "mall"
+    },
+    {
+      "name": "Social",
+      "kind": "bar"
+    },
+    {
+      "name": "Farzi Cafe",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Burma Burma",
+      "kind": "restaurant"
+    },
+    {
+      "name": "The Leela Ambience Gurugram",
+      "kind": "hotel"
+    },
+    {
+      "name": "Ambience Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "gurugram-palam-vihar": [
+    {
+      "name": "Palam Vihar Market",
+      "kind": "store"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    }
+  ],
+  "gurugram-sector-14": [
+    {
+      "name": "Sector 14 Market",
+      "kind": "store"
+    },
+    {
+      "name": "Huda City Centre Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "gurugram-sector-56": [
+    {
+      "name": "Sector 56 Market",
+      "kind": "store"
+    },
+    {
+      "name": "Bestech Central Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Ardee Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "gurugram-sohna-road": [
+    {
+      "name": "Omaxe Celebration Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "ILD Trade Centre",
+      "kind": "mall"
+    },
+    {
+      "name": "Radisson Gurugram Sohna Road City Center",
+      "kind": "hotel"
+    },
+    {
+      "name": "DoubleTree by Hilton Gurgaon-New Delhi NCR",
+      "kind": "hotel"
+    },
+    {
+      "name": "Holiday Inn Express Gurugram Good Earth City Centre",
+      "kind": "hotel"
+    },
+    {
+      "name": "Regenta Suites",
+      "kind": "hotel"
+    },
+    {
+      "name": "Brewhouse",
+      "kind": "bar"
+    },
+    {
+      "name": "Vaango",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Pizza Vito",
+      "kind": "qsr"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "KFC",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    }
+  ],
+  "gurugram-south-city": [
+    {
+      "name": "South City Market",
+      "kind": "store"
+    },
+    {
+      "name": "Huda City Centre Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "gurugram-sushant-lok": [
+    {
+      "name": "MGF Metropolitan Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Sahara Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "The Westin Gurgaon",
+      "kind": "hotel"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "haiderpur-badli-mor": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "haiderpur-village": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "hauz-khas": [
+    {
+      "name": "Hauz Khas Social",
+      "kind": "bar"
+    },
+    {
+      "name": "Lama Kitchen",
+      "kind": "restaurant"
+    },
+    {
+      "name": "ShellBeacon Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "Yeti The Himalayan Kitchen",
+      "kind": "restaurant"
+    },
+    {
+      "name": "The Record Room",
+      "kind": "bar"
+    },
+    {
+      "name": "The Potbelly Bihari Kitchen & Bar",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Imperfecto",
+      "kind": "bar"
+    },
+    {
+      "name": "Rabbit Hole",
+      "kind": "bar"
+    },
+    {
+      "name": "Shi Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "Kunzum Travel Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "Naveidyam",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Levels HKV",
+      "kind": "bar"
+    },
+    {
+      "name": "Green Park Market",
+      "kind": "store"
+    },
+    {
+      "name": "Hauz Khas Market",
+      "kind": "store"
+    }
+  ],
+  "hindon-river": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "igi-airport": [
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Subway",
+      "kind": "qsr"
+    }
+  ],
+  "iit-delhi": [
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "inderlok": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    }
+  ],
+  "indraprastha": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "ito": [
+    {
+      "name": "Nathu's Sweets",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bengali Sweet House",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bharat Mandapam Food Court",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Pragati Maidan Market",
+      "kind": "store"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Subway",
+      "kind": "qsr"
+    },
+    {
+      "name": "Kake Da Hotel",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bahrisons",
+      "kind": "bookstore"
+    }
+  ],
+  "jaffrabad": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "jagatpur-wazirabad": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "jahangirpuri": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "jama-masjid": [
+    {
+      "name": "Karim's",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Al Jawahar",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Haji Mohd Hussain Kebabs",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Chaina Ram",
+      "kind": "sweets"
+    }
+  ],
+  "jamia-nagar": [
+    {
+      "name": "Al Umar Chicken Point",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Aslam Chicken",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Javed Famous Nihari",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Al Nawaz",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Saeed Chicken",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Ashraf Sweet Corner",
+      "kind": "sweets"
+    },
+    {
+      "name": "Moonis Kada",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Laziz Pizza",
+      "kind": "qsr"
+    },
+    {
+      "name": "Zakir Nagar Market",
+      "kind": "store"
+    },
+    {
+      "name": "Batla House Chowk",
+      "kind": "store"
+    },
+    {
+      "name": "Tikona Park Market",
+      "kind": "store"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "janakpuri": [
+    {
+      "name": "Hyatt Centric Janakpuri",
+      "kind": "hotel"
+    },
+    {
+      "name": "Kitchen District",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Janakpuri District Centre",
+      "kind": "mall"
+    },
+    {
+      "name": "Unity One Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Singla's Sweets Bakery & Restaurant",
+      "kind": "sweets"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Moti Mahal Delux",
+      "kind": "restaurant"
+    },
+    {
+      "name": "IIDL Suites",
+      "kind": "hotel"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cinepolis Janakpuri",
+      "kind": "cinema"
+    },
+    {
+      "name": "Pizza Hut",
+      "kind": "qsr"
+    }
+  ],
+  "jangpura": [
+    {
+      "name": "Kabul Restaurant",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Mughal Restaurant",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Pinka's Rasoi",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Pakeeza Burger",
+      "kind": "qsr"
+    },
+    {
+      "name": "Bhola Dhaba",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Pind Balluchi",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Barbeque Nation",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Amici",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Suri Saab",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Bhogal Market",
+      "kind": "store"
+    },
+    {
+      "name": "Jangpura Extension Market",
+      "kind": "store"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "jasola-district-centre": [
+    {
+      "name": "Sandoz",
+      "kind": "cafe"
+    },
+    {
+      "name": "Zooby's Kitchen",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Moti Mahal Delux",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Living Style Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Pacific Premium Outlets",
+      "kind": "mall"
+    },
+    {
+      "name": "Blue Tokai Coffee Roasters Apollo",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's Apollo",
+      "kind": "sweets"
+    },
+    {
+      "name": "Crowne Plaza Okhla",
+      "kind": "hotel"
+    },
+    {
+      "name": "The Nanee Suites",
+      "kind": "hotel"
+    },
+    {
+      "name": "Hotel The Venice",
+      "kind": "hotel"
+    },
+    {
+      "name": "Eros Hotel Nehru Place",
+      "kind": "hotel"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    }
+  ],
+  "jawaharlal-nehru-stadium": [
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "jhandewalan": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Jhandewalan Market",
+      "kind": "store"
+    }
+  ],
+  "jharoda-majra": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "jhilmil": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "johri-enclave": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "jor-bagh": [
+    {
+      "name": "Lodhi Colony Market",
+      "kind": "store"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "The Lodhi",
+      "kind": "hotel"
+    }
+  ],
+  "kalindi-kunj": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "kalkaji": [
+    {
+      "name": "Khidmat",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Dilli 19",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Biryani Blues",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Big Dragon",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Bunty Dhaba",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Khanabadosh",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Momo Chapter",
+      "kind": "qsr"
+    },
+    {
+      "name": "Taco Bell",
+      "kind": "qsr"
+    },
+    {
+      "name": "Kalkaji Main Market",
+      "kind": "store"
+    },
+    {
+      "name": "Kalkaji Mandir Market",
+      "kind": "store"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    }
+  ],
+  "kamla-nagar": [
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Dilli Gate",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Bille Di Hatti",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Gopal Sweets Corner",
+      "kind": "sweets"
+    },
+    {
+      "name": "Vaishno Chat Bhandar",
+      "kind": "store"
+    },
+    {
+      "name": "Bombay Bhel House",
+      "kind": "qsr"
+    },
+    {
+      "name": "Momo's Point",
+      "kind": "qsr"
+    },
+    {
+      "name": "Bittoo Tikki Wala",
+      "kind": "qsr"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Punjabi's Food Corner",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Kamla Market",
+      "kind": "store"
+    }
+  ],
+  "kanhaiya-nagar": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "karkarduma": [
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Burger King",
+      "kind": "qsr"
+    }
+  ],
+  "karkarduma-court": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "karol-bagh": [
+    {
+      "name": "Roshan Di Kulfi",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Sita Ram Diwan Chand",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Chache Di Hatti",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Ganesh Restaurant",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Blessings Pure Veg",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Shakahari Restaurant",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Hotel Swati",
+      "kind": "hotel"
+    },
+    {
+      "name": "Hotel Delhi Darbar",
+      "kind": "hotel"
+    },
+    {
+      "name": "Hotel Panickers Residency",
+      "kind": "hotel"
+    },
+    {
+      "name": "Gaffar Market",
+      "kind": "store"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Ajmal Khan Road Market",
+      "kind": "store"
+    },
+    {
+      "name": "Sagar Ratna",
+      "kind": "restaurant"
+    }
+  ],
+  "kashmere-gate": [
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "KFC",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Burger King",
+      "kind": "qsr"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    }
+  ],
+  "keshav-puram": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "khajuri-khas": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "khan-market": [
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "Cafe Turtle",
+      "kind": "cafe"
+    },
+    {
+      "name": "Big Chill Cafe",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Khan Chacha",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Prakash Meat Shop",
+      "kind": "store"
+    },
+    {
+      "name": "Bahrisons Booksellers",
+      "kind": "bookstore"
+    },
+    {
+      "name": "Full Circle Bookstore",
+      "kind": "bookstore"
+    },
+    {
+      "name": "Blue Tokai",
+      "kind": "cafe"
+    },
+    {
+      "name": "Wenger's",
+      "kind": "bakery"
+    },
+    {
+      "name": "Perch Wine & Coffee Bar",
+      "kind": "bar"
+    }
+  ],
+  "kirti-nagar": [
+    {
+      "name": "Kirti Nagar Furniture Market",
+      "kind": "store"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "knowledge-park": [
+    {
+      "name": "Holiday Inn Express Greater Noida Knowledge Park",
+      "kind": "hotel"
+    },
+    {
+      "name": "The Nest Knowledge Park",
+      "kind": "hotel"
+    },
+    {
+      "name": "Radisson Blu Greater Noida",
+      "kind": "hotel"
+    },
+    {
+      "name": "Hong Kong Bar & Restaurant",
+      "kind": "bar"
+    },
+    {
+      "name": "Gallontree",
+      "kind": "restaurant"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Subway",
+      "kind": "qsr"
+    }
+  ],
+  "krishna-nagar": [
+    {
+      "name": "Nagpal Di Hatti",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Lal Quarter Market",
+      "kind": "store"
+    },
+    {
+      "name": "Rashid Market",
+      "kind": "store"
+    },
+    {
+      "name": "Manohar Bikaneri",
+      "kind": "sweets"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Zoca Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "Super Snacks",
+      "kind": "qsr"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Wow Momo",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "krishna-park-extension": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "lajpat-nagar": [
+    {
+      "name": "Moolchand Parantha",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Dolma Aunty Momos",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Colonel's Kababz & Kurries",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Sagar Ratna",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Berco's",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Cha Bar",
+      "kind": "cafe"
+    },
+    {
+      "name": "The Big Chill Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "Theos Bakery & Patisserie",
+      "kind": "bakery"
+    },
+    {
+      "name": "Coffee Bean & Tea Leaf",
+      "kind": "cafe"
+    },
+    {
+      "name": "Barbeque Nation",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Park Inn by Radisson Lajpat Nagar",
+      "kind": "hotel"
+    },
+    {
+      "name": "Lajpat Nagar Central Market",
+      "kind": "store"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    }
+  ],
+  "lal-quila": [
+    {
+      "name": "Karim's",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Paranthe Wali Gali",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Ghantewala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Meena Bazaar",
+      "kind": "store"
+    },
+    {
+      "name": "Old Famous Jalebi Wala",
+      "kind": "dhaba"
+    }
+  ],
+  "laxmi-nagar": [
+    {
+      "name": "Hira Sweets",
+      "kind": "sweets"
+    },
+    {
+      "name": "Nathu Sweets",
+      "kind": "sweets"
+    },
+    {
+      "name": "Shagun Sweets",
+      "kind": "sweets"
+    },
+    {
+      "name": "City Hearts Sweets & Restaurant",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Cafe Rollcha",
+      "kind": "cafe"
+    },
+    {
+      "name": "Beats The Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "Good Morning Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Daina",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Vikas Marg Market",
+      "kind": "store"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "lok-kalyan-marg": [
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Taj Mahal Hotel",
+      "kind": "hotel"
+    }
+  ],
+  "madipur": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "majlis-park": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "malviya-nagar": [
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Graffi Tea",
+      "kind": "cafe"
+    },
+    {
+      "name": "Rose Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "Kettle and Mugs Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "Eldeco Centre",
+      "kind": "mall"
+    },
+    {
+      "name": "Malviya Nagar Main Market",
+      "kind": "store"
+    },
+    {
+      "name": "Malviya Nagar Corner Market",
+      "kind": "store"
+    },
+    {
+      "name": "Blue Tokai Coffee Roasters",
+      "kind": "cafe"
+    },
+    {
+      "name": "Khirki Extension Cafes",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "mandawali-west-vinod-nagar": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "mansarovar-park": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "maujpur-babarpur": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "mayur-vihar-phase-1": [
+    {
+      "name": "Galleria Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Classroom Cafe and Bar",
+      "kind": "bar"
+    },
+    {
+      "name": "Mitra Di Chaap",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Indian Oven",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Village - The House of Food",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Holiday Inn Mayur Vihar",
+      "kind": "hotel"
+    },
+    {
+      "name": "Crowne Plaza Mayur Vihar",
+      "kind": "hotel"
+    },
+    {
+      "name": "The Cameron",
+      "kind": "hotel"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Barbeque Nation",
+      "kind": "restaurant"
+    }
+  ],
+  "mayur-vihar-phase-2": [
+    {
+      "name": "Chawla's Food Express",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Rahul Burger Center",
+      "kind": "qsr"
+    },
+    {
+      "name": "Moustache Coffee",
+      "kind": "cafe"
+    },
+    {
+      "name": "Dilli 91",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Reliable Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "Non Stop Pizza",
+      "kind": "qsr"
+    },
+    {
+      "name": "The Garam Masala",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Pizza Hut",
+      "kind": "qsr"
+    },
+    {
+      "name": "Subway",
+      "kind": "qsr"
+    },
+    {
+      "name": "Shanghai Kitchen",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Indian Curry",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Fast Trax",
+      "kind": "qsr"
+    }
+  ],
+  "mg-road": [
+    {
+      "name": "MGF Metropolitan Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Sahara Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "MGF Mega City Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "The Westin Gurgaon",
+      "kind": "hotel"
+    },
+    {
+      "name": "Crowne Plaza Gurgaon",
+      "kind": "hotel"
+    },
+    {
+      "name": "Hotel Bristol",
+      "kind": "hotel"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "Pind Balluchi",
+      "kind": "restaurant"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "model-town": [
+    {
+      "name": "Theobroma",
+      "kind": "bakery"
+    },
+    {
+      "name": "Honey & Dough",
+      "kind": "bakery"
+    },
+    {
+      "name": "Blue Tokai Coffee Roasters",
+      "kind": "cafe"
+    },
+    {
+      "name": "Meltora Artisanal Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "Great Wall Restro Bar",
+      "kind": "bar"
+    },
+    {
+      "name": "China Town",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Model Town Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "Surkhaab",
+      "kind": "restaurant"
+    },
+    {
+      "name": "SGF Spice Grill Flame",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Shree Krishna Udupi",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Patna Roll Center",
+      "kind": "qsr"
+    },
+    {
+      "name": "Model Town Market",
+      "kind": "store"
+    }
+  ],
+  "mohan-cooperative-industrial-estate": [
+    {
+      "name": "Goldfinch Hotel Delhi NCR",
+      "kind": "hotel"
+    },
+    {
+      "name": "Taj Surajkund",
+      "kind": "hotel"
+    },
+    {
+      "name": "Raju Dhaba",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Neeraj Bhojnalaya",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Love Kush Sweets",
+      "kind": "sweets"
+    },
+    {
+      "name": "Vrindavan Sweets & Restaurant",
+      "kind": "sweets"
+    },
+    {
+      "name": "Haldiram's Apollo",
+      "kind": "sweets"
+    },
+    {
+      "name": "Blue Tokai Coffee Roasters",
+      "kind": "cafe"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "moolchand": [
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "moti-nagar": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "mukherjee-nagar": [
+    {
+      "name": "The Burger Club",
+      "kind": "qsr"
+    },
+    {
+      "name": "Madras Cafe",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Zayka Biryani Darbar",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Chicken Biryani Express",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Benaam Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "Shakes Story",
+      "kind": "cafe"
+    },
+    {
+      "name": "Madras Tiffin Box",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Western Pizza Hub",
+      "kind": "qsr"
+    },
+    {
+      "name": "Foody Box",
+      "kind": "qsr"
+    },
+    {
+      "name": "Apni Rasoi",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Batra Cinema Market",
+      "kind": "store"
+    },
+    {
+      "name": "Chinese Wok",
+      "kind": "qsr"
+    }
+  ],
+  "mundka": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "mundka-industrial-area": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "munirka": [
+    {
+      "name": "Kunzum",
+      "kind": "cafe"
+    },
+    {
+      "name": "Oval Bean Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "SOS Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "Blue Tokai Coffee Roasters",
+      "kind": "cafe"
+    },
+    {
+      "name": "Costa Coffee",
+      "kind": "cafe"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "Ganga Dhaba",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Teflas",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Aggarwal Sweets",
+      "kind": "sweets"
+    },
+    {
+      "name": "Chinese Delights",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Big Wong",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Mathew's Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "Pizza Hut",
+      "kind": "qsr"
+    },
+    {
+      "name": "Barista",
+      "kind": "cafe"
+    }
+  ],
+  "najafgarh": [
+    {
+      "name": "Moti Mahal Delux Tandoori Trail",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Handi Express",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Balle Balle Spices",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Punjabi Zaika",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Chinjabi Kingdom",
+      "kind": "restaurant"
+    },
+    {
+      "name": "NBC Bakery Restaurant",
+      "kind": "bakery"
+    },
+    {
+      "name": "King Butter Momos",
+      "kind": "qsr"
+    },
+    {
+      "name": "Najafgarh Mandi Market",
+      "kind": "store"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Xero Degrees",
+      "kind": "bar"
+    }
+  ],
+  "nanaksar-sonia-vihar": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "nangli": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "nangloi": [
+    {
+      "name": "Aggarwal Sweets & Caterers",
+      "kind": "sweets"
+    },
+    {
+      "name": "Banke Bihari Misthan Bhandar",
+      "kind": "sweets"
+    },
+    {
+      "name": "Krishna Sweets",
+      "kind": "sweets"
+    },
+    {
+      "name": "Burfiwala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Mahol Restaurant",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Vegas Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Nangloi Market",
+      "kind": "store"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Pizza Hut",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "KFC",
+      "kind": "qsr"
+    }
+  ],
+  "nangloi-railway-station": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "naraina-industrial-area": [
+    {
+      "name": "Sarovar Portico Naraina",
+      "kind": "hotel"
+    },
+    {
+      "name": "Punjabi's",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Shimla Dhaba",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "K.M. Restaurants",
+      "kind": "restaurant"
+    },
+    {
+      "name": "A-One Chicken Biryani Corner",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Kashiram Chole Kulche Waala",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Pizza Hut",
+      "kind": "qsr"
+    },
+    {
+      "name": "Raja Dhaba",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Talli Station",
+      "kind": "bar"
+    },
+    {
+      "name": "Kloud Rooftop",
+      "kind": "bar"
+    },
+    {
+      "name": "Pitstop The Rider's Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Chinese Hot",
+      "kind": "qsr"
+    }
+  ],
+  "nawada": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "nehru-enclave": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "nehru-place": [
+    {
+      "name": "Epicuria Food Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Nando's",
+      "kind": "restaurant"
+    },
+    {
+      "name": "The Chatter House",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Social Nehru Place",
+      "kind": "bar"
+    },
+    {
+      "name": "Pind Balluchi",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Sona Udupi",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Fio Cookhouse & Bar",
+      "kind": "bar"
+    },
+    {
+      "name": "Sandoz",
+      "kind": "cafe"
+    },
+    {
+      "name": "Dhaba Estd 1986 Delhi",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Eros Hotel Nehru Place",
+      "kind": "hotel"
+    },
+    {
+      "name": "Blooms",
+      "kind": "restaurant"
+    },
+    {
+      "name": "KFC",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Nehru Place IT Market",
+      "kind": "store"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "netaji-subhash-place": [
+    {
+      "name": "Pacific Mall NSP",
+      "kind": "mall"
+    },
+    {
+      "name": "Castle's Barbeque",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Spezia Bistro",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Gola Sizzlers",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Cafe Delhi Heights",
+      "kind": "cafe"
+    },
+    {
+      "name": "Dhaba Estd 1986 Delhi",
+      "kind": "dhaba"
+    },
+    {
+      "name": "QD's Restaurant",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Hotel Lagoona",
+      "kind": "hotel"
+    },
+    {
+      "name": "Taco Bell",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Wow Momo",
+      "kind": "qsr"
+    },
+    {
+      "name": "KFC",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "PVR Pacific",
+      "kind": "cinema"
+    },
+    {
+      "name": "Wazirpur Market",
+      "kind": "store"
+    }
+  ],
+  "new-ashok-nagar": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "new-delhi": [
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "KFC",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Burger King",
+      "kind": "qsr"
+    },
+    {
+      "name": "Wow! Momo",
+      "kind": "qsr"
+    },
+    {
+      "name": "Paharganj Main Bazaar",
+      "kind": "store"
+    },
+    {
+      "name": "Sita Ram Diwan Chand",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    }
+  ],
+  "nhpc-chowk": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "noida-city-centre": [
+    {
+      "name": "Centre Stage Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "KFC",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Burger King",
+      "kind": "qsr"
+    },
+    {
+      "name": "Pizza Hut",
+      "kind": "qsr"
+    },
+    {
+      "name": "Wow! Momo",
+      "kind": "qsr"
+    }
+  ],
+  "noida-golf-course": [
+    {
+      "name": "DLF Mall of India",
+      "kind": "mall"
+    },
+    {
+      "name": "Sector 18 Noida Market",
+      "kind": "store"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "KFC",
+      "kind": "qsr"
+    },
+    {
+      "name": "Burger King",
+      "kind": "qsr"
+    }
+  ],
+  "noida-sector-125": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "DLF Mall of India",
+      "kind": "mall"
+    },
+    {
+      "name": "Spectrum Metro Mall",
+      "kind": "mall"
+    }
+  ],
+  "noida-sector-132": [
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Subway",
+      "kind": "qsr"
+    },
+    {
+      "name": "Gaur City Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "DLF Mall of India",
+      "kind": "mall"
+    }
+  ],
+  "noida-sector-137": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Spectrum Metro Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Gaur City Mall",
+      "kind": "mall"
+    }
+  ],
+  "noida-sector-142": [
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Subway",
+      "kind": "qsr"
+    },
+    {
+      "name": "Spectrum Metro Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "DLF Mall of India",
+      "kind": "mall"
+    }
+  ],
+  "noida-sector-143": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Gaur City Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Gardens Galleria",
+      "kind": "mall"
+    }
+  ],
+  "noida-sector-144": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "noida-sector-145": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "noida-sector-146": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "noida-sector-15": [
+    {
+      "name": "Sector 15 Market",
+      "kind": "store"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    }
+  ],
+  "noida-sector-150": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Gaur City Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "DLF Mall of India",
+      "kind": "mall"
+    }
+  ],
+  "noida-sector-18": [
+    {
+      "name": "DLF Mall of India",
+      "kind": "mall"
+    },
+    {
+      "name": "Great India Place",
+      "kind": "mall"
+    },
+    {
+      "name": "CenterStage Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Atta Market",
+      "kind": "store"
+    },
+    {
+      "name": "Radisson Blu Noida",
+      "kind": "hotel"
+    },
+    {
+      "name": "Mosaic Hotel",
+      "kind": "hotel"
+    },
+    {
+      "name": "Fortune Sector 27",
+      "kind": "hotel"
+    },
+    {
+      "name": "PVR Cinemas",
+      "kind": "cinema"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "KFC",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Pizza Hut",
+      "kind": "qsr"
+    }
+  ],
+  "noida-sector-27": [
+    {
+      "name": "Fortune Sector 27",
+      "kind": "hotel"
+    },
+    {
+      "name": "Atta Market",
+      "kind": "store"
+    },
+    {
+      "name": "Radisson Blu Noida",
+      "kind": "hotel"
+    },
+    {
+      "name": "Mosaic Hotel",
+      "kind": "hotel"
+    },
+    {
+      "name": "DLF Mall of India",
+      "kind": "mall"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "noida-sector-34": [
+    {
+      "name": "Logix City Centre",
+      "kind": "mall"
+    },
+    {
+      "name": "Gardens Galleria",
+      "kind": "mall"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "noida-sector-37": [
+    {
+      "name": "Teasta",
+      "kind": "cafe"
+    },
+    {
+      "name": "Gardens Galleria",
+      "kind": "mall"
+    },
+    {
+      "name": "Sector 37 Market",
+      "kind": "store"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "noida-sector-50": [
+    {
+      "name": "Sector 50 Central Market",
+      "kind": "store"
+    },
+    {
+      "name": "Diamond Food",
+      "kind": "restaurant"
+    },
+    {
+      "name": "The Burger Club",
+      "kind": "qsr"
+    },
+    {
+      "name": "Pizza Hut",
+      "kind": "qsr"
+    },
+    {
+      "name": "Mithaas",
+      "kind": "sweets"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "noida-sector-52": [
+    {
+      "name": "Sector 52 Market",
+      "kind": "store"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Gardens Galleria",
+      "kind": "mall"
+    },
+    {
+      "name": "DLF Mall of India",
+      "kind": "mall"
+    }
+  ],
+  "noida-sector-59": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "noida-sector-61": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Burger King",
+      "kind": "qsr"
+    }
+  ],
+  "noida-sector-62": [
+    {
+      "name": "Bloom Hotel Sector 62",
+      "kind": "hotel"
+    },
+    {
+      "name": "Park Ascent",
+      "kind": "hotel"
+    },
+    {
+      "name": "Hotel Comfort",
+      "kind": "hotel"
+    },
+    {
+      "name": "Radisson Noida",
+      "kind": "hotel"
+    },
+    {
+      "name": "Noida One Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "AB's - Absolute Barbecues",
+      "kind": "restaurant"
+    },
+    {
+      "name": "PizzaExpress",
+      "kind": "restaurant"
+    },
+    {
+      "name": "The Culinary Court",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Swaad Food Court",
+      "kind": "qsr"
+    },
+    {
+      "name": "Subway",
+      "kind": "qsr"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    }
+  ],
+  "noida-sector-63": [
+    {
+      "name": "Ginger Noida Sector 63",
+      "kind": "hotel"
+    },
+    {
+      "name": "Qmin",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Xero Degrees",
+      "kind": "qsr"
+    },
+    {
+      "name": "World Trail",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Taco Bell",
+      "kind": "qsr"
+    },
+    {
+      "name": "The Culinary Court",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Subway",
+      "kind": "qsr"
+    }
+  ],
+  "noida-sector-76": [
+    {
+      "name": "Spectrum Metro Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Mahagun Mart",
+      "kind": "mall"
+    },
+    {
+      "name": "Logix Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Namashkar Sweets",
+      "kind": "sweets"
+    },
+    {
+      "name": "Amrapali Crystal Homes Market",
+      "kind": "store"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "noida-sector-78": [
+    {
+      "name": "Logix City Centre",
+      "kind": "mall"
+    },
+    {
+      "name": "Spectrum Metro Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "noida-sector-81": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "noida-sector-93": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Gardens Galleria",
+      "kind": "mall"
+    },
+    {
+      "name": "DLF Mall of India",
+      "kind": "mall"
+    }
+  ],
+  "noida-special-economic-zone": [
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "DLF Mall of India",
+      "kind": "mall"
+    },
+    {
+      "name": "Mosaic Hotel",
+      "kind": "hotel"
+    }
+  ],
+  "okhla-industrial-area": [
+    {
+      "name": "Parmeshwar Food Corner",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Crowne Plaza Okhla",
+      "kind": "hotel"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Pind Balluchi",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "KFC",
+      "kind": "qsr"
+    },
+    {
+      "name": "Avaya Cafe & Bakery",
+      "kind": "bakery"
+    },
+    {
+      "name": "Arshi Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "Okhla Phase 3 Market",
+      "kind": "store"
+    }
+  ],
+  "palam": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "panchsheel-park": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "pandit-shree-ram-sharma": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "paschim-vihar": [
+    {
+      "name": "Radisson Blu Paschim Vihar",
+      "kind": "hotel"
+    },
+    {
+      "name": "Indyaki",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Oro The Bar",
+      "kind": "bar"
+    },
+    {
+      "name": "Baljeet's Amritsari Koolcha",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Punjabi Angithi",
+      "kind": "restaurant"
+    },
+    {
+      "name": "ARSS Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Kesar Pure Veg",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Dosa Coffee",
+      "kind": "cafe"
+    },
+    {
+      "name": "Kings Kulfi",
+      "kind": "sweets"
+    },
+    {
+      "name": "Chaayos",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    }
+  ],
+  "patel-chowk": [
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "The Ashok",
+      "kind": "hotel"
+    }
+  ],
+  "patel-nagar": [
+    {
+      "name": "Monkafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "Mom's Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "Urban Tapri",
+      "kind": "cafe"
+    },
+    {
+      "name": "The Waffle Co.",
+      "kind": "cafe"
+    },
+    {
+      "name": "Gola Sizzlers",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Red Wok",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Chawla's Chic-Inn",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Almondz Hotel",
+      "kind": "hotel"
+    },
+    {
+      "name": "Hotel Pals Inn",
+      "kind": "hotel"
+    },
+    {
+      "name": "Khanna Market",
+      "kind": "store"
+    },
+    {
+      "name": "Family Canteen",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Barista",
+      "kind": "cafe"
+    }
+  ],
+  "patparganj": [
+    {
+      "name": "Park Inn by Radisson IP Extension",
+      "kind": "hotel"
+    },
+    {
+      "name": "RBG Bar & Grill",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Black Lounge Bar",
+      "kind": "bar"
+    },
+    {
+      "name": "Chutneez Restaurant Lounge & Bar",
+      "kind": "bar"
+    },
+    {
+      "name": "Vaishno Amritsari Naan",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Satish Dhaba",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Madras Cafe",
+      "kind": "restaurant"
+    },
+    {
+      "name": "East Delhi Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "V3S Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Angel Mega Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Golden Palms Hotel & Spa",
+      "kind": "hotel"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "patparganj-industrial-area": [
+    {
+      "name": "Berco's",
+      "kind": "restaurant"
+    },
+    {
+      "name": "G3",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Sagar Ratna",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Satish Vaishno Dhaba",
+      "kind": "dhaba"
+    },
+    {
+      "name": "True Blue",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Sunshine Restaurant",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Feastout Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "Park Inn by Radisson IP Extension",
+      "kind": "hotel"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "peeragarhi": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "pitampura": [
+    {
+      "name": "Pacific Mall NSP",
+      "kind": "mall"
+    },
+    {
+      "name": "Cafe Delhi Heights",
+      "kind": "cafe"
+    },
+    {
+      "name": "Salt Food Court",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Wow Momo",
+      "kind": "qsr"
+    },
+    {
+      "name": "Taco Bell",
+      "kind": "qsr"
+    },
+    {
+      "name": "KFC",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Baskin Robbins",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Sandoz",
+      "kind": "cafe"
+    },
+    {
+      "name": "Metro Walk Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Mangalam Place Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Subway",
+      "kind": "qsr"
+    },
+    {
+      "name": "PVR Pacific",
+      "kind": "cinema"
+    }
+  ],
+  "pratap-nagar": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    }
+  ],
+  "preet-vihar": [
+    {
+      "name": "Gola Sizzlers",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Cabaana Kitchen & Bar",
+      "kind": "bar"
+    },
+    {
+      "name": "Lord of the Drinks",
+      "kind": "bar"
+    },
+    {
+      "name": "DYVE Pure Veg Kitchen & Bar",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Fun City Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Airia Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Hira Sweets",
+      "kind": "sweets"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Pizza Hut",
+      "kind": "qsr"
+    }
+  ],
+  "pul-bangash": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    }
+  ],
+  "punjabi-bagh": [
+    {
+      "name": "Masabaa",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Zurii",
+      "kind": "bar"
+    },
+    {
+      "name": "Desi Vibes",
+      "kind": "bar"
+    },
+    {
+      "name": "IndiFork",
+      "kind": "restaurant"
+    },
+    {
+      "name": "AIR An Ivory Region",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Qlubhouse by Eleven Course",
+      "kind": "bar"
+    },
+    {
+      "name": "Wok in the Clouds",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Sura Vie",
+      "kind": "bar"
+    },
+    {
+      "name": "Nando's",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Pizza Hut",
+      "kind": "qsr"
+    },
+    {
+      "name": "Punjabi Bagh Club",
+      "kind": "bar"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "qutab-minar": [
+    {
+      "name": "Ambience Mall Vasant Kunj",
+      "kind": "mall"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "r-k-puram": [
+    {
+      "name": "Mohan Singh Place Market",
+      "kind": "store"
+    },
+    {
+      "name": "Sector 6 Market",
+      "kind": "store"
+    },
+    {
+      "name": "Sector 12 Market",
+      "kind": "store"
+    },
+    {
+      "name": "Sector 8 Market",
+      "kind": "store"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Pizza Hut",
+      "kind": "qsr"
+    },
+    {
+      "name": "Sagar Ratna",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Hotel Surya Palace",
+      "kind": "hotel"
+    }
+  ],
+  "rajdhani-park": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Monginis",
+      "kind": "bakery"
+    }
+  ],
+  "rajendra-place": [
+    {
+      "name": "Jaypee Siddharth",
+      "kind": "hotel"
+    },
+    {
+      "name": "Lanterns",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Mughal Mahal Deluxe",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Eggspectation",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Tapas",
+      "kind": "bar"
+    },
+    {
+      "name": "Talli Station",
+      "kind": "bar"
+    },
+    {
+      "name": "SuzieWong",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Imly",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Hotel Regent Grand",
+      "kind": "hotel"
+    },
+    {
+      "name": "Changezi",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Sandoz",
+      "kind": "cafe"
+    },
+    {
+      "name": "Roshan Di Kulfi",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "rajouri-garden": [
+    {
+      "name": "Kopper Kadai",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Too Indian",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Cafe Delhi Heights",
+      "kind": "cafe"
+    },
+    {
+      "name": "Roshan Di Kulfi",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Atul Chaat Corner",
+      "kind": "qsr"
+    },
+    {
+      "name": "Rajouri Garden Main Market",
+      "kind": "store"
+    },
+    {
+      "name": "Nehru Market",
+      "kind": "store"
+    },
+    {
+      "name": "West Gate Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Pacific Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "PVR",
+      "kind": "cinema"
+    }
+  ],
+  "ramakrishna-ashram-marg": [
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    }
+  ],
+  "ramesh-nagar": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "rohini": [
+    {
+      "name": "Metro Walk Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "City Centre Mall Rohini",
+      "kind": "mall"
+    },
+    {
+      "name": "Paradiso",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Crowne Plaza Rohini",
+      "kind": "hotel"
+    },
+    {
+      "name": "Seven Seas Hotel",
+      "kind": "hotel"
+    },
+    {
+      "name": "Vikas Surya Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "SG Shopping Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Adventure Island",
+      "kind": "store"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Pind Balluchi",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "rohini-sector-18-19": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "sadar-bazar-cantonment": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "sahibabad-industrial-area": [
+    {
+      "name": "World Square Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Pacific Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Delhi Diner",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Baithak Chai Lounge",
+      "kind": "cafe"
+    },
+    {
+      "name": "Mahagun Sarovar Portico Suites",
+      "kind": "hotel"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "saket": [
+    {
+      "name": "Select Citywalk",
+      "kind": "mall"
+    },
+    {
+      "name": "DLF Avenue Saket",
+      "kind": "mall"
+    },
+    {
+      "name": "MGF Metropolitan Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Champa Gali",
+      "kind": "cafe"
+    },
+    {
+      "name": "Sheraton New Delhi",
+      "kind": "hotel"
+    },
+    {
+      "name": "Hilton Garden Inn Saket",
+      "kind": "hotel"
+    },
+    {
+      "name": "PVR Select Citywalk",
+      "kind": "cinema"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "Blue Tokai Coffee Roasters",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Smokehouse Deli",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Social Saket",
+      "kind": "bar"
+    },
+    {
+      "name": "Nando's",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Cafe Lota",
+      "kind": "restaurant"
+    }
+  ],
+  "saket-district-centre": [
+    {
+      "name": "Select Citywalk",
+      "kind": "mall"
+    },
+    {
+      "name": "DLF Avenue Saket",
+      "kind": "mall"
+    },
+    {
+      "name": "MGF Metropolitan Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Champa Gali",
+      "kind": "cafe"
+    },
+    {
+      "name": "Sheraton New Delhi",
+      "kind": "hotel"
+    },
+    {
+      "name": "Hilton Garden Inn Saket",
+      "kind": "hotel"
+    },
+    {
+      "name": "PVR Select Citywalk",
+      "kind": "cinema"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "Smokehouse Deli",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Social Saket",
+      "kind": "bar"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Blue Tokai Coffee Roasters",
+      "kind": "cafe"
+    },
+    {
+      "name": "Nando's",
+      "kind": "restaurant"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Lota",
+      "kind": "restaurant"
+    }
+  ],
+  "samaypur-badli": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "sarai": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "sarai-kale-khan-nizamuddin": [
+    {
+      "name": "Karim's",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "sarita-vihar": [
+    {
+      "name": "Haldiram's Apollo",
+      "kind": "sweets"
+    },
+    {
+      "name": "Blue Tokai Coffee Roasters Apollo",
+      "kind": "cafe"
+    },
+    {
+      "name": "The Kitchen Exotica",
+      "kind": "restaurant"
+    },
+    {
+      "name": "H Block Market",
+      "kind": "store"
+    },
+    {
+      "name": "Pacific Premium Outlets Jasola",
+      "kind": "mall"
+    },
+    {
+      "name": "Goldfinch Hotel",
+      "kind": "hotel"
+    },
+    {
+      "name": "Taj Surajkund",
+      "kind": "hotel"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Pizza Hut",
+      "kind": "qsr"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    }
+  ],
+  "sarojini-nagar": [
+    {
+      "name": "Sarojini Nagar Market",
+      "kind": "store"
+    },
+    {
+      "name": "Hot Pot",
+      "kind": "qsr"
+    },
+    {
+      "name": "Khatta Meetha",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Sagar Ratna",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "DLF South Square Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Dilli Haat INA",
+      "kind": "store"
+    },
+    {
+      "name": "Dilli Haat Food Stalls",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Moti Mahal Delux",
+      "kind": "restaurant"
+    }
+  ],
+  "satguru-ramsingh-marg": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "seelampur": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    }
+  ],
+  "seva-teerth": [
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Taj Mahal Hotel",
+      "kind": "hotel"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "shadipur": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "shahdara": [
+    {
+      "name": "Unity One Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Cross River Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Agarwal Fun City Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Aditya Mega Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bikaner Sweets",
+      "kind": "sweets"
+    },
+    {
+      "name": "Swami Sweets & Snacks",
+      "kind": "sweets"
+    },
+    {
+      "name": "Jony Sweets",
+      "kind": "sweets"
+    },
+    {
+      "name": "Hira Sweets",
+      "kind": "sweets"
+    },
+    {
+      "name": "Nirula's",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Theobroma",
+      "kind": "bakery"
+    },
+    {
+      "name": "Shyam Lassi",
+      "kind": "store"
+    },
+    {
+      "name": "Hiralal Sweets",
+      "kind": "sweets"
+    },
+    {
+      "name": "The Hashbun",
+      "kind": "qsr"
+    }
+  ],
+  "shakurpur": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "shalimar-bagh": [
+    {
+      "name": "Pacific Mall Tagore Garden",
+      "kind": "mall"
+    },
+    {
+      "name": "Spice Sea",
+      "kind": "restaurant"
+    },
+    {
+      "name": "QD's Restaurant",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Caspia Hotel Shalimar Bagh",
+      "kind": "hotel"
+    },
+    {
+      "name": "Hotel Shalimar Residency",
+      "kind": "hotel"
+    },
+    {
+      "name": "Taco Bell",
+      "kind": "qsr"
+    },
+    {
+      "name": "Basil Health",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "shankar-vihar": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "shastri-nagar": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "shastri-park": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "shiv-vihar": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "shivaji-park": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Monginis",
+      "kind": "bakery"
+    }
+  ],
+  "shivaji-stadium": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "shree-ram-mandir-mayur-vihar": [
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "shyam-park": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "sir-m-vishweshwaraiah-moti-bagh": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "sohna-road": [
+    {
+      "name": "Omaxe Celebration Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "ILD Trade Centre",
+      "kind": "mall"
+    },
+    {
+      "name": "Radisson Gurugram Sohna Road City Center",
+      "kind": "hotel"
+    },
+    {
+      "name": "DoubleTree by Hilton Gurgaon-New Delhi NCR",
+      "kind": "hotel"
+    },
+    {
+      "name": "Holiday Inn Express Gurugram Good Earth City Centre",
+      "kind": "hotel"
+    },
+    {
+      "name": "Regenta Suites",
+      "kind": "hotel"
+    },
+    {
+      "name": "Brewhouse",
+      "kind": "bar"
+    },
+    {
+      "name": "Vaango",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Pizza Vito",
+      "kind": "qsr"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "KFC",
+      "kind": "qsr"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    }
+  ],
+  "soorghat": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "south-extension": [
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Bata",
+      "kind": "store"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Barista",
+      "kind": "cafe"
+    },
+    {
+      "name": "Wenger's",
+      "kind": "bakery"
+    }
+  ],
+  "subhash-nagar": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "sukhdev-vihar": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "sultanpur": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "supreme-court": [
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    }
+  ],
+  "surajmal-stadium": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "tagore-garden": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Monginis",
+      "kind": "bakery"
+    },
+    {
+      "name": "Pacific Mall",
+      "kind": "mall"
+    }
+  ],
+  "terminal-1-igi-airport": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "tikri-border": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "tikri-kalan": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "tilak-nagar": [
+    {
+      "name": "Singla's Sweets Bakery & Restaurant",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bikaner Sweets",
+      "kind": "sweets"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Mishtanam",
+      "kind": "sweets"
+    },
+    {
+      "name": "Punjabi Virsa",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Moti Mahal Delux",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Sweet Corner",
+      "kind": "sweets"
+    },
+    {
+      "name": "Tilak Nagar Market",
+      "kind": "store"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "KFC",
+      "kind": "qsr"
+    }
+  ],
+  "tis-hazari": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "trilokpuri-sanjay-lake": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "tughlakabad": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "udyog-nagar": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "udyog-vihar": [
+    {
+      "name": "Trident Gurgaon",
+      "kind": "hotel"
+    },
+    {
+      "name": "Radisson Gurugram Udyog Vihar",
+      "kind": "hotel"
+    },
+    {
+      "name": "Lemon Tree Hotel Udyog Vihar",
+      "kind": "hotel"
+    },
+    {
+      "name": "Hyatt Place Gurgaon Udyog Vihar",
+      "kind": "hotel"
+    },
+    {
+      "name": "Pind Balluchi",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Chawla Di Hutti",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Cilantro",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Laziz Restaurant",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "KFC",
+      "kind": "qsr"
+    },
+    {
+      "name": "Subway",
+      "kind": "qsr"
+    }
+  ],
+  "uttam-nagar": [
+    {
+      "name": "Patiala Shahi",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Grover Sweets & Bakers",
+      "kind": "sweets"
+    },
+    {
+      "name": "Sargam Restaurant",
+      "kind": "restaurant"
+    },
+    {
+      "name": "The Burger Club",
+      "kind": "qsr"
+    },
+    {
+      "name": "Giani's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Sueno",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Pizza Galleria",
+      "kind": "qsr"
+    },
+    {
+      "name": "Unity One Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Pacific Mall",
+      "kind": "mall"
+    },
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Pizzaino",
+      "kind": "qsr"
+    },
+    {
+      "name": "SDM Market",
+      "kind": "store"
+    },
+    {
+      "name": "Friends Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "34 Chowringhee Lane",
+      "kind": "qsr"
+    }
+  ],
+  "vasant-kunj": [
+    {
+      "name": "DLF Promenade",
+      "kind": "mall"
+    },
+    {
+      "name": "DLF Emporio",
+      "kind": "mall"
+    },
+    {
+      "name": "Ambience Mall Vasant Kunj",
+      "kind": "mall"
+    },
+    {
+      "name": "PVR Promenade",
+      "kind": "cinema"
+    },
+    {
+      "name": "The Grand New Delhi",
+      "kind": "hotel"
+    },
+    {
+      "name": "Starbucks",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Delhi Heights",
+      "kind": "cafe"
+    },
+    {
+      "name": "Social Vasant Kunj",
+      "kind": "bar"
+    },
+    {
+      "name": "Nando's",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Smoke House Deli",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Wenger's",
+      "kind": "bakery"
+    },
+    {
+      "name": "Taco Bell",
+      "kind": "qsr"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    }
+  ],
+  "vidhan-sabha": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "vinobapuri": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "welcome": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    }
+  ],
+  "yamuna-bank": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Metro Walk",
+      "kind": "mall"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "yamuna-vihar": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
+  ],
+  "yashobhoomi-dwarka-sector-25": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ]
+}

@@ -1,3 +1,6 @@
+import { companies } from "../companies";
+import type { Outlet, OutletKind } from "../schema/world";
+import { outletsFor } from "./outlets";
 import { type Rng, seededRng } from "./random";
 import { NPC_SPRITES, T } from "./tiles";
 
@@ -11,9 +14,17 @@ export type StreetPlace = { kind: "area" | "hub" | "station"; id: string };
 export type Theme = "residential" | "office" | "station";
 export type GridTile = { x: number; y: number };
 
-/** Where a door leads: the Player's Home, the hub's office, or the station interior. */
-export type DoorTarget = "home" | "interior" | "station";
-export type StreetDoor = { tile: GridTile; target: DoorTarget; label: string };
+/**
+ * Where a door leads: the Player's Home, an office tower, the station interior, an Outlet,
+ * or (inside a building) back out to the street.
+ */
+export type DoorTarget = "home" | "interior" | "station" | "outlet" | "exit";
+/**
+ * `outlet` is the index into the neighbourhood's `outlets` when the target is "outlet".
+ * Doors face down (the Player walks up into them) unless `facing` is "up", as an exit in
+ * a room's bottom wall is.
+ */
+export type StreetDoor = { tile: GridTile; target: DoorTarget; label: string; outlet?: number; facing?: "up" };
 /** A person standing in the street. `lineSetId` is "<theme>.<character>" in data/world/npc-lines.json. */
 export type StreetNpc = { tile: GridTile; sprite: number; lineSetId: string; wander: boolean };
 /** Text the Player reads by facing the tile (a signboard or a shop front). */
@@ -37,28 +48,36 @@ export type Neighbourhood = {
   doors: StreetDoor[];
   npcs: StreetNpc[];
   signs: StreetSign[];
+  /** The Outlets along the market strip, in door order of their `outlet` index. */
+  outlets: Outlet[];
   /** Where the Player appears when arriving by metro. */
   spawn: GridTile;
 };
+
+/** What a walkable grid map has, outdoors or in: everything but the neighbourhood's theme and Outlets. */
+export type WalkMap = Omit<Neighbourhood, "theme" | "outlets">;
 
 export type NeighbourhoodOptions = {
   /** Only the Player's own Home Area has their building, with a door to Home. */
   isHomeArea?: boolean;
   /** Display name for signs, for example "Laxmi Nagar". Defaults to the id. */
   name?: string;
+  /** The Outlets along the market strip. Defaults to the place's own (`outletsFor`). */
+  outlets?: Outlet[];
 };
 
 export const EMPTY = -1;
 export const NEIGHBOURHOOD_WIDTH = 40;
+/** Rows of every neighbourhood before its market strip, if it has Outlets. */
 export const NEIGHBOURHOOD_HEIGHT = 30;
 
 export function themeOf(kind: StreetPlace["kind"]): Theme {
   return kind === "area" ? "residential" : kind === "hub" ? "office" : "station";
 }
 
-/** The walkable tile in front of a door (doors face down, GBA style). */
-export function doorFront(door: { tile: GridTile }): GridTile {
-  return { x: door.tile.x, y: door.tile.y + 1 };
+/** The walkable tile in front of a door: below it (GBA style), or above an exit facing up. */
+export function doorFront(door: { tile: GridTile; facing?: "up" }): GridTile {
+  return { x: door.tile.x, y: door.tile.y + (door.facing === "up" ? -1 : 1) };
 }
 
 const STEPS: GridTile[] = [
@@ -99,6 +118,8 @@ const GRASSES = [T.grass, T.grass, T.grass, T.grassTufts];
 
 /** Mutable map under construction, with helpers for painting it. */
 class Builder {
+  height: number;
+  rng: Rng;
   readonly ground: number[];
   readonly build: number[];
   readonly deco: number[];
@@ -112,9 +133,11 @@ class Builder {
 
   constructor(
     readonly width: number,
-    readonly height: number,
-    readonly rng: Rng,
+    height: number,
+    rng: Rng,
   ) {
+    this.height = height;
+    this.rng = rng;
     const n = width * height;
     this.ground = new Array(n).fill(T.grass);
     this.build = new Array(n).fill(EMPTY);
@@ -131,6 +154,33 @@ class Builder {
       this.solid(0, y, T.boundaryWall);
       this.solid(width - 1, y, T.boundaryWall);
     }
+  }
+
+  /**
+   * Adds `rows` rows of grass under the map, opening up the old bottom wall and walling
+   * the new bottom edge. Later painting uses `rng`.
+   */
+  extendDown(rows: number, rng: Rng): void {
+    const old = this.height;
+    this.rng = rng;
+    for (let n = rows * this.width; n > 0; n--) {
+      this.ground.push(rng.pick(GRASSES));
+      this.build.push(EMPTY);
+      this.deco.push(EMPTY);
+      this.collide.push(false);
+      this.reserved.push(false);
+    }
+    this.height = old + rows;
+    for (let x = 1; x < this.width - 1; x++) {
+      const k = this.i(x, old - 1);
+      this.build[k] = EMPTY;
+      this.collide[k] = false;
+    }
+    for (let y = old - 1; y < this.height; y++) {
+      this.solid(0, y, T.boundaryWall);
+      this.solid(this.width - 1, y, T.boundaryWall);
+    }
+    for (let x = 0; x < this.width; x++) this.solid(x, this.height - 1, T.boundaryWall);
   }
 
   i(x: number, y: number): number {
@@ -185,10 +235,10 @@ class Builder {
   }
 
   /** A door on a building's bottom row; with a target it leads somewhere. */
-  door(x: number, y: number, tile: number, target: DoorTarget | null, label: string): void {
+  door(x: number, y: number, tile: number, target: DoorTarget | null, label: string, outlet?: number): void {
     this.overlay(x, y, tile, true);
     this.reserve(x, y + 1);
-    if (target) this.doors.push({ tile: { x, y }, target, label });
+    if (target) this.doors.push({ tile: { x, y }, target, label, ...(outlet === undefined ? {} : { outlet }) });
   }
 
   sign(x: number, y: number, text: string): void {
@@ -479,7 +529,8 @@ function tower(b: Builder, x: number, band: Band, w: number, label: string): voi
   for (let n = rng.int(1, 2); n > 0; n--) b.tank(building);
 }
 
-function office(b: Builder, name: string): GridTile {
+/** `tenants` are the Companies with offices here; the first towers carry their names. */
+function office(b: Builder, name: string, tenants: string[]): GridTile {
   const { rng } = b;
   const top: Band = { top: 1, bottom: 8 };
   const bottom: Band = { top: 17, bottom: 24 };
@@ -496,7 +547,9 @@ function office(b: Builder, name: string): GridTile {
 
   const letters = rng.shuffle(["A", "B", "C", "D", "5", "9B", "10", "Infinity", "Epitome", "Ambition"]);
   let towerN = 0;
-  const nextLabel = () => `${name} Tower ${letters[towerN++ % letters.length]}`;
+  let tenantN = 0;
+  const nextLabel = () =>
+    tenantN < tenants.length ? (tenants[tenantN++] as string) : `${name} Tower ${letters[towerN++ % letters.length]}`;
 
   // Top band: towers on the left, the food court and café on the right (or the other way).
   const left: [number, number] = [1, xc - 1];
@@ -695,6 +748,174 @@ function station(b: Builder, name: string): GridTile {
   return spawn;
 }
 
+// ---- The market strip: Outlets below the base layout ----
+
+/** Rows in one market unit: a band of shopfronts, the footpath they open onto, and a road. */
+const MARKET_BAND = 5;
+const MARKET_UNIT = MARKET_BAND + 1 + 2;
+
+/** How wide an Outlet's lot is, by kind. */
+export function outletWidth(kind: OutletKind): number {
+  switch (kind) {
+    case "mall":
+      return 8;
+    case "hotel":
+      return 7;
+    case "cinema":
+      return 6;
+    case "restaurant":
+      return 5;
+    default:
+      return 4;
+  }
+}
+
+/** A short line under each kind of Outlet's name on its shopfront. */
+const QUIPS: Record<OutletKind, string[]> = {
+  cafe: ["Wi-Fi password at the counter. Seat for 4 hours with one cappuccino.", "Laptop chargers: 3. Laptops: 40."],
+  qsr: ["Combo badha dein? Haan, aapki EMI bhi.", "Order at the kiosk. Kiosk is 'temporarily' down since 2019."],
+  restaurant: [
+    "Table for two? 45 minute wait. Table for one? Also 45.",
+    "Service charge is optional. Our faces are not.",
+  ],
+  bar: ["Happy hours 12 to 8. Sad hours after salary credit.", "Ladies night Wednesday. Uncles night every night."],
+  hotel: ["Lobby AC free. Lobby chai Rs 650.", "Check-in 2 PM. Check-out 11 AM. Check bank balance anytime."],
+  bookstore: ["Self-help section is self-service.", "Reading free. Photographing pages, please, no."],
+  mall: ["Parking Rs 100 per hour. Window shopping free.", "Sale! Upto 70% off on things nobody wanted."],
+  cinema: ["Popcorn Rs 480. Movie ticket included, sort of.", "Phones on silent. Uncle in row F, especially you."],
+  sweets: ["Pure desi ghee. Pure desi calories.", "Diwali boxes booked till next Diwali."],
+  bakery: ["Eggless available. Egg-full also available.", "Fresh since 6 AM. Pastries since yesterday."],
+  store: ["Trial room queue: 20 minutes. Exchange queue: life.", "No bargaining. Okay, thoda sa."],
+  dhaba: ["Makhan extra? Makhan always extra.", "Truckers recommend. Cardiologists don't."],
+};
+
+/** Shopfront awnings by kind; brands pick their colour on the sign, not the awning. */
+const AWNINGS: Partial<Record<OutletKind, number[]>> = {
+  cafe: [T.cafeAwning, T.awningGreen],
+  qsr: [T.awningRed, T.awningYellow],
+  restaurant: [T.awningRed, T.awningGreen, T.awningBlue],
+  bar: [T.awningBlue, T.cafeAwning],
+  bookstore: [T.awningGreen, T.awningBlue],
+  sweets: [T.awningYellow, T.awningRed],
+  bakery: [T.awningYellow, T.cafeAwning],
+  store: [T.awningBlue, T.kiranaAwning],
+  dhaba: [T.chaiAwning, T.awningYellow],
+};
+
+type MarketLot = { index: number; outlet: Outlet; band: number; x: number; w: number };
+type MarketPlan = {
+  bands: number;
+  passages: number[];
+  lots: MarketLot[];
+  gaps: { band: number; x: number; w: number }[];
+};
+
+/** Packs the Outlets into bands either side of a passage, in order, with greenery between. */
+function planMarket(outlets: Outlet[], width: number, rng: Rng): MarketPlan {
+  const lots: MarketLot[] = [];
+  const gaps: MarketPlan["gaps"] = [];
+  const passages: number[] = [];
+  let next = 0;
+  for (let band = 0; next < outlets.length; band++) {
+    const p = rng.int(15, width - 21);
+    passages.push(p);
+    for (const [from, to] of [
+      [1, p - 1],
+      [p + 2, width - 2],
+    ] as const) {
+      let x = from;
+      while (next < outlets.length) {
+        const outlet = outlets[next] as Outlet;
+        const w = outletWidth(outlet.kind);
+        if (x + w - 1 > to) break;
+        lots.push({ index: next, outlet, band, x, w });
+        next++;
+        x += w;
+        const g = Math.min(rng.int(1, 2), to - x + 1);
+        if (g > 0) gaps.push({ band, x, w: g });
+        x += g;
+      }
+      if (x <= to) gaps.push({ band, x, w: to - x + 1 });
+    }
+  }
+  return { bands: passages.length, passages, lots, gaps };
+}
+
+/** One Outlet's shopfront on a band, door in the middle facing the footpath below. */
+function outletFront(b: Builder, lot: MarketLot, band: Band): void {
+  const { rng } = b;
+  const { outlet, x, w } = lot;
+  const bottom = band.bottom;
+  const full = band.bottom - band.top + 1;
+  const doorX = x + Math.floor(w / 2);
+  const quip = rng.pick(QUIPS[outlet.kind]);
+  let building: StreetBuilding;
+  let doorTile: number = T.shopDoor;
+  if (outlet.kind === "hotel") {
+    building = b.building(x, bottom, w, full, { roof: T.roofTerrace, wall: T.hotelWall, wallRows: 3 });
+    doorTile = T.hotelDoor;
+    b.tank(building);
+  } else if (outlet.kind === "mall") {
+    building = b.building(x, bottom, w, full, { roof: T.towerRoof, wall: T.mallWall, wallRows: 3 });
+    doorTile = T.glassDoor;
+    b.tank(building);
+  } else if (outlet.kind === "cinema") {
+    building = b.building(x, bottom, w, full, { roof: T.roofTerrace, wall: T.cinemaWall, wallRows: 3 });
+    for (let xx = x; xx < x + w; xx++) b.overlay(xx, building.y + building.roofRows, T.marquee, true);
+    doorTile = T.glassDoor;
+  } else {
+    const h = outlet.kind === "restaurant" ? 4 : rng.int(3, 4);
+    building = b.building(x, bottom, w, h, {
+      roof: rng.pick([T.roofTerrace, T.roofRed, T.roofGreen]),
+      wall: rng.pick(HOUSE_WALLS),
+      wallRows: 2,
+    });
+    const awning = rng.pick(AWNINGS[outlet.kind] ?? [T.awningRed]);
+    for (let xx = x; xx < x + w; xx++) {
+      if (xx !== doorX) b.overlay(xx, bottom, awning, true);
+      if (h >= 2 && xx !== doorX) b.overlay(xx, bottom - 1, T.shopWindow, true);
+    }
+    if (building.roofRows > 0 && building.w >= 4 && rng.chance(0.5)) b.tank(building);
+  }
+  if (building.y > band.top) b.garden(x, band.top, w, building.y - band.top, 0.35);
+  b.door(doorX, bottom, doorTile, "outlet", outlet.name, lot.index);
+  for (let xx = x; xx < x + w; xx++) if (xx !== doorX) b.sign(xx, bottom, `${outlet.name}. ${quip}`);
+}
+
+/** The market strip under the base layout: bands of Outlets, footpaths, roads and passages. */
+function market(b: Builder, plan: MarketPlan, spawn: GridTile): void {
+  const { rng } = b;
+  const first = NEIGHBOURHOOD_HEIGHT;
+  footpathRow(b, first - 1);
+  for (let k = 0; k < plan.bands; k++) {
+    const top = first + k * MARKET_UNIT;
+    const band: Band = { top, bottom: top + MARKET_BAND - 1 };
+    const p = plan.passages[k] as number;
+    b.paint(p, band.top, 2, MARKET_BAND, T.footpath);
+    footpathRow(b, band.bottom + 1);
+    if (k < plan.bands - 1) b.hRoad(band.bottom + 2, 2, false);
+    for (const lot of plan.lots) if (lot.band === k) outletFront(b, lot, band);
+    for (const g of plan.gaps) if (g.band === k) b.garden(g.x, band.top, g.w, MARKET_BAND, 0.5);
+    // The last footpath runs along the boundary wall, so a lamp there would cut it in two.
+    if (k < plan.bands - 1) lamps(b, band.bottom + 1, rng.int(7, 9));
+    // A planter at the top of each passage, beside it, so the way through stays open.
+    if (b.isFree(p - 1, band.top) && b.groundAt(p - 1, band.top) !== T.footpath)
+      b.overlay(p - 1, band.top, T.plantPot, true);
+  }
+  const reach = reachableFrom(b, spawn);
+  for (let n = Math.min(2 + plan.bands, 5); n > 0; n--) {
+    const t = randomFreeIn(b, reach, spawn, first, b.height - 2);
+    if (t)
+      b.npc(
+        t.x,
+        t.y,
+        rng.pick([NPC_SPRITES.officeGuy, NPC_SPRITES.officeWoman, NPC_SPRITES.student, NPC_SPRITES.aunty]),
+        "venue.customer",
+        true,
+      );
+  }
+}
+
 /** The nearest walkable, unreserved tile to `to` (searching outward). */
 function nearestFree(b: Builder, to: GridTile): GridTile {
   for (let d = 0; d < Math.max(b.width, b.height); d++)
@@ -710,9 +931,14 @@ function nearestFree(b: Builder, to: GridTile): GridTile {
 
 /** A random reachable free tile at least a few steps from the spawn, or null. */
 function randomFree(b: Builder, reach: Set<number>, spawn: GridTile): GridTile | null {
+  return randomFreeIn(b, reach, spawn, 1, b.height - 2);
+}
+
+/** Like `randomFree`, between rows `minY` and `maxY`. */
+function randomFreeIn(b: Builder, reach: Set<number>, spawn: GridTile, minY: number, maxY: number): GridTile | null {
   for (let tries = 0; tries < 200; tries++) {
     const x = b.rng.int(1, b.width - 2);
-    const y = b.rng.int(1, b.height - 2);
+    const y = b.rng.int(minY, maxY);
     if (Math.abs(x - spawn.x) + Math.abs(y - spawn.y) < 3) continue;
     if (b.isFree(x, y) && reach.has(b.i(x, y))) return { x, y };
   }
@@ -729,8 +955,19 @@ export function generateNeighbourhood(place: StreetPlace, opts: NeighbourhoodOpt
     theme === "residential"
       ? residential(b, name, opts.isHomeArea === true)
       : theme === "office"
-        ? office(b, name)
+        ? office(
+            b,
+            name,
+            companies.filter((c) => c.officeHubId === place.id).map((c) => c.name),
+          )
         : station(b, name);
+  const outlets = opts.outlets ?? outletsFor(place);
+  if (outlets.length > 0) {
+    const mrng = seededRng(`${place.kind}:${place.id}:market`);
+    const plan = planMarket(outlets, b.width, mrng);
+    b.extendDown(plan.bands * MARKET_UNIT - 1, mrng);
+    market(b, plan, spawn);
+  }
   return {
     theme,
     width: b.width,
@@ -743,6 +980,7 @@ export function generateNeighbourhood(place: StreetPlace, opts: NeighbourhoodOpt
     doors: b.doors,
     npcs: b.npcs,
     signs: b.signs,
+    outlets,
     spawn,
   };
 }

@@ -8,6 +8,21 @@ describe("npc lines", () => {
     expect(Object.keys(npcLines.residential).sort()).toEqual(["aunty", "chaiwala", "kirana-uncle", "pg-roommate"]);
     expect(Object.keys(npcLines.office).sort()).toEqual(["hr", "intern", "manager", "security-guard"]);
     expect(Object.keys(npcLines.station).sort()).toEqual(["commuter", "guard", "ticket-counter"]);
+    expect(Object.keys(npcLines.venue).sort()).toEqual([
+      "barista",
+      "bartender",
+      "bookseller",
+      "cashier",
+      "concierge",
+      "customer",
+      "dhaba-owner",
+      "halwai",
+      "receptionist",
+      "shopkeeper",
+      "shopper",
+      "usher",
+      "waiter",
+    ]);
   });
 
   it("finds characters by line set id", () => {

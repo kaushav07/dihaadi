@@ -143,5 +143,150 @@
         "Lunch break hai. Woh doosri khidki bhi lunch break pe hai."
       ]
     }
+  },
+  "venue": {
+    "cashier": {
+      "name": "Cashier",
+      "lines": [
+        "Sir, combo karein? Fries large, Coke large, regret medium.",
+        "Order number 47. Abhi 12 chal raha hai. Baith jaiye.",
+        "Paytm, GPay, PhonePe, card, cash? Udhaar mat bolna, sir.",
+        "Ketchup extra Rs 10. Haan, ketchup ka bhi GST lagta hai.",
+        "Aapka naam? Cup pe likhna hai. Spelling galat hogi, pehle hi bata raha hoon.",
+        "Sir app se order karte toh 20% off milta. Ab nahi milega. Dil pe mat lo."
+      ]
+    },
+    "barista": {
+      "name": "Barista",
+      "lines": [
+        "Cappuccino, latte, flat white. Teeno mein same doodh hai, bas attitude alag.",
+        "Oat milk extra Rs 80. Oats ka bhi rent dena padta hai.",
+        "Aapka naam? Main 'Rahul' likh deta hoon, sabka Rahul hi hota hai.",
+        "Cold brew 18 ghante banta hai. Aapka appraisal bhi itna hi slow hai?",
+        "Wi-Fi password? 'Kuch toh order karo'. All lowercase.",
+        "Yeh table pe 4 ghante se ek hi espresso hai. Startup hai na?"
+      ]
+    },
+    "waiter": {
+      "name": "Waiter",
+      "lines": [
+        "Sir, aaj ka special? Jo kal bacha tha.",
+        "Paneer butter masala ya butter paneer masala? Bilkul alag dishes hain.",
+        "Bas paanch minute, sir. Restaurant ke paanch minute, matlab bees.",
+        "Tip optional hai, sir. Meri muskaan bhi optional hai.",
+        "Half plate? Half plate mein bhi full dil daalte hain.",
+        "Bill split karna hai? Main calculator laata hoon, aap dosti bachao."
+      ]
+    },
+    "receptionist": {
+      "name": "Receptionist",
+      "lines": [
+        "Welcome sir! Check-in 2 baje. Abhi 11 baje hain. Lobby mein sofa hai, AC free hai.",
+        "Room upgrade chahiye? Sea view nahi hai, Delhi hai. Pollution view hai.",
+        "Aadhaar, PAN, passport, aur ek smile. Smile mandatory hai.",
+        "Breakfast 7 se 10. 10:01 pe sirf sympathy milegi.",
+        "Sir, lobby mein free Wi-Fi hai. Room mein Rs 499 per day. Logic mat poochiye.",
+        "Shaadi ka function hai? Aaj teen hain. Sab ke saath dance mat karna."
+      ]
+    },
+    "bookseller": {
+      "name": "Bookseller",
+      "lines": [
+        "Self-help section left mein hai. Khud dhoondh lijiye, wahi toh self-help hai.",
+        "UPSC books? Sir, aapke peeche wala bhi wahi le raha hai. Aur uske peeche wala bhi.",
+        "Yahan padhna allowed hai. Poori book nahi, sir. Chapter 14 tak bas.",
+        "'Rich Dad Poor Dad' sold out. Poor dad wale log bahut hain.",
+        "Hindi section mein Premchand hai, English section mein Premchand translated hai. Dono padho.",
+        "Kindle pe padhte ho? Toh yahan kya kar rahe ho? AC ke liye? Theek hai."
+      ]
+    },
+    "bartender": {
+      "name": "Bartender",
+      "lines": [
+        "Happy hours khatam ho gaye. Ab normal hours hain. Sad prices.",
+        "Mocktail? Haan, Virgin Mojito. Nimbu paani Rs 340 mein.",
+        "Aap ka tab 1,200 ho gaya. Salary aane mein 12 din hain. Socho.",
+        "Is table pe teen log 'startup idea' discuss kar rahe hain. Teeno ka same idea hai.",
+        "Bhaiya, Bluetooth mat maango. DJ hai yahan. Woh bhi sad hai.",
+        "Last order 12:30. Last regret 12:31."
+      ]
+    },
+    "customer": {
+      "name": "Customer",
+      "lines": [
+        "Yahan ka khaana accha hai. Seating nahi hai. Khade khade bhi accha hai.",
+        "Main bas dekh raha hoon. Haan, teen ghante se.",
+        "Instagram pe photo daalni hai. Khaana thanda ho jaaye toh bhi chalega.",
+        "Office se nikle the 'ek coffee' ke liye. Teen ghante ho gaye.",
+        "Zomato pe isse sasta milta hai. Par yahan AC hai.",
+        "Mere cousin ka friend yahan ka manager hai. Discount nahi milega, bas bata raha hoon.",
+        "Diet kal se. Aaj toh weekend hai. Tuesday ko bhi."
+      ]
+    },
+    "shopper": {
+      "name": "Mall Shopper",
+      "lines": [
+        "Sale lagi hai! 70% off. Kis cheez pe? Pata nahi, bas lagi hai.",
+        "Trial room ki line mein shaadi ke rishte ho jaate hain.",
+        "Parking dhoondh rahe the, 40 minute. Ab mall mein ek ghanta, phir parking dhoondhenge.",
+        "Main sirf AC ke liye aaya hoon. June mein Delhi mein sabka yahi plan hai.",
+        "Food court mein 12 counter hain, sab pe line hai, sab ka khaana same hai.",
+        "Escalator pe log ruk jaate hain jaise Rajiv Chowk pe."
+      ]
+    },
+    "usher": {
+      "name": "Usher",
+      "lines": [
+        "Ticket dikhaiye. Seat F-12. Haan, uncle wali row.",
+        "Popcorn large Rs 480. Movie ka budget bhi itna nahi tha.",
+        "Phone silent pe rakhiye. Haan aap. Aur aap ke peeche wale bhi.",
+        "Interval mein bahar mat jaana. Line itni lambi hai ki doosri movie shuru ho jaayegi.",
+        "Anthem ke liye khade ho jaiye. Haan, popcorn neeche rakh ke.",
+        "3D glasses wapas dena. Ghar le jaane ke liye nahi hain, sir."
+      ]
+    },
+    "halwai": {
+      "name": "Halwai",
+      "lines": [
+        "Kaju katli fresh hai. Kal ki bhi fresh thi. Parso ki bhi.",
+        "Diwali ka order? Abhi se? Sir, Holi ka bhi le lo, waise bhi.",
+        "Ek kilo mix? Mix mein woh sab hai jo akele nahi bika.",
+        "Pure desi ghee. Pure desi cholesterol. Package deal.",
+        "Samose garam hain. Chutney thandi hai. Balance hai.",
+        "Sugar free bhi hai, sir. Swaad free bhi hai."
+      ]
+    },
+    "shopkeeper": {
+      "name": "Shopkeeper",
+      "lines": [
+        "Aapka size hai, bas colour nahi hai. Colour hai, toh size nahi.",
+        "Trial room mein ek hi kapda le jaana. Teen leke gaye toh doosre do humare hain.",
+        "Fixed price hai. Okay, aap ke liye thoda kam. Bas aap ke liye.",
+        "Exchange 7 din mein. Refund? Woh kaun hai?",
+        "Yeh latest collection hai. Pichhle saal bhi yahi latest tha.",
+        "Card machine ka signal nahi aa raha. Bahar jaake swipe karo, sir."
+      ]
+    },
+    "dhaba-owner": {
+      "name": "Dhaba Paaji",
+      "lines": [
+        "Makhan? Makhan toh muft hai, paaji. Bas dil ka dhyaan rakhna.",
+        "Truck wale yahan khaate hain. Matlab khaana accha hai. Seating nahi.",
+        "Dal makhani raat bhar pakti hai. Aap bhi raat bhar ruk jao.",
+        "Lassi itni gaadhi hai ki chammach khada ho jaata hai.",
+        "Tandoori roti garam, plastic chair thandi. Baitho.",
+        "Bill? Pehle khaao. Phir dekhte hain. Phir bhi dena padega."
+      ]
+    },
+    "concierge": {
+      "name": "Office Receptionist",
+      "lines": [
+        "Visitor ho? Naam, number, company, aur 'kisse milna hai'. Phir 40 minute wait.",
+        "Badge lo. Badge mat khona. Pichhle hafte ek intern ne khoya, abhi tak bahar hai.",
+        "Pantry left mein, meeting rooms right mein, HR kahin nahi milegi.",
+        "Lift 3 kharab hai. Lift 1 aur 2 mein sab ghus rahe hain. Seedhiyan lo, fitness bhi.",
+        "Sir, aapka interview 10 baje tha. Abhi 10 bajke 2 minute hain. Unhone bola wait karo, 2 ghante."
+      ]
+    }
   }
 }
