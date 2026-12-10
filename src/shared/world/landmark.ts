@@ -116,7 +116,7 @@ class Site {
   }
 
   /** Solid ground the Player cannot walk on: water, a channel. Overlays on it stay. */
-  water(x: number, y: number, tile = T.lakeWater): void {
+  water(x: number, y: number, tile: number = T.lakeWater): void {
     const { b } = this;
     if (!b.inside(x, y)) return;
     const k = b.i(x, y);
