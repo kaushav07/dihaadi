@@ -1264,5 +1264,137 @@
     "name": "Yamuna Vihar",
     "x": 567,
     "y": 159
+  },
+  {
+    "id": "okhla-bird-sanctuary",
+    "name": "Okhla Bird Sanctuary",
+    "x": 631,
+    "y": 401
+  },
+  {
+    "id": "kalindi-kunj",
+    "name": "Kalindi Kunj",
+    "x": 614,
+    "y": 418
+  },
+  {
+    "id": "jasola-vihar-shaheen-bagh",
+    "name": "Jasola Vihar Shaheen Bagh",
+    "x": 595,
+    "y": 413
+  },
+  {
+    "id": "okhla-vihar",
+    "name": "Okhla Vihar",
+    "x": 588,
+    "y": 388
+  },
+  {
+    "id": "jamia-millia-islamia",
+    "name": "Jamia Millia Islamia",
+    "x": 580,
+    "y": 385
+  },
+  {
+    "id": "sukhdev-vihar",
+    "name": "Sukhdev Vihar",
+    "x": 564,
+    "y": 390
+  },
+  {
+    "id": "okhla-nsic",
+    "name": "Okhla NSIC",
+    "x": 550,
+    "y": 399
+  },
+  {
+    "id": "nehru-enclave",
+    "name": "Nehru Enclave",
+    "x": 531,
+    "y": 413
+  },
+  {
+    "id": "greater-kailash",
+    "name": "Greater Kailash",
+    "x": 512,
+    "y": 419
+  },
+  {
+    "id": "chirag-delhi",
+    "name": "Chirag Delhi",
+    "x": 500,
+    "y": 421
+  },
+  {
+    "id": "panchsheel-park",
+    "name": "Panchsheel Park",
+    "x": 487,
+    "y": 419
+  },
+  {
+    "id": "iit-delhi",
+    "name": "IIT Delhi",
+    "x": 449,
+    "y": 411
+  },
+  {
+    "id": "r-k-puram",
+    "name": "R.K. Puram",
+    "x": 436,
+    "y": 406
+  },
+  {
+    "id": "munirka",
+    "name": "Munirka",
+    "x": 421,
+    "y": 395
+  },
+  {
+    "id": "vasant-vihar",
+    "name": "Vasant Vihar",
+    "x": 401,
+    "y": 394
+  },
+  {
+    "id": "shankar-vihar",
+    "name": "Shankar Vihar",
+    "x": 372,
+    "y": 389
+  },
+  {
+    "id": "terminal-1-igi-airport",
+    "name": "Terminal 1 IGI Airport",
+    "x": 346,
+    "y": 382
+  },
+  {
+    "id": "sadar-bazar-cantonment",
+    "name": "Sadar Bazar Cantonment",
+    "x": 330,
+    "y": 362
+  },
+  {
+    "id": "palam",
+    "name": "Palam",
+    "x": 290,
+    "y": 343
+  },
+  {
+    "id": "dashrath-puri",
+    "name": "Dashrath Puri",
+    "x": 289,
+    "y": 322
+  },
+  {
+    "id": "dabri-mor-janakpuri-south",
+    "name": "Dabri Mor - Janakpuri South",
+    "x": 293,
+    "y": 299
+  },
+  {
+    "id": "krishna-park-extension",
+    "name": "Krishna Park Extension",
+    "x": 292,
+    "y": 247
   }
 ]
