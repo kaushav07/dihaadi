@@ -327,16 +327,17 @@ function wild(s: Site): void {
         y: Math.round(7 + cellH * r + rng.int(1, Math.max(1, Math.floor(cellH) - 3))),
       });
     }
-  const grassy = [T.tallGrass, T.tallGrass, T.grass, T.grassTufts];
-  for (const c of clearings)
-    s.ellipse(c.x, c.y, rng.int(3, 5), rng.int(2, 4), (x, y) => s.carve(x, y, rng.pick(grassy)));
+  // Narrow trails first, then the clearings of tall grass over their ends.
   let at: GridTile = { x: cx, y: 3 };
   for (const c of clearings) {
-    s.trail(at, c, T.dirtTrail, 2);
+    s.trail(at, c, T.dirtTrail, 1, 0.3);
     at = c;
   }
   // A shortcut or two, so it is a network and not one long corridor.
-  for (let n = 0; n < 2; n++) s.trail(rng.pick(clearings), rng.pick(clearings), T.dirtTrail, 1, 0.5);
+  for (let n = 0; n < 2; n++) s.trail(rng.pick(clearings), rng.pick(clearings), T.dirtTrail, 1, 0.4);
+  const grassy = [T.tallGrass, T.tallGrass, T.tallGrass, T.grass, T.grassTufts];
+  for (const c of clearings)
+    s.ellipse(c.x, c.y, rng.int(3, 5), rng.int(2, 3), (x, y) => s.carve(x, y, rng.pick(grassy)));
   s.spawn = exitGate(b, "Exit");
 
   // Ponds in a few clearings (off to one side of the trail), ledges in others, then rocks and bushes.
