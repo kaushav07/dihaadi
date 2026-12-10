@@ -1,0 +1,6 @@
+{
+  "id": "testing",
+  "name": "Testing",
+  "description": "Writing tests so the bug is somebody else's discovery.",
+  "maxLevel": 10
+}

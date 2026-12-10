@@ -1,0 +1,6 @@
+{
+  "id": "databases",
+  "name": "Databases",
+  "description": "Schemas, indexes and the query that scans a crore rows.",
+  "maxLevel": 10
+}
