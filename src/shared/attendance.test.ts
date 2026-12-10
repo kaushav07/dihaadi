@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  accrueLeave,
   istDateKey,
   istDayStart,
   istDaysBetween,
@@ -148,5 +149,25 @@ describe("resolveAttendance", () => {
       ["2027-02", 0, 1],
     ]);
     expect(totalAttendance(r.months)).toEqual({ present: 1, casual: 0, sick: 0, earned: 0, unpaid: 2 });
+  });
+});
+
+describe("leave accrual", () => {
+  const grant = { casual: 7, sick: 7, earned: 15 };
+
+  it("resets casual and sick and carries earned forward up to two years", () => {
+    expect(accrueLeave({ casual: 2, sick: 0, earned: 10 }, grant)).toEqual({ casual: 7, sick: 7, earned: 25 });
+    expect(accrueLeave({ casual: 0, sick: 0, earned: 28 }, grant)).toEqual({ casual: 7, sick: 7, earned: 30 });
+  });
+
+  it("accrues on the first workday of a new game year", () => {
+    const days = [
+      { ...day("2027-01-02", "2027-12"), date: "2027-12-31" },
+      { ...day("2027-01-02", "2028-01"), date: "2028-01-03" },
+    ];
+    const r = resolveAttendance(days, new Set(), { casual: 1, sick: 0, earned: 0 }, { grant, year: 2027 });
+    expect(r.days.map((d) => d.outcome)).toEqual(["casual", "casual"]);
+    expect(r.balance).toEqual({ casual: 6, sick: 7, earned: 15 });
+    expect(r.leaveYear).toBe(2028);
   });
 });
