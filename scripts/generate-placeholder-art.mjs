@@ -479,8 +479,477 @@ function outdoorTiles(c, at) {
   }
 }
 
-// Tileset: 4 columns; ids 0-11 are indoor, 12 onward outdoor. Tile ids (0-based) are listed in docs/art-pipeline.md.
-const TILE_COUNT = 52;
+// A wooden or tiled floor tile: base colour, lighter top edge, grout or plank lines.
+function planks(c, x, y, base, line, light) {
+  c.rect(x, y, TILE, TILE, base);
+  for (let row = 0; row < 4; row++) {
+    c.rect(x, y + row * 4 + 3, TILE, 1, line);
+    c.rect(x, y + row * 4, TILE, 1, light);
+    const off = (row * 5) % 16;
+    c.rect(x + off, y + row * 4, 1, 3, line);
+  }
+}
+
+function outletTiles(c, at) {
+  // 52 shop window (overlay on a wall): a display window with goods behind glass
+  {
+    const [x, y] = at(52);
+    c.box(x + 1, y + 2, 14, 12, 0xbfe8f7, OUTLINE);
+    c.rect(x + 2, y + 3, 12, 1, 0xffffff);
+    for (const [gx, col] of [
+      [3, 0xff4d6d],
+      [7, 0xffd23f],
+      [10, 0x2f8cff],
+    ])
+      c.rect(x + gx, y + 9, 2, 4, col);
+    c.rect(x + 2, y + 13, 12, 1, 0x8d99ae);
+    c.set(x + 4, y + 5, 0xffffff);
+    c.set(x + 5, y + 4, 0xffffff);
+  }
+  // 53 shop door (overlay): glass door in a dark frame with a push bar
+  {
+    const [x, y] = at(53);
+    c.box(x + 2, y + 1, 12, 15, 0x3a3f4a, OUTLINE);
+    c.rect(x + 3, y + 2, 10, 13, 0xa8dcf5);
+    c.rect(x + 4, y + 3, 1, 5, 0xffffff);
+    c.rect(x + 4, y + 9, 8, 1, 0xc9ccd1);
+    c.rect(x + 7, y + 2, 1, 13, 0x3a3f4a);
+  }
+  // 54-57 awnings (overlay): red, green, blue and yellow stripes over a shopfront
+  for (const [i, a, b] of [
+    [54, 0xd63a3a, 0xfff1cf],
+    [55, 0x1f9d55, 0xfff1cf],
+    [56, 0x2f6fd6, 0xfff1cf],
+    [57, 0xf2a900, 0x7a3e1d],
+  ]) {
+    const [x, y] = at(i);
+    awning(c, x, y, a, b);
+  }
+  // 58 hotel wall: pale stone with tall lit windows
+  {
+    const [x, y] = at(58);
+    c.rect(x, y, TILE, TILE, 0xeadfc8);
+    c.rect(x, y, TILE, 1, 0xf7f0e0);
+    c.box(x + 3, y + 2, 4, 11, 0xffe9a8, 0x8a6d3b);
+    c.box(x + 9, y + 2, 4, 11, 0xffe9a8, 0x8a6d3b);
+    c.rect(x + 4, y + 3, 1, 4, 0xfff7d6);
+    c.rect(x + 10, y + 3, 1, 4, 0xfff7d6);
+    c.rect(x, y + 14, TILE, 1, 0xc8b998);
+    c.rect(x, y + 15, TILE, 1, OUTLINE);
+  }
+  // 59 hotel entrance (overlay): revolving glass door under a gold canopy
+  {
+    const [x, y] = at(59);
+    c.box(x, y, TILE, 4, 0xd4af37, OUTLINE);
+    c.rect(x + 1, y + 1, 14, 1, 0xf2d675);
+    c.box(x + 2, y + 4, 12, 12, 0x2b2d42, OUTLINE);
+    c.rect(x + 3, y + 5, 10, 11, 0xbfe8f7);
+    c.rect(x + 7, y + 5, 2, 11, 0xd4af37);
+    c.rect(x + 4, y + 6, 1, 4, 0xffffff);
+  }
+  // 60 mall wall: big glass panels between steel fins
+  {
+    const [x, y] = at(60);
+    c.rect(x, y, TILE, TILE, 0x9fc9e0);
+    c.rect(x, y, 2, TILE, 0xc9ccd1);
+    c.rect(x + 8, y, 2, TILE, 0xc9ccd1);
+    c.rect(x, y + 5, TILE, 1, 0x7f8c9a);
+    for (let k = 0; k < 4; k++) c.set(x + 3 + k, y + 13 - k, 0xe4f4fb);
+    c.rect(x, y + 15, TILE, 1, OUTLINE);
+  }
+  // 61 cinema wall: deep red panels with a dark plinth
+  {
+    const [x, y] = at(61);
+    c.rect(x, y, TILE, TILE, 0x7a1424);
+    c.rect(x, y, TILE, 1, 0xa52a3f);
+    for (let i = 0; i < TILE; i += 4) c.rect(x + i, y + 2, 1, 11, 0x5e0f1c);
+    c.rect(x, y + 13, TILE, 2, 0x2b1a1a);
+    c.rect(x, y + 15, TILE, 1, OUTLINE);
+  }
+  // 62 marquee (overlay): a row of bulbs on a black band
+  {
+    const [x, y] = at(62);
+    c.box(x, y + 4, TILE, 7, 0x1a1a1a, OUTLINE);
+    for (let i = 1; i < TILE; i += 3) {
+      c.set(x + i, y + 5, 0xffe08a);
+      c.set(x + i + 1, y + 9, 0xffe08a);
+    }
+    c.rect(x + 3, y + 7, 10, 1, 0xf4f1de);
+  }
+  // 63 plant pot (overlay): a leafy plant in a terracotta pot, indoors or out
+  {
+    const [x, y] = at(63);
+    for (let j = 0; j < 9; j++)
+      for (let i = 0; i < 12; i++) {
+        const d = Math.hypot(i - 5.5, (j - 4.5) * 1.2);
+        if (d < 5.5) c.set(x + 2 + i, y + 1 + j, d > 4.6 ? 0x1f5e2a : noise(i, j, 63) < 0.3 ? 0x5fcf74 : 0x2e9e4a);
+      }
+    c.box(x + 4, y + 10, 8, 6, 0xc8643b, OUTLINE);
+    c.rect(x + 5, y + 11, 6, 1, 0xe08a5e);
+  }
+}
+
+function interiorTiles(c, at) {
+  // 64 wooden floor, 65 checker tiles, 66 red carpet, 67 marble
+  planks(c, ...at(64), 0xc08a55, 0x9a6a3d, 0xd09e6a);
+  {
+    const [x, y] = at(65);
+    for (let j = 0; j < 2; j++)
+      for (let i = 0; i < 2; i++) c.rect(x + i * 8, y + j * 8, 8, 8, (i + j) % 2 ? 0x2b2d42 : 0xf4f1de);
+  }
+  {
+    const [x, y] = at(66);
+    c.rect(x, y, TILE, TILE, 0x9b2335);
+    speckle(c, x, y, 0x84192a, 0.18, 66);
+    for (let i = 0; i < TILE; i += 8) c.rect(x + i + 3, y + 3 + (i % 16) / 2, 2, 2, 0xd4af37);
+  }
+  {
+    const [x, y] = at(67);
+    c.rect(x, y, TILE, TILE, 0xf1ede6);
+    for (let k = 0; k < 10; k++) c.set(x + 2 + k, y + 3 + Math.floor(k / 2), 0xd6cfc2);
+    for (let k = 0; k < 6; k++) c.set(x + 9 + k, y + 11 - Math.floor(k / 3), 0xd6cfc2);
+    c.rect(x, y + 15, TILE, 1, 0xd8d2c6);
+    c.rect(x + 15, y, 1, TILE, 0xd8d2c6);
+  }
+  // 68 interior wall: plaster with a skirting board
+  {
+    const [x, y] = at(68);
+    c.rect(x, y, TILE, TILE, 0xe9dcc4);
+    c.rect(x, y, TILE, 2, 0xf6efe0);
+    speckle(c, x, y + 2, 0xdccdb0, 0.05, 68, 10);
+    c.rect(x, y + 12, TILE, 3, 0x8b5a33);
+    c.rect(x, y + 12, TILE, 1, 0xa9744a);
+    c.rect(x, y + 15, TILE, 1, OUTLINE);
+  }
+  // 69 service counter (overlay): wooden counter with a light top
+  {
+    const [x, y] = at(69);
+    c.box(x, y + 4, TILE, 12, 0x8b5a33, OUTLINE);
+    c.rect(x, y + 4, TILE, 3, 0xe8dfcc);
+    c.rect(x, y + 7, TILE, 1, OUTLINE);
+    c.rect(x + 2, y + 10, 12, 1, 0x6d4426);
+  }
+  // 70 coffee machine on a counter (overlay)
+  {
+    const [x, y] = at(70);
+    c.box(x, y + 8, TILE, 8, 0x8b5a33, OUTLINE);
+    c.rect(x, y + 8, TILE, 2, 0xe8dfcc);
+    c.box(x + 2, y, 12, 9, 0xb0b6c0, OUTLINE);
+    c.rect(x + 3, y + 1, 10, 2, 0xd6dbe2);
+    c.rect(x + 5, y + 4, 2, 3, OUTLINE);
+    c.rect(x + 9, y + 4, 2, 3, OUTLINE);
+    c.set(x + 12, y + 2, 0xff4d6d);
+  }
+  // 71 kitchen fryer (overlay): steel with bubbling oil
+  {
+    const [x, y] = at(71);
+    c.box(x, y + 2, TILE, 14, 0xb0b6c0, OUTLINE);
+    c.box(x + 2, y + 4, 12, 6, 0xd9a23a, OUTLINE);
+    for (const [bx, by] of [
+      [4, 6],
+      [8, 5],
+      [11, 7],
+    ])
+      c.set(x + bx, y + by, 0xffe08a);
+    c.rect(x + 2, y + 12, 12, 1, 0x7f8c9a);
+  }
+  // 72 menu board (overlay, on a wall): dark board with lines and a price column
+  {
+    const [x, y] = at(72);
+    c.box(x + 1, y + 1, 14, 11, 0x2b2d42, OUTLINE);
+    for (let j = 3; j < 11; j += 2) {
+      c.rect(x + 3, y + j, 6, 1, 0xf4f1de);
+      c.rect(x + 11, y + j, 2, 1, 0xffd23f);
+    }
+  }
+  // 73 table (overlay): square table with a cup
+  {
+    const [x, y] = at(73);
+    c.box(x + 2, y + 3, 12, 9, 0xc98a4b, OUTLINE);
+    c.rect(x + 3, y + 4, 10, 1, 0xe0a86a);
+    c.rect(x + 3, y + 12, 2, 3, OUTLINE);
+    c.rect(x + 11, y + 12, 2, 3, OUTLINE);
+    c.box(x + 6, y + 5, 3, 3, 0xffffff, OUTLINE);
+  }
+  // 74 chair (overlay)
+  {
+    const [x, y] = at(74);
+    c.box(x + 4, y + 2, 8, 7, 0x7a4b2a, OUTLINE);
+    c.box(x + 4, y + 8, 8, 4, 0xa9744a, OUTLINE);
+    c.rect(x + 4, y + 12, 2, 3, OUTLINE);
+    c.rect(x + 10, y + 12, 2, 3, OUTLINE);
+  }
+  // 75 sofa (overlay): plump teal sofa
+  {
+    const [x, y] = at(75);
+    c.box(x, y + 3, TILE, 9, 0x2a9d8f, OUTLINE);
+    c.box(x + 2, y + 7, 12, 6, 0x48c1b2, OUTLINE);
+    c.rect(x + 7, y + 8, 1, 4, 0x2a9d8f);
+    c.rect(x + 1, y + 13, 2, 2, OUTLINE);
+    c.rect(x + 13, y + 13, 2, 2, OUTLINE);
+  }
+  // 76 bookshelf (overlay): shelves of coloured spines
+  {
+    const [x, y] = at(76);
+    c.box(x, y, TILE, TILE, 0x6d4426, OUTLINE);
+    const spines = [0xd63a3a, 0x2f8cff, 0xffd23f, 0x22b45a, 0xf4f1de, 0x9b5de5, 0xff8c1a];
+    for (let row = 0; row < 3; row++) {
+      for (let i = 0; i < 6; i++) c.rect(x + 2 + i * 2, y + 1 + row * 5, 2, 4, spines[(i + row * 3) % 7]);
+      c.rect(x + 1, y + 5 + row * 5, 14, 1, 0x4a2d18);
+    }
+  }
+  // 77 display case (overlay): glass counter of sweets
+  {
+    const [x, y] = at(77);
+    c.box(x, y + 3, TILE, 13, 0xc9ccd1, OUTLINE);
+    c.rect(x + 1, y + 4, 14, 6, 0xd6f4ff);
+    const sweets = [0xffd23f, 0xff8c1a, 0xf4f1de, 0xe84a8a, 0x7a4b2a];
+    for (let i = 0; i < 6; i++) c.rect(x + 2 + i * 2, y + 7, 2, 2, sweets[i % 5]);
+    c.rect(x + 2, y + 5, 3, 1, 0xffffff);
+    c.rect(x + 1, y + 11, 14, 4, 0x8b5a33);
+  }
+  // 78 reception desk (overlay): marble top, dark wood front, a bell
+  {
+    const [x, y] = at(78);
+    c.box(x, y + 5, TILE, 11, 0x3b2a20, OUTLINE);
+    c.rect(x, y + 5, TILE, 3, 0xf1ede6);
+    c.rect(x, y + 8, TILE, 1, 0xd4af37);
+    c.rect(x + 6, y + 3, 4, 2, 0xd4af37);
+    c.set(x + 7, y + 2, 0xd4af37);
+  }
+  // 79 bar counter (overlay): dark polished wood with a brass rail
+  {
+    const [x, y] = at(79);
+    c.box(x, y + 4, TILE, 12, 0x3b1f14, OUTLINE);
+    c.rect(x, y + 4, TILE, 2, 0x7a4b2a);
+    c.rect(x, y + 12, TILE, 1, 0xd4af37);
+    c.rect(x + 3, y + 1, 2, 4, 0x22b45a);
+    c.rect(x + 10, y + 2, 3, 3, 0xffe08a);
+  }
+  // 80 bar stool (overlay)
+  {
+    const [x, y] = at(80);
+    c.box(x + 4, y + 4, 8, 4, 0xd63a3a, OUTLINE);
+    c.rect(x + 7, y + 8, 2, 6, 0x8d99ae);
+    c.rect(x + 5, y + 14, 6, 1, OUTLINE);
+  }
+  // 81 rug (floor): patterned red and gold
+  {
+    const [x, y] = at(81);
+    c.rect(x, y, TILE, TILE, 0xb23a48);
+    c.rect(x + 1, y + 1, 14, 14, 0xd4af37);
+    c.rect(x + 2, y + 2, 12, 12, 0xb23a48);
+    c.rect(x + 6, y + 5, 4, 6, 0x2b4a7a);
+    c.rect(x + 5, y + 7, 6, 2, 0x2b4a7a);
+  }
+  // 82 cinema screen (wall): glowing white screen with a dark frame
+  {
+    const [x, y] = at(82);
+    c.rect(x, y, TILE, TILE, 0x1a1a1a);
+    c.rect(x, y + 2, TILE, 11, 0xeaf4ff);
+    c.rect(x, y + 2, TILE, 1, 0xffffff);
+    speckle(c, x, y + 4, 0xcfe0f2, 0.08, 82, 8);
+  }
+  // 83 cinema seats (overlay): a row of red seats
+  {
+    const [x, y] = at(83);
+    for (const sx of [0, 8]) {
+      c.box(x + sx, y + 3, 8, 8, 0xc0392b, OUTLINE);
+      c.box(x + sx + 1, y + 9, 6, 5, 0x9b2335, OUTLINE);
+    }
+  }
+  // 84 cubicle partition (overlay): grey-blue fabric panel
+  {
+    const [x, y] = at(84);
+    c.box(x, y + 2, TILE, 12, 0x5b7fa6, OUTLINE);
+    c.rect(x + 1, y + 3, 14, 1, 0x86a6c9);
+    speckle(c, x + 1, y + 5, 0x4d6d90, 0.1, 84, 7);
+  }
+  // 85 desk pod with a monitor (overlay)
+  {
+    const [x, y] = at(85);
+    c.box(x, y + 6, TILE, 10, 0xf4f1de, OUTLINE);
+    c.rect(x + 1, y + 7, 14, 1, 0xffffff);
+    c.box(x + 3, y, 10, 7, 0x2b2d42, OUTLINE);
+    c.rect(x + 4, y + 1, 8, 4, 0x57d8f0);
+    c.rect(x + 7, y + 6, 2, 2, 0x2b2d42);
+    c.rect(x + 4, y + 10, 8, 2, 0x8d99ae);
+  }
+  // 86 glass meeting-room wall (blocks)
+  {
+    const [x, y] = at(86);
+    c.rect(x, y, TILE, TILE, 0xcde9f5);
+    c.rect(x, y, 1, TILE, 0x7f8c9a);
+    c.rect(x + 15, y, 1, TILE, 0x7f8c9a);
+    c.rect(x, y + 7, TILE, 2, 0xe7f5fb);
+    for (let k = 0; k < 5; k++) c.set(x + 3 + k, y + 5 - k, 0xffffff);
+    c.rect(x, y + 15, TILE, 1, 0x7f8c9a);
+  }
+  // 87 whiteboard (overlay, on a wall)
+  {
+    const [x, y] = at(87);
+    c.box(x + 1, y + 1, 14, 11, 0xffffff, 0x8d99ae);
+    c.rect(x + 3, y + 3, 7, 1, 0x2f8cff);
+    c.rect(x + 3, y + 5, 9, 1, 0xd63a3a);
+    c.rect(x + 3, y + 7, 5, 1, 0x22b45a);
+    c.rect(x + 2, y + 12, 12, 1, 0x8d99ae);
+  }
+  // 88 bean bag (overlay)
+  {
+    const [x, y] = at(88);
+    for (let j = 0; j < 10; j++)
+      for (let i = 0; i < 14; i++) {
+        const d = Math.hypot((i - 6.5) / 1.2, j - 5);
+        if (d < 5.5) c.set(x + 1 + i, y + 5 + j, d > 4.6 ? OUTLINE : j < 4 ? 0xffd23f : 0xf2a900);
+      }
+  }
+  // 89 ping-pong table (overlay)
+  {
+    const [x, y] = at(89);
+    c.box(x, y + 3, TILE, 10, 0x1f7a4d, OUTLINE);
+    c.rect(x + 7, y + 3, 2, 10, 0xf4f1de);
+    c.rect(x + 1, y + 8, 14, 1, 0xf4f1de);
+    c.rect(x + 1, y + 13, 2, 3, OUTLINE);
+    c.rect(x + 13, y + 13, 2, 3, OUTLINE);
+    c.set(x + 4, y + 5, 0xff8c1a);
+  }
+  // 90 pantry counter (overlay): kettle, microwave and mugs
+  {
+    const [x, y] = at(90);
+    c.box(x, y + 7, TILE, 9, 0xe8dfcc, OUTLINE);
+    c.box(x + 1, y + 1, 8, 7, 0x3a3f4a, OUTLINE);
+    c.rect(x + 2, y + 2, 5, 4, 0x2b2d42);
+    c.box(x + 10, y + 3, 5, 5, 0xd63a3a, OUTLINE);
+    c.rect(x + 2, y + 11, 12, 1, 0xc9bfa8);
+  }
+  // 91 server rack (overlay): black cabinet with blinking lights
+  {
+    const [x, y] = at(91);
+    c.box(x + 2, y, 12, TILE, 0x1f2228, OUTLINE);
+    for (let j = 2; j < 14; j += 3) {
+      c.rect(x + 3, y + j, 10, 2, 0x3a3f4a);
+      c.set(x + 4, y + j, j % 2 ? 0x2ecc71 : 0xffd23f);
+      c.set(x + 6, y + j, 0x2f8cff);
+    }
+  }
+  // 92 cardboard boxes (overlay)
+  {
+    const [x, y] = at(92);
+    c.box(x + 1, y + 7, 8, 8, 0xc8955a, OUTLINE);
+    c.box(x + 8, y + 9, 7, 6, 0xb5803f, OUTLINE);
+    c.box(x + 3, y + 1, 8, 7, 0xd6a56a, OUTLINE);
+    c.rect(x + 4, y + 4, 6, 1, 0xf4f1de);
+    c.rect(x + 2, y + 10, 6, 1, 0x8b5a33);
+  }
+  // 93 storage shelf (overlay): metal rack with goods and files
+  {
+    const [x, y] = at(93);
+    c.rect(x + 1, y, 2, TILE, 0x7f8c9a);
+    c.rect(x + 13, y, 2, TILE, 0x7f8c9a);
+    const goods = [0xff4d6d, 0x2f8cff, 0xffd23f, 0x22b45a, 0xc8955a];
+    for (let row = 0; row < 3; row++) {
+      c.rect(x + 1, y + 4 + row * 5, 14, 1, 0x5d6a78);
+      for (let i = 0; i < 4; i++) c.rect(x + 3 + i * 3, y + 1 + row * 5, 2, 3, goods[(i + row * 2) % 5]);
+    }
+  }
+  // 94 lift doors (overlay, on a wall)
+  {
+    const [x, y] = at(94);
+    c.box(x + 1, y + 1, 14, 15, 0xb0b6c0, OUTLINE);
+    c.rect(x + 2, y + 3, 6, 13, 0xd6dbe2);
+    c.rect(x + 8, y + 3, 6, 13, 0xc9ccd1);
+    c.rect(x + 7, y + 3, 1, 13, OUTLINE);
+    c.rect(x + 6, y + 1, 4, 2, 0x2ecc71);
+  }
+  // 95 escalator (blocks): steps with a rubber handrail
+  {
+    const [x, y] = at(95);
+    c.rect(x, y, TILE, TILE, 0x8d99ae);
+    for (let j = 1; j < TILE; j += 3) c.rect(x + 3, y + j, 10, 2, 0x5d6a78);
+    c.rect(x, y, 3, TILE, 0x2b2d42);
+    c.rect(x + 13, y, 3, TILE, 0x2b2d42);
+    c.rect(x + 1, y, 1, TILE, 0x57d8f0);
+    c.rect(x + 14, y, 1, TILE, 0x57d8f0);
+  }
+  // 96 tandoor (overlay): clay oven glowing at the mouth
+  {
+    const [x, y] = at(96);
+    for (let j = 0; j < 13; j++)
+      for (let i = 0; i < 14; i++) {
+        const d = Math.hypot((i - 6.5) / 1.1, (j - 7) / 1.2);
+        if (d < 6) c.set(x + 1 + i, y + 2 + j, d > 5.2 ? OUTLINE : 0xc8643b);
+      }
+    c.box(x + 4, y + 2, 8, 4, 0xff8c1a, OUTLINE);
+    c.rect(x + 6, y + 3, 4, 2, 0xffe08a);
+  }
+  // 97 plastic table (overlay): white table with two red plastic chairs
+  {
+    const [x, y] = at(97);
+    c.box(x + 3, y + 4, 10, 7, 0xf4f1de, OUTLINE);
+    c.box(x, y + 9, 4, 6, 0xd63a3a, OUTLINE);
+    c.box(x + 12, y + 9, 4, 6, 0xd63a3a, OUTLINE);
+    c.rect(x + 7, y + 5, 2, 2, 0xff8c1a);
+  }
+  // 98 blue office carpet tiles
+  {
+    const [x, y] = at(98);
+    c.rect(x, y, TILE, TILE, 0x3f5f8a);
+    c.rect(x, y, 8, 8, 0x46689a);
+    c.rect(x + 8, y + 8, 8, 8, 0x46689a);
+    speckle(c, x, y, 0x36537a, 0.08, 98);
+  }
+  // 99 polished concrete (startup floor)
+  {
+    const [x, y] = at(99);
+    c.rect(x, y, TILE, TILE, 0xb9b6ae);
+    speckle(c, x, y, 0xa8a59d, 0.12, 99);
+    speckle(c, x, y, 0xcac7bf, 0.06, 100);
+    c.rect(x, y + 15, TILE, 1, 0xa09d95);
+  }
+  // 100 exit (overlay, in the bottom wall): double doors with a green EXIT strip
+  {
+    const [x, y] = at(100);
+    c.box(x + 1, y + 1, 14, 15, 0x7a4b2a, OUTLINE);
+    c.rect(x + 2, y + 4, 5, 11, 0xa9744a);
+    c.rect(x + 9, y + 4, 5, 11, 0xa9744a);
+    c.rect(x + 4, y + 1, 8, 2, 0x2ecc71);
+    c.rect(x + 6, y + 9, 1, 2, 0xd4af37);
+    c.rect(x + 9, y + 9, 1, 2, 0xd4af37);
+  }
+  // 101 wall plaque (overlay, on a wall): blank board the brand name is written over
+  {
+    const [x, y] = at(101);
+    c.box(x, y + 3, TILE, 8, 0x2b2d42, OUTLINE);
+    c.rect(x + 1, y + 4, 14, 1, 0x3a3f4a);
+  }
+  // 102 back bar (overlay, on a wall): shelves of bottles
+  {
+    const [x, y] = at(102);
+    c.box(x, y + 1, TILE, 14, 0x3b1f14, OUTLINE);
+    const bottles = [0x22b45a, 0xd9a23a, 0x9fe3f5, 0xc0392b, 0x7a4b2a];
+    for (let row = 0; row < 2; row++) {
+      for (let i = 0; i < 5; i++) {
+        c.rect(x + 2 + i * 3, y + 3 + row * 6, 2, 4, bottles[(i + row) % 5]);
+        c.set(x + 2 + i * 3, y + 2 + row * 6, bottles[(i + row) % 5]);
+      }
+      c.rect(x + 1, y + 7 + row * 6, 14, 1, 0x7a4b2a);
+    }
+  }
+  // 103 snack counter (overlay): popcorn and drinks on a red counter
+  {
+    const [x, y] = at(103);
+    c.box(x, y + 6, TILE, 10, 0xc0392b, OUTLINE);
+    c.rect(x, y + 6, TILE, 2, 0xf4f1de);
+    c.box(x + 2, y, 6, 7, 0xffffff, OUTLINE);
+    c.rect(x + 3, y + 1, 4, 2, 0xffe08a);
+    c.rect(x + 3, y + 4, 1, 2, 0xd63a3a);
+    c.rect(x + 5, y + 4, 1, 2, 0xd63a3a);
+    c.box(x + 10, y + 2, 4, 5, 0x2f8cff, OUTLINE);
+  }
+}
+
+// Tileset: 4 columns; ids 0-11 are indoor, 12-63 outdoor, 64 onward furniture for generated interiors. Tile ids (0-based) are listed in docs/art-pipeline.md.
+const TILE_COUNT = 104;
 function tileset() {
   const c = new Canvas(TILE * 4, TILE * Math.ceil(TILE_COUNT / 4));
   const at = (i) => [(i % 4) * TILE, Math.floor(i / 4) * TILE];
@@ -564,6 +1033,8 @@ function tileset() {
     c.rect(x + 6, y + 7, 4, 2, 0xe05a4a);
   }
   outdoorTiles(c, at);
+  outletTiles(c, at);
+  interiorTiles(c, at);
   return c;
 }
 
