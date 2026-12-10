@@ -22,14 +22,14 @@ export function hasRoom(playerCount: number): boolean {
   return playerCount < MAX_PLAYERS_PER_ROOM;
 }
 
-export function spawn(identity: Identity, now: number): Attachment {
+export function spawn(identity: Identity): Attachment {
   return {
     id: identity.playerId,
     name: identity.name,
     x: 0,
     y: 0,
     facing: "down",
-    lastMoveAt: now,
+    lastMoveAt: 0, // so the first move is never throttled
   };
 }
 
