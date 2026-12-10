@@ -5,6 +5,7 @@ import { Laptop } from "../Laptop";
 import { type Life, LifeSummary } from "../LifePanel";
 import type { PhoneApp } from "./apps";
 import { Instaglam } from "./Instaglam";
+import { Ubar } from "./Ubar";
 import type { PhoneLife } from "./usePhoneLife";
 import { WhatsUpp } from "./WhatsUpp";
 import { Zwiggy } from "./Zwiggy";
@@ -34,6 +35,8 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
       return <Laptop bridge={deps.bridge} app="payslips" />;
     case "zwiggy":
       return <Zwiggy bridge={deps.bridge} />;
+    case "ubar":
+      return <Ubar bridge={deps.bridge} areaId={deps.life.areaId} close={deps.close} />;
     case "settings":
       return (
         <div class="laptop">
