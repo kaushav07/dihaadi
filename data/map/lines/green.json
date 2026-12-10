@@ -1,0 +1,30 @@
+{
+  "id": "green",
+  "name": "Green Line",
+  "colour": "#2E9E44",
+  "operator": "DMRC",
+  "stations": [
+    "inderlok",
+    "ashok-park-main",
+    "punjabi-bagh",
+    "punjabi-bagh-west",
+    "shivaji-park",
+    "madipur",
+    "paschim-vihar-east",
+    "paschim-vihar-west",
+    "peeragarhi",
+    "udyog-nagar",
+    "surajmal-stadium",
+    "nangloi",
+    "nangloi-railway-station",
+    "rajdhani-park",
+    "mundka",
+    "mundka-industrial-area",
+    "ghevra",
+    "tikri-kalan",
+    "tikri-border",
+    "pandit-shree-ram-sharma",
+    "bahadurgarh-city",
+    "brigadier-hoshiyar-singh"
+  ]
+}

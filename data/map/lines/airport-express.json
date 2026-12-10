@@ -1,0 +1,15 @@
+{
+  "id": "airport-express",
+  "name": "Airport Express Line",
+  "colour": "#F7941D",
+  "operator": "DMRC",
+  "stations": [
+    "yashobhoomi-dwarka-sector-25",
+    "dwarka-sector-21",
+    "igi-airport",
+    "delhi-aerocity",
+    "dhaula-kuan",
+    "shivaji-stadium",
+    "new-delhi"
+  ]
+}

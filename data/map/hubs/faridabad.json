@@ -1,0 +1,10 @@
+[
+  {
+    "id": "faridabad-industrial-area",
+    "name": "Faridabad Industrial Area",
+    "cityId": "faridabad",
+    "x": 613,
+    "y": 690,
+    "nearestStationIds": ["escorts-mujesar", "bata-chowk"]
+  }
+]

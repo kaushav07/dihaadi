@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { createApp } from "./app";
+import { createTestDb } from "./db/test-db";
 
 const env = {
   DB: { prepare: () => ({ first: async () => ({ ok: 1 }) }) },
 } as unknown as Env;
 
-const app = createApp({ presence: () => ({ ping: async () => "pong" }) });
+const app = createApp({
+  presence: () => ({ ping: async () => "pong" }),
+  db: () => createTestDb(),
+  oauth: () => null,
+  now: Date.now,
+  newId: () => crypto.randomUUID(),
+});
 
 describe("api", () => {
   it("reports health of D1 and Presence", async () => {
