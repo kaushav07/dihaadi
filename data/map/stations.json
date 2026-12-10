@@ -1596,5 +1596,65 @@
     "name": "Depot",
     "x": 948,
     "y": 505
+  },
+  {
+    "id": "sector-55-56",
+    "name": "Sector 55-56",
+    "x": 321,
+    "y": 612
+  },
+  {
+    "id": "sector-54-chowk",
+    "name": "Sector 54 Chowk",
+    "x": 321,
+    "y": 596
+  },
+  {
+    "id": "sector-53-54",
+    "name": "Sector 53-54",
+    "x": 315,
+    "y": 575
+  },
+  {
+    "id": "sector-42-43",
+    "name": "Sector 42-43",
+    "x": 310,
+    "y": 557
+  },
+  {
+    "id": "dlf-phase-1",
+    "name": "DLF Phase 1",
+    "x": 306,
+    "y": 534
+  },
+  {
+    "id": "dlf-phase-2",
+    "name": "DLF Phase 2",
+    "x": 304,
+    "y": 508
+  },
+  {
+    "id": "belvedere-towers",
+    "name": "Belvedere Towers",
+    "x": 297,
+    "y": 501
+  },
+  {
+    "id": "cyber-city",
+    "name": "Cyber City",
+    "x": 299,
+    "y": 491
+  },
+  {
+    "id": "moulsari-avenue",
+    "name": "Moulsari Avenue",
+    "x": 307,
+    "y": 486
+  },
+  {
+    "id": "dlf-phase-3",
+    "name": "DLF Phase 3",
+    "x": 305,
+    "y": 498
   }
 ]
