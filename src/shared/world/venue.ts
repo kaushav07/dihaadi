@@ -159,17 +159,39 @@ class Room {
   }
 }
 
-/** Rows of tables with a chair beside each, leaving an aisle every other row and column. */
+/** Chance someone is sitting in a given chair at a table. */
+const SEATED = 0.4;
+
+/**
+ * Rows of tables with a chair beside each, leaving an aisle every other row and column. Some
+ * chairs have a customer in them, eating, facing the table.
+ */
 function tables(r: Room, x0: number, y0: number, x1: number, y1: number, table: number, chairs: boolean): void {
   for (let y = y0; y <= y1; y += 2)
     for (let x = x0; x + (chairs ? 1 : 0) <= x1; x += chairs ? 4 : 3) {
       if (chairs) {
         if (!r.isFree(x, y) || !r.isFree(x + 1, y)) continue;
-        r.put(x, y, T.chair);
+        sitOrChair(r, x, y, "right");
         r.put(x + 1, y, table);
-        if (x + 2 <= x1 && r.rng.chance(0.6)) r.place(x + 2, y, T.chair);
+        if (x + 2 <= x1 && r.isFree(x + 2, y) && r.rng.chance(0.6)) sitOrChair(r, x + 2, y, "left");
       } else r.place(x, y, table);
     }
+}
+
+/** A chair at a table: a customer sitting in it facing the table, or an empty chair in the way. */
+function sitOrChair(r: Room, x: number, y: number, facing: "left" | "right"): void {
+  if (r.rng.chance(SEATED)) {
+    r.put(x, y, T.chair, false);
+    r.npc(x, y, r.rng.pick(CUSTOMER_SPRITES), "venue.customer", false, { facing, seated: true });
+  } else r.put(x, y, T.chair);
+}
+
+/** A short queue of customers facing a counter, from (x, y) downward. */
+function queue(r: Room, x: number, y: number, length: number): void {
+  for (let i = 0; i < length; i++) {
+    if (!r.isFree(x, y + i)) return;
+    r.npc(x, y + i, r.rng.pick(CUSTOMER_SPRITES), "venue.customer", false, { facing: "up" });
+  }
 }
 
 /** Plants in the corners of the floor that are still free. */
@@ -301,6 +323,7 @@ function cafe(r: Room, menu: string): void {
   r.put(3, 4, T.coffeeMachine);
   menus(r, 1, 4, menu);
   staff(r, 4, 3, "venue.barista");
+  queue(r, 4, 5, r.rng.int(1, 2));
   // A sofa corner with a rug.
   r.floor(w - 5, 3, 4, 3, T.rug);
   for (let x = w - 4; x <= w - 2; x++) r.place(x, 3, T.sofa);
@@ -314,6 +337,9 @@ function qsr(r: Room, menu: string): void {
   r.counter(1, w - 2, 4);
   menus(r, 1, w - 2, menu);
   for (const x of [3, 6, w - 4]) staff(r, x, 3, "venue.cashier");
+  // Lunch rush: a queue at two of the tills.
+  queue(r, 3, 5, r.rng.int(1, 3));
+  queue(r, 6, 5, r.rng.int(0, 2));
   tables(r, 2, 6, w - 3, r.height - 4, T.table, true);
 }
 
@@ -332,7 +358,14 @@ function bar(r: Room): void {
   for (let x = 1; x < w - 1; x++) r.put(x, 1, T.backBar);
   r.counter(2, w - 3, 3, T.barCounter);
   staff(r, Math.floor(w / 2), 2, "venue.bartender");
-  for (let x = 2; x <= w - 3; x += 2) r.place(x, 4, T.barStool);
+  // Stools along the bar, a few with someone on them.
+  for (let x = 2; x <= w - 3; x += 2) {
+    if (!r.isFree(x, 4)) continue;
+    if (r.rng.chance(0.4)) {
+      r.put(x, 4, T.barStool, false);
+      r.npc(x, 4, r.rng.pick(CUSTOMER_SPRITES), "venue.customer", false, { facing: "up", seated: true });
+    } else r.put(x, 4, T.barStool);
+  }
   // Booths down the sides.
   for (let y = 6; y < h - 3; y += 2) {
     r.place(1, y, T.sofa);
@@ -349,7 +382,12 @@ function hotel(r: Room): void {
   r.floor(r.spawn.x, 3, 1, h - 4, T.carpetRed);
   r.counter(3, 8, 4, T.receptionDesk);
   staff(r, 5, 3, "venue.receptionist");
+  staff(r, 7, 3, "venue.receptionist");
   for (const x of [w - 5, w - 4, w - 3]) r.onWall(x, T.liftDoors, "Lift. Guests only. Haan, sab guests hi bolte hain.");
+  // Guests checking in, bags beside them, and one waiting for the lift.
+  guest(r, 5, 5, 4);
+  if (r.rng.chance(0.6)) guest(r, 7, 5, 8);
+  guest(r, w - 4, 2, w - 3);
   // Two sofa groups on rugs.
   for (const [x, y] of [
     [w - 7, 6],
@@ -361,6 +399,13 @@ function hotel(r: Room): void {
     r.place(x + 2, y, T.sofa);
   }
   for (let x = 2; x < w - 2; x += 5) r.place(x, 7, T.plantPot);
+}
+
+/** A hotel guest at (x, y) facing up, a suitcase at (bagX, y) if there is room for it. */
+function guest(r: Room, x: number, y: number, bagX: number): void {
+  if (!r.isFree(x, y)) return;
+  r.npc(x, y, r.rng.pick(CUSTOMER_SPRITES), "venue.guest", false, { facing: "up" });
+  if (r.isFree(bagX, y)) r.put(bagX, y, T.suitcase);
 }
 
 function bookstore(r: Room): void {
@@ -407,6 +452,7 @@ function mall(r: Room): void {
   tables(r, cx + 4, h - 6, w - 3, h - 4, T.plasticTable, false);
   r.counter(w - 6, w - 3, 4, T.snackCounter);
   staff(r, w - 5, 3, "venue.cashier");
+  queue(r, w - 5, 5, r.rng.int(1, 2));
 }
 
 function cinema(r: Room): void {
@@ -415,6 +461,7 @@ function cinema(r: Room): void {
   // Left: the lobby with the snack counter. Right: the screen, behind a wall with a gap.
   r.counter(2, mid - 2, 4, T.snackCounter);
   staff(r, 3, 3, "venue.cashier");
+  queue(r, 3, 5, r.rng.int(1, 3));
   menus(r, 1, mid - 2, "Combo: large popcorn + large Coke Rs 690. Movie ticket sold separately, sadly.");
   for (let x = mid + 1; x < w - 1; x++) {
     r.build[r.i(x, 1)] = T.cinemaScreen;
@@ -434,6 +481,7 @@ function sweets(r: Room, menu: string, lineSetId: string): void {
   menus(r, 2, 4, menu);
   staff(r, 3, 3, lineSetId);
   staff(r, w - 4, 3, lineSetId);
+  queue(r, 3, 5, r.rng.int(1, 2));
   tables(r, 2, 6, w - 3, r.height - 4, T.table, false);
 }
 
@@ -501,7 +549,8 @@ function outletRoom(spec: OutletVenue): { room: Room; style: string; labels: Ven
   }
   plants(r);
   const people = outlet.kind === "mall" ? ["venue.shopper", "venue.customer"] : ["venue.customer"];
-  crowd(r, rng.int(2, outlet.kind === "mall" || outlet.kind === "hotel" ? 6 : 4), people);
+  // Seated diners and queues fill most rooms already; a few more walk about.
+  crowd(r, rng.int(1, outlet.kind === "mall" || outlet.kind === "hotel" ? 5 : 3), people);
   return { room: r, style: outlet.kind, labels: [] };
 }
 
