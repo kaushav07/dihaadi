@@ -3,6 +3,7 @@ import { ncrMap } from "../map";
 import {
   doorFront,
   generateNeighbourhood,
+  NEIGHBOURHOOD_HEIGHT,
   type Neighbourhood,
   reachableFrom,
   type StreetPlace,
@@ -86,11 +87,37 @@ describe("generateNeighbourhood", () => {
   it("has office doors in a hub and the station door at a station", () => {
     const hub = generateNeighbourhood({ kind: "hub", id: "cyber-city" }, { name: "Cyber City" });
     expect(hub.doors.length).toBeGreaterThanOrEqual(2);
-    expect(hub.doors.every((d) => d.target === "interior")).toBe(true);
+    expect(hub.doors.every((d) => d.target === "interior" || d.target === "outlet")).toBe(true);
+    expect(hub.doors.filter((d) => d.target === "interior").length).toBeGreaterThanOrEqual(2);
     const station = generateNeighbourhood({ kind: "station", id: "rajiv-chowk" });
-    expect(station.doors.length).toBeGreaterThan(0);
-    expect(station.doors.every((d) => d.target === "station")).toBe(true);
+    expect(station.doors.some((d) => d.target === "station")).toBe(true);
+    expect(station.doors.every((d) => d.target === "station" || d.target === "outlet")).toBe(true);
     expect(station.npcs.length).toBeGreaterThan(2);
+  });
+
+  it("puts a door for each Outlet on a market strip below the base layout", () => {
+    const cp = generateNeighbourhood({ kind: "hub", id: "connaught-place" });
+    expect(cp.outlets.length).toBeGreaterThan(0);
+    expect(cp.height).toBeGreaterThan(NEIGHBOURHOOD_HEIGHT);
+    const doors = cp.doors.filter((d) => d.target === "outlet");
+    expect(doors.map((d) => d.outlet)).toEqual(cp.outlets.map((_, i) => i));
+    expect(doors.map((d) => d.label)).toEqual(cp.outlets.map((o) => o.name));
+    expect(doors.map((d) => d.label)).toContain("McDonald's");
+    for (const d of doors) expect(d.tile.y).toBeGreaterThanOrEqual(NEIGHBOURHOOD_HEIGHT);
+    expect(cp.signs.some((sg) => sg.text.startsWith("McDonald's. "))).toBe(true);
+  });
+
+  it("keeps the base size, and no outlet doors, without Outlets", () => {
+    const n = generateNeighbourhood({ kind: "hub", id: "connaught-place" }, { outlets: [] });
+    expect(n.height).toBe(NEIGHBOURHOOD_HEIGHT);
+    expect(n.doors.some((d) => d.target === "outlet")).toBe(false);
+  });
+
+  it("fits the most Outlets a place can have, of the widest kinds", () => {
+    const outlets = Array.from({ length: 16 }, (_, i) => ({ name: `Mall ${i}`, kind: "mall" as const }));
+    const n = generateNeighbourhood({ kind: "area", id: "laxmi-nagar" }, { outlets });
+    expectPlayable(n, "sixteen malls");
+    expect(n.doors.filter((d) => d.target === "outlet")).toHaveLength(16);
   });
 
   it("is playable for every place on the map", () => {
