@@ -3,6 +3,7 @@ import { START_OVER_PHRASE } from "../../shared/life";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
+import { playerLocations } from "../db/schema";
 import { createTestDb } from "../db/test-db";
 
 const BASE = "https://dihaadi.test";
@@ -128,6 +129,36 @@ describe("/api/location and /api/travel", () => {
       trip: null,
       place: { kind: "home" },
     });
+  });
+
+  it("lets only one of two simultaneous trips pay and start", async () => {
+    const cookie = await withLife();
+    const [a, b] = await Promise.all([
+      call(cookie, "POST", "/travel", { to: cyberCity }),
+      call(cookie, "POST", "/travel", { to: cyberCity }),
+    ]);
+    expect([a.status, b.status].sort()).toEqual([201, 409]);
+    const won = (await (a.status === 201 ? a : b).json()) as { trip: { fare: number } };
+    const life = (await (await call(cookie, "GET", "/life")).json()) as { bankBalance: number };
+    expect(life.bankBalance).toBe(12000 - won.trip.fare);
+    const rows = await db.select().from(playerLocations);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.fare).toBe(won.trip.fare);
+  });
+
+  it("answers 402 when a simultaneous spend leaves too little for the fare", async () => {
+    const cookie = await withLife();
+    // Enough for one fare, not two: the second request must not overdraw.
+    await db.run("update lives set bank_balance = 100");
+    const [a, b] = await Promise.all([
+      call(cookie, "POST", "/travel", { to: cyberCity }),
+      call(cookie, "POST", "/travel", { to: cyberCity }),
+    ]);
+    const statuses = [a.status, b.status].sort();
+    expect(statuses[0]).toBe(201);
+    expect([402, 409]).toContain(statuses[1]);
+    const life = (await (await call(cookie, "GET", "/life")).json()) as { bankBalance: number };
+    expect(life.bankBalance).toBeGreaterThanOrEqual(0);
   });
 
   it("sends the Player Home when they start over", async () => {
