@@ -1,6 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import type { Bridge, TravelChoice } from "../bridge";
 import { travelTo } from "../net/api";
+import { toast } from "../toasts";
 
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
@@ -46,6 +47,7 @@ export function TravelPanel({ bridge }: { bridge: Bridge }) {
       }
       bridge.emit("travel:started", { place: result.place, trip: result.trip, now: result.now });
       bridge.emit("life:changed", undefined);
+      toast(`Chalo! Off to ${c.name}`, "blue", "🚇");
       setChoice(null);
     } finally {
       setBusy(false);

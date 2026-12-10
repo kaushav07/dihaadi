@@ -1,6 +1,8 @@
 import { useEffect, useState } from "preact/hooks";
 import { headlineSlots, postTemplates, reactions, renderPost, templateSlots } from "../../shared/linkedout";
 import { apiFetch } from "../api";
+import { burst } from "../juice";
+import { toast } from "../toasts";
 
 type PostItem = {
   id: string;
@@ -61,6 +63,8 @@ function Composer({ onPosted }: { onPosted: () => void }) {
     });
     setBusy(false);
     if (res.ok) {
+      burst({ x: innerWidth / 2, y: innerHeight / 2 }, 18, ["#2f8cff", "#fff6e0", "#ffb703"]);
+      toast("Posted! Thought leadership delivered.", "blue", "in");
       onPosted();
       return;
     }
@@ -166,6 +170,7 @@ function PostCard(props: { post: PostItem; onOpen: (id: string) => void; onChang
 
   async function react(kind: string) {
     setError(null);
+    const anchor = document.activeElement;
     const same = post.reactions.mine === kind;
     const res = await apiFetch(`/api/linkedout/posts/${post.id}/reaction`, {
       method: same ? "DELETE" : "PUT",
@@ -175,6 +180,7 @@ function PostCard(props: { post: PostItem; onOpen: (id: string) => void; onChang
       setError("That did not work. Try again.");
       return;
     }
+    if (!same && anchor) burst(anchor, 8, ["#2f8cff", "#fff6e0", "#ffb703"]);
     props.onChange({ ...post, reactions: (await res.json()) as PostItem["reactions"] });
   }
 

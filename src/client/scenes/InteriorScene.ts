@@ -5,6 +5,7 @@ import { placeName } from "../game/places";
 import { RemotePlayers } from "../game/remote-players";
 import { PresenceClient } from "../net/presence";
 import { RoomScene } from "./RoomScene";
+import { goTo } from "./transition";
 
 /**
  * Inside an office hub or a metro station. Every hub shares one template map and
@@ -29,7 +30,7 @@ export class InteriorScene extends RoomScene {
   }
 
   protected setupRoom(): void {
-    this.addInteractable("exit", () => this.scene.start("map"));
+    this.addInteractable("exit", () => goTo(this, "map"));
 
     // The name sits on the top wall, in world space, so it scales with the room.
     this.add
