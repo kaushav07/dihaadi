@@ -4,14 +4,8 @@ import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { z } from "zod";
 import type { Db } from "../db";
 import { type OAuthProvider, PROVIDERS, type ProviderName, providerConfigured } from "./providers";
-import {
-  checkSession,
-  cookieOptions,
-  generateSessionToken,
-  hashSessionToken,
-  newSessionExpiry,
-  SESSION_COOKIE,
-} from "./session";
+import { clearSessionCookie, loadSession as loadSessionFor } from "./require-player";
+import { cookieOptions, generateSessionToken, hashSessionToken, newSessionExpiry, SESSION_COOKIE } from "./session";
 import { type Profile, signIn } from "./sign-in";
 import { authStore } from "./store";
 
@@ -40,24 +34,7 @@ export function authRoutes(deps: AuthDeps) {
   const app = new Hono<{ Bindings: Env }>();
   const store = (c: C) => authStore(deps.db(c.env));
 
-  /** The signed-in session, if any. Expired sessions are removed; old ones slide forward. */
-  async function loadSession(c: C): Promise<{ id: string; playerId: string } | null> {
-    const token = getCookie(c, SESSION_COOKIE);
-    if (!token) return null;
-    const id = await hashSessionToken(token);
-    const session = await store(c).getSession(id);
-    const check = session ? checkSession(session.expiresAt, deps.now()) : null;
-    if (!session || !check || check.status === "expired") {
-      if (session) await store(c).deleteSession(id);
-      clearSessionCookie(c);
-      return null;
-    }
-    if (check.status === "refresh") {
-      await store(c).extendSession(id, check.expiresAt);
-      setCookie(c, SESSION_COOKIE, token, cookieOptions(check.expiresAt));
-    }
-    return { id, playerId: session.playerId };
-  }
+  const loadSession = (c: C) => loadSessionFor(c, deps);
 
   async function startSession(c: C, playerId: string): Promise<void> {
     const token = generateSessionToken();
@@ -65,10 +42,6 @@ export function authRoutes(deps: AuthDeps) {
     const expiresAt = newSessionExpiry(now);
     await store(c).createSession(await hashSessionToken(token), playerId, expiresAt, new Date(now));
     setCookie(c, SESSION_COOKIE, token, cookieOptions(expiresAt));
-  }
-
-  function clearSessionCookie(c: C) {
-    deleteCookie(c, SESSION_COOKIE, { path: "/", secure: true });
   }
 
   function provider(c: C, name: ProviderName): OAuthProvider | null {
