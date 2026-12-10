@@ -141,12 +141,10 @@ export function flyCoins(from: Element | { x: number; y: number }, to: Element, 
       frames.push({ transform: `translate(${p.x - 12}px, ${p.y - 12}px) scale(${s === 0 ? 0 : 1})` });
     }
     flights.push(
-      coin
-        .animate(frames, { duration: 650, delay: i * 60, easing: "ease-in", fill: "backwards" })
-        .finished.then(() => {
-          coin.remove();
-          bump(to, 1.25);
-        }),
+      coin.animate(frames, { duration: 650, delay: i * 60, easing: "ease-in", fill: "backwards" }).finished.then(() => {
+        coin.remove();
+        bump(to, 1.25);
+      }),
     );
   }
   return Promise.all(flights).then(() => undefined);
