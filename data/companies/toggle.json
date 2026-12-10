@@ -1,0 +1,97 @@
+{
+  "id": "toggle",
+  "name": "Toggle",
+  "parodyOf": "Google",
+  "tagline": "Don't be evil, be flexible.",
+  "officeHubId": "cyber-city",
+  "workSchedule": {
+    "weekOff": {
+      "kind": "fixed",
+      "days": ["sat", "sun"]
+    },
+    "shifts": [
+      {
+        "name": "General",
+        "start": "10:00",
+        "end": "19:00"
+      }
+    ],
+    "shiftRotation": "none",
+    "breaks": [
+      {
+        "name": "Lunch",
+        "start": "13:00",
+        "minutes": 60
+      },
+      {
+        "name": "Free snacks wander",
+        "start": "16:30",
+        "minutes": 20
+      }
+    ],
+    "wfhDays": ["wed", "fri"]
+  },
+  "leaveBalance": {
+    "casual": 12,
+    "sick": 12,
+    "earned": 18
+  },
+  "noticePeriodDays": 60,
+  "variablePayPercent": 15,
+  "levels": [
+    {
+      "level": "intern",
+      "title": "Noogle Intern",
+      "ctcMin": 80000,
+      "ctcMax": 120000
+    },
+    {
+      "level": "junior",
+      "title": "Toggler L3",
+      "ctcMin": 1800000,
+      "ctcMax": 3000000
+    },
+    {
+      "level": "mid",
+      "title": "Toggler L4",
+      "ctcMin": 3000000,
+      "ctcMax": 5000000
+    },
+    {
+      "level": "senior",
+      "title": "Senior Toggler L5",
+      "ctcMin": 5000000,
+      "ctcMax": 8000000
+    },
+    {
+      "level": "lead",
+      "title": "Staff Toggler",
+      "ctcMin": 8000000,
+      "ctcMax": 13000000
+    },
+    {
+      "level": "manager",
+      "title": "Engineering Manager",
+      "ctcMin": 11000000,
+      "ctcMax": 18000000
+    },
+    {
+      "level": "director",
+      "title": "Director of Switching",
+      "ctcMin": 18000000,
+      "ctcMax": 35000000
+    },
+    {
+      "level": "vp",
+      "title": "VP of Flip",
+      "ctcMin": 35000000,
+      "ctcMax": 70000000
+    },
+    {
+      "level": "ceo",
+      "title": "CEO (Chief Enabling Officer)",
+      "ctcMin": 150000000,
+      "ctcMax": 400000000
+    }
+  ]
+}

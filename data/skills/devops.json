@@ -1,0 +1,6 @@
+{
+  "id": "devops",
+  "name": "DevOps",
+  "description": "Pipelines, containers and the Friday evening deploy.",
+  "maxLevel": 10
+}

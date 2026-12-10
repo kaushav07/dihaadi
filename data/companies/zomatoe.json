@@ -1,0 +1,97 @@
+{
+  "id": "zomatoe",
+  "name": "Zomatoe",
+  "parodyOf": "Zomato",
+  "tagline": "Delivering in 10 minutes, burning out in 10 months.",
+  "officeHubId": "okhla",
+  "workSchedule": {
+    "weekOff": {
+      "kind": "rotational",
+      "offDaysPerWeek": 1
+    },
+    "shifts": [
+      {
+        "name": "Morning rush",
+        "start": "07:00",
+        "end": "16:00"
+      },
+      {
+        "name": "Evening rush",
+        "start": "14:00",
+        "end": "23:00"
+      }
+    ],
+    "shiftRotation": "weekly",
+    "breaks": [
+      {
+        "name": "Lunch (if possible)",
+        "start": "12:30",
+        "minutes": 30
+      }
+    ],
+    "wfhDays": []
+  },
+  "leaveBalance": {
+    "casual": 6,
+    "sick": 6,
+    "earned": 12
+  },
+  "noticePeriodDays": 30,
+  "variablePayPercent": 20,
+  "levels": [
+    {
+      "level": "intern",
+      "title": "Intern (Hustle Fellow)",
+      "ctcMin": 60000,
+      "ctcMax": 90000
+    },
+    {
+      "level": "junior",
+      "title": "Associate (Ops Tech)",
+      "ctcMin": 1000000,
+      "ctcMax": 1800000
+    },
+    {
+      "level": "mid",
+      "title": "Software Engineer",
+      "ctcMin": 1800000,
+      "ctcMax": 3200000
+    },
+    {
+      "level": "senior",
+      "title": "Senior Engineer (Ninja)",
+      "ctcMin": 3200000,
+      "ctcMax": 5500000
+    },
+    {
+      "level": "lead",
+      "title": "Tech Lead (Rockstar)",
+      "ctcMin": 5500000,
+      "ctcMax": 9000000
+    },
+    {
+      "level": "manager",
+      "title": "Engineering Head",
+      "ctcMin": 8500000,
+      "ctcMax": 15000000
+    },
+    {
+      "level": "director",
+      "title": "Director of Growth Hacking",
+      "ctcMin": 15000000,
+      "ctcMax": 30000000
+    },
+    {
+      "level": "vp",
+      "title": "VP (Vibes and Pizza)",
+      "ctcMin": 30000000,
+      "ctcMax": 60000000
+    },
+    {
+      "level": "ceo",
+      "title": "CEO (Chief Excitement Officer)",
+      "ctcMin": 120000000,
+      "ctcMax": 300000000
+    }
+  ]
+}
