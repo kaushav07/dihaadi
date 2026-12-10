@@ -1,13 +1,21 @@
 import { useEffect, useState } from "preact/hooks";
+import { companies } from "../../shared/companies";
 import { headlineSlots, headlineTemplates, templateSlots } from "../../shared/linkedout";
 import { apiFetch } from "../api";
+import { formatCtc, JobPostings, MyApplications } from "./Jobs";
 
 type Profile = {
   id: string;
   name: string;
   avatarUrl: string | null;
   headline: { text: string; templateId: string | null; values: Record<string, string> };
-  currentJob: null;
+  currentJob: {
+    companyName: string;
+    roleName: string;
+    title: string;
+    ctc?: number;
+    startedGameDate: string;
+  } | null;
   tenure: { totalDays: number; label: string };
   skills: { id: string; name: string; level: number; maxLevel: number }[];
   achievements: { id: string; name: string; description: string }[];
@@ -20,7 +28,13 @@ type Relationship = { connection: "none" | "pending_out" | "pending_in" | "conne
 type NetworkPerson = { id: string; name: string; avatarUrl: string | null };
 
 type Hit = { id: string; name: string; avatarUrl: string | null };
-type Page = { kind: "me" } | { kind: "player"; id: string } | { kind: "search" } | { kind: "network" };
+type Page =
+  | { kind: "me" }
+  | { kind: "player"; id: string }
+  | { kind: "search" }
+  | { kind: "network" }
+  | { kind: "jobs" }
+  | { kind: "applications" };
 
 /** The LinkedOut app on the laptop: your CV, other Players' CVs, and search. */
 export function LinkedOut() {
@@ -35,6 +49,16 @@ export function LinkedOut() {
           <button type="button" onClick={() => setPage({ kind: "me" })} aria-current={page.kind === "me"}>
             Me
           </button>
+          <button type="button" onClick={() => setPage({ kind: "jobs" })} aria-current={page.kind === "jobs"}>
+            Jobs
+          </button>
+          <button
+            type="button"
+            onClick={() => setPage({ kind: "applications" })}
+            aria-current={page.kind === "applications"}
+          >
+            Applications
+          </button>
           <button type="button" onClick={() => setPage({ kind: "search" })} aria-current={page.kind === "search"}>
             Search
           </button>
@@ -47,6 +71,8 @@ export function LinkedOut() {
       {page.kind === "player" && <ProfilePage key={page.id} url={`/api/linkedout/players/${page.id}`} />}
       {page.kind === "network" && <Network onOpen={(id) => setPage({ kind: "player", id })} />}
       {page.kind === "search" && <Search onOpen={(id) => setPage({ kind: "player", id })} />}
+      {page.kind === "jobs" && <JobPostings />}
+      {page.kind === "applications" && <MyApplications onJob={() => setPage({ kind: "me" })} />}
     </div>
   );
 }
@@ -77,8 +103,14 @@ function ProfilePage({ url, own }: { url: string; own?: boolean }) {
           <h3>{profile.name}</h3>
           <p class="lo-headline">{profile.headline.text}</p>
           <p class="lo-muted">
-            {profile.currentJob ? "Working" : "No current Job"} · Tenure: {profile.tenure.label}
+            {profile.currentJob ? `${profile.currentJob.title} at ${profile.currentJob.companyName}` : "No current Job"}{" "}
+            · Tenure: {profile.tenure.label}
           </p>
+          {profile.currentJob?.ctc !== undefined && (
+            <p class="lo-muted">
+              CTC {formatCtc(profile.currentJob.ctc)} · joined {profile.currentJob.startedGameDate}
+            </p>
+          )}
         </div>
       </div>
       <p class="lo-muted">
@@ -396,13 +428,16 @@ function HeadlineEditor(props: { profile: Profile; onSaved: (p: Profile) => void
 
 function Search({ onOpen }: { onOpen: (id: string) => void }) {
   const [q, setQ] = useState("");
+  const [company, setCompany] = useState("");
   const [hits, setHits] = useState<Hit[] | null>(null);
   const [next, setNext] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function run(after?: string) {
     setError(null);
-    const params = new URLSearchParams({ q: q.trim() });
+    const params = new URLSearchParams();
+    if (q.trim()) params.set("q", q.trim());
+    if (company) params.set("company", company);
     if (after) params.set("after", after);
     const res = await fetch(`/api/linkedout/search?${params}`);
     if (!res.ok) {
@@ -420,7 +455,7 @@ function Search({ onOpen }: { onOpen: (id: string) => void }) {
         class="lo-form lo-search"
         onSubmit={(e) => {
           e.preventDefault();
-          if (q.trim()) run();
+          if (q.trim() || company) run();
         }}
       >
         <input
@@ -430,6 +465,14 @@ function Search({ onOpen }: { onOpen: (id: string) => void }) {
           maxLength={40}
           onInput={(e) => setQ(e.currentTarget.value)}
         />
+        <select value={company} onChange={(e) => setCompany(e.currentTarget.value)} aria-label="Company">
+          <option value="">Any Company</option>
+          {companies.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </select>
         <button type="submit">Search</button>
       </form>
       {error && <p role="alert">{error}</p>}
