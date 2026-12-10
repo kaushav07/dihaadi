@@ -31,3 +31,7 @@ y = round((28.80 - lat) * 1625)
 ## Source
 
 As of 10 December 2026. Stations, their order and positions come from the Delhi Metro, Noida Metro and Rapid Metro Gurugram route relations in [OpenStreetMap](https://www.openstreetmap.org/copyright) (© OpenStreetMap contributors, ODbL), with names tidied (line suffixes dropped, sponsor names replaced by place names) and old names kept as `aliases`. Lines and sections still under construction are left out. The Delhi-Meerut RRTS (Namo Bharat) is not a metro line and is not included. Areas and hubs are hand-picked; their nearest stations are judgement calls, not survey data.
+
+## Licence
+
+The station lists, order and positions in this folder are derived from OpenStreetMap, so this folder is licensed under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/), not the CC BY 4.0 that covers the project's other data. Credit "© OpenStreetMap contributors" wherever the map is shown.
