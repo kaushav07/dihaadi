@@ -4,12 +4,13 @@
   "type": "module",
   "license": "AGPL-3.0-only",
   "scripts": {
-    "dev": "vite",
+    "dev": "cf workers types && vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "cf workers types && tsc --noEmit",
     "test": "vitest run",
-    "cf-typegen": "wrangler types src/worker/worker-configuration.d.ts"
+    "cf-typegen": "cf workers types",
+    "deploy": "cf deploy"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
@@ -18,13 +19,12 @@
     "preact": "^11.3.0"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^2.0.1",
+    "@cloudflare/vite-plugin": "^2.0.0",
     "@preact/preset-vite": "^2.10.6",
     "cf": "^1.0.0",
     "drizzle-kit": "^0.31.11",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
-    "vitest": "^5.1.2",
-    "wrangler": "^4.172.1"
+    "vitest": "^5.1.2"
   }
 }
