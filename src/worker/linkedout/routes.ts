@@ -12,6 +12,7 @@ import { skills } from "../../shared/skills";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
 import { jobView } from "../jobs/routes";
 import { jobsStore } from "../jobs/store";
+import { dmRoutes } from "./dm-routes";
 import { networkRoutes } from "./network-routes";
 import { networkStore } from "./network-store";
 import { postRoutes } from "./post-routes";
@@ -92,6 +93,7 @@ export function linkedoutRoutes(deps: SessionDeps & { newId: () => string }) {
   }
 
   app.route("/", networkRoutes(deps));
+  app.route("/messages", dmRoutes(deps));
   app.route("/", postRoutes(deps));
 
   app.get("/me", async (c) => {
