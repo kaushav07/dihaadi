@@ -1,6 +1,6 @@
 import { companies } from "../../shared/companies";
 import { brandStyle } from "../../shared/world/brands";
-import type { StreetDoor } from "../../shared/world/neighbourhood";
+import type { StreetDoor, StreetNpc } from "../../shared/world/neighbourhood";
 import { T } from "../../shared/world/tiles";
 import { generateVenue, type Venue } from "../../shared/world/venue";
 import { ASSETS } from "../game/assets";
@@ -64,6 +64,14 @@ export class VenueScene extends StreetScene {
     this.hood = this.venue;
     return { banner: this.venue.title };
   }
+
+  /** Indoors, everyone who works or eats here is here (a room is only open when it is open). */
+  protected peopleNow(): StreetNpc[] {
+    return this.hood.npcs;
+  }
+
+  /** Indoors the lights are on. */
+  protected drawNight(): void {}
 
   protected fitsWholeMap(): boolean {
     return true;
