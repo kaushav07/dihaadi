@@ -1469,5 +1469,132 @@
     "name": "Shivaji Stadium",
     "x": 473,
     "y": 278
+  },
+  {
+    "id": "noida-sector-51",
+    "name": "Noida Sector 51",
+    "x": 707,
+    "y": 348
+  },
+  {
+    "id": "noida-sector-50",
+    "name": "Noida Sector 50",
+    "aliases": ["Rainbow"],
+    "x": 712,
+    "y": 367
+  },
+  {
+    "id": "noida-sector-76",
+    "name": "Noida Sector 76",
+    "x": 714,
+    "y": 381
+  },
+  {
+    "id": "noida-sector-101",
+    "name": "Noida Sector 101",
+    "x": 721,
+    "y": 396
+  },
+  {
+    "id": "noida-sector-81",
+    "name": "Noida Sector 81",
+    "x": 728,
+    "y": 407
+  },
+  {
+    "id": "nsez",
+    "name": "NSEZ",
+    "x": 735,
+    "y": 435
+  },
+  {
+    "id": "noida-sector-83",
+    "name": "Noida Sector 83",
+    "x": 738,
+    "y": 451
+  },
+  {
+    "id": "noida-sector-137",
+    "name": "Noida Sector 137",
+    "x": 748,
+    "y": 470
+  },
+  {
+    "id": "noida-sector-142",
+    "name": "Noida Sector 142",
+    "x": 761,
+    "y": 489
+  },
+  {
+    "id": "noida-sector-143",
+    "name": "Noida Sector 143",
+    "x": 775,
+    "y": 497
+  },
+  {
+    "id": "noida-sector-144",
+    "name": "Noida Sector 144",
+    "x": 790,
+    "y": 510
+  },
+  {
+    "id": "noida-sector-145",
+    "name": "Noida Sector 145",
+    "x": 803,
+    "y": 522
+  },
+  {
+    "id": "noida-sector-146",
+    "name": "Noida Sector 146",
+    "x": 821,
+    "y": 538
+  },
+  {
+    "id": "noida-sector-147",
+    "name": "Noida Sector 147",
+    "x": 837,
+    "y": 554
+  },
+  {
+    "id": "noida-sector-148",
+    "name": "Noida Sector 148",
+    "x": 852,
+    "y": 572
+  },
+  {
+    "id": "knowledge-park-ii",
+    "name": "Knowledge Park II",
+    "x": 886,
+    "y": 557
+  },
+  {
+    "id": "pari-chowk",
+    "name": "Pari Chowk",
+    "x": 897,
+    "y": 547
+  },
+  {
+    "id": "alpha-1",
+    "name": "Alpha 1",
+    "x": 904,
+    "y": 535
+  },
+  {
+    "id": "delta-1",
+    "name": "Delta 1",
+    "x": 922,
+    "y": 522
+  },
+  {
+    "id": "gnida-office",
+    "name": "GNIDA Office",
+    "x": 938,
+    "y": 512
+  },
+  {
+    "id": "depot",
+    "name": "Depot",
+    "x": 948,
+    "y": 505
   }
 ]
