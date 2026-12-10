@@ -159,21 +159,47 @@ export type AttendanceResult = {
   days: { workday: Workday; outcome: Outcome }[];
   months: MonthAttendance[];
   balance: LeaveBalance;
+  /** The game year the balance belongs to. */
+  leaveYear: number;
 };
+
+/** Earned leave carries forward up to this many years' worth; the rest lapses. */
+export const EARNED_CARRY_YEARS = 2;
+
+/**
+ * The Leave Balance at the start of a new game year: casual and sick reset to the Company's
+ * yearly allowance, earned leave adds its allowance and carries forward up to a cap.
+ */
+export function accrueLeave(balance: LeaveBalance, grant: LeaveBalance): LeaveBalance {
+  return {
+    casual: grant.casual,
+    sick: grant.sick,
+    earned: Math.min(balance.earned + grant.earned, grant.earned * EARNED_CARRY_YEARS),
+  };
+}
 
 /**
  * Resolves workdays in order: present when Checked in, otherwise the next leave in LEAVE_ORDER
- * that has days left, otherwise unpaid. Returns the remaining Leave Balance and per-month totals.
+ * that has days left, otherwise unpaid. The first workday of each new game year after
+ * `accrual.year` accrues that year's leave first. Returns the remaining Leave Balance and
+ * per-month totals.
  */
 export function resolveAttendance(
   workdays: readonly Workday[],
   checkInDays: ReadonlySet<string>,
   balance: LeaveBalance,
+  accrual?: { grant: LeaveBalance; year: number },
 ): AttendanceResult {
-  const left = { ...balance };
+  let left = { ...balance };
+  let leaveYear = accrual?.year ?? 0;
   const months = new Map<string, MonthAttendance>();
   const days: AttendanceResult["days"] = [];
   for (const workday of workdays) {
+    const year = Number(workday.date.slice(0, 4));
+    if (accrual && year > leaveYear) {
+      left = accrueLeave(left, accrual.grant);
+      leaveYear = year;
+    }
     let outcome: Outcome = "unpaid";
     if (isPresent(workday, checkInDays)) outcome = "present";
     else {
@@ -191,7 +217,7 @@ export function resolveAttendance(
     }
     m[outcome] += 1;
   }
-  return { days, months: [...months.values()], balance: left };
+  return { days, months: [...months.values()], balance: left, leaveYear };
 }
 
 /** Totals across months. */
