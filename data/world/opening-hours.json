@@ -1,0 +1,22 @@
+{
+  "kinds": {
+    "cafe": { "open": 8, "close": 23 },
+    "qsr": { "open": 10, "close": 24 },
+    "restaurant": { "open": 12, "close": 23.5 },
+    "bar": { "open": 12, "close": 25 },
+    "hotel": { "open": 0, "close": 24 },
+    "bookstore": { "open": 10, "close": 21 },
+    "mall": { "open": 10, "close": 22 },
+    "cinema": { "open": 9, "close": 25 },
+    "sweets": { "open": 8, "close": 22.5 },
+    "bakery": { "open": 8, "close": 22 },
+    "store": { "open": 10, "close": 21.5 },
+    "dhaba": { "open": 7, "close": 26 }
+  },
+  "lateNight": { "from": 23, "to": 6 },
+  "closedLines": [
+    "Shutter down hai. {when} {open} baje aana.",
+    "Board pe likha hai: 'Timings {open} to {close}.' Andar sirf ek billi so rahi hai.",
+    "Shutter pe taala. Taale pe ek sticker: 'Hum {open} baje khulte hain. Sabr karo.'"
+  ]
+}
