@@ -25,8 +25,18 @@ export type DoorTarget = "home" | "interior" | "station" | "outlet" | "exit";
  * a room's bottom wall is.
  */
 export type StreetDoor = { tile: GridTile; target: DoorTarget; label: string; outlet?: number; facing?: "up" };
-/** A person standing in the street. `lineSetId` is "<theme>.<character>" in data/world/npc-lines.json. */
-export type StreetNpc = { tile: GridTile; sprite: number; lineSetId: string; wander: boolean };
+/**
+ * A person standing in the street. `lineSetId` is "<theme>.<character>" in data/world/npc-lines.json.
+ * Someone who stays put can hold one `facing` (at a desk, in a queue); `seated` people sit on a chair.
+ */
+export type StreetNpc = {
+  tile: GridTile;
+  sprite: number;
+  lineSetId: string;
+  wander: boolean;
+  facing?: "up" | "down" | "left" | "right";
+  seated?: boolean;
+};
 /** Text the Player reads by facing the tile (a signboard or a shop front). */
 export type StreetSign = { tile: GridTile; text: string };
 /** A building's footprint, so the scene can outline it and shade under the roof. */
