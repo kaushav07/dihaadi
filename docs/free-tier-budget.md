@@ -54,6 +54,10 @@ Rows written is the limit that binds first. If the game needs more writes per Pl
 8. **Keep every request small.** One API call should read tens of rows and write a handful. In development the meter (below) warns when one request goes over.
 9. **Handle running out.** Never retry in a loop on a limit error. The API answers 503 `world_resting` and the client shows the resting screen until 00:00 UTC.
 
+## Worked example: Work Items
+
+Work Items (`src/shared/work/`) follow rule 1 to the letter. They are generated from the Player, Job and game day, so arrival costs nothing and a missed deadline is just an arrived item with no completion row. Listing the inbox reads one Job row, one Life row and a few completion rows by item id. Completing writes one `work_completions` row, one Life update (Skills) and at most a few Achievement rows. The monthly done/missed summary is computed on demand from at most a month of completion rows (one index range), so no summary rows are stored; Appraisals can reuse `monthSummary`.
+
 ## Tooling
 
 - **D1 usage meter** (`src/worker/db/meter.ts`). In development, `createApp` wraps the D1 binding, sums `meta.rows_read` and `meta.rows_written` per request, adds `x-d1-rows-read` and `x-d1-rows-written` response headers, and logs a `[d1]` warning when a request goes over `D1_WARN_ROWS_READ` (1,000) or `D1_WARN_ROWS_WRITTEN` (10). Drizzle's D1 driver discards `meta`, which is why the binding itself is wrapped. Drizzle reads typed selects with `raw()`, which returns no meta, so the meter repeats those SELECTs once to count them (development only). Production never wraps the binding, so it pays nothing.
