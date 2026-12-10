@@ -1,0 +1,6 @@
+{
+  "id": "code-review",
+  "name": "Code Review",
+  "description": "Spotting the bug in 400 lines approved with a thumbs-up.",
+  "maxLevel": 10
+}
