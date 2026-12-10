@@ -1,0 +1,11 @@
+# Local secrets for `npm run dev`. Copy to .dev.vars (git-ignored) and fill in.
+# How to create the OAuth apps for free: docs/setup-oauth.md
+# Sign-in with a provider whose values are left empty is simply unavailable.
+GITHUB_CLIENT_ID=""
+GITHUB_CLIENT_SECRET=""
+GOOGLE_CLIENT_ID=""
+GOOGLE_CLIENT_SECRET=""
+
+# Enables POST /api/auth/dev-login, which signs in a test Player without OAuth.
+# Local development only: never set this as a deployed secret.
+DEV_LOGIN="1"

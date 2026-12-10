@@ -1,5 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import type { Bridge } from "../bridge";
+import { AuthPanel } from "./AuthPanel";
 import { Panel } from "./Panel";
 
 type Health = { ok: boolean; db: boolean; presence: boolean };
@@ -24,6 +25,7 @@ export function App({ bridge }: { bridge: Bridge }) {
 
   return (
     <>
+      <AuthPanel />
       <div style={{ position: "absolute", top: 8, right: 8, fontSize: 12, opacity: 0.7 }}>
         {health
           ? `api ${health.ok ? "✓" : "✗"} · db ${health.db ? "✓" : "✗"} · presence ${health.presence ? "✓" : "✗"}`

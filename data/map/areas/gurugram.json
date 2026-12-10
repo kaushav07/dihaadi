@@ -1,0 +1,68 @@
+[
+  {
+    "id": "gurugram-dlf-phase-1",
+    "name": "DLF Phase 1",
+    "cityId": "gurugram",
+    "nearestStationIds": ["dlf-phase-1"]
+  },
+  {
+    "id": "gurugram-dlf-phase-3",
+    "name": "DLF Phase 3",
+    "cityId": "gurugram",
+    "nearestStationIds": ["dlf-phase-3"]
+  },
+  {
+    "id": "gurugram-dlf-phase-4",
+    "name": "DLF Phase 4",
+    "cityId": "gurugram",
+    "nearestStationIds": ["sector-42-43"]
+  },
+  {
+    "id": "gurugram-chakkarpur",
+    "name": "Chakkarpur",
+    "cityId": "gurugram",
+    "nearestStationIds": ["sikanderpur"]
+  },
+  {
+    "id": "gurugram-nathupur",
+    "name": "Nathupur",
+    "cityId": "gurugram",
+    "nearestStationIds": ["dlf-phase-3", "moulsari-avenue"]
+  },
+  {
+    "id": "gurugram-sushant-lok",
+    "name": "Sushant Lok",
+    "cityId": "gurugram",
+    "nearestStationIds": ["sector-42-43", "iffco-chowk"]
+  },
+  {
+    "id": "gurugram-sector-14",
+    "name": "Sector 14",
+    "cityId": "gurugram",
+    "nearestStationIds": ["millennium-city-centre-gurugram"]
+  },
+  {
+    "id": "gurugram-south-city",
+    "name": "South City",
+    "cityId": "gurugram",
+    "nearestStationIds": ["iffco-chowk"]
+  },
+  {
+    "id": "gurugram-sector-56",
+    "name": "Sector 56",
+    "cityId": "gurugram",
+    "nearestStationIds": ["sector-55-56"]
+  },
+  {
+    "id": "gurugram-sohna-road",
+    "name": "Sohna Road",
+    "cityId": "gurugram",
+    "nearestStationIds": ["millennium-city-centre-gurugram"]
+  },
+  {
+    "id": "gurugram-palam-vihar",
+    "name": "Palam Vihar",
+    "cityId": "gurugram",
+    "nearestStationIds": ["dwarka-sector-21"]
+  }
+]
