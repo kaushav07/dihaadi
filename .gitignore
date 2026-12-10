@@ -4,3 +4,6 @@ node_modules/
 .env.*
 .claude/settings.local.json
 .claude/notes/
+dist/
+.wrangler/
+.dev.vars
