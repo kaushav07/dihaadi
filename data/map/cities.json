@@ -1,0 +1,44 @@
+[
+  {
+    "id": "delhi",
+    "name": "Delhi",
+    "state": "Delhi",
+    "x": 471,
+    "y": 276
+  },
+  {
+    "id": "noida",
+    "name": "Noida",
+    "state": "Uttar Pradesh",
+    "x": 685,
+    "y": 374
+  },
+  {
+    "id": "greater-noida",
+    "name": "Greater Noida",
+    "state": "Uttar Pradesh",
+    "x": 885,
+    "y": 536
+  },
+  {
+    "id": "ghaziabad",
+    "name": "Ghaziabad",
+    "state": "Uttar Pradesh",
+    "x": 771,
+    "y": 211
+  },
+  {
+    "id": "gurugram",
+    "name": "Gurugram",
+    "state": "Haryana",
+    "x": 214,
+    "y": 552
+  },
+  {
+    "id": "faridabad",
+    "name": "Faridabad",
+    "state": "Haryana",
+    "x": 614,
+    "y": 634
+  }
+]
