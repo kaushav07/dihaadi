@@ -5,7 +5,14 @@ import { z } from "zod";
 import type { Db } from "../db";
 import { type OAuthProvider, PROVIDERS, type ProviderName, providerConfigured } from "./providers";
 import { clearSessionCookie, loadSession as loadSessionFor } from "./require-player";
-import { cookieOptions, generateSessionToken, hashSessionToken, newSessionExpiry, SESSION_COOKIE } from "./session";
+import {
+  cookieOptions,
+  generateSessionToken,
+  hashSessionToken,
+  isHttps,
+  newSessionExpiry,
+  SESSION_COOKIE,
+} from "./session";
 import { type Profile, signIn } from "./sign-in";
 import { authStore } from "./store";
 
@@ -41,7 +48,7 @@ export function authRoutes(deps: AuthDeps) {
     const now = deps.now();
     const expiresAt = newSessionExpiry(now);
     await store(c).createSession(await hashSessionToken(token), playerId, expiresAt, new Date(now));
-    setCookie(c, SESSION_COOKIE, token, cookieOptions(expiresAt));
+    setCookie(c, SESSION_COOKIE, token, cookieOptions(expiresAt, isHttps(c.req.url)));
   }
 
   function provider(c: C, name: ProviderName): OAuthProvider | null {
@@ -106,7 +113,10 @@ export function authRoutes(deps: AuthDeps) {
       if (!p) return c.json({ error: "provider_not_configured" }, 404);
       const state = generateState();
       const verifier = generateCodeVerifier();
-      const opts = { ...cookieOptions(new Date(deps.now() + OAUTH_COOKIE_TTL_MS)), path: OAUTH_COOKIE_PATH };
+      const opts = {
+        ...cookieOptions(new Date(deps.now() + OAUTH_COOKIE_TTL_MS), isHttps(c.req.url)),
+        path: OAUTH_COOKIE_PATH,
+      };
       setCookie(c, STATE_COOKIE, state, opts);
       setCookie(c, VERIFIER_COOKIE, verifier, opts);
       return c.redirect(p.authorizationUrl(state, verifier).toString(), 302);
@@ -118,8 +128,8 @@ export function authRoutes(deps: AuthDeps) {
       const { code, state } = c.req.query();
       const storedState = getCookie(c, STATE_COOKIE);
       const verifier = getCookie(c, VERIFIER_COOKIE);
-      deleteCookie(c, STATE_COOKIE, { path: OAUTH_COOKIE_PATH, secure: true });
-      deleteCookie(c, VERIFIER_COOKIE, { path: OAUTH_COOKIE_PATH, secure: true });
+      deleteCookie(c, STATE_COOKIE, { path: OAUTH_COOKIE_PATH, secure: isHttps(c.req.url) });
+      deleteCookie(c, VERIFIER_COOKIE, { path: OAUTH_COOKIE_PATH, secure: isHttps(c.req.url) });
       if (!code || !state || !verifier || state !== storedState) return c.redirect("/?auth_error=invalid_state", 302);
 
       let profile: Profile;
