@@ -8,8 +8,11 @@ import {
   generateNeighbourhood,
   type Neighbourhood,
   type StreetDoor,
+  type StreetNpc,
   type StreetPlace,
 } from "../../shared/world/neighbourhood";
+import { npcCharacter, npcLines } from "../../shared/world/npc-lines";
+import { T } from "../../shared/world/tiles";
 import type { Bridge } from "../bridge";
 import { ASSETS } from "../game/assets";
 import { STEP_MS, TILE_SIZE, UI_BOTTOM, UI_TOP } from "../game/constants";
@@ -25,6 +28,29 @@ import { goTo } from "./transition";
  * and the door the Player just came out of, if any (an index into the neighbourhood's doors).
  */
 export type StreetData = { place: Place; areaId?: string | null; door?: number };
+
+/** Milliseconds for one NPC step; people in the street amble. */
+const NPC_STEP_MS = 260;
+/** How far (in tiles, either axis) a wandering NPC strays from where it started. */
+const WANDER_RADIUS = 3;
+/** Frames per row in npcs.png: six sheets of three. */
+const NPC_SHEET_COLUMNS = 18;
+
+const OPPOSITE: Record<Direction, Direction> = { up: "down", down: "up", left: "right", right: "left" };
+
+/** A person in the street, as the scene tracks them. */
+type Walker = {
+  npc: StreetNpc;
+  sprite: Phaser.GameObjects.Sprite;
+  tile: GridTile;
+  /** The tile being left during a step, still occupied until the step ends. */
+  from: GridTile | null;
+  facing: Direction;
+  nextAt: number;
+  /** Which line they say next. */
+  said: number;
+  talking: boolean;
+};
 
 const DELTAS: Record<Direction, GridTile> = {
   up: { x: 0, y: -1 },
@@ -45,6 +71,14 @@ function streetName(place: StreetPlace): string {
   return ncrMap.stations.find((s) => s.id === place.id)?.name ?? place.id;
 }
 
+function npcFrame(sheet: number, dir: Direction, frame: number): number {
+  return AVATAR_ROWS.indexOf(dir) * NPC_SHEET_COLUMNS + sheet * 3 + frame;
+}
+
+function sameTile(a: GridTile | null, b: GridTile): boolean {
+  return a !== null && a.x === b.x && a.y === b.y;
+}
+
 /** Registers the avatar's grid-step animations: one foot per step. */
 function createStepAnimations(scene: Phaser.Scene): void {
   AVATAR_ROWS.forEach((dir, row) => {
@@ -56,6 +90,19 @@ function createStepAnimations(scene: Phaser.Scene): void {
       repeat: -1,
     });
   });
+}
+
+function createNpcAnimations(scene: Phaser.Scene, sheet: number): void {
+  for (const dir of AVATAR_ROWS) {
+    const key = `npc${sheet}-${dir}`;
+    if (scene.anims.exists(key)) continue;
+    scene.anims.create({
+      key,
+      frames: [1, 0, 2, 0].map((f) => ({ key: ASSETS.npcs, frame: npcFrame(sheet, dir, f) })),
+      frameRate: 4000 / (NPC_STEP_MS * 2),
+      repeat: -1,
+    });
+  }
 }
 
 /**
@@ -71,9 +118,20 @@ export class StreetScene extends Phaser.Scene {
   private tile: GridTile = { x: 0, y: 0 };
   private facing: Direction = "down";
   private moving = false;
-  /** A panel covers the game, or the Player is on their way through a door. */
+  /** The tile being left during a step. */
+  private fromTile: GridTile | null = null;
+  /** A panel covers the game. */
   private panelOpen = false;
+  /** The dialogue box is up; nobody moves. */
+  private dialogueOpen = false;
+  /** Ignore E/Space until then, so the key that closed the box does not reopen it. */
+  private talkCooldownUntil = 0;
+  private talkingTo: Walker | null = null;
+  /** On the way through a door. */
   private leaving = false;
+  private walkers: Walker[] = [];
+  /** Doorways stay clear of wandering people. */
+  private doorFronts = new Set<number>();
   private breath: Phaser.Tweens.Tween | null = null;
   private keys!: {
     cursors: Phaser.Types.Input.Keyboard.CursorKeys;
@@ -101,12 +159,16 @@ export class StreetScene extends Phaser.Scene {
     }
     this.place = place;
     this.panelOpen = false;
+    this.dialogueOpen = false;
+    this.talkingTo = null;
     this.leaving = false;
     this.moving = false;
+    this.fromTile = null;
     const name = streetName(place);
     this.hood = generateNeighbourhood(place, { isHomeArea: this.data_.place.kind === "home", name });
 
     this.drawMap();
+    this.doorFronts = new Set(this.hood.doors.map((d) => this.key(doorFront(d))));
 
     const door = this.data_.door === undefined ? undefined : this.hood.doors[this.data_.door];
     this.tile = door ? doorFront(door) : this.hood.spawn;
@@ -125,6 +187,8 @@ export class StreetScene extends Phaser.Scene {
       ease: "Sine.easeInOut",
     });
 
+    this.spawnWalkers();
+
     this.bridge = this.registry.get("bridge") as Bridge;
     this.bridge.emit("scene:changed", this.scene.key);
     const offs = [
@@ -135,6 +199,7 @@ export class StreetScene extends Phaser.Scene {
         this.panelOpen = true;
       }),
       this.bridge.on("nav:map", () => this.leave("map")),
+      this.bridge.on("dialogue:closed", () => this.onDialogueClosed()),
     ];
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       for (const off of offs) off();
@@ -162,13 +227,15 @@ export class StreetScene extends Phaser.Scene {
     toast(this.data_.place.kind === "home" ? `${name} · Home Area` : name, "blue", "⌖");
   }
 
-  update(): void {
+  update(time: number): void {
+    this.updateWalkers(time);
     if (this.moving || this.leaving) return;
-    if (this.panelOpen) {
+    const pressed = this.interactKeys.some((k) => Phaser.Input.Keyboard.JustDown(k));
+    if (this.panelOpen || this.dialogueOpen) {
       this.idle();
       return;
     }
-    if (this.interactKeys.some((k) => Phaser.Input.Keyboard.JustDown(k))) {
+    if (pressed && time >= this.talkCooldownUntil) {
       this.interact();
       return;
     }
@@ -208,10 +275,23 @@ export class StreetScene extends Phaser.Scene {
     }
   }
 
+  private key(t: GridTile): number {
+    return t.y * this.hood.width + t.x;
+  }
+
+  /** Solid ground: walls, trees, parked autos, the map edge. People are checked separately. */
   private isBlocked(t: GridTile): boolean {
     const n = this.hood;
     if (t.x < 0 || t.y < 0 || t.x >= n.width || t.y >= n.height) return true;
-    return n.collide[t.y * n.width + t.x] !== false;
+    return n.collide[this.key(t)] !== false;
+  }
+
+  private walkerAt(t: GridTile): Walker | undefined {
+    return this.walkers.find((w) => sameTile(w.tile, t) || sameTile(w.from, t));
+  }
+
+  private playerAt(t: GridTile): boolean {
+    return sameTile(this.tile, t) || sameTile(this.fromTile, t);
   }
 
   private doorAt(t: GridTile): StreetDoor | undefined {
@@ -250,11 +330,12 @@ export class StreetScene extends Phaser.Scene {
       this.enter(door);
       return;
     }
-    if (this.isBlocked(target)) {
+    if (this.isBlocked(target) || this.walkerAt(target)) {
       this.idle();
       return;
     }
     this.moving = true;
+    this.fromTile = this.tile;
     this.tile = target;
     this.pauseBreath();
     this.avatar.anims.play(`step-${dir}`, true);
@@ -268,7 +349,8 @@ export class StreetScene extends Phaser.Scene {
       ease: "Linear",
       onComplete: () => {
         this.moving = false;
-        if (this.leaving || this.panelOpen || !this.stepFromInput()) this.idle();
+        this.fromTile = null;
+        if (this.leaving || this.panelOpen || this.dialogueOpen || !this.stepFromInput()) this.idle();
       },
     });
   }
@@ -291,9 +373,132 @@ export class StreetScene extends Phaser.Scene {
     return { x: this.tile.x + d.x, y: this.tile.y + d.y };
   }
 
+  /** E/Space: talk to whoever is in front, go through a door, or read a sign. */
   private interact(): void {
-    const door = this.doorAt(this.facingTile());
-    if (door) this.enter(door);
+    const ahead = this.facingTile();
+    const walker = this.walkerAt(ahead);
+    if (walker) {
+      this.talkTo(walker);
+      return;
+    }
+    const door = this.doorAt(ahead);
+    if (door) {
+      this.enter(door);
+      return;
+    }
+    const sign = this.hood.signs.find((s) => sameTile(s.tile, ahead));
+    if (sign) {
+      this.say("", [sign.text]);
+      return;
+    }
+    if (!this.isBlocked(ahead)) return;
+    if (this.hood.deco[this.key(ahead)] === T.houseDoor) {
+      const lines = npcLines.lockedDoor;
+      this.say("", [lines[Math.floor(Math.random() * lines.length)] ?? ""]);
+    }
+  }
+
+  // ---- People ----
+
+  private spawnWalkers(): void {
+    this.walkers = this.hood.npcs.map((npc) => {
+      createNpcAnimations(this, npc.sprite);
+      const at = tileCenter(npc.tile);
+      const facing: Direction = "down";
+      const sprite = this.add.sprite(at.x, at.y, ASSETS.npcs, npcFrame(npc.sprite, facing, 0));
+      sprite.setDepth(this.depthFor(npc.tile.y));
+      const lines = npcCharacter(npc.lineSetId)?.lines.length ?? 1;
+      return {
+        npc,
+        sprite,
+        tile: { ...npc.tile },
+        from: null,
+        facing,
+        nextAt: 500 + Math.random() * 2500,
+        said: Math.floor(Math.random() * lines),
+        talking: false,
+      };
+    });
+  }
+
+  /** Wanderers take a step now and then; shopkeepers and guards just look around. */
+  private updateWalkers(time: number): void {
+    for (const w of this.walkers) {
+      if (w.from || w.talking || time < w.nextAt) continue;
+      w.nextAt = time + 900 + Math.random() * 2200;
+      const dir = AVATAR_ROWS[Math.floor(Math.random() * 4)] as Direction;
+      if (!w.npc.wander || Math.random() < 0.3) {
+        w.facing = dir;
+        w.sprite.setFrame(npcFrame(w.npc.sprite, dir, 0));
+        continue;
+      }
+      const d = DELTAS[dir];
+      const target = { x: w.tile.x + d.x, y: w.tile.y + d.y };
+      const home = w.npc.tile;
+      const strays = Math.max(Math.abs(target.x - home.x), Math.abs(target.y - home.y)) > WANDER_RADIUS;
+      if (
+        strays ||
+        this.isBlocked(target) ||
+        this.walkerAt(target) ||
+        this.playerAt(target) ||
+        this.doorFronts.has(this.key(target))
+      ) {
+        continue;
+      }
+      this.walkerStep(w, dir, target);
+    }
+  }
+
+  private walkerStep(w: Walker, dir: Direction, target: GridTile): void {
+    w.facing = dir;
+    w.from = w.tile;
+    w.tile = target;
+    w.sprite.anims.play(`npc${w.npc.sprite}-${dir}`, true);
+    w.sprite.setDepth(this.depthFor(target.y));
+    const to = tileCenter(target);
+    this.tweens.add({
+      targets: w.sprite,
+      x: to.x,
+      y: to.y,
+      duration: NPC_STEP_MS,
+      ease: "Linear",
+      onComplete: () => {
+        w.from = null;
+        w.sprite.anims.stop();
+        w.sprite.setFrame(npcFrame(w.npc.sprite, w.facing, 0));
+      },
+    });
+  }
+
+  private talkTo(w: Walker): void {
+    const character = npcCharacter(w.npc.lineSetId);
+    if (!character) return;
+    w.talking = true;
+    if (!w.from) {
+      w.facing = OPPOSITE[this.facing];
+      w.sprite.anims.stop();
+      w.sprite.setFrame(npcFrame(w.npc.sprite, w.facing, 0));
+    }
+    const line = character.lines[w.said % character.lines.length] ?? "";
+    w.said++;
+    this.talkingTo = w;
+    this.say(character.name, [line]);
+  }
+
+  private say(name: string, lines: string[]): void {
+    this.dialogueOpen = true;
+    this.idle();
+    this.bridge.emit("dialogue:open", { name, lines });
+  }
+
+  private onDialogueClosed(): void {
+    this.dialogueOpen = false;
+    this.talkCooldownUntil = this.time.now + 250;
+    if (this.talkingTo) {
+      this.talkingTo.talking = false;
+      this.talkingTo.nextAt = this.time.now + 1500;
+      this.talkingTo = null;
+    }
   }
 
   // ---- Leaving ----

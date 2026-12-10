@@ -9,6 +9,8 @@ export const npcCharacterSchema = z.object({
 
 /** data/world/npc-lines.json: characters grouped by neighbourhood theme. */
 export const npcLinesSchema = z.object({
+  /** What happens when the Player knocks on a house that is not theirs. */
+  lockedDoor: z.array(z.string().min(1)).min(1),
   residential: z.record(idSchema, npcCharacterSchema),
   office: z.record(idSchema, npcCharacterSchema),
   station: z.record(idSchema, npcCharacterSchema),
