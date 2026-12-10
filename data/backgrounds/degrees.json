@@ -1,0 +1,51 @@
+[
+  {
+    "id": "btech-cse",
+    "name": "B.Tech CSE",
+    "description": "Four years, one placement season, and a lifelong relationship with the word 'semester'.",
+    "skills": { "dsa": 3, "backend": 2, "databases": 2, "debugging": 2 },
+    "bankBalance": 8000
+  },
+  {
+    "id": "bca",
+    "name": "BCA",
+    "description": "Three years of C++ and a quiet confidence that Java will fix everything.",
+    "skills": { "frontend": 2, "databases": 2, "debugging": 1, "communication": 1 },
+    "bankBalance": 6000
+  },
+  {
+    "id": "mca",
+    "name": "MCA",
+    "description": "The long way round to the same job, with a research paper nobody has read.",
+    "skills": { "dsa": 2, "backend": 2, "databases": 2, "documentation": 2, "testing": 1 },
+    "bankBalance": 10000
+  },
+  {
+    "id": "bsc",
+    "name": "B.Sc",
+    "description": "Physics, chemistry and now, somehow, spreadsheets.",
+    "skills": { "documentation": 2, "time-management": 2, "debugging": 1 },
+    "bankBalance": 5000
+  },
+  {
+    "id": "bcom",
+    "name": "B.Com",
+    "description": "Knows what a balance sheet is and why yours is empty.",
+    "skills": { "communication": 2, "negotiation": 2, "time-management": 2, "documentation": 1 },
+    "bankBalance": 7000
+  },
+  {
+    "id": "bootcamp",
+    "name": "Coding bootcamp",
+    "description": "Twelve weeks, a certificate, and a portfolio of three to-do apps.",
+    "skills": { "frontend": 3, "backend": 1, "testing": 1, "communication": 1 },
+    "bankBalance": 2000
+  },
+  {
+    "id": "twelfth-self-taught",
+    "name": "12th pass, self-taught",
+    "description": "No degree, a YouTube playlist and an unreasonable amount of Stack Overflow.",
+    "skills": { "debugging": 2, "frontend": 1, "time-management": 1 },
+    "bankBalance": 1500
+  }
+]
