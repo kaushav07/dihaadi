@@ -439,15 +439,13 @@ function outdoorTiles(c, at) {
     c.box(x, y + 12, 3, 4, 0x2f8cff, OUTLINE);
     c.box(x + 13, y + 12, 3, 4, 0x2f8cff, OUTLINE);
   }
-  // 48 office tower roof: dark membrane with AC units
+  // 48 office tower roof: dark membrane in big panels (AC units go on as water-tank-style overlays)
   {
     const [x, y] = at(48);
     c.rect(x, y, TILE, TILE, 0x6b7385);
-    speckle(c, x, y, 0x5e6576, 0.1, 48);
-    c.box(x + 3, y + 3, 6, 5, 0xc9ccd1, OUTLINE);
-    c.rect(x + 4, y + 4, 4, 1, 0xe8eaee);
-    c.rect(x + 5, y + 5, 2, 2, 0x4a4e57);
-    c.rect(x, y, TILE, 1, 0x8790a3);
+    speckle(c, x, y, 0x626a7b, 0.08, 48);
+    c.rect(x, y + 15, TILE, 1, 0x5a6172);
+    c.rect(x + 15, y, 1, TILE, 0x5a6172);
   }
   // 49 station roof: white canopy ribs
   {
