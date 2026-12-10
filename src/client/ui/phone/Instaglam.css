@@ -133,7 +133,10 @@
   box-shadow: none;
   text-shadow: none;
 }
-#ui .ig-like.ig-liked {
+#ui .ig-like[aria-pressed="true"] {
+  background: none;
+  box-shadow: none;
+  text-shadow: none;
   color: #ff3d81;
 }
 #ui .ig-like:active {
