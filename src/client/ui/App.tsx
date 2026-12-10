@@ -1,4 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
+import { AuthPanel } from "./AuthPanel";
 
 type Health = { ok: boolean; db: boolean; presence: boolean };
 
@@ -13,10 +14,13 @@ export function App() {
   }, []);
 
   return (
-    <div style={{ position: "absolute", top: 8, right: 8, fontSize: 12, opacity: 0.7 }}>
-      {health
-        ? `api ${health.ok ? "✓" : "✗"} · db ${health.db ? "✓" : "✗"} · presence ${health.presence ? "✓" : "✗"}`
-        : "connecting…"}
-    </div>
+    <>
+      <AuthPanel />
+      <div style={{ position: "absolute", top: 8, right: 8, fontSize: 12, opacity: 0.7 }}>
+        {health
+          ? `api ${health.ok ? "✓" : "✗"} · db ${health.db ? "✓" : "✗"} · presence ${health.presence ? "✓" : "✗"}`
+          : "connecting…"}
+      </div>
+    </>
   );
 }
