@@ -57,13 +57,13 @@ export function workItemsForDay(ctx: WorkContext, date: GameDate): WorkItem[] {
     const pool = ctx.templates.filter((t) => t.urgency === urgency);
     const template = pool[Math.floor(random() * pool.length)];
     if (!template) throw new RangeError(`no template for ${urgency}`);
-    const arrivesAt = addGameMinutes(dayStart, minute);
+    const arrivesAt = Math.ceil(addGameMinutes(dayStart, minute));
     return {
       id: `${key}.${i}.${jobTag(ctx)}`,
       templateId: template.id,
       urgency,
       arrivesAt,
-      deadlineAt: addGameMinutes(arrivesAt, template.baseDeadlineHours * 60),
+      deadlineAt: Math.ceil(addGameMinutes(arrivesAt, template.baseDeadlineHours * 60)),
     };
   });
 }
