@@ -862,5 +862,191 @@
     "name": "Satguru Ramsingh Marg",
     "x": 396,
     "y": 224
+  },
+  {
+    "id": "lal-quila",
+    "name": "Lal Quila",
+    "x": 509,
+    "y": 232
+  },
+  {
+    "id": "jama-masjid",
+    "name": "Jama Masjid",
+    "x": 511,
+    "y": 244
+  },
+  {
+    "id": "delhi-gate",
+    "name": "Delhi Gate",
+    "x": 515,
+    "y": 261
+  },
+  {
+    "id": "ito",
+    "name": "ITO",
+    "x": 516,
+    "y": 279
+  },
+  {
+    "id": "janpath",
+    "name": "Janpath",
+    "x": 485,
+    "y": 286
+  },
+  {
+    "id": "khan-market",
+    "name": "Khan Market",
+    "x": 499,
+    "y": 321
+  },
+  {
+    "id": "jawaharlal-nehru-stadium",
+    "name": "Jawaharlal Nehru Stadium",
+    "x": 505,
+    "y": 344
+  },
+  {
+    "id": "jangpura",
+    "name": "Jangpura",
+    "x": 513,
+    "y": 353
+  },
+  {
+    "id": "lajpat-nagar",
+    "name": "Lajpat Nagar",
+    "x": 509,
+    "y": 373
+  },
+  {
+    "id": "moolchand",
+    "name": "Moolchand",
+    "x": 506,
+    "y": 383
+  },
+  {
+    "id": "kailash-colony",
+    "name": "Kailash Colony",
+    "x": 517,
+    "y": 398
+  },
+  {
+    "id": "nehru-place",
+    "name": "Nehru Place",
+    "x": 531,
+    "y": 404
+  },
+  {
+    "id": "kalkaji-mandir",
+    "name": "Kalkaji Mandir",
+    "x": 541,
+    "y": 407
+  },
+  {
+    "id": "govind-puri",
+    "name": "Govind Puri",
+    "x": 549,
+    "y": 415
+  },
+  {
+    "id": "harkesh-nagar-okhla",
+    "name": "Harkesh Nagar Okhla",
+    "x": 565,
+    "y": 417
+  },
+  {
+    "id": "jasola-apollo",
+    "name": "Jasola Apollo",
+    "x": 576,
+    "y": 425
+  },
+  {
+    "id": "sarita-vihar",
+    "name": "Sarita Vihar",
+    "x": 583,
+    "y": 441
+  },
+  {
+    "id": "mohan-estate",
+    "name": "Mohan Estate",
+    "x": 592,
+    "y": 455
+  },
+  {
+    "id": "tughlakabad",
+    "name": "Tughlakabad",
+    "x": 599,
+    "y": 484
+  },
+  {
+    "id": "badarpur",
+    "name": "Badarpur",
+    "x": 604,
+    "y": 499
+  },
+  {
+    "id": "sarai",
+    "name": "Sarai",
+    "x": 607,
+    "y": 523
+  },
+  {
+    "id": "nhpc-chowk",
+    "name": "NHPC Chowk",
+    "x": 610,
+    "y": 556
+  },
+  {
+    "id": "mewala-maharajpur",
+    "name": "Mewala Maharajpur",
+    "x": 611,
+    "y": 571
+  },
+  {
+    "id": "sector-28",
+    "name": "Sector 28",
+    "x": 613,
+    "y": 588
+  },
+  {
+    "id": "badhkal-mor",
+    "name": "Badhkal Mor",
+    "x": 615,
+    "y": 613
+  },
+  {
+    "id": "old-faridabad",
+    "name": "Old Faridabad",
+    "x": 616,
+    "y": 632
+  },
+  {
+    "id": "neelam-chowk-ajronda",
+    "name": "Neelam Chowk Ajronda",
+    "x": 618,
+    "y": 654
+  },
+  {
+    "id": "bata-chowk",
+    "name": "Bata Chowk",
+    "x": 619,
+    "y": 673
+  },
+  {
+    "id": "escorts-mujesar",
+    "name": "Escorts Mujesar",
+    "x": 621,
+    "y": 698
+  },
+  {
+    "id": "sant-surdas-sihi",
+    "name": "Sant Surdas (Sihi)",
+    "x": 623,
+    "y": 724
+  },
+  {
+    "id": "raja-nahar-singh",
+    "name": "Raja Nahar Singh",
+    "x": 623,
+    "y": 747
   }
 ]
