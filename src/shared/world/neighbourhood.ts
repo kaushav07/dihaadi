@@ -297,8 +297,8 @@ class Builder {
     this.overlay(this.rng.int(b.x, b.x + b.w - 1), this.rng.int(b.y, b.y + b.roofRows - 1), T.waterTank, true);
   }
 
-  npc(x: number, y: number, sprite: number, lineSetId: string, wander: boolean): void {
-    this.npcs.push({ tile: { x, y }, sprite, lineSetId, wander });
+  npc(x: number, y: number, sprite: number, lineSetId: string, wander: boolean, facing?: StreetNpc["facing"]): void {
+    this.npcs.push({ tile: { x, y }, sprite, lineSetId, wander, ...(facing ? { facing } : {}) });
     this.reserve(x, y);
   }
 }
@@ -955,6 +955,71 @@ function randomFreeIn(b: Builder, reach: Set<number>, spawn: GridTile, minY: num
   return null;
 }
 
+/** Extra passers-by on top of each layout's own: hubs and stations bustle, colonies stay calm. */
+const EXTRA_CROWD: Record<Theme, [number, number]> = { residential: [0, 1], office: [3, 4], station: [3, 4] };
+
+const PASSERS_BY: Record<Theme, [string, number[]][]> = {
+  residential: [["residential.aunty", [NPC_SPRITES.aunty]]],
+  office: [
+    ["office.intern", [NPC_SPRITES.student, NPC_SPRITES.officeWoman]],
+    ["office.manager", [NPC_SPRITES.officeGuy, NPC_SPRITES.officeWoman]],
+    ["office.hr", [NPC_SPRITES.officeWoman]],
+  ],
+  station: [
+    ["station.commuter", [NPC_SPRITES.officeGuy, NPC_SPRITES.officeWoman, NPC_SPRITES.student, NPC_SPRITES.aunty]],
+  ],
+};
+
+/**
+ * A few more people, scaled by the kind of place: more round towers and stations, more where
+ * there is a market, and window-shoppers outside a few shops. Uses its own random numbers so
+ * the layout itself is unchanged.
+ */
+function moreLife(b: Builder, theme: Theme, spawn: GridTile, marketBands: number, rng: Rng): void {
+  const reach = reachableFrom(b, spawn);
+  const doorFronts = new Set(b.doors.map((d) => b.i(doorFront(d).x, doorFront(d).y)));
+  const free = (x: number, y: number) =>
+    b.isFree(x, y) &&
+    reach.has(b.i(x, y)) &&
+    !doorFronts.has(b.i(x, y)) &&
+    Math.abs(x - spawn.x) + Math.abs(y - spawn.y) >= 3;
+  const [lo, hi] = EXTRA_CROWD[theme];
+  for (let n = rng.int(lo, hi); n > 0; n--) {
+    for (let tries = 0; tries < 200; tries++) {
+      const x = rng.int(1, b.width - 2);
+      const y = rng.int(1, NEIGHBOURHOOD_HEIGHT - 2);
+      if (!free(x, y)) continue;
+      const [id, sprites] = rng.pick(PASSERS_BY[theme]);
+      b.npc(x, y, rng.pick(sprites), id, true);
+      break;
+    }
+  }
+  if (marketBands === 0) return;
+  for (let n = Math.min(marketBands + 1, 4); n > 0; n--) {
+    for (let tries = 0; tries < 200; tries++) {
+      const x = rng.int(1, b.width - 2);
+      const y = rng.int(NEIGHBOURHOOD_HEIGHT, b.height - 2);
+      if (!free(x, y)) continue;
+      b.npc(
+        x,
+        y,
+        rng.pick([NPC_SPRITES.officeGuy, NPC_SPRITES.officeWoman, NPC_SPRITES.student, NPC_SPRITES.aunty]),
+        rng.pick(["venue.shopper", "venue.customer"]),
+        true,
+      );
+      break;
+    }
+  }
+  // Window-shoppers: someone standing beside a shop door, looking in.
+  const shops = rng.shuffle(b.doors.filter((d) => d.target === "outlet")).slice(0, 3);
+  for (const d of shops) {
+    const x = d.tile.x + 1;
+    const y = d.tile.y + 1;
+    if (free(x, y))
+      b.npc(x, y, rng.pick([NPC_SPRITES.aunty, NPC_SPRITES.student, NPC_SPRITES.uncle]), "venue.shopper", false, "up");
+  }
+}
+
 /** The neighbourhood for a place. Same place and options, same map. */
 export function generateNeighbourhood(place: StreetPlace, opts: NeighbourhoodOptions = {}): Neighbourhood {
   const theme = themeOf(place.kind);
@@ -972,12 +1037,15 @@ export function generateNeighbourhood(place: StreetPlace, opts: NeighbourhoodOpt
           )
         : station(b, name);
   const outlets = opts.outlets ?? outletsFor(place);
+  let bands = 0;
   if (outlets.length > 0) {
     const mrng = seededRng(`${place.kind}:${place.id}:market`);
     const plan = planMarket(outlets, b.width, mrng);
     b.extendDown(plan.bands * MARKET_UNIT - 1, mrng);
     market(b, plan, spawn);
+    bands = plan.bands;
   }
+  moreLife(b, theme, spawn, bands, seededRng(`${place.kind}:${place.id}:people`));
   return {
     theme,
     width: b.width,
