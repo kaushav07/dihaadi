@@ -1,27 +1,16 @@
-import { useState } from "preact/hooks";
 import type { Bridge } from "../bridge";
 import { LinkedOut } from "./LinkedOut";
 import { Payslips } from "./Payslips";
 import { Work } from "./Work";
 
-type App = "linkedout" | "work" | "payslips";
+export type LaptopApp = "linkedout" | "work" | "payslips";
 
-/** The laptop's desktop: a dock of apps. Switching apps remounts them, so each reloads fresh. */
-export function Laptop({ bridge }: { bridge: Bridge }) {
-  const [app, setApp] = useState<App>("linkedout");
+export const APP_TITLES: Record<LaptopApp, string> = { linkedout: "LinkedOut", work: "Kaam", payslips: "Paisa" };
+
+/** One app from the tab bar. Switching apps remounts them, so each reloads fresh. */
+export function Laptop({ bridge, app }: { bridge: Bridge; app: LaptopApp }) {
   return (
     <div class="laptop">
-      <nav class="laptop-dock">
-        <button type="button" onClick={() => setApp("linkedout")} aria-current={app === "linkedout"}>
-          LinkedOut
-        </button>
-        <button type="button" onClick={() => setApp("work")} aria-current={app === "work"}>
-          Work
-        </button>
-        <button type="button" onClick={() => setApp("payslips")} aria-current={app === "payslips"}>
-          Payslips
-        </button>
-      </nav>
       {app === "linkedout" && <LinkedOut />}
       {app === "work" && <Work bridge={bridge} />}
       {app === "payslips" && <Payslips />}
