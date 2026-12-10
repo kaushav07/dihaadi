@@ -145,7 +145,13 @@ export function AutoRide({ bridge, areaId }: { bridge: Bridge; areaId: string })
       } else if (failed.error === "insufficient_funds") {
         say("driver", driverLine(autoDrivers.broke, driver));
       } else {
-        say("driver", driverLine(autoDrivers.busy, driver));
+        const lines =
+          failed.error === "in_transit"
+            ? autoDrivers.busy
+            : failed.error === "driver_refused"
+              ? autoDrivers.refused
+              : autoDrivers.nowhere;
+        say("driver", driverLine(lines, driver));
         setStep({ at: "done" });
       }
     } finally {
