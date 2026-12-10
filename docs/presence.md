@@ -28,7 +28,7 @@ Rules: moves faster than about 5 per second per socket are ignored, coordinates 
 
 ## Identity (temporary)
 
-Until sign-in (#4) lands, `identify` in `src/worker/app.ts` reads `playerId` and `name` from the query string. It is injected into `createApp`, so switching to the session cookie is a one-function change. The Durable Object only trusts what the Worker forwards.
+The Worker identifies the Player from their session cookie (`currentPlayer` in `src/worker/auth/current-player.ts`) and refuses the upgrade with 401 when nobody is signed in. Query parameters from the browser are never trusted: the Worker forwards only the identity it looked up, and the Durable Object only trusts what the Worker forwards.
 
 ## Free-tier budget
 
