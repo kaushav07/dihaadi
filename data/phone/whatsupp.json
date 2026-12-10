@@ -1,0 +1,110 @@
+{
+  "chats": [
+    {
+      "id": "mummy",
+      "name": "Mummy",
+      "avatar": "👩",
+      "colour": "#ff8fab",
+      "status": "online (always, somehow)",
+      "messages": [
+        { "from": "them", "text": "Beta khana khaya?" },
+        { "from": "me", "text": "Haan mummy" },
+        { "from": "them", "text": "Kya khaya?" },
+        { "from": "me", "text": "Khana" },
+        { "from": "them", "text": "Sharma ji ka beta Canada chala gaya. Bas bata rahi hoon.", "when": ["jobless"] },
+        { "from": "them", "text": "Naukri ka kya hua? Pappu ke papa pooch rahe the.", "when": ["jobless"] },
+        {
+          "from": "them",
+          "text": "{company} mein lag gaya! Poore mohalle mein laddoo baante 🎉",
+          "when": ["employed"]
+        },
+        { "from": "them", "text": "Office mein AC ke neeche mat baithna. Zukaam ho jaata hai.", "when": ["employed"] },
+        { "from": "them", "text": "Salary aayi? Thoda FD mein daal dena. Crypto mat karna.", "when": ["paid"] },
+        { "from": "them", "text": "Paise khatam? Papa ko mat batana. Main bhej doongi 🤫", "when": ["broke"] },
+        { "from": "them", "text": "{place} kya kar raha hai itni der? Ghar aaja.", "when": ["away", "night"] },
+        { "from": "them", "text": "Itni raat ko online kyun hai? So ja.", "when": ["night"] },
+        { "from": "them", "text": "Good Morning 🌸🌸 (forwarded many times)", "when": ["day"] }
+      ]
+    },
+    {
+      "id": "sharma-ji",
+      "name": "Sharma ji (PG Owner)",
+      "avatar": "👨‍🦲",
+      "colour": "#ffb703",
+      "status": "last seen counting rent",
+      "messages": [
+        { "from": "them", "text": "Beta 10 baje ke baad gate band. Rule is rule." },
+        { "from": "them", "text": "Geyser 15 min se zyada mat chalana. Bijli ka bill dekha hai?" },
+        { "from": "me", "text": "Uncle WiFi nahi chal raha" },
+        { "from": "them", "text": "Router ko restart karo. Phir bhi na chale toh patience rakho." },
+        { "from": "them", "text": "Rent ₹{rent} hai, 1 tareekh tak. Yaad dila raha hoon, bas.", "when": ["payWeek"] },
+        {
+          "from": "them",
+          "text": "Rent aa gaya, shukriya. Agle mahine se ₹500 badhega. Mehengai hai.",
+          "when": ["monthStart", "paid"]
+        },
+        { "from": "them", "text": "Balance itna kam? Rent ka kya plan hai beta? 🤨", "when": ["broke"] },
+        {
+          "from": "them",
+          "text": "Raat ko {place} se aa rahe ho? Gate band hai. Chowkidar ko ₹50 do.",
+          "when": ["away", "night"]
+        }
+      ]
+    },
+    {
+      "id": "hr",
+      "name": "HR ({company})",
+      "avatar": "🧑‍💼",
+      "colour": "#2f8cff",
+      "status": "typing a policy…",
+      "when": ["employed"],
+      "messages": [
+        { "from": "them", "text": "Hi {name}! Welcome to the {company} family 🤗 Family means no overtime pay." },
+        {
+          "from": "them",
+          "text": "Reminder: fill your timesheet. Also the other timesheet. Also the survey about timesheets."
+        },
+        { "from": "them", "text": "Your payslip is out! In-hand ₹{inhand}. CTC is a state of mind.", "when": ["paid"] },
+        { "from": "them", "text": "Fun Friday at 6 pm! Attendance is optional (mandatory)." },
+        { "from": "me", "text": "Leave apply kiya tha…" },
+        { "from": "them", "text": "Seen ✓✓" }
+      ]
+    },
+    {
+      "id": "recruiter",
+      "name": "Recruiter (Unknown No.)",
+      "avatar": "📞",
+      "colour": "#22b45a",
+      "status": "hiring for 'urgent requirement'",
+      "when": ["jobless"],
+      "messages": [
+        {
+          "from": "them",
+          "text": "Hi {name}, your profile is matching. 5 years Kubernetes for fresher role. Interested?"
+        },
+        { "from": "me", "text": "Haan" },
+        { "from": "them", "text": "Please share updated CV, current CTC, expected CTC, notice period, blood group." },
+        { "from": "them", "text": "Check LinkedOut, so many postings. Apply apply apply. 🙏" }
+      ]
+    },
+    {
+      "id": "engineers-2019",
+      "name": "Engineers 2019 🔥",
+      "avatar": "🎓",
+      "colour": "#ff3d81",
+      "status": "Rohan, Pinky, Bunty, Tanya, You +38",
+      "messages": [
+        { "from": "them", "text": "Rohan: Guys reunion kab? 2019 se plan ho raha hai" },
+        { "from": "them", "text": "Bunty: Main US shift ho gaya 🇺🇸 (H1B lottery ✅)" },
+        { "from": "them", "text": "Pinky: Congrats Bunty! Ab toh party banti hai" },
+        { "from": "them", "text": "Bunty: Seen by 41. Replied by 1." },
+        { "from": "them", "text": "Tanya: Anyone hiring at {company}? Refer kar do na 🙏", "when": ["employed"] },
+        { "from": "them", "text": "Rohan: {name} kahan hai aajkal? Kuch kar raha hai ya MBA?", "when": ["jobless"] },
+        { "from": "them", "text": "Rohan: Bhai {name} ki salary aayi hai, party isse lenge 😂", "when": ["paid"] },
+        { "from": "them", "text": "Pinky: Who's at {place}? Lunch?", "when": ["away", "day"] },
+        { "from": "them", "text": "Bunty: Good night India 🌙 (it's 2 pm here)", "when": ["night"] },
+        { "from": "them", "text": "Tanya: Forwarded: 'Engineers ki salary 2030 tak doubled' — NEWS" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "posts": [
+    {
+      "id": "vikram-sunrise",
+      "characterId": "toggle-founder-vikram",
+      "art": "🌅",
+      "colours": ["#ff9a3c", "#ff3d81"],
+      "caption": "Woke up at 4 am. Meditated. Ran 10 km. Raised Series C. What did YOU do today? #grind #blessed",
+      "likes": 18420,
+      "place": "Cyber City"
+    },
+    {
+      "id": "aunty-saree",
+      "npc": "Sharma Aunty",
+      "art": "🥻",
+      "colours": ["#ff8fab", "#a855f7"],
+      "caption": "Kitty party look 💅 Who wore it better? (Me.) #SarojiniFinds",
+      "likes": 312,
+      "place": "Laxmi Nagar"
+    },
+    {
+      "id": "ishita-desk",
+      "characterId": "zomatoe-coworker-ishita",
+      "art": "💻",
+      "colours": ["#2f8cff", "#22d3ee"],
+      "caption": "Desk setup tour ✨ Monitor: company's. Plant: fake. Burnout: real. #WFO",
+      "likes": 2210,
+      "place": "Zomatoe HQ"
+    },
+    {
+      "id": "chaiwala-reel",
+      "npc": "Raju Chaiwala",
+      "art": "☕",
+      "colours": ["#b45309", "#fbbf24"],
+      "caption": "Reel: pouring chai from 3 feet. 4 million views. Still ₹10 a cup. #ChaiPeCharcha",
+      "likes": 4100000,
+      "place": "Rajiv Chowk"
+    },
+    {
+      "id": "kavya-mountains",
+      "characterId": "macrosoft-manager-kavya",
+      "art": "🏔️",
+      "colours": ["#38bdf8", "#1e3a8a"],
+      "caption": "Took a break from work 🏔️ (laptop came along, standup at 9) #workation #Manali",
+      "likes": 980,
+      "place": "Manali (on leave)"
+    },
+    {
+      "id": "pg-roommate-maggi",
+      "npc": "PG Roommate",
+      "art": "🍜",
+      "colours": ["#facc15", "#f97316"],
+      "caption": "3 am Maggi in the PG kitchen hits different. Sharma ji pls don't see this #PGLife",
+      "likes": 57,
+      "place": "PG"
+    },
+    {
+      "id": "tanmay-gym",
+      "characterId": "delight-coworker-tanmay",
+      "art": "🏋️",
+      "colours": ["#22b45a", "#065f46"],
+      "caption": "Leg day ✅ Client call from the gym ✅ Muted ✅ (mostly) #ConsultantLife",
+      "likes": 1340,
+      "place": "Cyber Hub"
+    },
+    {
+      "id": "farhan-hiring",
+      "characterId": "infosus-hr-farhan",
+      "art": "📢",
+      "colours": ["#6366f1", "#ec4899"],
+      "caption": "WE ARE HIRING 🚀 Freshers with 3+ years experience. Salary: competitive (with whom?) #hiring",
+      "likes": 640,
+      "place": "Infosus Campus"
+    },
+    {
+      "id": "guard-sunset",
+      "npc": "Metro Guard",
+      "art": "🚇",
+      "colours": ["#f43f5e", "#7c3aed"],
+      "caption": "Sunset from the platform. 'Mind the gap' — between salary and rent. #DelhiMetro",
+      "likes": 2899,
+      "place": "Rajiv Chowk"
+    }
+  ]
+}

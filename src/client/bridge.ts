@@ -1,3 +1,4 @@
+import type { RideMode } from "../shared/ride";
 import type { LocationView, Place } from "../shared/travel";
 
 /** A place picked on the NCR Map, with the trip there as the client plans it. */
@@ -44,6 +45,13 @@ export type BridgeEvents = {
   "dialogue:open": { name: string; lines: string[] };
   /** UI to game: the Player read the last page, so the street can move again. */
   "dialogue:closed": undefined;
+  /**
+   * Game to UI: the Player walked up to a parked auto (`driver` numbers the autos in the street).
+   * The street holds still until the UI sends `dialogue:closed` or `ride:started`.
+   */
+  "auto:hail": { driver: number };
+  /** UI to game: the server took the fare; drive off and arrive in `to`'s street. */
+  "ride:started": { to: Place; mode: RideMode; areaId: string };
 };
 
 type Handler<T> = (payload: T) => void;
