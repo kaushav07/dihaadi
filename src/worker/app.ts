@@ -9,6 +9,7 @@ import { lifeRoutes } from "./life/routes";
 import { handleError } from "./limits";
 import { linkedoutRoutes } from "./linkedout/routes";
 import { locationRoutes } from "./location/routes";
+import { payRoutes } from "./pay/routes";
 
 /** The part of a Presence Durable Object stub the API uses. */
 export type PresenceStub = {
@@ -64,6 +65,7 @@ export function createApp(deps: Deps) {
   app.route("/linkedout", linkedoutRoutes(deps));
   app.route("/jobs", jobsRoutes(deps));
   app.route("/check-in", checkInRoutes(deps));
+  app.route("/pay", payRoutes(deps));
 
   // Live Players at a location (office or metro station) over a WebSocket.
   app.get("/presence/:locationId", async (c) => {

@@ -230,3 +230,35 @@ describe("POST /api/check-in", () => {
     expect(istDateKey(now)).toBe("2027-01-09");
   });
 });
+
+describe("GET /api/pay", () => {
+  const pay = (cookie: string | null) => app.request(`${BASE}/api/pay`, { headers: cookie ? { cookie } : {} }, env);
+
+  it("needs a session and a Life", async () => {
+    expect((await pay(null)).status).toBe(401);
+    expect((await pay(await signIn())).status).toBe(404);
+  });
+
+  it("shows payslips newest first, the rent and the Leave Balance", async () => {
+    const cookie = await signIn();
+    await createLife(cookie);
+    const before = await (await pay(cookie)).json();
+    expect(before).toMatchObject({ leave: null, payslips: [], rent: 9_000 });
+
+    await giveJob(START);
+    await summary(cookie);
+    now = START + 2 * REAL_DAY_MS;
+    const back = await summary(cookie);
+    const res = await pay(cookie);
+    expect(res.status).toBe(200);
+    const view = (await res.json()) as {
+      bankBalance: number;
+      leave: { yearly: unknown; left: unknown };
+      payslips: { month: string; companyName: string | null }[];
+    };
+    expect(view.bankBalance).toBe(back.bankBalance);
+    expect(view.leave).toEqual({ yearly: INFOSUS, left: back.job?.leaveBalance });
+    expect(view.payslips.map((p) => p.month)).toEqual(["2027-05", "2027-04"]);
+    expect(view.payslips[0]?.companyName).toBe("Infosus");
+  });
+});
