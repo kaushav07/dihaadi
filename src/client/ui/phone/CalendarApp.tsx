@@ -70,7 +70,11 @@ export function CalendarApp() {
                   class={d === t.day ? "cal-today" : d === last ? "cal-payday" : d && d < t.day ? "cal-past" : ""}
                 >
                   {d ?? ""}
-                  {d === last && <i aria-label="pay day">💰</i>}
+                  {d === last && (
+                    <i role="img" aria-label="pay day">
+                      💰
+                    </i>
+                  )}
                 </td>
               ))}
             </tr>
