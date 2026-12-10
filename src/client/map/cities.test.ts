@@ -16,6 +16,9 @@ describe("stationCities", () => {
     expect(cities.get("pari-chowk")).toBe("greater-noida");
     expect(cities.get("escorts-mujesar")).toBe("faridabad");
     expect(cities.get("shaheed-sthal")).toBe("ghaziabad");
+    // No Area names these, but their lines run through Delhi.
+    expect(cities.get("igi-airport")).toBe("delhi");
+    expect(cities.get("dwarka-sector-21")).toBe("delhi");
   });
 
   it("gives every city some stations", () => {

@@ -1,11 +1,13 @@
 import type { NcrMap } from "../../shared/schema/map";
 import type { Place } from "../../shared/travel";
 
-type CityMap = Pick<NcrMap, "cities" | "stations" | "areas" | "hubs">;
+type CityMap = Pick<NcrMap, "cities" | "stations" | "areas" | "hubs"> & Partial<Pick<NcrMap, "lines">>;
 
 /**
  * Which city each station belongs to. Stations carry no city in the map data, so each takes
- * the city of the Areas and hubs it serves (most votes wins), else the nearest city centre.
+ * the city of the Areas and hubs it serves (most votes wins; a tie is left to its neighbours). A station no Area or hub uses
+ * takes the city of the nearest such station along its metro lines (so the Airport Line stays
+ * in Delhi), else the nearest city centre.
  */
 export function stationCities(map: CityMap): Map<string, string> {
   const votes = new Map<string, Map<string, number>>();
@@ -17,18 +19,40 @@ export function stationCities(map: CityMap): Map<string, string> {
     }
   }
   const out = new Map<string, string>();
+  const nearest = (st: { x: number; y: number }) =>
+    [...map.cities].sort((a, b) => Math.hypot(a.x - st.x, a.y - st.y) - Math.hypot(b.x - st.x, b.y - st.y));
   for (const st of map.stations) {
-    const byDistance = [...map.cities].sort(
-      (a, b) => Math.hypot(a.x - st.x, a.y - st.y) - Math.hypot(b.x - st.x, b.y - st.y),
-    );
     const v = votes.get(st.id);
-    let best: string | undefined;
-    if (v) {
-      const top = Math.max(...v.values());
-      // A tie goes to whichever tied city is nearest.
-      best = byDistance.find((c) => v.get(c.id) === top)?.id;
+    if (!v) continue;
+    const top = Math.max(...v.values());
+    const tied = [...v.entries()].filter(([, n]) => n === top);
+    // A border station shared evenly between cities is settled by its neighbours below.
+    if (tied.length === 1 && tied[0]) out.set(st.id, tied[0][0]);
+  }
+  // Spread outwards along the lines, one stop at a time, from the stations already placed.
+  const next = new Map<string, Set<string>>();
+  for (const line of map.lines ?? []) {
+    line.stations.forEach((id, i) => {
+      const set = next.get(id) ?? new Set<string>();
+      if (i > 0) set.add(line.stations[i - 1] as string);
+      if (i < line.stations.length - 1) set.add(line.stations[i + 1] as string);
+      next.set(id, set);
+    });
+  }
+  let frontier = [...out.keys()];
+  while (frontier.length > 0) {
+    const grown: string[] = [];
+    for (const id of frontier) {
+      for (const n of next.get(id) ?? []) {
+        if (out.has(n)) continue;
+        out.set(n, out.get(id) as string);
+        grown.push(n);
+      }
     }
-    best ??= byDistance[0]?.id;
+    frontier = grown;
+  }
+  for (const st of map.stations) {
+    const best = out.get(st.id) ?? nearest(st)[0]?.id;
     if (best) out.set(st.id, best);
   }
   return out;
