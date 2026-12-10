@@ -3,8 +3,8 @@ import { apiFetch } from "../api";
 import type { Bridge } from "../bridge";
 import { AuthPanel } from "./AuthPanel";
 import { CheckIn } from "./CheckIn";
+import { Laptop } from "./Laptop";
 import { LifePanel } from "./LifePanel";
-import { LinkedOut } from "./LinkedOut";
 import { Panel } from "./Panel";
 import { TravelPanel } from "./TravelPanel";
 import { WorldResting } from "./WorldResting";
@@ -44,7 +44,7 @@ export function App({ bridge }: { bridge: Bridge }) {
       </div>
       {laptopOpen && (
         <Panel title="Laptop" onClose={closeLaptop}>
-          <LinkedOut />
+          <Laptop bridge={bridge} />
         </Panel>
       )}
     </>
