@@ -10,6 +10,7 @@ import {
 } from "../../shared/linkedout";
 import { skills } from "../../shared/skills";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
+import { dmRoutes } from "./dm-routes";
 import { networkRoutes } from "./network-routes";
 import { networkStore } from "./network-store";
 import { asciiLower, linkedoutStore, SEARCH_PAGE_SIZE } from "./store";
@@ -80,6 +81,7 @@ export function linkedoutRoutes(deps: SessionDeps) {
   }
 
   app.route("/", networkRoutes(deps));
+  app.route("/messages", dmRoutes(deps));
 
   app.get("/me", async (c) => {
     const view = await profileView(c, c.get("playerId"));
