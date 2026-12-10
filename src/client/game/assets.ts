@@ -8,6 +8,8 @@ export const ASSETS = {
   avatar: "avatar",
   /** Street people: six avatar-style sheets side by side. */
   npcs: "npcs",
+  /** Brand, Company and Outlet-kind emblems, 16x16 frames (see src/shared/world/emblems.ts). */
+  emblems: "emblems",
   homeMap: "home-room",
   /** Shared template for every office hub interior (v0.1). */
   officeMap: "office-hub",

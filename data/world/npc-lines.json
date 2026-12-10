@@ -106,6 +106,58 @@
         "Raat ki shift mein sab developer ko pehchaanta hoon. Woh mujhe nahi pehchaante.",
         "Smoking zone wahan hai. Tension zone poori building hai."
       ]
+    },
+    "employee": {
+      "name": "Employee",
+      "lines": [
+        "Build chal raha hai. Tab tak chai. Build fail hua? Phir se chai.",
+        "Headphones lagaye hain matlab disturb mat karo. Music? Koi nahi chal raha.",
+        "Yeh ticket 'P1' hai. Pichhle hafte wala bhi P1 tha. Sab P1 hain.",
+        "Appraisal mein 'meets expectations' mila. Expectations kisne set ki, pata nahi.",
+        "VPN phir se disconnect. Main bhi disconnect hona chahta hoon.",
+        "Lunch ke baad 2 baje ki meeting. Neend aur PowerPoint, dono saath.",
+        "Excel mein VLOOKUP lagaya, manager ko laga AI hai."
+      ]
+    },
+    "meeting": {
+      "name": "In a meeting",
+      "lines": [
+        "Sorry, room booked hai. Haan, 'quick sync' hai. Teen ghante ka.",
+        "Aap mute pe ho. Nahi, aap. Haan ab sunai de raha hai. Kya bol rahe the?",
+        "Let's take this offline. Matlab kabhi nahi.",
+        "Screen share ho rahi hai? Mere ko toh mera WhatsApp dikh raha hai. Oh no.",
+        "Ek minute, main next slide pe jaata hoon. Next slide. Next. Kisi aur ka laptop hai kya?"
+      ]
+    },
+    "canteen": {
+      "name": "Canteen Bhaiya",
+      "lines": [
+        "Aaj rajma-chawal hai. Kal bhi tha. Parson bhi hoga. Rajma loyal hai.",
+        "Coupon lao. Card nahi chalega. Coupon HR deta hai. HR? Kal aana.",
+        "Chai kadak ya normal? Normal khatam. Kadak hi hai.",
+        "Samosa 12 baje aata hai, 12:05 tak khatam. Corporate ka asli race yahi hai.",
+        "Diet wala salad bhi hai. Kisi ne aaj tak liya nahi."
+      ]
+    },
+    "candidate": {
+      "name": "Interview Candidate",
+      "lines": [
+        "Interview ke liye aaya hoon. 10 baje bulaya tha. Abhi 12 baj gaye.",
+        "Resume ki teen copy laya hoon. Kisi ne ek bhi nahi maangi.",
+        "Strength? Hard working. Weakness? Bhi hard working. Practice kar raha hoon.",
+        "Notice period 90 din hai. Kya karoon, purani company ko meri yaad aati hai.",
+        "HR ne bola 'we'll get back to you'. Pichhli 14 companies ne bhi yahi bola."
+      ]
+    },
+    "trainer": {
+      "name": "Trainer",
+      "lines": [
+        "Aaj ka topic: Java ke basics. Kal ka topic: Java ke basics, revision.",
+        "Assessment Friday ko hai. Pass nahi kiya toh... phir se Java ke basics.",
+        "Laptop band karo. Haan, aap bhi. Haan, YouTube bhi.",
+        "Koi doubt? Nahi? Bahut badhiya. Matlab kisi ko kuch samajh nahi aaya.",
+        "Attendance laga raha hoon. 'Present sir' bolne waale 30, room mein 22."
+      ]
     }
   },
   "station": {
@@ -286,6 +338,16 @@
         "Pantry left mein, meeting rooms right mein, HR kahin nahi milegi.",
         "Lift 3 kharab hai. Lift 1 aur 2 mein sab ghus rahe hain. Seedhiyan lo, fitness bhi.",
         "Sir, aapka interview 10 baje tha. Abhi 10 bajke 2 minute hain. Unhone bola wait karo, 2 ghante."
+      ]
+    },
+    "guest": {
+      "name": "Hotel Guest",
+      "lines": [
+        "Check-in 2 baje hai, main 9 baje aa gaya. Lobby mein hi ghar bana liya hai.",
+        "Room upgrade maanga. Unhone smile upgrade kar di.",
+        "Breakfast buffet ke liye hi yeh hotel book kiya. Aur kuch nahi.",
+        "Wedding mein aaye hain. 400 log, 3 din, 9 functions. Main thak gaya, function nahi.",
+        "Suitcase mein 4 kurte, 2 laptop, aur mummy ke laddoo. Priorities."
       ]
     }
   }

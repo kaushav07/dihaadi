@@ -19,6 +19,7 @@ Match `docs/design/art-style-reference.png`: bright, saturated colours, a dark 1
 | Tileset image (4 columns, 16px tiles)          | `public/assets/placeholder/tileset.png` |
 | Avatar sheet (3 columns x 4 rows, 16px frames) | `public/assets/placeholder/avatar.png`  |
 | NPC sheets (six avatar-style sheets in a row)  | `public/assets/placeholder/npcs.png`    |
+| Brand emblems (8 columns, 16px frames)         | `public/assets/placeholder/emblems.png` |
 | Home room map (Tiled JSON)                     | `public/assets/maps/home-room.json`     |
 | Asset keys                                     | `src/client/game/assets.ts`             |
 | Loading                                        | `src/client/scenes/BootScene.ts`        |
@@ -69,9 +70,24 @@ Ids 52-63 are outlet shopfronts in the street; 64 onward are furniture and floor
 | 68  | interior wall      | 86  | glass meeting wall   |     |                    |
 | 69  | service counter \* | 87  | whiteboard \*        |     |                    |
 
+Ids 104-127 furnish the generated offices.
+
+| Id  | Tile                | Id  | Tile              | Id  | Tile                |
+| --- | ------------------- | --- | ----------------- | --- | ------------------- |
+| 104 | office window \*    | 112 | printer \*        | 120 | manager's desk \*   |
+| 105 | workstation \*      | 113 | water cooler \*   | 121 | server room door \* |
+| 106 | workstation, mug \* | 114 | chai counter \*   | 122 | access turnstile \* |
+| 107 | office chair \*     | 115 | foosball table \* | 123 | shop shutter \*     |
+| 108 | conference table \* | 116 | washroom door \*  | 124 | suitcase \*         |
+| 109 | wall TV \*          | 117 | grey carpet       | 125 | notice board \*     |
+| 110 | glass door \*       | 118 | green carpet      | 126 | cafeteria table \*  |
+| 111 | brand wall          | 119 | orange carpet     | 127 | visitor sofa \*     |
+
 \* Overlay tiles: transparent around the object, painted on top of a ground or wall tile.
 
 Avatar sheet rows are down, left, right, up. In each row, frame 0 is the idle pose and frames 1 and 2 are the walk steps. `npcs.png` holds six sheets in the same layout side by side (aunty, uncle, office guy, security guard, student, office woman), so it is 18 frames wide.
+
+`emblems.png` holds original 16x16 pixel badges that evoke a brand (yellow arches on red, a domino tile, a striped bucket), never a copy of a real logo. Frames follow `data/world/emblems.json`: brands, then the parody Companies, then one icon per Outlet kind, which is what any other Outlet shows. `src/shared/world/emblems.ts` matches names to frames. To add a brand, append its id to `brands` (that shifts the Company and kind frames, which are looked up by id, so nothing else changes) and add a painter in `scripts/placeholder-emblems.mjs`.
 
 ## Swapping in the official pack
 

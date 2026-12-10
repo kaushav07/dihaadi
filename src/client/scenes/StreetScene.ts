@@ -1,7 +1,10 @@
 import Phaser from "phaser";
+import { companies } from "../../shared/companies";
 import { ncrMap } from "../../shared/map";
 import type { Place } from "../../shared/travel";
 import { brandStyle } from "../../shared/world/brands";
+import { companyEmblem, outletEmblem } from "../../shared/world/emblems";
+import { closedLine, isLateNight, isOpen } from "../../shared/world/hours";
 import {
   doorFront,
   EMPTY,
@@ -22,6 +25,8 @@ import { type Direction, directionFromVelocity } from "../game/direction";
 import { pixelToTile, tileCenter } from "../game/grid";
 import { findPath } from "../game/pathfinding";
 import { placeName } from "../game/places";
+import { worldHour } from "../game/world-hour";
+import { roomZoom, streetZoom } from "../game/zoom";
 import { toast } from "../toasts";
 import { AVATAR_ROWS } from "./RoomScene";
 import { goTo } from "./transition";
@@ -151,6 +156,31 @@ export function addLabel(
   return label;
 }
 
+/** A frame name for one tile of the tileset image, registered on first use, for drawing a tile as an image. */
+export function tileFrame(scene: Phaser.Scene, id: number): string {
+  const texture = scene.textures.get(ASSETS.tileset);
+  const name = `tile-${id}`;
+  if (!texture.has(name))
+    texture.add(name, 0, (id % 4) * TILE_SIZE, Math.floor(id / 4) * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+  return name;
+}
+
+/**
+ * A brand emblem as a sign: the 16x16 badge centred on (x, y), on two short posts when it
+ * stands on a roof.
+ */
+export function addEmblem(scene: Phaser.Scene, x: number, y: number, frame: number, posts: boolean): void {
+  if (posts) {
+    scene.add
+      .graphics()
+      .setDepth(6)
+      .fillStyle(0x2b2d42, 1)
+      .fillRect(x - 5, y + 7, 2, 5)
+      .fillRect(x + 3, y + 7, 2, 5);
+  }
+  scene.add.image(x, y, ASSETS.emblems, frame).setDepth(6.1);
+}
+
 /**
  * A place's outdoor neighbourhood (ADR 0007): generated from the place's id, walked
  * GBA style one tile per step. Doors lead into Home, an office tower, an Outlet or the
@@ -161,6 +191,8 @@ export class StreetScene extends Phaser.Scene {
   protected data_!: StreetData;
   protected hood!: WalkMap;
   private outlets: Neighbourhood["outlets"] = [];
+  /** The hour on the World Clock when the Player arrived; shops open and shut by it. */
+  protected hour = 12;
   private avatar!: Phaser.GameObjects.Sprite;
   private tile: GridTile = { x: 0, y: 0 };
   private facing: Direction = "down";
@@ -220,8 +252,10 @@ export class StreetScene extends Phaser.Scene {
     return { ...(door === undefined ? {} : { door }), banner };
   }
 
-  /** Names on the shopfronts, in each brand's colours. */
+  /** Names on the shopfronts, in each brand's colours, with the brand's emblem on the roof. */
   protected drawLabels(): void {
+    const place = this.data_.place;
+    const hubId = place.kind === "hub" ? place.id : null;
     for (const door of this.hood.doors) {
       if (door.target !== "outlet" && door.target !== "interior") continue;
       const outlet = door.outlet === undefined ? undefined : this.outlets[door.outlet];
@@ -232,11 +266,35 @@ export class StreetScene extends Phaser.Scene {
       if (!b) continue;
       const style = outlet ? brandStyle(outlet.name, outlet.kind) : { bg: "#2b2d42", fg: "#f4f1de" };
       const y = (b.y + b.roofRows) * TILE_SIZE + 4;
-      addLabel(this, (b.x + b.w / 2) * TILE_SIZE, y, b.w * TILE_SIZE - 2, door.label, style);
+      const cx = (b.x + b.w / 2) * TILE_SIZE;
+      addLabel(this, cx, y, b.w * TILE_SIZE - 2, door.label, style);
+      const company =
+        door.target === "interior"
+          ? companies.find((c) => c.name === door.label && c.officeHubId === hubId)
+          : undefined;
+      const frame = outlet ? outletEmblem(outlet.name, outlet.kind) : companyEmblem(company?.id);
+      if (frame === undefined) continue;
+      // On the roof, just above the name; on a building with no roof showing, on the wall above it.
+      const ey = b.roofRows > 0 ? (b.y + b.roofRows) * TILE_SIZE - 10 : y - 12;
+      addEmblem(this, cx, ey, frame, b.roofRows > 0);
+      // A shut Outlet has its shutter down.
+      if (outlet && !isOpen(outlet.kind, this.hour)) {
+        const at = tileCenter(door.tile);
+        this.add.image(at.x, at.y, ASSETS.tileset, tileFrame(this, T.shutter)).setDepth(5.5);
+      }
     }
   }
 
+  /** Whatever shows round the map when the screen is bigger than it. Streets show the plain void. */
+  protected drawBackdrop(): void {}
+
+  /** Rooms zoom in to fill the screen; streets keep a GBA-sized view and scroll. */
+  protected fitsWholeMap(): boolean {
+    return false;
+  }
+
   create(): void {
+    this.hour = worldHour();
     const arrival = this.buildMap();
     if (!arrival) return;
     this.panelOpen = false;
@@ -248,6 +306,7 @@ export class StreetScene extends Phaser.Scene {
     this.route = [];
     this.onArrive = null;
 
+    this.drawBackdrop();
     this.drawMap();
     this.drawLabels();
     this.doorFronts = new Set(this.hood.doors.map((d) => this.key(doorFront(d))));
@@ -270,6 +329,7 @@ export class StreetScene extends Phaser.Scene {
     });
 
     this.spawnWalkers();
+    this.drawNight();
 
     this.bridge = this.registry.get("bridge") as Bridge;
     this.bridge.emit("scene:changed", this.scene.key);
@@ -581,11 +641,33 @@ export class StreetScene extends Phaser.Scene {
 
   // ---- People ----
 
+  /**
+   * Who is out at this hour. Late at night the street empties: the shopkeepers and guards stay,
+   * and about one passer-by in three.
+   */
+  protected peopleNow(): StreetNpc[] {
+    if (!isLateNight(this.hour)) return this.hood.npcs;
+    return this.hood.npcs.filter((npc, i) => !npc.wander || i % 3 === 0);
+  }
+
+  /** After dark, a blue wash over the street. */
+  protected drawNight(): void {
+    if (!isLateNight(this.hour)) return;
+    const pad = 64 * TILE_SIZE;
+    this.add
+      .graphics()
+      .setDepth(40)
+      .fillStyle(0x0a1040, 0.5)
+      .fillRect(-pad, -pad, this.hood.width * TILE_SIZE + pad * 2, this.hood.height * TILE_SIZE + pad * 2);
+  }
+
   private spawnWalkers(): void {
-    this.walkers = this.hood.npcs.map((npc) => {
+    this.walkers = this.peopleNow().map((npc) => {
       createNpcAnimations(this, npc.sprite);
       const at = tileCenter(npc.tile);
-      const facing: Direction = "down";
+      const facing: Direction = npc.facing ?? "down";
+      // Seated people sit a little lower, into the chair.
+      if (npc.seated) at.y += 2;
       const sprite = this.add.sprite(at.x, at.y, ASSETS.npcs, npcFrame(npc.sprite, facing, 0));
       sprite.setDepth(this.depthFor(npc.tile.y));
       const lines = npcCharacter(npc.lineSetId)?.lines.length ?? 1;
@@ -609,6 +691,14 @@ export class StreetScene extends Phaser.Scene {
     for (const w of this.walkers) {
       if (w.from || w.talking || time < w.nextAt) continue;
       w.nextAt = time + 900 + Math.random() * 2200;
+      // People at a desk or in a queue keep looking where they were looking.
+      if (w.npc.facing) {
+        if (w.facing !== w.npc.facing) {
+          w.facing = w.npc.facing;
+          w.sprite.setFrame(npcFrame(w.npc.sprite, w.facing, 0));
+        }
+        continue;
+      }
       const dir = AVATAR_ROWS[Math.floor(Math.random() * 4)] as Direction;
       if (!w.npc.wander || Math.random() < 0.3) {
         w.facing = dir;
@@ -688,6 +778,12 @@ export class StreetScene extends Phaser.Scene {
 
   protected enter(door: StreetDoor): void {
     const index = this.hood.doors.indexOf(door);
+    const outlet = door.outlet === undefined ? undefined : this.outlets[door.outlet];
+    if (door.target === "outlet" && outlet && !isOpen(outlet.kind, this.hour)) {
+      this.cancelRoute();
+      this.say(outlet.name, [closedLine(outlet.kind, this.hour, Math.random())]);
+      return;
+    }
     if (door.target === "home") this.leave("home");
     else if (door.target === "outlet" || door.target === "interior")
       this.leave("venue", { street: { ...this.data_, door: index } } satisfies VenueData);
@@ -703,21 +799,20 @@ export class StreetScene extends Phaser.Scene {
   }
 
   /**
-   * Whole-number zoom that shows roughly a GBA screen or more, with the camera kept inside
-   * the map and the strip under the top bar and above the tab bar allowed to show past it.
+   * Streets: a whole-number zoom that shows roughly a GBA screen or more. Rooms: the zoom that
+   * fits the whole room between the top bar and the tab bar. Either way the camera stays inside
+   * the map, the strip under the top bar and above the tab bar allowed to show past it, and a
+   * map smaller than the screen sits in the middle of the play area.
    */
   private fitCamera(): void {
     const cam = this.cameras.main;
     const free = this.scale.height - UI_TOP - UI_BOTTOM;
-    const zoom = Phaser.Math.Clamp(
-      Math.floor(Math.min(this.scale.width / (TILE_SIZE * 15), free / (TILE_SIZE * 11))),
-      2,
-      4,
-    );
+    const zoom = this.fitsWholeMap()
+      ? roomZoom(this.scale.width, free, this.hood.width, this.hood.height)
+      : streetZoom(this.scale.width, free);
     cam.setZoom(zoom);
     const w = this.hood.width * TILE_SIZE;
     const h = this.hood.height * TILE_SIZE;
-    // A room smaller than the screen sits in the middle of it rather than in the top corner.
     const viewW = this.scale.width / zoom;
     const viewH = free / zoom;
     const bw = Math.max(w, viewW);

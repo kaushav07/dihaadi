@@ -5,6 +5,7 @@ import { outletKindSchema } from "../schema/world";
 import { doorFront, generateNeighbourhood, reachableFrom } from "./neighbourhood";
 import { npcCharacter } from "./npc-lines";
 import { outlets } from "./outlets";
+import { T } from "./tiles";
 import { generateVenue, type OfficeVenue, officeStyle, type Venue } from "./venue";
 
 const at = (v: Venue, t: { x: number; y: number }) => t.y * v.width + t.x;
@@ -103,5 +104,110 @@ describe("generateVenue", () => {
         expectPlayable(v, `${h.id}: ${d.label} (${v.style})`);
       }
     }
+  });
+
+  it("fills Outlets with customers at tables, in queues and with luggage", () => {
+    const qsr = generateVenue({
+      kind: "outlet",
+      outlet: { name: "McDonald's", kind: "qsr" },
+      seed: "station:rajiv-chowk:0",
+    });
+    const queued = qsr.npcs.filter((n) => n.lineSetId === "venue.customer" && n.facing === "up" && !n.seated);
+    expect(queued.length).toBeGreaterThanOrEqual(1);
+    // Queues stand right in front of the counter.
+    for (const n of queued) expect(n.tile.y).toBeGreaterThanOrEqual(5);
+    const seatedAnywhere = outletKindSchema.options.flatMap((kind) =>
+      ["a", "b", "c"].flatMap(
+        (seed) => generateVenue({ kind: "outlet", outlet: { name: `Test ${kind}`, kind }, seed }).npcs,
+      ),
+    );
+    expect(seatedAnywhere.filter((n) => n.seated).length).toBeGreaterThan(10);
+    const hotel = generateVenue({ kind: "outlet", outlet: { name: "The Lalit", kind: "hotel" }, seed: "x" });
+    expect(hotel.npcs.some((n) => n.lineSetId === "venue.guest")).toBe(true);
+    expect(hotel.deco).toContain(T.suitcase);
+  });
+
+  describe("offices", () => {
+    const office = (label: string, company?: string) =>
+      generateVenue({ kind: "office", label, ...(company ? { company } : {}) });
+    const has = (v: Venue, tile: number) => v.deco.includes(tile) || v.build.includes(tile);
+    const companiesAndTowers = [
+      office("Toggle", "toggle"),
+      office("Macrosoft", "macrosoft"),
+      office("Infosus", "infosus"),
+      office("Zomatoe", "zomatoe"),
+      office("Delight & Touché", "delight"),
+      office("Cyber City Tower A"),
+      office("Cyber City Tower B"),
+    ];
+
+    it("has what a real office has", () => {
+      for (const v of companiesAndTowers) {
+        const label = `${v.title} (${v.style})`;
+        expectPlayable(v, label);
+        for (const tile of [
+          T.receptionDesk,
+          T.brandWall,
+          T.visitorSofa,
+          T.officeWindow,
+          T.glassWall,
+          T.glassDoorIn,
+          T.washroomDoor,
+          T.serverRack,
+          T.chaiCounter,
+          T.cafeteriaTable,
+          T.officeChair,
+        ])
+          expect(has(v, tile), `${label}: tile ${tile}`).toBe(true);
+        expect(has(v, T.workstation) || has(v, T.workstationMug), label).toBe(true);
+        const ids = v.npcs.map((n) => n.lineSetId);
+        for (const id of ["venue.receptionist", "office.security-guard", "office.canteen", "office.candidate"])
+          expect(ids, `${label}: ${id}`).toContain(id);
+        expect(
+          v.labels.some((l) => l.tone === "brand" && l.text === v.title),
+          label,
+        ).toBe(true);
+        expect(v.labels.filter((l) => l.tone === "glass").length, label).toBeGreaterThanOrEqual(3);
+      }
+    });
+
+    it("seats people at desks and keeps a few walking", () => {
+      for (const v of companiesAndTowers) {
+        const seated = v.npcs.filter((n) => n.seated);
+        expect(seated.length, v.title).toBeGreaterThan(8);
+        for (const n of seated) {
+          expect([T.officeChair, T.visitorSofa], `${v.title}: seated off a chair`).toContain(v.deco[at(v, n.tile)]);
+          expect(n.wander).toBe(false);
+          expect(n.facing).toBeDefined();
+        }
+        const walking = v.npcs.filter((n) => n.wander).length;
+        expect(walking, v.title).toBeGreaterThanOrEqual(2);
+        expect(walking, v.title).toBeLessThanOrEqual(6);
+      }
+    });
+
+    it("names meeting rooms after monuments", () => {
+      const names = companiesAndTowers.flatMap((v) => v.labels.filter((l) => l.tone === "glass").map((l) => l.text));
+      expect(names.some((n) => ["Taj", "Qutub", "Lotus", "Red Fort", "Hampi", "Konark"].includes(n))).toBe(true);
+    });
+
+    it("marks out desk clusters with more than one carpet", () => {
+      const toggle = companiesAndTowers[0] as Venue;
+      const carpets = new Set(
+        toggle.ground.filter((g) => [T.carpetOrange, T.carpetGreen, T.carpetBlue].includes(g as never)),
+      );
+      expect(carpets.size).toBeGreaterThanOrEqual(2);
+    });
+
+    it("keeps each Company's signature", () => {
+      const [toggle, macrosoft, infosus, zomatoe, delight] = companiesAndTowers as Venue[];
+      expect(has(toggle as Venue, T.foosball)).toBe(true);
+      expect((toggle as Venue).ground).toContain(T.floorWood);
+      expect(has(macrosoft as Venue, T.cubicle)).toBe(true);
+      expect((infosus as Venue).npcs.map((n) => n.lineSetId)).toContain("office.trainer");
+      expect((zomatoe as Venue).ground).toContain(T.carpetRed);
+      expect((delight as Venue).ground).toContain(T.marble);
+      expect(has(delight as Venue, T.boxes)).toBe(true);
+    });
   });
 });
