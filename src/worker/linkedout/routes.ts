@@ -12,6 +12,7 @@ import { skills } from "../../shared/skills";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
 import { networkRoutes } from "./network-routes";
 import { networkStore } from "./network-store";
+import { postRoutes } from "./post-routes";
 import { asciiLower, linkedoutStore, SEARCH_PAGE_SIZE } from "./store";
 
 const SetHeadlineBody = z.object({
@@ -36,7 +37,7 @@ function parseCursor(raw: string) {
 }
 
 /** LinkedOut: the signed-in Player's profile (CV), other Players' profiles, and name search. */
-export function linkedoutRoutes(deps: SessionDeps) {
+export function linkedoutRoutes(deps: SessionDeps & { newId: () => string }) {
   const app = new Hono<{ Bindings: Env; Variables: { playerId: string } }>();
   app.use(requirePlayer(deps));
 
@@ -80,6 +81,7 @@ export function linkedoutRoutes(deps: SessionDeps) {
   }
 
   app.route("/", networkRoutes(deps));
+  app.route("/", postRoutes(deps));
 
   app.get("/me", async (c) => {
     const view = await profileView(c, c.get("playerId"));
