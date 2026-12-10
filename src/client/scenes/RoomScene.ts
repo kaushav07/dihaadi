@@ -5,6 +5,7 @@ import { WALK_SPEED } from "../game/constants";
 import { type Direction, directionFromVelocity } from "../game/direction";
 import { integerZoom, isAdjacent, pixelToTile, type Tile, tileCenter } from "../game/grid";
 import { findPath } from "../game/pathfinding";
+import { goTo } from "./transition";
 
 type MapLayer = NonNullable<ReturnType<Phaser.Tilemaps.Tilemap["createLayer"]>>;
 
@@ -53,6 +54,7 @@ export abstract class RoomScene extends Phaser.Scene {
   private interactKeys!: Phaser.Input.Keyboard.Key[];
   private onArrive: (() => void) | null = null;
   private interactables: Interactable[] = [];
+  private breath: Phaser.Tweens.Tween | null = null;
 
   /** The Tiled map's cache key. */
   protected abstract mapKey(): string;
@@ -89,10 +91,30 @@ export abstract class RoomScene extends Phaser.Scene {
     createAvatarAnimations(this);
 
     this.bridge = this.registry.get("bridge") as Bridge;
-    const offClosed = this.bridge.on("panel:closed", () => {
-      this.panelOpen = false;
+    this.bridge.emit("scene:changed", this.scene.key);
+    const offs = [
+      this.bridge.on("panel:closed", () => {
+        this.panelOpen = false;
+      }),
+      this.bridge.on("panel:opened", () => {
+        this.panelOpen = true;
+      }),
+      this.bridge.on("nav:map", () => goTo(this, "map")),
+    ];
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      for (const off of offs) off();
     });
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, offClosed);
+
+    // Standing still, the avatar breathes; walking pauses it.
+    this.breath = this.tweens.add({
+      targets: this.avatar,
+      scaleY: 1.06,
+      scaleX: 0.97,
+      duration: 1100,
+      yoyo: true,
+      repeat: -1,
+      ease: "Sine.easeInOut",
+    });
 
     const kb = this.input.keyboard;
     if (!kb) throw new Error("Keyboard input unavailable");
@@ -226,7 +248,12 @@ export abstract class RoomScene extends Phaser.Scene {
     if (x === 0 && y === 0) {
       this.avatar.anims.stop();
       this.avatar.setFrame(AVATAR_ROWS.indexOf(this.facing) * 3);
+      if (this.breath?.isPaused()) this.breath.resume();
       return;
+    }
+    if (this.breath && !this.breath.isPaused()) {
+      this.breath.pause();
+      this.avatar.setScale(1);
     }
     this.facing = directionFromVelocity(x, y, this.facing);
     this.avatar.anims.play(`walk-${this.facing}`, true);

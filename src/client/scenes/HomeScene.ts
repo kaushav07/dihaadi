@@ -1,5 +1,6 @@
 import { ASSETS } from "../game/assets";
 import { RoomScene } from "./RoomScene";
+import { goTo } from "./transition";
 
 /** The Player's Home: private, so no presence. The laptop opens the Laptop panel; the door leads to the NCR Map. */
 export class HomeScene extends RoomScene {
@@ -16,6 +17,6 @@ export class HomeScene extends RoomScene {
       this.panelOpen = true;
       this.bridge.emit("laptop:open", undefined);
     });
-    this.addInteractable("door", () => this.scene.start("map"));
+    this.addInteractable("door", () => goTo(this, "map"));
   }
 }
