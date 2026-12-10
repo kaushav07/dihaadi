@@ -54,6 +54,12 @@ Rows written is the limit that binds first. If the game needs more writes per Pl
 8. **Keep every request small.** One API call should read tens of rows and write a handful. In development the meter (below) warns when one request goes over.
 9. **Handle running out.** Never retry in a loop on a limit error. The API answers 503 `world_resting` and the client shows the resting screen until 00:00 UTC.
 
+## LinkedOut feed
+
+- **Reaction counts are counted, not stored.** A counter on `posts` would add a second written row to every react, change and unreact; a Post page counts its reactions with one grouped read (a row per reaction). Writes are the scarcest budget and reads have 50x the room.
+- **A feed page reads bounded rows.** It takes the Player, at most 25 newest Connections and 25 Follows (capped to stay under D1's 100 bound parameters), then reads their Posts from the last 7 days through `posts_author_created`. Posts are capped at 10 per Player per day, so a page reads at most 51 authors x 70 posts in the worst case and far fewer in practice; hydrating a page adds three reads of at most 20 posts' worth.
+- **A Post is 2 written rows** (row plus index); a reaction is 1; the daily limit check reads at most 10 rows.
+
 ## Tooling
 
 - **D1 usage meter** (`src/worker/db/meter.ts`). In development, `createApp` wraps the D1 binding, sums `meta.rows_read` and `meta.rows_written` per request, adds `x-d1-rows-read` and `x-d1-rows-written` response headers, and logs a `[d1]` warning when a request goes over `D1_WARN_ROWS_READ` (1,000) or `D1_WARN_ROWS_WRITTEN` (10). Drizzle's D1 driver discards `meta`, which is why the binding itself is wrapped. Drizzle reads typed selects with `raw()`, which returns no meta, so the meter repeats those SELECTs once to count them (development only). Production never wraps the binding, so it pays nothing.

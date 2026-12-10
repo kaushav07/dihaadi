@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { REAL_DAY_MS } from "../../shared/clock";
+import { companies } from "../../shared/companies";
+import { gameDateKey } from "../../shared/jobs/game-time";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
-import { playerAchievements } from "../db/schema";
+import { jobs, playerAchievements } from "../db/schema";
 import { createTestDb } from "../db/test-db";
 
 const BASE = "https://dihaadi.test";
@@ -11,6 +14,7 @@ const json = { "content-type": "application/json" };
 let db: Db;
 let app: ReturnType<typeof createApp>;
 const env = { DEV_LOGIN: "1" } as unknown as Env;
+const NOW = Date.UTC(2026, 0, 1);
 
 beforeEach(() => {
   db = createTestDb();
@@ -20,7 +24,7 @@ beforeEach(() => {
     identify: async () => null,
     db: () => db,
     oauth: () => null,
-    now: () => Date.UTC(2026, 0, 1),
+    now: () => NOW,
     newId: () => `p${++ids}`,
   });
 });
@@ -60,6 +64,23 @@ async function createLife(cookie: string) {
   expect(res.status).toBe(201);
 }
 
+/** Starts a Job one real day (one game month) ago, as accepting an Offer would. */
+async function giveJob(playerId: string, companyId: string) {
+  const company = companies.find((c) => c.id === companyId);
+  if (!company) throw new Error(companyId);
+  await db.insert(jobs).values({
+    playerId,
+    companyId,
+    roleId: "software-engineer",
+    level: "junior",
+    title: "Systems Engineer",
+    ctc: 400000,
+    workSchedule: company.workSchedule,
+    startedAt: new Date(NOW - REAL_DAY_MS),
+    startedGameDate: gameDateKey(NOW - REAL_DAY_MS),
+  });
+}
+
 const aspiring = {
   templateId: "aspiring",
   values: { role: "growth-hacker", college: "iit-ask-me", year: "2024" },
@@ -91,7 +112,7 @@ describe("GET /me", () => {
       relationship: null,
       headline: { text: "Fresher | Open to opportunities", templateId: null, values: {} },
       currentJob: null,
-      tenure: { totalDays: 0, label: "Fresher" },
+      tenure: { totalDays: 0, months: 0, label: "Fresher", byCompany: {} },
       skills: [],
       achievements: [],
     });
@@ -198,6 +219,21 @@ describe("GET /players/:id", () => {
     );
   });
 
+  it("shows the current Job and Tenure, with CTC only to its own Player", async () => {
+    const asha = await signIn("Asha");
+    const ravi = await signIn("Ravi");
+    await createLife(asha);
+    await giveJob("p1", "infosus");
+    const own = (await (await api(asha, "GET", "/me")).json()) as Record<string, unknown>;
+    expect(own.currentJob).toMatchObject({ companyId: "infosus", companyName: "Infosus", title: "Systems Engineer" });
+    expect(own.currentJob).toHaveProperty("ctc", 400000);
+    // One real day is one game month: 31 game days of December.
+    expect(own.tenure).toEqual({ totalDays: 31, months: 1, label: "1 mo", byCompany: { infosus: 31 } });
+    const other = (await (await api(ravi, "GET", "/players/p1")).json()) as Record<string, unknown>;
+    expect(other.currentJob).toMatchObject({ companyId: "infosus", level: "junior" });
+    expect(other.currentJob).not.toHaveProperty("ctc");
+  });
+
   it("is 404 for an unknown Player", async () => {
     const cookie = await signIn("Asha");
     expect((await api(cookie, "GET", "/players/nobody")).status).toBe(404);
@@ -236,6 +272,24 @@ describe("GET /search", () => {
     ).json()) as { players: { name: string }[]; nextCursor: string | null };
     expect(second.players.map((p) => p.name)).toEqual(["Pooja 20", "Pooja 21", "Pooja 22", "Pooja 23", "Pooja 24"]);
     expect(second.nextCursor).toBeNull();
+  });
+
+  it("filters by the Company of the current Job", async () => {
+    const asha = await signIn("Asha");
+    const ravi = await signIn("Ravi");
+    await signIn("Rahul");
+    await createLife(asha);
+    await createLife(ravi);
+    await giveJob("p1", "infosus");
+    await giveJob("p2", "toggle");
+    const names = async (query: string) =>
+      ((await (await api(asha, "GET", `/search?${query}`)).json()) as { players: { name: string }[] }).players.map(
+        (p) => p.name,
+      );
+    expect(await names("company=infosus")).toEqual(["Asha"]);
+    expect(await names("company=toggle&q=r")).toEqual(["Ravi"]);
+    expect(await names("company=toggle&q=a")).toEqual([]);
+    expect(await names("company=zomatoe")).toEqual([]);
   });
 
   it("rejects an empty or too long query and a bad cursor", async () => {

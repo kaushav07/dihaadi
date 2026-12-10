@@ -22,7 +22,7 @@ Match `docs/design/art-style-reference.png`: bright, saturated colours, a dark 1
 | Asset keys                                     | `src/client/game/assets.ts`             |
 | Loading                                        | `src/client/scenes/BootScene.ts`        |
 
-Tileset tile ids (0-based; Tiled shows the same ids, the JSON stores id + 1): 0 floor, 1 floor alt, 2 wall, 3 door, 4 bed head, 5 bed foot, 6 desk, 7 desk with laptop.
+Tileset tile ids (0-based; Tiled shows the same ids, the JSON stores id + 1): 0 floor, 1 floor alt, 2 wall, 3 door, 4 bed head, 5 bed foot, 6 desk, 7 desk with laptop, 8 office carpet, 9 station floor, 10 metro track, 11 ticket gate.
 
 Avatar sheet rows are down, left, right, up. In each row, frame 0 is the idle pose and frames 1 and 2 are the walk steps.
 

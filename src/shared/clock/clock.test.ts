@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  addGameMinutes,
   clockOffset,
   correctedNow,
   daysInMonth,
@@ -170,5 +171,26 @@ describe("drift", () => {
     const offset = clockOffset(1_000_500, 1_000_000);
     expect(offset).toBe(500);
     expect(correctedNow(offset, 2_000_000)).toBe(2_000_500);
+  });
+});
+
+describe("addGameMinutes", () => {
+  it("adds game minutes at the current month's speed", () => {
+    // January has 31 days, so a game minute lasts 60_000 / 31 real ms.
+    const start = startOfGameDay(2027, 1, 10);
+    const end = addGameMinutes(start, 90);
+    expect(realToGame(end)).toMatchObject({ day: 10, hour: 1, minute: 30 });
+    expect(end - start).toBe(Math.ceil((90 * MIN) / 31));
+  });
+
+  it("carries across a month boundary at each month's speed", () => {
+    const start = gameToReal({ year: 2027, month: 1, day: 31, hour: 23, minute: 30 });
+    const end = addGameMinutes(start, 60);
+    expect(realToGame(end)).toMatchObject({ month: 2, day: 1, hour: 0, minute: 30 });
+  });
+
+  it("returns the same instant for zero minutes and rejects negatives", () => {
+    expect(addGameMinutes(E, 0)).toBe(E);
+    expect(() => addGameMinutes(E, -1)).toThrow(RangeError);
   });
 });

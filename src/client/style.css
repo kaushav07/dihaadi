@@ -194,6 +194,7 @@ body {
 }
 .lo-bar nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 .lo button,
@@ -286,9 +287,122 @@ body {
   text-decoration: underline;
   color: #7cc0ff;
 }
+.lo-cards {
+  margin: 6px 0;
+  padding: 0;
+  list-style: none;
+}
+.lo-card {
+  margin: 0 0 8px;
+  padding: 8px;
+  border: 1px solid rgba(244, 241, 222, 0.3);
+  border-radius: 6px;
+}
+.lo-card h4 {
+  margin-top: 0;
+}
+.lo-jd p {
+  margin: 2px 0;
+}
+.lo-actions span {
+  align-self: center;
+}
+.lo button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.lo-status {
+  margin: 2px 0;
+  font-weight: 700;
+}
+.lo-status-offered,
+.lo-status-accepted {
+  color: #7ee08a;
+}
+.lo-status-rejected,
+.lo-status-expired {
+  color: #ff8a80;
+}
 .lo-person {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+}
+
+/* Travel panel on the NCR Map */
+.travel-panel {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(360px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 12px;
+  border: 2px solid #f4f1de;
+  border-radius: 6px;
+  background: rgb(43 45 66 / 0.95);
+  font-size: 14px;
+}
+.travel-panel h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.travel-panel p {
+  margin: 4px 0;
+}
+.travel-fare {
+  font-size: 18px;
+  font-weight: bold;
+}
+.travel-lines {
+  color: #a9b0c3;
+}
+.travel-error {
+  color: #ff8a80;
+}
+.travel-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.travel-button {
+  padding: 6px 10px;
+  border: 1px solid #f4f1de;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.travel-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.lo-composer {
+  padding-bottom: 8px;
+  border-bottom: 1px solid #ffffff22;
+}
+.lo-preview {
+  margin: 4px 0;
+  padding: 6px;
+  border-left: 3px solid #7cc0ff;
+  background: #ffffff0d;
+}
+.lo-post {
+  margin: 10px 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #ffffff22;
+}
+.lo-post p {
+  margin: 4px 0;
+}
+.lo-reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.lo-reactions button[aria-pressed="true"] {
+  border-color: #7cc0ff;
+  color: #7cc0ff;
 }
