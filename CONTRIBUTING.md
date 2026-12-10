@@ -36,6 +36,10 @@ Tables are defined with Drizzle in `src/worker/db/schema/`, one file per feature
 
 Tests run queries against an in-memory SQLite database with every migration applied (`src/worker/db/test-db.ts`), so a new table is ready to test as soon as its migration exists.
 
+## Live presence
+
+How Players see each other (WebSocket protocol, limits, free-tier budget) is in [docs/presence.md](docs/presence.md).
+
 ## Free-tier budget
 
 Every request counts against Cloudflare's free daily limits. Read [docs/free-tier-budget.md](docs/free-tier-budget.md) before adding queries or writes; in `npm run dev` the `x-d1-rows-read` / `x-d1-rows-written` response headers show what a request cost.

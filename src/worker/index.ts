@@ -1,5 +1,7 @@
 import { exports } from "cloudflare:workers";
+import { identitySchema, MAX_NAME_LENGTH } from "../shared/presence/protocol";
 import { createApp } from "./app";
+import { currentPlayer } from "./auth/current-player";
 import { oauthProviderFromEnv } from "./auth/providers";
 import { getDb } from "./db";
 import type { Presence } from "./presence";
@@ -17,6 +19,11 @@ const app = createApp({
   now: Date.now,
   newId: () => crypto.randomUUID(),
   meter: import.meta.env.DEV ? {} : undefined,
+  identify: async (c) => {
+    const player = await currentPlayer(c, getDb(c.env.DB), Date.now());
+    const who = identitySchema.safeParse({ playerId: player?.id, name: player?.name.slice(0, MAX_NAME_LENGTH) });
+    return who.success ? who.data : null;
+  },
 });
 
 export default {

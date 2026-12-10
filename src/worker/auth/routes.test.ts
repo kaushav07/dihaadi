@@ -37,7 +37,8 @@ beforeEach(() => {
   jar = new Map();
   let ids = 0;
   app = createApp({
-    presence: () => ({ ping: async () => "pong" }),
+    presence: () => ({ ping: async () => "pong", fetch: async () => new Response(null) }),
+    identify: async () => null,
     db: () => db,
     oauth: (name) => fakeProvider(name, calls),
     now: () => now,
@@ -202,7 +203,8 @@ describe("OAuth", () => {
 
   it("returns 404 for a provider without credentials", async () => {
     app = createApp({
-      presence: () => ({ ping: async () => "pong" }),
+      presence: () => ({ ping: async () => "pong", fetch: async () => new Response(null) }),
+      identify: async () => null,
       db: () => db,
       oauth: () => null,
       now: () => now,
