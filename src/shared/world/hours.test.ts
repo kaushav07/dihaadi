@@ -51,7 +51,8 @@ describe("opening hours", () => {
   it("formats hours for a sign", () => {
     expect(formatHour(10)).toBe("10");
     expect(formatHour(22.5)).toBe("22:30");
-    expect(formatHour(25)).toBe("1");
+    expect(formatHour(24)).toBe("midnight");
+    expect(formatHour(25)).toBe("1 am");
   });
 
   it("tells you when to come back", () => {

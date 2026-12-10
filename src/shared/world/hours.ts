@@ -24,11 +24,13 @@ export function isLateNight(hour: number): boolean {
   return hour >= from || hour < to;
 }
 
-/** "10", "21:30", "1 am" style hour for a sign. */
+/** "10", "21:30" style hour for a sign; past the day's end, "midnight" or "1 am". */
 export function formatHour(hour: number): string {
   const h = Math.floor(hour) % 24;
   const m = Math.round((hour - Math.floor(hour)) * 60);
-  return m === 0 ? String(h) : `${h}:${String(m).padStart(2, "0")}`;
+  const text = m === 0 ? String(h) : `${h}:${String(m).padStart(2, "0")}`;
+  if (hour < 24) return text;
+  return hour === 24 ? "midnight" : `${text} am`;
 }
 
 /** What a shut door says. `pick` chooses the line (0 to 1); the same pick gives the same line. */
