@@ -3,4 +3,5 @@ export * from "./auth";
 export * from "./jobs";
 export * from "./life";
 export * from "./linkedout";
+export * from "./location";
 export * from "./network";
