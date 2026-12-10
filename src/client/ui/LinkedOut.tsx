@@ -3,6 +3,7 @@ import { companies } from "../../shared/companies";
 import { headlineSlots, headlineTemplates, templateSlots } from "../../shared/linkedout";
 import { apiFetch } from "../api";
 import { formatCtc, JobPostings, MyApplications } from "./Jobs";
+import { Feed, ProfilePosts } from "./LinkedOutFeed";
 
 type Profile = {
   id: string;
@@ -29,6 +30,7 @@ type NetworkPerson = { id: string; name: string; avatarUrl: string | null };
 
 type Hit = { id: string; name: string; avatarUrl: string | null };
 type Page =
+  | { kind: "feed" }
   | { kind: "me" }
   | { kind: "player"; id: string }
   | { kind: "search" }
@@ -38,7 +40,7 @@ type Page =
 
 /** The LinkedOut app on the laptop: your CV, other Players' CVs, and search. */
 export function LinkedOut() {
-  const [page, setPage] = useState<Page>({ kind: "me" });
+  const [page, setPage] = useState<Page>({ kind: "feed" });
   return (
     <div class="lo">
       <header class="lo-bar">
@@ -46,6 +48,9 @@ export function LinkedOut() {
           Linked<span>Out</span>
         </span>
         <nav>
+          <button type="button" onClick={() => setPage({ kind: "feed" })} aria-current={page.kind === "feed"}>
+            Feed
+          </button>
           <button type="button" onClick={() => setPage({ kind: "me" })} aria-current={page.kind === "me"}>
             Me
           </button>
@@ -67,8 +72,17 @@ export function LinkedOut() {
           </button>
         </nav>
       </header>
-      {page.kind === "me" && <ProfilePage url="/api/linkedout/me" own />}
-      {page.kind === "player" && <ProfilePage key={page.id} url={`/api/linkedout/players/${page.id}`} />}
+      {page.kind === "feed" && <Feed onOpen={(id) => setPage({ kind: "player", id })} />}
+      {page.kind === "me" && (
+        <ProfilePage url="/api/linkedout/me" own onOpen={(id) => setPage({ kind: "player", id })} />
+      )}
+      {page.kind === "player" && (
+        <ProfilePage
+          key={page.id}
+          url={`/api/linkedout/players/${page.id}`}
+          onOpen={(id) => setPage({ kind: "player", id })}
+        />
+      )}
       {page.kind === "network" && <Network onOpen={(id) => setPage({ kind: "player", id })} />}
       {page.kind === "search" && <Search onOpen={(id) => setPage({ kind: "player", id })} />}
       {page.kind === "jobs" && <JobPostings />}
@@ -77,7 +91,7 @@ export function LinkedOut() {
   );
 }
 
-function ProfilePage({ url, own }: { url: string; own?: boolean }) {
+function ProfilePage({ url, own, onOpen }: { url: string; own?: boolean; onOpen: (id: string) => void }) {
   // undefined = loading, null = could not load
   const [profile, setProfile] = useState<Profile | null | undefined>(undefined);
   const [editing, setEditing] = useState(false);
@@ -174,6 +188,7 @@ function ProfilePage({ url, own }: { url: string; own?: boolean }) {
           ))}
         </ul>
       )}
+      <ProfilePosts playerId={profile.id} onOpen={onOpen} />
     </article>
   );
 }

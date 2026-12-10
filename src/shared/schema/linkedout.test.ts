@@ -1,9 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { achievements, headlineSlots, headlineTemplates, renderHeadline, templateSlots } from "../linkedout";
+import {
+  achievements,
+  headlineSlots,
+  headlineTemplates,
+  postTemplates,
+  reactions,
+  renderHeadline,
+  renderPost,
+  templateSlots,
+} from "../linkedout";
 
 describe("data/linkedout", () => {
   it("has unique ids", () => {
-    for (const list of [headlineTemplates, achievements]) {
+    for (const list of [headlineTemplates, postTemplates, reactions, achievements]) {
       const ids = list.map((x) => x.id);
       expect(new Set(ids).size).toBe(ids.length);
     }
@@ -34,5 +43,34 @@ describe("data/linkedout", () => {
       renderHeadline({ templateId: "aspiring", values: { role: "ceo", college: "iit-ask-me", year: "2024" } }),
     ).toBeNull();
     expect(renderHeadline({ templateId: "aspiring", values: { role: "growth-hacker" } })).toBeNull();
+  });
+
+  it("has 20 to 30 Post templates", () => {
+    expect(postTemplates.length).toBeGreaterThanOrEqual(20);
+    expect(postTemplates.length).toBeLessThanOrEqual(30);
+  });
+
+  it.each(postTemplates.map((t) => [t.id, t] as const))("Post template %s only uses known slots", (_, template) => {
+    const slots = templateSlots(template);
+    expect(slots.length).toBeGreaterThan(0);
+    for (const slot of slots) expect(headlineSlots[slot], slot).toBeDefined();
+  });
+
+  it("renders every Post template with the first option of each slot, within the length cap", () => {
+    for (const template of postTemplates) {
+      const values = Object.fromEntries(templateSlots(template).map((s) => [s, headlineSlots[s]?.[0]?.id ?? ""]));
+      const text = renderPost({ templateId: template.id, values });
+      expect(text, template.id).not.toBeNull();
+      expect(text?.length ?? 0).toBeLessThanOrEqual(500);
+    }
+  });
+
+  it("refuses an unknown Post template or option", () => {
+    expect(renderPost({ templateId: "nope", values: {} })).toBeNull();
+    expect(renderPost({ templateId: "unpopular-opinion", values: { "hot-take": "free text" } })).toBeNull();
+  });
+
+  it("has a fixed set of reactions", () => {
+    expect(reactions.map((r) => r.id)).toContain("chai-pe-charcha");
   });
 });
