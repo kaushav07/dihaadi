@@ -48,3 +48,19 @@ export const outletsSchema = z.record(idSchema, z.array(outletSchema));
 
 export type OutletKind = z.infer<typeof outletKindSchema>;
 export type Outlet = z.infer<typeof outletSchema>;
+
+/** Opening and closing hour on the World Clock; `close` past 24 runs into the next day (25 is 1 am). */
+export const openingHoursSchema = z
+  .object({ open: z.number().min(0).max(24), close: z.number().min(0).max(30) })
+  .refine((h) => h.close > h.open, "close must come after open");
+
+/** data/world/opening-hours.json: when each kind of Outlet is open, and what a shut door says. */
+export const openingHoursDataSchema = z.object({
+  kinds: z.record(outletKindSchema, openingHoursSchema),
+  /** The quiet hours: fewer people in the streets. `from` is in the evening, `to` the next morning. */
+  lateNight: z.object({ from: z.number().min(12).max(24), to: z.number().min(0).max(12) }),
+  /** Lines for a shut door; `{when}`, `{open}` and `{close}` are filled in. */
+  closedLines: z.array(z.string().min(1)).min(1),
+});
+
+export type OpeningHours = z.infer<typeof openingHoursSchema>;
