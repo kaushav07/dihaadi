@@ -1,13 +1,19 @@
 import Phaser from "phaser";
+import type { Bridge } from "./bridge";
 import { BootScene } from "./scenes/BootScene";
+import { HomeScene } from "./scenes/HomeScene";
 
-export function startGame(parent: HTMLElement): Phaser.Game {
-  return new Phaser.Game({
+export function startGame(parent: HTMLElement, bridge: Bridge): Phaser.Game {
+  const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,
     backgroundColor: "#1b1b2f",
     pixelArt: true,
+    roundPixels: true,
+    physics: { default: "arcade", arcade: { debug: false } },
     scale: { mode: Phaser.Scale.RESIZE, width: "100%", height: "100%" },
-    scene: [BootScene],
+    scene: [BootScene, HomeScene],
   });
+  game.registry.set("bridge", bridge);
+  return game;
 }
