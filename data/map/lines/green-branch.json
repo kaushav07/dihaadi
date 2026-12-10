@@ -1,0 +1,8 @@
+{
+  "id": "green-branch",
+  "name": "Green Line (Kirti Nagar branch)",
+  "colour": "#2E9E44",
+  "operator": "DMRC",
+  "branchOf": "green",
+  "stations": ["kirti-nagar", "satguru-ramsingh-marg", "ashok-park-main"]
+}
