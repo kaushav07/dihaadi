@@ -47,8 +47,15 @@
     {
       "idx": 6,
       "version": "6",
-      "when": 1796900619069,
-      "tag": "0006_last_rictor",
+      "when": 1796900398608,
+      "tag": "0006_daffy_leader",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1796900817479,
+      "tag": "0007_abnormal_white_tiger",
       "breakpoints": true
     }
   ]
