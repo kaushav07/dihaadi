@@ -60,9 +60,9 @@ class Canvas {
   }
 }
 
-// Tileset: 4 columns x 2 rows. Tile ids (0-based) are listed in docs/art-pipeline.md.
+// Tileset: 4 columns x 3 rows. Tile ids (0-based) are listed in docs/art-pipeline.md.
 function tileset() {
-  const c = new Canvas(TILE * 4, TILE * 2);
+  const c = new Canvas(TILE * 4, TILE * 3);
   const at = (i) => [(i % 4) * TILE, Math.floor(i / 4) * TILE];
   // 0 floor, 1 floor alt
   for (const [i, fill] of [
@@ -112,6 +112,36 @@ function tileset() {
     c.box(x + 3, y + 3, 10, 7, 0x2b2d42, OUTLINE);
     c.rect(x + 4, y + 4, 8, 5, 0x57d8f0);
     c.rect(x + 2, y + 11, 12, 2, 0x8d99ae);
+  }
+  // 8 office carpet
+  {
+    const [x, y] = at(8);
+    c.rect(x, y, TILE, TILE, 0x6c7a89);
+    for (let i = 0; i < TILE; i += 4) c.rect(x + i, y + (i % 8), 2, 2, 0x5d6a78);
+  }
+  // 9 station floor (polished stone with grout lines)
+  {
+    const [x, y] = at(9);
+    c.rect(x, y, TILE, TILE, 0xd6d3cc);
+    c.rect(x, y + TILE - 1, TILE, 1, 0xb8b4ab);
+    c.rect(x + TILE - 1, y, 1, TILE, 0xb8b4ab);
+  }
+  // 10 metro track (blocks the avatar)
+  {
+    const [x, y] = at(10);
+    c.rect(x, y, TILE, TILE, 0x4a4e57);
+    for (let i = 1; i < TILE; i += 4) c.rect(x + i, y + 2, 2, TILE - 4, 0x7a5a42);
+    c.rect(x, y + 4, TILE, 1, 0xc9ccd1);
+    c.rect(x, y + 11, TILE, 1, 0xc9ccd1);
+  }
+  // 11 ticket gate (blocks the avatar)
+  {
+    const [x, y] = at(11);
+    c.rect(x, y, TILE, TILE, 0xd6d3cc);
+    c.box(x + 1, y + 2, 5, 12, 0x8d99ae, OUTLINE);
+    c.box(x + 10, y + 2, 5, 12, 0x8d99ae, OUTLINE);
+    c.rect(x + 2, y + 4, 3, 2, 0x2ecc71);
+    c.rect(x + 6, y + 7, 4, 2, 0xe05a4a);
   }
   return c;
 }

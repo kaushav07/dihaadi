@@ -3,6 +3,7 @@ import slotData from "../../data/linkedout/headline-slots.json";
 import templateData from "../../data/linkedout/headline-templates.json";
 import postData from "../../data/linkedout/posts.json";
 import reactionData from "../../data/linkedout/reactions.json";
+import { gameDaysBetween } from "./jobs/game-time";
 import {
   type AchievementDef,
   achievementSchema,
@@ -56,12 +57,37 @@ export function renderPost(choice: HeadlineChoice): string | null {
   return fill(postTemplates, choice);
 }
 
-/**
- * A Player's Tenure. Jobs arrive with the Job feature (#17); until then everyone is a Fresher.
- * Seam: when Jobs exist, take their history here and sum the time per Company.
- */
-export type Tenure = { totalDays: number; label: string };
+/** One stretch in a Job; `endedAt` is null for the current Job. Real timestamps. */
+export type Stint = { companyId: string; startedAt: number; endedAt: number | null };
 
-export function computeTenure(): Tenure {
-  return { totalDays: 0, label: "Fresher" };
+/** A Player's Tenure: game days in Jobs, in total and per Company. */
+export type Tenure = { totalDays: number; months: number; label: string; byCompany: Record<string, number> };
+
+/** Whole game months in a number of game days (a game year is 365 days, 12 months). */
+export function tenureMonths(days: number): number {
+  return Math.floor((days * 12) / 365);
+}
+
+function tenureLabel(days: number): string {
+  const months = tenureMonths(days);
+  if (months === 0) return `${days} ${days === 1 ? "day" : "days"}`;
+  const years = Math.floor(months / 12);
+  const rest = months % 12;
+  return [years > 0 ? `${years} yr` : "", rest > 0 ? `${rest} mo` : ""].filter(Boolean).join(" ");
+}
+
+/**
+ * Tenure from Job history and the current Job, worked out on the World Clock at `now`
+ * (nothing is stored per day). A Player who has never had a Job is a Fresher.
+ */
+export function computeTenure(stints: Stint[], now: number): Tenure {
+  const byCompany: Record<string, number> = {};
+  let totalDays = 0;
+  for (const s of stints) {
+    const days = gameDaysBetween(s.startedAt, s.endedAt ?? now);
+    byCompany[s.companyId] = (byCompany[s.companyId] ?? 0) + days;
+    totalDays += days;
+  }
+  const label = stints.length === 0 ? "Fresher" : tenureLabel(totalDays);
+  return { totalDays, months: tenureMonths(totalDays), label, byCompany };
 }

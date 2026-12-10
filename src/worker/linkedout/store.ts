@@ -1,7 +1,7 @@
 import { and, asc, eq, gt, gte, lt, or, sql } from "drizzle-orm";
 import type { HeadlineChoice } from "../../shared/linkedout";
 import type { Db } from "../db";
-import { linkedoutProfiles, lives, playerAchievements, players } from "../db/schema";
+import { jobs, linkedoutProfiles, lives, playerAchievements, players } from "../db/schema";
 
 export const SEARCH_PAGE_SIZE = 20;
 
@@ -60,18 +60,26 @@ export function linkedoutStore(db: Db) {
     /**
      * Players whose name starts with `prefix` (case-insensitive for ASCII), in name order, one
      * page at a time. Uses the `players_name_lower` index as a range scan, so it reads about
-     * one page of rows. `after` is the last hit of the previous page.
+     * one page of rows. `after` is the last hit of the previous page. With `companyId`, only
+     * Players whose current Job is at that Company; an empty prefix then matches everyone there.
      */
-    async searchByName(prefix: string, after?: { lowerName: string; id: string }): Promise<SearchHit[]> {
+    async searchByName(
+      prefix: string,
+      after?: { lowerName: string; id: string },
+      companyId?: string,
+    ): Promise<SearchHit[]> {
       const lower = asciiLower(prefix);
       const lowerName = sql<string>`lower(${players.name})`;
       const inRange = and(gte(lowerName, lower), lt(lowerName, `${lower}￿`));
       const afterCursor = after
         ? or(gt(lowerName, after.lowerName), and(eq(lowerName, after.lowerName), gt(players.id, after.id)))
         : undefined;
-      return db
-        .select({ id: players.id, name: players.name, avatarUrl: players.avatarUrl })
-        .from(players)
+      const select = db.select({ id: players.id, name: players.name, avatarUrl: players.avatarUrl }).from(players);
+      // With a Company, join its Jobs (the `jobs_company` index) and keep those in range.
+      const from = companyId
+        ? select.innerJoin(jobs, and(eq(jobs.playerId, players.id), eq(jobs.companyId, companyId)))
+        : select;
+      return from
         .where(and(inRange, afterCursor))
         .orderBy(lowerName, asc(players.id))
         .limit(SEARCH_PAGE_SIZE + 1);

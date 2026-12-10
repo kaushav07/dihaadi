@@ -1,5 +1,25 @@
+import type { LocationView, Place } from "../shared/travel";
+
+/** A place picked on the NCR Map, with the trip there as the client plans it. */
+export type TravelChoice = {
+  place: Place;
+  name: string;
+  /** The Player is already here (and not travelling): offer to go in instead. */
+  here: boolean;
+  /** Null when no trip can be planned (signed out, no Life, or travelling). */
+  plan: { fare: number; minutes: number; interchanges: number; hops: number; lineNames: string[] } | null;
+};
+
 /** Events passing between the Phaser game and the Preact UI. Add new ones here. */
 export type BridgeEvents = {
+  /** Game to UI: the Player picked a place on the NCR Map. */
+  "map:select": TravelChoice;
+  /** UI to game: go into the place the Player is at. */
+  "map:enter": Place;
+  /** UI to game: the server accepted a trip; the map shows it until arrival. */
+  "travel:started": LocationView;
+  /** Anything that changed the Life (a fare paid): panels showing it should reload. */
+  "life:changed": undefined;
   /** Game to UI: the Player used the laptop. */
   "laptop:open": undefined;
   /** UI to game: the open panel was closed. */
