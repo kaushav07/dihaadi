@@ -46,7 +46,7 @@ function getBoard(): BoardModel {
 
 const NS = "http://www.w3.org/2000/svg";
 /** Screen px of the trip sheet above the tab bar, so framing keeps both ends of a trip in view. */
-const SHEET_PX = 250;
+const SHEET_PX = 300;
 /** Screen px round a tap that still picks a place. */
 const TAP_PX = 22;
 /** How long a hand-dragged camera stays put before it follows the train again. */
@@ -459,7 +459,7 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
       if (shape) drawRoute(shape.points, true);
       const box = bounds(shape?.points ?? [from, at]);
       const cam = fitBox(box, viewport(true), 40);
-      flyTo({ ...cam, s: Math.min(cam.s, live.current.fit * 4) });
+      flyTo({ ...cam, s: Math.min(cam.s, live.current.fit * 3) });
     } else {
       drawRoute([], false);
       flyTo(frame(at, Math.max(live.current.tgt.s, live.current.fit * 2.4), viewport(true)));
@@ -592,6 +592,7 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
   const homeAt = placeOf(HOME, homeAreaId);
   const selectedKey = selected ? placeKey(selected) : "";
   const fogOn = !!view;
+  const selAt = selected ? placeOf(selected, homeAreaId) : null;
 
   const staticLayers = useMemo(() => <StaticBoard board={board} reduce={reduce} />, []);
 
@@ -695,6 +696,14 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
                       </g>
                     </g>
                   ))}
+              </g>
+            )}
+            {selAt && (
+              // A target ring above the fog, so a pick in an unvisited city still shows.
+              <g transform={`translate(${selAt.x} ${selAt.y})`} class="mb-target">
+                <g class="mb-pin">
+                  <circle r={9} />
+                </g>
               </g>
             )}
             <g ref={fx} class="mb-fx" />
