@@ -1,0 +1,6 @@
+{
+  "id": "communication",
+  "name": "Communication",
+  "description": "Emails that say 'as discussed' and mean it.",
+  "maxLevel": 10
+}

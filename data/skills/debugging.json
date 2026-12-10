@@ -1,0 +1,6 @@
+{
+  "id": "debugging",
+  "name": "Debugging",
+  "description": "Finding out why it works on your machine and nowhere else.",
+  "maxLevel": 10
+}
