@@ -5,6 +5,7 @@ import { HomeScene } from "./scenes/HomeScene";
 import { InteriorScene } from "./scenes/InteriorScene";
 import { MapScene } from "./scenes/MapScene";
 import { StreetScene } from "./scenes/StreetScene";
+import { VenueScene } from "./scenes/VenueScene";
 
 export function startGame(parent: HTMLElement, bridge: Bridge): Phaser.Game {
   const game = new Phaser.Game({
@@ -15,7 +16,7 @@ export function startGame(parent: HTMLElement, bridge: Bridge): Phaser.Game {
     roundPixels: true,
     physics: { default: "arcade", arcade: { debug: false } },
     scale: { mode: Phaser.Scale.RESIZE, width: "100%", height: "100%" },
-    scene: [BootScene, HomeScene, MapScene, InteriorScene, StreetScene],
+    scene: [BootScene, HomeScene, MapScene, InteriorScene, StreetScene, VenueScene],
   });
   game.registry.set("bridge", bridge);
   return game;

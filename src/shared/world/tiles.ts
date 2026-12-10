@@ -1,5 +1,6 @@
 /**
- * Outdoor tile ids in the shared tileset (see docs/art-pipeline.md). Ids 0-11 are indoor.
+ * Tile ids in the shared tileset (see docs/art-pipeline.md). Ids 0-11 belong to the Tiled rooms;
+ * 12-63 are outdoor and 64 onward furnish the generated interiors.
  * Tiles marked "overlay" are transparent around the object and go on the deco layer.
  */
 export const T = {
@@ -60,6 +61,97 @@ export const T = {
   stationRoof: 49,
   boundaryWall: 50,
   pothole: 51,
+  /** Overlay. */
+  shopWindow: 52,
+  /** Overlay. */
+  shopDoor: 53,
+  /** Overlay. */
+  awningRed: 54,
+  /** Overlay. */
+  awningGreen: 55,
+  /** Overlay. */
+  awningBlue: 56,
+  /** Overlay. */
+  awningYellow: 57,
+  hotelWall: 58,
+  /** Overlay. */
+  hotelDoor: 59,
+  mallWall: 60,
+  cinemaWall: 61,
+  /** Overlay. */
+  marquee: 62,
+  /** Overlay. */
+  plantPot: 63,
+  // Ids 64 onward: floors and furniture for generated interiors.
+  floorWood: 64,
+  floorChecker: 65,
+  carpetRed: 66,
+  marble: 67,
+  interiorWall: 68,
+  /** Overlay. */
+  counter: 69,
+  /** Overlay. */
+  coffeeMachine: 70,
+  /** Overlay. */
+  fryer: 71,
+  /** Overlay. */
+  menuBoard: 72,
+  /** Overlay. */
+  table: 73,
+  /** Overlay. */
+  chair: 74,
+  /** Overlay. */
+  sofa: 75,
+  /** Overlay. */
+  bookshelf: 76,
+  /** Overlay. */
+  displayCase: 77,
+  /** Overlay. */
+  receptionDesk: 78,
+  /** Overlay. */
+  barCounter: 79,
+  /** Overlay. */
+  barStool: 80,
+  rug: 81,
+  cinemaScreen: 82,
+  /** Overlay. */
+  cinemaSeats: 83,
+  /** Overlay. */
+  cubicle: 84,
+  /** Overlay. */
+  deskPod: 85,
+  glassWall: 86,
+  /** Overlay. */
+  whiteboard: 87,
+  /** Overlay. */
+  beanBag: 88,
+  /** Overlay. */
+  pingPong: 89,
+  /** Overlay. */
+  pantry: 90,
+  /** Overlay. */
+  serverRack: 91,
+  /** Overlay. */
+  boxes: 92,
+  /** Overlay. */
+  shelf: 93,
+  /** Overlay. */
+  liftDoors: 94,
+  escalator: 95,
+  /** Overlay. */
+  tandoor: 96,
+  /** Overlay. */
+  plasticTable: 97,
+  carpetBlue: 98,
+  concrete: 99,
+  /** Overlay. */
+  exitDoor: 100,
+  /** Overlay. */
+  plaque: 101,
+  /** Overlay. */
+  backBar: 102,
+  /** Overlay. */
+  snackCounter: 103,
 } as const;
 
 /** Sheets in npcs.png, left to right. */

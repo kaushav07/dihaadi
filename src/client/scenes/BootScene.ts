@@ -3,7 +3,7 @@ import { HOME } from "../../shared/travel";
 import { ASSETS } from "../game/assets";
 import { TILE_SIZE } from "../game/constants";
 import { fetchLocation } from "../net/api";
-import type { StreetData } from "./StreetScene";
+import type { StreetData, VenueData } from "./StreetScene";
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -54,6 +54,12 @@ export class BootScene extends Phaser.Scene {
       const kind = params.get("kind");
       if (jump === "street" && id && (kind === "hub" || kind === "station" || kind === "area")) {
         const data: StreetData = kind === "area" ? { place: HOME, areaId: id } : { place: { kind, id } };
+        // `&door=N` walks straight in through that street door (an Outlet or a tower).
+        const door = Number(params.get("door"));
+        if (params.has("door") && Number.isInteger(door)) {
+          this.scene.start("venue", { street: { ...data, door } } satisfies VenueData);
+          return;
+        }
         this.scene.start("street", data);
         return;
       }
