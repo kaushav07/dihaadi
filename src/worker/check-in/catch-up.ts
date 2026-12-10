@@ -35,7 +35,9 @@ export async function checkIn(db: Db, playerId: string, now: number): Promise<Ch
 
   // A cursor from another Job is stale: the new Job starts from its own first day.
   const state = saved && job && saved.jobStartedAt.getTime() === job.startedAt.getTime() ? saved : null;
-  const fromDay = job && state ? istDateKey(Math.min(state.processedUntil.getTime(), now)) : today;
+  // Check-ins are needed from the first workday still to resolve (a new Job's first day).
+  const cursor = state ? state.processedUntil : job?.startedAt;
+  const fromDay = cursor ? istDateKey(Math.min(cursor.getTime(), now)) : today;
   const days = await store.checkInDays(playerId, fromDay);
   const firstToday = !days.has(today);
   days.add(today);
