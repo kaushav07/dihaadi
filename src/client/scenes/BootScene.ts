@@ -30,10 +30,19 @@ export class BootScene extends Phaser.Scene {
 
   /** Start where the Player is: Home, on the map while travelling, or inside a station or office. */
   create(): void {
-    // Dev only: `?scene=map` jumps straight to the NCR Map (handy for screenshots).
-    if (import.meta.env.DEV && new URLSearchParams(location.search).get("scene") === "map") {
-      this.scene.start("map");
-      return;
+    // Dev only, for screenshots: `?scene=map`, or `?scene=hub&id=cyber-city` / `?scene=station&id=rajiv-chowk`.
+    if (import.meta.env.DEV) {
+      const params = new URLSearchParams(location.search);
+      const jump = params.get("scene");
+      const id = params.get("id");
+      if (jump === "map") {
+        this.scene.start("map");
+        return;
+      }
+      if ((jump === "hub" || jump === "station") && id) {
+        this.scene.start("interior", { place: { kind: jump, id } });
+        return;
+      }
     }
     fetchLocation()
       .then((found) => {
