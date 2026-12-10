@@ -57,6 +57,13 @@
       "when": 1796900670509,
       "tag": "0007_nebulous_steel_serpent",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1796900882752,
+      "tag": "0008_free_the_executioner",
+      "breakpoints": true
     }
   ]
 }
