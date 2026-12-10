@@ -44,11 +44,22 @@ export function locationStore(db: Db) {
         .set({ bankBalance: sql`${lives.bankBalance} - ${trip.fare}` })
         .where(and(eq(lives.playerId, playerId), gte(lives.bankBalance, trip.fare), sql`not ${inTransit}`))
         .returning({ bankBalance: lives.bankBalance });
-      const record = db.run(sql`insert into player_locations (player_id, place, trip_from, departs_at, arrives_at, fare)
-        select ${playerId}, ${placeKey(trip.to)}, ${placeKey(trip.from)}, ${trip.departsAt}, ${trip.arrivesAt}, ${trip.fare}
-        where changes() > 0
-        on conflict (player_id) do update set place = excluded.place, trip_from = excluded.trip_from,
-          departs_at = excluded.departs_at, arrives_at = excluded.arrives_at, fare = excluded.fare`);
+      const record = db
+        .insert(playerLocations)
+        .select(
+          sql`select ${playerId}, ${placeKey(trip.to)}, ${placeKey(trip.from)}, ${trip.departsAt}, ${trip.arrivesAt}, ${trip.fare}
+            where changes() > 0`,
+        )
+        .onConflictDoUpdate({
+          target: playerLocations.playerId,
+          set: {
+            place: sql`excluded.place`,
+            tripFrom: sql`excluded.trip_from`,
+            departsAt: sql`excluded.departs_at`,
+            arrivesAt: sql`excluded.arrives_at`,
+            fare: sql`excluded.fare`,
+          },
+        });
       const [paid] = (await db.batch([charge, record])) as [{ bankBalance: number }[], unknown];
       return paid[0]?.bankBalance ?? null;
     },
