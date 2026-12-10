@@ -1,0 +1,66 @@
+[
+  {
+    "id": "noida-sector-62",
+    "name": "Noida Sector 62",
+    "cityId": "noida",
+    "x": 690,
+    "y": 291,
+    "nearestStationIds": ["noida-sector-62", "noida-electronic-city"]
+  },
+  {
+    "id": "noida-sector-63",
+    "name": "Noida Sector 63",
+    "cityId": "noida",
+    "x": 722,
+    "y": 289,
+    "nearestStationIds": ["noida-electronic-city"]
+  },
+  {
+    "id": "film-city",
+    "name": "Film City",
+    "cityId": "noida",
+    "x": 624,
+    "y": 372,
+    "nearestStationIds": ["noida-sector-16", "noida-sector-18"]
+  },
+  {
+    "id": "noida-sector-18",
+    "name": "Noida Sector 18",
+    "cityId": "noida",
+    "x": 633,
+    "y": 374,
+    "nearestStationIds": ["noida-sector-18"]
+  },
+  {
+    "id": "noida-sector-125",
+    "name": "Noida Sector 125",
+    "cityId": "noida",
+    "x": 648,
+    "y": 415,
+    "nearestStationIds": ["okhla-bird-sanctuary", "botanical-garden"]
+  },
+  {
+    "id": "noida-sector-132",
+    "name": "Noida Sector 132",
+    "cityId": "noida",
+    "x": 712,
+    "y": 467,
+    "nearestStationIds": ["noida-sector-137"]
+  },
+  {
+    "id": "noida-sector-142",
+    "name": "Noida Sector 142",
+    "cityId": "noida",
+    "x": 756,
+    "y": 484,
+    "nearestStationIds": ["noida-sector-142", "noida-sector-143"]
+  },
+  {
+    "id": "noida-special-economic-zone",
+    "name": "Noida Special Economic Zone",
+    "cityId": "noida",
+    "x": 732,
+    "y": 437,
+    "nearestStationIds": ["nsez"]
+  }
+]
