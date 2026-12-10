@@ -1048,5 +1048,221 @@
     "name": "Raja Nahar Singh",
     "x": 623,
     "y": 747
+  },
+  {
+    "id": "shiv-vihar",
+    "name": "Shiv Vihar",
+    "x": 585,
+    "y": 128
+  },
+  {
+    "id": "johri-enclave",
+    "name": "Johri Enclave",
+    "x": 586,
+    "y": 142
+  },
+  {
+    "id": "gokulpuri",
+    "name": "Gokulpuri",
+    "x": 580,
+    "y": 159
+  },
+  {
+    "id": "maujpur-babarpur",
+    "name": "Maujpur - Babarpur",
+    "x": 571,
+    "y": 175
+  },
+  {
+    "id": "jaffrabad",
+    "name": "Jaffrabad",
+    "x": 564,
+    "y": 191
+  },
+  {
+    "id": "east-azad-nagar",
+    "name": "East Azad Nagar",
+    "x": 578,
+    "y": 220
+  },
+  {
+    "id": "krishna-nagar",
+    "name": "Krishna Nagar",
+    "x": 586,
+    "y": 231
+  },
+  {
+    "id": "karkarduma-court",
+    "name": "Karkarduma Court",
+    "x": 594,
+    "y": 238
+  },
+  {
+    "id": "ip-extension",
+    "name": "IP Extension",
+    "x": 615,
+    "y": 273
+  },
+  {
+    "id": "mandawali-west-vinod-nagar",
+    "name": "Mandawali - West Vinod Nagar",
+    "x": 606,
+    "y": 284
+  },
+  {
+    "id": "east-vinod-nagar-mayur-vihar-ii",
+    "name": "East Vinod Nagar - Mayur Vihar - II",
+    "x": 608,
+    "y": 292
+  },
+  {
+    "id": "trilokpuri-sanjay-lake",
+    "name": "Trilokpuri Sanjay Lake",
+    "x": 612,
+    "y": 303
+  },
+  {
+    "id": "shree-ram-mandir-mayur-vihar",
+    "name": "Shree Ram Mandir Mayur Vihar",
+    "x": 597,
+    "y": 316
+  },
+  {
+    "id": "sarai-kale-khan-nizamuddin",
+    "name": "Sarai Kale Khan - Nizamuddin",
+    "x": 539,
+    "y": 344
+  },
+  {
+    "id": "ashram",
+    "name": "Ashram",
+    "x": 540,
+    "y": 370
+  },
+  {
+    "id": "vinobapuri",
+    "name": "Vinobapuri",
+    "x": 527,
+    "y": 381
+  },
+  {
+    "id": "south-extension",
+    "name": "South Extension",
+    "x": 486,
+    "y": 376
+  },
+  {
+    "id": "sarojini-nagar",
+    "name": "Sarojini Nagar",
+    "x": 454,
+    "y": 364
+  },
+  {
+    "id": "bhikaji-cama-place",
+    "name": "Bhikaji Cama Place",
+    "x": 440,
+    "y": 373
+  },
+  {
+    "id": "sir-m-vishweshwaraiah-moti-bagh",
+    "name": "Sir M. Vishweshwaraiah Moti Bagh",
+    "x": 422,
+    "y": 360
+  },
+  {
+    "id": "durgabai-deshmukh-south-campus",
+    "name": "Durgabai Deshmukh South Campus",
+    "x": 413,
+    "y": 342
+  },
+  {
+    "id": "delhi-cantt",
+    "name": "Delhi Cantt",
+    "x": 372,
+    "y": 311
+  },
+  {
+    "id": "naraina-vihar",
+    "name": "Naraina Vihar",
+    "x": 366,
+    "y": 285
+  },
+  {
+    "id": "mayapuri",
+    "name": "Mayapuri",
+    "x": 357,
+    "y": 265
+  },
+  {
+    "id": "esi-basaidarapur",
+    "name": "ESI - Basaidarapur",
+    "x": 353,
+    "y": 231
+  },
+  {
+    "id": "shakurpur",
+    "name": "Shakurpur",
+    "x": 385,
+    "y": 185
+  },
+  {
+    "id": "shalimar-bagh",
+    "name": "Shalimar Bagh",
+    "x": 408,
+    "y": 159
+  },
+  {
+    "id": "majlis-park",
+    "name": "Majlis Park",
+    "x": 431,
+    "y": 123
+  },
+  {
+    "id": "burari",
+    "name": "Burari",
+    "x": 457,
+    "y": 114
+  },
+  {
+    "id": "jharoda-majra",
+    "name": "Jharoda Majra",
+    "x": 477,
+    "y": 122
+  },
+  {
+    "id": "jagatpur-wazirabad",
+    "name": "Jagatpur - Wazirabad",
+    "x": 491,
+    "y": 128
+  },
+  {
+    "id": "soorghat",
+    "name": "Soorghat",
+    "x": 496,
+    "y": 146
+  },
+  {
+    "id": "nanaksar-sonia-vihar",
+    "name": "Nanaksar - Sonia Vihar",
+    "x": 518,
+    "y": 148
+  },
+  {
+    "id": "khajuri-khas",
+    "name": "Khajuri Khas",
+    "x": 535,
+    "y": 154
+  },
+  {
+    "id": "bhajanpura",
+    "name": "Bhajanpura",
+    "x": 546,
+    "y": 157
+  },
+  {
+    "id": "yamuna-vihar",
+    "name": "Yamuna Vihar",
+    "x": 567,
+    "y": 159
   }
 ]
