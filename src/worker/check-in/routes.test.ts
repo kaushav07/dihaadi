@@ -6,8 +6,10 @@ import type { WorkSchedule } from "../../shared/schema/companies";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
-import { attendance, attendanceMonths, checkIns, jobs } from "../db/schema";
+import { runBatch } from "../db/batch";
+import { attendance, attendanceMonths, checkIns, jobs, lives, payslips } from "../db/schema";
 import { createTestDb } from "../db/test-db";
+import { checkInStore } from "./store";
 
 const BASE = "https://dihaadi.test";
 const json = { "content-type": "application/json" };
@@ -103,7 +105,15 @@ describe("POST /api/check-in", () => {
     const cookie = await signIn();
     await createLife(cookie);
     const first = await summary(cookie);
-    expect(first).toEqual({ day: "2027-01-04", firstToday: true, lastVisit: null, daysAway: 0, job: null });
+    expect(first).toEqual({
+      day: "2027-01-04",
+      firstToday: true,
+      lastVisit: null,
+      daysAway: 0,
+      job: null,
+      settled: [],
+      bankBalance: 12_000,
+    });
     now += 3_600_000;
     expect((await summary(cookie)).firstToday).toBe(false);
     now += 3 * REAL_DAY_MS;
@@ -164,6 +174,46 @@ describe("POST /api/check-in", () => {
     const workdays = workdaysBetween(SCHEDULE, START, now, rosterSeed("p1"));
     const present = workdays.filter((w) => w.realDay !== "2027-01-05").length;
     expect(back.job?.resolved.present).toBe(present);
+  });
+
+  it("pays In-hand and charges rent at each game month end, once", async () => {
+    const cookie = await signIn();
+    await createLife(cookie);
+    await giveJob(START);
+    await summary(cookie);
+    // Back three real days later: April, May and June have ended.
+    now = START + 3 * REAL_DAY_MS;
+    const back = await summary(cookie);
+    expect(back.settled.map((s) => s.month)).toEqual(["2027-04", "2027-05", "2027-06"]);
+    expect(back.settled.every((s) => s.rent === 9_000)).toBe(true);
+    const slips = await db.select().from(payslips).where(eq(payslips.playerId, "p1"));
+    expect(slips).toHaveLength(3);
+    const april = slips.find((s) => s.month === "2027-04");
+    expect(april?.payslip).toMatchObject({ ctc: 360_000, employedDays: 30, unpaidDays: 0 });
+    // May had unpaid days: everything after the Leave Balance ran out.
+    const may = slips.find((s) => s.month === "2027-05");
+    const mayUnpaid = (await stored()).find((r) => r.month === "2027-05")?.unpaid ?? 0;
+    expect(may?.payslip?.unpaidDays).toBe(mayUnpaid);
+    const expected = 12_000 + back.settled.reduce((n, s) => n + s.inHand - s.rent, 0);
+    expect(back.bankBalance).toBe(expected);
+    expect((await db.select().from(lives).get())?.bankBalance).toBe(expected);
+
+    // Same moment again: nothing more is paid.
+    const again = await summary(cookie);
+    expect(again.settled).toEqual([]);
+    expect((await db.select().from(lives).get())?.bankBalance).toBe(expected);
+  });
+
+  it("does not credit a month a racing Check-in already settled", async () => {
+    const cookie = await signIn();
+    await createLife(cookie);
+    const store = checkInStore(db);
+    const row = { playerId: "p1", month: "2027-04", companyId: null, title: null, payslip: null };
+    const slip = { ...row, inHand: 0, rent: 9_000, balanceAfter: 3_000, settledAt: new Date(now) };
+    await runBatch(db, [store.creditUnlessSettled("p1", "2027-04", -9_000), store.insertPayslip(slip)]);
+    await runBatch(db, [store.creditUnlessSettled("p1", "2027-04", -9_000), store.insertPayslip(slip)]);
+    expect((await db.select().from(lives).get())?.bankBalance).toBe(3_000);
+    expect(await db.select().from(payslips)).toHaveLength(1);
   });
 
   it("goes unpaid once the Leave Balance runs out", async () => {
