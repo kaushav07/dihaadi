@@ -352,7 +352,7 @@ function houses(b: Builder, band: Band, from: number, to: number): void {
   }
 }
 
-function kirana(b: Builder, x: number, band: Band, name: string): void {
+export function kirana(b: Builder, x: number, band: Band, name: string): void {
   const { rng } = b;
   const building = b.building(x, band.bottom, 4, 4, { roof: T.roofTerrace, wall: rng.pick(HOUSE_WALLS), wallRows: 2 });
   for (let xx = x; xx < x + 4; xx++) {
@@ -365,7 +365,7 @@ function kirana(b: Builder, x: number, band: Band, name: string): void {
   b.npc(x + 1, band.bottom + 1, NPC_SPRITES.uncle, "residential.kirana-uncle", false);
 }
 
-function chaiTapri(b: Builder, x: number, band: Band, lineSetId: string): void {
+export function chaiTapri(b: Builder, x: number, band: Band, lineSetId: string): void {
   const building = b.building(x, band.bottom, 3, 3, { roof: T.roofGreen, wall: T.wallCream, wallRows: 1 });
   for (let xx = x; xx < x + 3; xx++) {
     b.overlay(xx, band.bottom, T.chaiAwning, true);
@@ -376,7 +376,7 @@ function chaiTapri(b: Builder, x: number, band: Band, lineSetId: string): void {
 }
 
 /** A fenced park with a gate on the street side, a bench and flowers. */
-function park(b: Builder, x: number, band: Band, w: number): void {
+export function park(b: Builder, x: number, band: Band, w: number): void {
   const { rng } = b;
   for (let yy = band.top; yy <= band.bottom; yy++)
     for (let xx = x; xx < x + w; xx++) b.ground[b.i(xx, yy)] = rng.chance(0.2) ? T.flowers : rng.pick(GRASSES);
@@ -396,7 +396,7 @@ function park(b: Builder, x: number, band: Band, w: number): void {
   b.overlay(gate + 2 < x + w - 1 ? gate + 2 : gate - 1, band.top + 1, T.bench, true);
 }
 
-function parkedAuto(b: Builder, x: number, y: number): boolean {
+export function parkedAuto(b: Builder, x: number, y: number): boolean {
   if (!b.isFree(x, y) || !b.isFree(x + 1, y)) return false;
   b.overlay(x, y, T.autoFront, true);
   b.overlay(x + 1, y, T.autoBack, true);
@@ -410,7 +410,7 @@ export function lamps(b: Builder, y: number, every: number): void {
   }
 }
 
-function potholes(b: Builder, count: number): void {
+export function potholes(b: Builder, count: number): void {
   for (let n = 0; n < count; n++) {
     const x = b.rng.int(1, b.width - 2);
     const y = b.rng.int(1, b.height - 2);
@@ -950,7 +950,7 @@ export function nearestFree(b: Builder, to: GridTile): GridTile {
 }
 
 /** A random reachable free tile at least a few steps from the spawn, or null. */
-function randomFree(b: Builder, reach: Set<number>, spawn: GridTile): GridTile | null {
+export function randomFree(b: Builder, reach: Set<number>, spawn: GridTile): GridTile | null {
   return randomFreeIn(b, reach, spawn, 1, b.height - 2);
 }
 
