@@ -26,16 +26,22 @@ export function padRoom<M extends WalkMap>(map: M, pad: RoomPad): { map: M; shif
   const NH = H + bottom;
   const at = (x: number, y: number) => y * W + x;
   // Which source column / row each new column / row copies, and whether it is new.
-  const cols: { src: number; fresh: boolean; edge: number }[] = [];
+  // Each new column or row copies the one inside it (`src`), checking `edge` for walls that run
+  // on; floors copy `floor`, picked so a checkerboard keeps alternating.
+  const cols: { src: number; fresh: boolean; edge: number; floor: number }[] = [];
   for (let x = 0; x < W; x++) {
-    if (x === 1) for (let n = 0; n < left; n++) cols.push({ src: 1, fresh: true, edge: 2 });
-    if (x === W - 1) for (let n = 0; n < right; n++) cols.push({ src: W - 2, fresh: true, edge: W - 3 });
-    cols.push({ src: x, fresh: false, edge: x });
+    if (x === 1)
+      for (let n = 0; n < left; n++) cols.push({ src: 1, fresh: true, edge: 2, floor: (left - n) % 2 ? 2 : 1 });
+    if (x === W - 1)
+      for (let n = 0; n < right; n++)
+        cols.push({ src: W - 2, fresh: true, edge: W - 3, floor: (n + 1) % 2 ? W - 3 : W - 2 });
+    cols.push({ src: x, fresh: false, edge: x, floor: x });
   }
-  const rows: { src: number; fresh: boolean }[] = [];
+  const rows: { src: number; fresh: boolean; floor: number }[] = [];
   for (let y = 0; y < H; y++) {
-    if (y === H - 1) for (let n = 0; n < bottom; n++) rows.push({ src: H - 2, fresh: true });
-    rows.push({ src: y, fresh: false });
+    if (y === H - 1)
+      for (let n = 0; n < bottom; n++) rows.push({ src: H - 2, fresh: true, floor: (n + 1) % 2 ? H - 3 : H - 2 });
+    rows.push({ src: y, fresh: false, floor: y });
   }
   const ground: number[] = [];
   const build: number[] = [];
@@ -43,9 +49,9 @@ export function padRoom<M extends WalkMap>(map: M, pad: RoomPad): { map: M; shif
   const collide: boolean[] = [];
   for (const row of rows)
     for (const col of cols) {
-      const k = at(col.src, row.src);
       const fresh = col.fresh || row.fresh;
-      ground.push(map.ground[k] ?? T.grass);
+      const k = at(col.src, row.src);
+      ground.push(map.ground[fresh ? at(col.floor, row.floor) : k] ?? T.grass);
       if (!fresh) {
         build.push(map.build[k] ?? EMPTY);
         deco.push(map.deco[k] ?? EMPTY);
