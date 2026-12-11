@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { type Identity, locationIdSchema } from "../shared/presence/protocol";
 import { type AuthDeps, authRoutes } from "./auth/routes";
 import { checkInRoutes } from "./check-in/routes";
+import { cinemaRoutes } from "./cinema/routes";
 import { D1_WARN_ROWS_READ, D1_WARN_ROWS_WRITTEN, meterD1, newUsage } from "./db/meter";
 import { foodRoutes } from "./food/routes";
 import { gigRoutes } from "./gigs/routes";
@@ -77,6 +78,7 @@ export function createApp(deps: Deps) {
   app.route("/food", foodRoutes(deps));
   app.route("/metro", metroRoutes(deps));
   app.route("/shop", shopRoutes(deps));
+  app.route("/cinema", cinemaRoutes(deps));
   app.route("/gigs", gigRoutes(deps));
   app.route("/quests", questRoutes(deps));
   app.route("/work", workRoutes(deps));
