@@ -1,3 +1,4 @@
+import { isWaterShort } from "../economy/bills";
 import type { Act, Animal, Objective, Quest } from "../schema/quests";
 import { NPC_SPRITES } from "../world/tiles";
 import { quests } from "./quests";
@@ -24,8 +25,17 @@ export function inWindow(hours: { from: number; to: number }, hour: number): boo
   return hours.from < hours.to ? h >= hours.from && h < hours.to : h >= hours.from || h < hours.to;
 }
 
-/** Whether a quest can be had while these festivals are on: everyday quests always, festival ones on their days. */
-export function inSeason(quest: Pick<Quest, "festival">, festivals: readonly string[]): boolean {
+/**
+ * Whether a quest can be had while these festivals are on, in this game month (1-12; null if not
+ * known): everyday quests always, festival ones on their days, water ones while water is short
+ * (the same months the Ghar app offers a tanker).
+ */
+export function inSeason(
+  quest: Pick<Quest, "festival" | "waterShort">,
+  festivals: readonly string[],
+  month: number | null = null,
+): boolean {
+  if (quest.waterShort && (month === null || !isWaterShort(month))) return false;
   return quest.festival === undefined || festivals.includes(quest.festival);
 }
 
@@ -38,10 +48,11 @@ export function questsAt(
   zone: string | null,
   hour: number,
   festivals: readonly string[] = [],
+  month: number | null = null,
 ): Quest[] {
   const key = questPlaceKey(place);
   return quests.filter(
-    (q) => q.place === key && (q.zone ?? null) === zone && inWindow(q.hours, hour) && inSeason(q, festivals),
+    (q) => q.place === key && (q.zone ?? null) === zone && inWindow(q.hours, hour) && inSeason(q, festivals, month),
   );
 }
 
@@ -51,8 +62,9 @@ export function questGiversAt(
   zone: string | null,
   hour: number,
   festivals: readonly string[] = [],
+  month: number | null = null,
 ): QuestGiver[] {
-  return questsAt(place, zone, hour, festivals).map((q) => ({
+  return questsAt(place, zone, hour, festivals, month).map((q) => ({
     questId: q.id,
     name: q.giver.name,
     sprite: NPC_SPRITES[q.giver.sprite],

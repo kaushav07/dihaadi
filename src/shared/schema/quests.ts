@@ -62,6 +62,8 @@ export const questSchema = z
     zone: idSchema.optional(),
     /** A festival quest: the giver is only around while this festival is on. */
     festival: z.enum(FESTIVAL_IDS).optional(),
+    /** A water quest: the giver is only around while water is short (`isWaterShort`, April to July). */
+    waterShort: z.literal(true).optional(),
     /** World Clock hours the giver is around: `from` up to `to`. `from > to` wraps past midnight. */
     hours: z.object({ from: z.number().min(0).max(24), to: z.number().min(0).max(24) }),
     /** What the Kaam Chalu app says before the Player has found the giver. */
