@@ -179,3 +179,60 @@ describe("running a vehicle", () => {
     expect((await call(cookie, "POST", `/vehicle/challans/${due.id}/pay`)).status).toBe(409);
   });
 });
+
+describe("selling a vehicle", () => {
+  type Resale = { value: number; challansDue: number; net: number };
+  const quote = async (cookie: string) =>
+    ((await (await call(cookie, "GET", "/vehicle")).json()) as { resale: Resale | null }).resale;
+
+  it("sells for a fair used price, logs it on UPI, and frees the slot", async () => {
+    const { cookie } = await rich();
+    const listing = await buy(cookie, "activa");
+    const resale = await quote(cookie);
+    expect(resale?.value).toBe(Math.floor((listing.price * 0.9) / 500) * 500);
+    const before = await bank(cookie);
+    const res = await call(cookie, "POST", "/vehicle/sell", { value: resale?.value });
+    expect(res.status).toBe(201);
+    expect(await res.json()).toMatchObject({ vehicle: null, resale: null });
+    expect(await bank(cookie)).toBe(before + (resale?.value ?? 0));
+    expect(await db.select().from(vehicles).all()).toHaveLength(0);
+    const upi = (await (await call(cookie, "GET", "/economy/upi")).json()) as { txns: { note: string }[] };
+    expect(upi.txns[0]?.note).toBe("Sold Honda Activa 5G on OldX");
+    expect((await call(cookie, "POST", "/vehicle/sell", { value: resale?.value })).status).toBe(409);
+  });
+
+  it("is worth less after months on the road", async () => {
+    const { cookie } = await rich();
+    await buy(cookie, "alto");
+    const fresh = (await quote(cookie))?.value ?? 0;
+    now = gameToReal({ year: 2027, month: 9, day: 3, hour: 10, minute: 0 });
+    expect((await quote(cookie))?.value).toBeLessThan(fresh);
+  });
+
+  it("clears unpaid challans out of the sale", async () => {
+    const { cookie, playerId } = await rich();
+    await buy(cookie, "activa");
+    await db
+      .insert(challans)
+      .values({ id: "c1", playerId, offence: "no-helmet", amount: 1000, issuedAt: new Date(now + 1) });
+    const resale = await quote(cookie);
+    expect(resale?.challansDue).toBe(1000);
+    const before = await bank(cookie);
+    expect((await call(cookie, "POST", "/vehicle/sell", { value: resale?.value })).status).toBe(201);
+    expect(await bank(cookie)).toBe(before + (resale?.net ?? 0));
+    const row = await db.select().from(challans).where(eq(challans.id, "c1")).get();
+    expect(row?.paidAt).not.toBeNull();
+  });
+
+  it("refuses a stale price and changes nothing", async () => {
+    const { cookie } = await rich();
+    await buy(cookie, "activa");
+    const resale = await quote(cookie);
+    const before = await bank(cookie);
+    const res = await call(cookie, "POST", "/vehicle/sell", { value: (resale?.value ?? 0) + 500 });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ error: "price_changed" });
+    expect(await bank(cookie)).toBe(before);
+    expect(await db.select().from(vehicles).all()).toHaveLength(1);
+  });
+});
