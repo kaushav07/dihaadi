@@ -67,6 +67,20 @@ export function menuAt(shop: ShopId, here: ShopContext): Menu | null {
   return null;
 }
 
+/**
+ * A shop's menu for showing at the counter, without checking where the Player is (the server
+ * does that on purchase). An Outlet is looked up by name in the Outlet data.
+ */
+export function menuPreview(shop: ShopId, allOutlets: Readonly<Record<string, readonly Outlet[]>>): Menu | null {
+  if (!shop.startsWith("outlet:")) return menuAt(shop, { outlets: [], atHub: true });
+  const name = shop.slice("outlet:".length);
+  for (const list of Object.values(allOutlets)) {
+    const outlet = list.find((o) => o.name === name);
+    if (outlet) return menuAt(shop, { outlets: [outlet], atHub: true });
+  }
+  return null;
+}
+
 /** The street shops whose keepers are known by their line set. */
 const STREET_KEEPERS: Record<string, string> = {
   "residential.kirana-uncle": "street:kirana",
