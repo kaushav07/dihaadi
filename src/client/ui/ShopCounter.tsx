@@ -42,6 +42,13 @@ export function buyLabel(item: Pick<ShopItem, "kind">): string {
   return isEdible(item) ? "Khao" : "Lo";
 }
 
+/** The items on one aisle of a menu, or every item for null (or a menu without aisles). */
+export function aisleItems(menu: Pick<Menu, "items" | "aisles">, aisle: string | null): ShopItem[] {
+  const ids = aisle === null ? null : menu.aisles?.find((a) => a.name === aisle)?.items;
+  if (!ids) return menu.items;
+  return ids.flatMap((id) => menu.items.find((i) => i.id === id) ?? []);
+}
+
 /**
  * The counter of whoever the Player walked up to: an Outlet's cashier, the Mother Dairy booth,
  * the chemist, a hawker. Pick something; eat it here or take it in the bag. The server checks
@@ -51,6 +58,7 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
   const [open, setOpen] = useState<{ menu: Menu; name: string; greeting: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [aisle, setAisle] = useState<string | null>(null);
 
   useEffect(
     () =>
@@ -63,6 +71,7 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
           return;
         }
         setError(null);
+        setAisle(null);
         setOpen({ menu, name, greeting });
       }),
     [bridge],
@@ -119,8 +128,24 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
       <p class="shop-greeting">
         <strong>{open.name}:</strong> {open.greeting}
       </p>
+      {menu.aisles && menu.aisles.length > 1 && (
+        <div class="shop-aisles" role="tablist" aria-label="Aisles">
+          {[null, ...menu.aisles.map((a) => a.name)].map((name) => (
+            <button
+              key={name ?? "all"}
+              type="button"
+              role="tab"
+              aria-selected={aisle === name}
+              class={aisle === name ? "shop-aisle shop-aisle-on" : "shop-aisle"}
+              onClick={() => setAisle(name)}
+            >
+              {name ?? "Sab kuch"}
+            </button>
+          ))}
+        </div>
+      )}
       <ul class="shop-menu">
-        {menu.items.map((item, i) => {
+        {aisleItems(menu, aisle).map((item, i) => {
           const edible = isEdible(item);
           const short = balance < item.price;
           return (

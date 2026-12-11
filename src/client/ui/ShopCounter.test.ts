@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buyLabel, eatLine, gainText } from "./ShopCounter";
+import { menuAt } from "../../shared/shop";
+import { aisleItems, buyLabel, eatLine, gainText } from "./ShopCounter";
 
 describe("ShopCounter words", () => {
   it("watches a show, drinks a drink, eats food and takes goods", () => {
@@ -12,5 +13,16 @@ describe("ShopCounter words", () => {
   it("says a movie was watched, with what it did", () => {
     expect(eatLine({ name: "Movie", kind: "show", minutes: 120 })).toBe("Watched Movie (120 min).");
     expect(gainText({ bhookh: 0, energy: 15 })).toBe("+15 Energy");
+  });
+});
+
+describe("aisleItems", () => {
+  it("browses a mall shop aisle by aisle, or everything", () => {
+    const menu = menuAt("mall:select-citywalk/Zara", { outlets: [], atHub: false });
+    if (!menu?.aisles) throw new Error("no Zara menu");
+    expect(aisleItems(menu, null)).toBe(menu.items);
+    const first = menu.aisles[0];
+    expect(aisleItems(menu, first?.name ?? "").map((i) => i.id)).toEqual(first?.items);
+    expect(aisleItems(menu, "No such aisle")).toBe(menu.items);
   });
 });
