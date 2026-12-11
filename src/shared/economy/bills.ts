@@ -120,7 +120,19 @@ export function drinkingWaterCost(kind: HousingKind, hasRo: boolean): number {
   return WATER_CAN_PRICE * CANS_PER_MONTH;
 }
 
-/** A private tanker in peak summer: the 1RK pays it all, the flatmates split it. */
+/**
+ * Months the taps run short across Delhi NCR: April to July, from the first heat until the
+ * monsoon refills the Yamuna and the borewells. A private tanker is worth booking then.
+ */
+export const WATER_SHORT_MONTHS: readonly number[] = [4, 5, 6, 7];
+
+/** Whether water is short in this game month (1-12, or a "YYYY-MM" key). */
+export function isWaterShort(month: number | MonthKey): boolean {
+  const m = typeof month === "number" ? month : Number(month.slice(5, 7));
+  return WATER_SHORT_MONTHS.includes(m);
+}
+
+/** A private tanker while water is short: the 1RK pays it all, the flatmates split it. */
 export function tankerCost(kind: HousingKind): number {
   return kind === "2bhk-share" ? 800 : 1_200;
 }
