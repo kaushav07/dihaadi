@@ -6,6 +6,7 @@ import { AnimalMenu } from "./AnimalMenu";
 import { AccountActions, type Auth, SignInSplash, useAuth } from "./AuthPanel";
 import { AutoRide } from "./AutoRide";
 import { CheckIn } from "./CheckIn";
+import { CinemaCounter } from "./CinemaCounter";
 import { Dialogue } from "./Dialogue";
 import { Hud } from "./Hud";
 import { APP_TITLES, Laptop, type LaptopApp } from "./Laptop";
@@ -203,6 +204,7 @@ function Playing(props: {
       <MetroPanels bridge={bridge} />
       <MetroQuick bridge={bridge} />
       <ShopCounter bridge={bridge} balance={life.bankBalance} />
+      <CinemaCounter bridge={bridge} balance={life.bankBalance} />
       <Quests bridge={bridge} />
     </>
   );
