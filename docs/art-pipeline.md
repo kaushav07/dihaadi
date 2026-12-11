@@ -152,10 +152,10 @@ Mall tiles (ids 272-287):
 
 Ids 288-415 are kept blank for other work. Friends' adda (ids 416-447), tileset 448 tiles / 1792px tall:
 
-| Id  | Tile                       |
-| --- | -------------------------- |
-| 416 | red plastic chair \*       |
-| 417 | stool with two kulhads \*  |
+| Id  | Tile                      |
+| --- | ------------------------- |
+| 416 | red plastic chair \*      |
+| 417 | stool with two kulhads \* |
 
 \* Overlay tiles: transparent around the object, painted on top of a ground or wall tile.
 
