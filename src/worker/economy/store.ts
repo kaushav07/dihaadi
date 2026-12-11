@@ -10,6 +10,7 @@ import {
   jobHistory,
   jobs,
   lives,
+  payslips,
   playerEconomy,
   type UpiTxnRow,
   upiTxns,
@@ -122,6 +123,33 @@ export function economyStore(db: Db) {
         .update(lives)
         .set(place)
         .where(and(eq(lives.playerId, playerId), guard));
+    },
+
+    /** Whether pay day has already settled `month` for the Player. */
+    async paidMonth(playerId: string, month: string): Promise<boolean> {
+      const row = await db
+        .select({ month: payslips.month })
+        .from(payslips)
+        .where(and(eq(payslips.playerId, playerId), eq(payslips.month, month)))
+        .get();
+      return row !== undefined;
+    },
+
+    /**
+     * Credits the old Job's final settlement, only `where guard` and unless pay day has already
+     * settled that month (then the old Job paid it in full, and nothing more is owed).
+     */
+    settle(playerId: string, guard: Guard, month: string, amount: number, note: string): BatchItem<"sqlite"> {
+      return db
+        .update(lives)
+        .set({ bankBalance: sql`${lives.bankBalance} + ${amount}`, txnNote: note })
+        .where(
+          and(
+            eq(lives.playerId, playerId),
+            guard,
+            sql`not exists (select 1 from ${payslips} where ${payslips.playerId} = ${playerId} and ${payslips.month} = ${month})`,
+          ),
+        );
     },
 
     /**

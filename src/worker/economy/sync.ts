@@ -14,10 +14,12 @@ import {
   settleMonth,
 } from "../../shared/economy/state";
 import { gameDateKey, gameMonthKey, gameMonthOf } from "../../shared/jobs/game-time";
-import { monthsBetween } from "../../shared/pay-day";
+import { finalSettlement, monthLabel, monthsBetween } from "../../shared/pay-day";
 import type { Db } from "../db";
 import type { JobRow } from "../db/schema";
 import { economyStore, type Guard, type Loaded } from "./store";
+
+const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 /** Game months settled per request at most; the rest wait for the next one. */
 const MAX_MONTHS = 12;
@@ -65,6 +67,28 @@ export async function syncEconomy(db: Db, playerId: string, now: number): Promis
       const ending = currentJob;
       for (const i of [0, 1])
         extras.push((g) => store.endJob(playerId, g, ending, new Date(notice.endsAt))[i] as BatchItem<"sqlite">);
+      // Pay day pays the Job held at month end: the old one settles the part-month worked now.
+      const oldCompany = companies.find((c) => c.id === ending.companyId);
+      const settlement = finalSettlement(
+        {
+          companyId: ending.companyId,
+          title: ending.title,
+          ctc: ending.ctc,
+          level: ending.level,
+          variablePayPercent: oldCompany?.variablePayPercent ?? 0,
+          startedGameDate: ending.startedGameDate,
+        },
+        gameDateKey(notice.endsAt),
+      );
+      if (settlement && !(await store.paidMonth(playerId, settlement.month))) {
+        const note = `Final settlement: ${oldCompany?.name ?? ending.title} (${settlement.days} days of ${monthLabel(settlement.month)})`;
+        extras.push((g) => store.settle(playerId, g, settlement.month, settlement.inHand, note));
+        state = notify(state, {
+          month: thisMonth,
+          kind: "career",
+          text: `Full and final settlement: ${rupees(settlement.inHand)} for ${settlement.days} days of ${monthLabel(settlement.month)}. HR says the rest "will reflect in 45 working days".`,
+        });
+      }
       state = notify(state, {
         month: thisMonth,
         kind: "career",
