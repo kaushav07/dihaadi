@@ -66,7 +66,7 @@ export function gigStore(db: Db) {
       playerId: string,
       gigId: string,
       pay: { total: number; rating: number },
-      next: { offer: GigOffer | null; offers: number },
+      next: { offer: GigOffer | null; offers: number; stars: number; dayKey: string; dayOrders: number },
     ): Promise<number | null> {
       const close = db
         .update(gigPartners)
@@ -78,6 +78,9 @@ export function gigStore(db: Db) {
           earned: sql`${gigPartners.earned} + ${pay.total}`,
           ratingSum: sql`${gigPartners.ratingSum} + ${pay.rating}`,
           ratingCount: sql`${gigPartners.ratingCount} + 1`,
+          stars: next.stars,
+          dayKey: next.dayKey,
+          dayOrders: next.dayOrders,
         })
         .where(and(eq(gigPartners.playerId, playerId), gigIs(gigId, "to_drop")));
       const credit = db
