@@ -120,6 +120,13 @@
       "when": 1796965713511,
       "tag": "0016_side_quests",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1797022123263,
+      "tag": "0020_life_economy",
+      "breakpoints": true
     }
   ]
 }
