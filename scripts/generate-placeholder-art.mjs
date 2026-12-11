@@ -2417,7 +2417,8 @@ function mallShopTiles(c, at) {
   {
     const [x, y] = at(297);
     c.rect(x, y, TILE, TILE, 0x3c0d1a);
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2 === 0) c.set(x + 2 + i * 4, y + 2 + j * 4, 0x9a7b1c);
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 4; j++) if ((i + j) % 2 === 0) c.set(x + 2 + i * 4, y + 2 + j * 4, 0x9a7b1c);
   }
   // 298 cinema seat (red, seen from behind), 299 the same with someone in it, 300 a recliner.
   for (const [id, head] of [
@@ -2456,7 +2457,8 @@ function mallShopTiles(c, at) {
   {
     const [x, y] = at(302);
     c.rect(x, y, TILE, TILE, 0x1b1b2f);
-    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) c.box(x + 1 + i * 8, y + 1 + j * 8, 6, 6, 0x2a2a44, 0x141424);
+    for (let i = 0; i < 2; i++)
+      for (let j = 0; j < 2; j++) c.box(x + 1 + i * 8, y + 1 + j * 8, 6, 6, 0x2a2a44, 0x141424);
   }
   // 303 EXIT sign, glowing green over the hall's door (collides).
   {
