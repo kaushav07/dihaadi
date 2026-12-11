@@ -7,7 +7,7 @@ import { T } from "./tiles";
 import { generateZone } from "./zone";
 import { malls } from "./zones";
 
-const byId = (id: string) => malls.find((m) => m.id === id) ?? malls[0];
+const byId = (id: string) => malls.find((m) => m.id === id) ?? (malls[0] as (typeof malls)[number]);
 
 describe("generateMall", () => {
   it("makes every mall in the data a playable zone", () => {
