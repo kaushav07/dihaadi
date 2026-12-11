@@ -2,8 +2,11 @@ import { z } from "zod";
 import { idSchema } from "./skills";
 import { outletKindSchema } from "./world";
 
-/** What an item is: something to eat, something to drink, or goods that go in the bag. */
-export const shopItemKindSchema = z.enum(["food", "drink", "goods"]);
+/**
+ * What an item is: something to eat, something to drink, goods that go in the bag, or a show
+ * (a movie, a game zone card) enjoyed on the spot and never carried away.
+ */
+export const shopItemKindSchema = z.enum(["food", "drink", "goods", "show"]);
 
 /**
  * One thing a shop sells. Prices are whole rupees at Delhi rates (research:
