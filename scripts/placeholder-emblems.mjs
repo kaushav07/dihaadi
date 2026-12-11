@@ -949,6 +949,13 @@ const PAINTERS = {
       { y: 0xffb703, r: 0xd62828, g: 0x6cc24a },
     );
   },
+  // A milk booth's badge: an original white milk drop on green over a white band. Not the real logo.
+  motherdairy(c, x, y) {
+    disc(c, x, y, 0x1f8a4c);
+    c.rect(x + 2, y + 9, 12, 3, WHITE);
+    art(c, x + 4, y + 2, ["...ww...", "...ww...", "..wwww..", ".wwwwww.", ".wwwwww.", "..wwww.."], { w: WHITE });
+    c.rect(x + 3, y + 10, 10, 1, 0x13603a);
+  },
 };
 
 // Paints one 16x16 frame per id, EMBLEM_COLUMNS to a row, in `order`.
