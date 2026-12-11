@@ -59,6 +59,8 @@ export type StreetNpc = {
   quest?: string;
   /** Someone at a counter (a mall shop): the shop id whose menu talking opens. */
   shop?: string;
+  /** Part of a street event's cast (a baraat, a convoy): the event's id. */
+  event?: string;
 };
 /** Text the Player reads by facing the tile (a signboard or a shop front). */
 export type StreetSign = { tile: GridTile; text: string };
