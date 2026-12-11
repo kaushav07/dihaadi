@@ -111,6 +111,7 @@ export function AutoRide({ bridge, areaId }: { bridge: Bridge; areaId: string })
       const vars = { place: spokenPlace(to, areaId), fare: quote.fare };
       say("driver", driverLine(outcomeLines(quote.outcome), driver + haggles, vars));
       if (haggles === 0 && quote.night) say("driver", driverLine(autoDrivers.night, driver));
+      if (haggles === 0 && quote.weather) say("driver", "Baarish hai, sadak pe paani bhara hai. Thoda zyada lagega.");
       setStep({ at: "quote", to, quote, haggles });
     } finally {
       setBusy(false);
@@ -170,6 +171,7 @@ export function AutoRide({ bridge, areaId }: { bridge: Bridge; areaId: string })
         {step.at === "quote" && (
           <span class={step.quote.night ? "auto-meter auto-meter-night" : "auto-meter"}>
             Meter ₹{step.quote.meter} {step.quote.night ? "· night" : ""}
+            {step.quote.weather ? " · baarish" : ""}
           </span>
         )}
       </div>
