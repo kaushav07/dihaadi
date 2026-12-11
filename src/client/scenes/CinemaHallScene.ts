@@ -11,6 +11,7 @@ import {
   showClock,
   type TicketView,
 } from "../../shared/cinema";
+import { hallLocationId } from "../../shared/presence/rooms";
 import { generateCinemaHall } from "../../shared/world/mall-rooms";
 import type { StreetDoor } from "../../shared/world/neighbourhood";
 import { T } from "../../shared/world/tiles";
@@ -69,6 +70,7 @@ export class CinemaHallScene extends MallRoomScene {
       return null;
     }
     this.show = show;
+    this.presenceId = hallLocationId(mall.id, show.id);
     const mine = this.hall.ticket.seat;
     const taken = new Set(this.hall.show.taken.filter((s) => s !== mine));
     const hall = generateCinemaHall(mall, show.audi, taken, mine);
