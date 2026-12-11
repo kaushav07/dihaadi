@@ -156,7 +156,7 @@ export function gigRoutes(deps: SessionDeps) {
     const db = deps.db(c.env);
     const store = gigStore(db);
     const gig = (await store.get(playerId))?.gig;
-    if (!gig || gig.status !== "to_pickup") return c.json({ error: "no_pickup" }, 409);
+    if (gig?.status !== "to_pickup") return c.json({ error: "no_pickup" }, 409);
     const now = deps.now();
     const here = await locationStore(db).get(playerId, now);
     if (here.trip) return c.json({ error: "in_transit" }, 409);
@@ -171,7 +171,7 @@ export function gigRoutes(deps: SessionDeps) {
     const playerId = c.get("playerId");
     const db = deps.db(c.env);
     const gig = (await gigStore(db).get(playerId))?.gig;
-    if (!gig || gig.status !== "to_drop" || GIG_APPS[gig.app].kind !== "ride") return c.json({ error: "no_ride" }, 409);
+    if (gig?.status !== "to_drop" || GIG_APPS[gig.app].kind !== "ride") return c.json({ error: "no_ride" }, 409);
     const now = deps.now();
     const location = locationStore(db);
     const here = await location.get(playerId, now);
