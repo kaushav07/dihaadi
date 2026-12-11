@@ -642,6 +642,99 @@
         "Bhaiya/didi, madad kar do na. Dua milegi, aur thoda paisa bhi.",
         "Aap local lagte ho. Nahi? Koi baat nahi, aap kaam ke lagte ho."
       ]
+    },
+    "mall-guard": {
+      "name": "Security Guard",
+      "lines": [
+        "Bag scanner mein daaliye. Haan, tiffin bhi. Rajma hai? Theek hai, jaiye.",
+        "Haath upar, sir. Beep hua? Belt hai. Har baar belt hota hai.",
+        "Madam, ladies line udhar hai. Parde ke peeche wali aunty check karengi.",
+        "Gaadi ki dikki bhi check hoti hai, aap toh sirf insaan ho.",
+        "Weekend pe 4 baje ke baad aana mana nahi hai, bas line Noida tak jaati hai.",
+        "Mirror under the car, stick over the bag. Mall ki security, sir, full serious."
+      ]
+    },
+    "mall-ghost-guard": {
+      "name": "Lonely Guard",
+      "lines": [
+        "Aap... customer ho? Sach mein? Ruko, photo le leta hoon.",
+        "Escalator 2017 se band hai. Seedhiyan hai, waise bhi fitness ke liye achha hai.",
+        "Pehle yahan Big Bazaar tha. Ab sirf kabootar aur main.",
+        "Bag check karna padega? Nahi, chhodo. Aapko dekh ke hi khushi ho gayi.",
+        "Raat ko awaazein aati hain. Builder ka loan hai shayad, ro raha hai."
+      ]
+    },
+    "mall-shopper": {
+      "name": "Shopper",
+      "lines": [
+        "Sale 'Upto 70% off' hai. Upto ka matlab 10%, ye sab jaante hain.",
+        "Bas window shopping. Window bhi mehngi lag rahi hai.",
+        "Trial room ki line mein meri do generations nikal gayi.",
+        "Bhaiya, parking ka ticket validate hoga? Nahi? Phir kuch nahi lena.",
+        "Main sirf AC ke liye aaya hoon. Bahar 46 degree hai.",
+        "Zara ka maal dekh ke Sarojini mein same dhoondhungi."
+      ]
+    },
+    "mall-teen": {
+      "name": "College Kids",
+      "lines": [
+        "Bunk maar ke aaye hain. Mummy ko mat batana, PVR ke popcorn ki kasam.",
+        "Bro, food court mein table mil gayi! Life set hai.",
+        "Escalator pe reel banani hai, tu bas chalta reh.",
+        "Paise nahi hain, vibe hai. Vibe free hai."
+      ]
+    },
+    "mall-family": {
+      "name": "Family Outing",
+      "lines": [
+        "Bachche ko Timezone le jaana hai, card mein 500 daale, 5 minute mein khatam.",
+        "Papa ka rule: Food court mein sirf ek tray. Teen log, ek tray.",
+        "Mummy Haldiram's ke chhole bhature ke liye aayi hain, baaki sab bahaana hai.",
+        "Escalator pe dadi ko chadhana Olympic event hai."
+      ]
+    },
+    "mall-salesman": {
+      "name": "Floor Salesman",
+      "lines": [
+        "Sir, new collection aaya hai. Purana bhi wahi hai, tag naya hai.",
+        "Size M khatam hai, L try karo, 'oversized' fashion hai.",
+        "Membership le lo, sir, 200 extra lagega, 20 ki bachat hogi.",
+        "Ye last piece hai. Godown mein 300 aur last pieces hain."
+      ]
+    },
+    "mall-kiosk": {
+      "name": "Kiosk Wala",
+      "lines": [
+        "Sir, ek second! Hand cream try karo, Dead Sea se aaya hai. Haan, Ghaziabad wala Dead Sea.",
+        "Phone cover, screen guard, sab hai. Lagwa lo, free mein laga dunga, paise lekar.",
+        "Massage chair 5 minute free! Uske baad EMI.",
+        "Name on rice! Chawal pe naam likhwa lo, sir. Biryani mein nahi milega."
+      ]
+    },
+    "mall-food": {
+      "name": "Food Court",
+      "lines": [
+        "Order counter pe karo, pager le lo. Pager bajega toh samajhna khaana tayyar.",
+        "Card nahi, food court card lo. Bacha hua balance wapas nahi hoga. Kabhi nahi.",
+        "Table dhoondhna padega, sir. Woh aunty 2 ghante se ek Pepsi pe baithi hain."
+      ]
+    },
+    "mall-usher": {
+      "name": "Usher",
+      "lines": [
+        "Show 15 minute late shuru hoga, ads ke baad. Ads 25 minute ke hain.",
+        "Outside food allowed nahi hai. Andar ka popcorn 450 ka hai. Choice aapki.",
+        "Recliner mein so mat jaana, sir. Last show ke baad bhi log milte hain.",
+        "National anthem ke liye khade ho jaiye. Phir phone silent."
+      ]
+    },
+    "mall-cleaner": {
+      "name": "Housekeeping",
+      "lines": [
+        "Floor geela hai, sir! Sign dekha? Dekha, phir bhi chal rahe ho.",
+        "Har ghante pocha. Floor chamakta hai, salary nahi.",
+        "Food court ki table pe tray chhod ke mat jaana. Ye Europe nahi hai, par phir bhi."
+      ]
     }
   }
 }
