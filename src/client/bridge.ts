@@ -1,3 +1,5 @@
+import type { Heading } from "../shared/metro-rules";
+import type { MetroState } from "../shared/metro-trip";
 import type { RideMode } from "../shared/ride";
 import type { LocationView, Place } from "../shared/travel";
 
@@ -52,6 +54,16 @@ export type BridgeEvents = {
   "auto:hail": { driver: number };
   /** UI to game: the server took the fare; drive off and arrive in `to`'s street. */
   "ride:started": { to: Place; mode: RideMode; areaId: string };
+  /** Game to UI: the Player walked up to a station's ticket counter or a ticket vending machine. */
+  "metro:counter": { stationId: string; machine: "counter" | "tvm" };
+  /** Game to UI: the Player stepped aboard a train; ask where to get off. */
+  "metro:alight": { stationId: string; lineId: string; heading: Heading };
+  /** UI to game: the stop picked to ride to, or null to step back off the train. */
+  "metro:board": { toStationId: string } | null;
+  /** UI to game: a card or token was bought or recharged. */
+  "metro:changed": MetroState;
+  /** Game to UI: on a quick (Smart Card) journey the Player reached a station; carry on. */
+  "metro:quick": { stationId: string };
 };
 
 type Handler<T> = (payload: T) => void;
