@@ -215,7 +215,7 @@
   align-items: center;
   gap: 10px;
 }
-.ec-call-head span:last-child {
+.ec-call-who {
   display: flex;
   flex-direction: column;
 }

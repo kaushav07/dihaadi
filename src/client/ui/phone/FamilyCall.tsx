@@ -48,7 +48,7 @@ export function FamilyCall({ bridge, playerId }: { bridge: Bridge; playerId: str
     <div class="ec-call" role="dialog" aria-label={`${call.caller} calling`}>
       <div class="ec-call-head">
         <span class="ec-call-avatar">{call.caller === "Mummy" ? "👩" : "👨"}</span>
-        <span>
+        <span class="ec-call-who">
           <strong>{call.caller}</strong>
           <small>{picked ? "On call" : "calling…"}</small>
         </span>
