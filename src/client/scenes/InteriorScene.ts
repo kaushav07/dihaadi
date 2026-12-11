@@ -5,9 +5,8 @@ import { type Place, presenceLocationId } from "../../shared/travel";
 import { ASSETS } from "../game/assets";
 import { pixelToTile, tileCenter } from "../game/grid";
 import { placeName } from "../game/places";
-import { RemotePlayers } from "../game/remote-players";
+import { RoomPresence } from "../game/room-presence";
 import { worldHour } from "../game/world-hour";
-import { PresenceClient } from "../net/presence";
 import { RoomScene } from "./RoomScene";
 import { npcFrame, type StreetData } from "./StreetScene";
 import { goTo } from "./transition";
@@ -22,8 +21,7 @@ export class InteriorScene extends RoomScene {
   private place!: Place;
   /** The street door the Player came in by, so leaving puts them back outside it. */
   private door: number | undefined;
-  private presence: PresenceClient | null = null;
-  private remotes!: RemotePlayers;
+  private presence: RoomPresence | null = null;
 
   constructor() {
     super("interior");
@@ -56,26 +54,8 @@ export class InteriorScene extends RoomScene {
 
     if (this.place.kind === "hub") this.seatFriends(this.place.id);
 
-    this.remotes = new RemotePlayers(this);
     const locationId = presenceLocationId(this.place);
-    if (!locationId) return;
-    const presence = new PresenceClient({ locationId });
-    this.presence = presence;
-    const offs = [
-      presence.on("snapshot", ({ self, players }) => this.remotes.reset(players, self)),
-      presence.on("join", (player) => this.remotes.add(player)),
-      presence.on("move", ({ id, ...position }) => this.remotes.move(id, position)),
-      presence.on("leave", ({ id }) => this.remotes.remove(id)),
-      presence.on("status", (status) => {
-        if (status === "closed") this.remotes.clear();
-      }),
-    ];
-    presence.connect();
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      for (const off of offs) off();
-      presence.disconnect();
-      this.presence = null;
-    });
+    this.presence = locationId ? new RoomPresence(this, locationId) : null;
   }
 
   /** The chai point by the door, and each friend in the office on a stool or chair in front of it. */
@@ -119,11 +99,6 @@ export class InteriorScene extends RoomScene {
 
   update(): void {
     super.update();
-    this.remotes.update(this.game.loop.delta);
-    this.presence?.updatePosition({
-      x: Math.round(this.avatar.x),
-      y: Math.round(this.avatar.y),
-      facing: this.facing,
-    });
+    this.presence?.update(this.game.loop.delta, this.avatar.x, this.avatar.y, this.facing);
   }
 }
