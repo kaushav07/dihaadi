@@ -29,7 +29,7 @@ import { findPath } from "../game/pathfinding";
 import { placeName } from "../game/places";
 import { speechBubble, startShouts } from "../game/shouts";
 import { worldHour } from "../game/world-hour";
-import { roomZoom, streetZoom } from "../game/zoom";
+import { coverZoom, streetZoom } from "../game/zoom";
 import { reducedMotion } from "../juice";
 import { toast } from "../toasts";
 import { AVATAR_ROWS } from "./RoomScene";
@@ -1008,15 +1008,16 @@ export class StreetScene extends Phaser.Scene {
 
   /**
    * Streets: a whole-number zoom that shows roughly a GBA screen or more. Rooms: the zoom that
-   * fits the whole room between the top bar and the tab bar. Either way the camera stays inside
-   * the map, the strip under the top bar and above the tab bar allowed to show past it, and a
-   * map smaller than the screen sits in the middle of the play area.
+   * covers the whole play area between the top bar and the tab bar (rooms are padded to the
+   * screen's shape, see VenueScene), the camera following the Player if any is cropped. Either
+   * way the camera stays inside the map, the strip under the top bar and above the tab bar
+   * allowed to show past it, and a map smaller than the screen sits in the middle.
    */
   private fitCamera(): void {
     const cam = this.cameras.main;
     const free = this.scale.height - UI_TOP - UI_BOTTOM;
     const zoom = this.fitsWholeMap()
-      ? roomZoom(this.scale.width, free, this.hood.width, this.hood.height)
+      ? coverZoom(this.scale.width, free, this.hood.width, this.hood.height)
       : streetZoom(this.scale.width, free);
     cam.setZoom(zoom);
     const w = this.hood.width * TILE_SIZE;
