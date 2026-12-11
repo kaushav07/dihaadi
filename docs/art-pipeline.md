@@ -137,7 +137,7 @@ Street booths (ids 268-271). Original designs, no real logos:
 | 270 | medical store, cross half \*   |
 | 271 | medical store, counter half \* |
 
-Mall tiles (ids 272-287), tileset 288 tiles / 1152px tall:
+Mall tiles (ids 272-287):
 
 | Id  | Tile                | Id  | Tile                  |
 | --- | ------------------- | --- | --------------------- |
@@ -149,6 +149,29 @@ Mall tiles (ids 272-287), tileset 288 tiles / 1152px tall:
 | 277 | shop window         | 285 | dust and cobweb \*    |
 | 278 | shop fascia band    | 286 | kiosk cart \*         |
 | 279 | shutter, TO LET     | 287 | box office \*         |
+
+Ids 288-319 are reserved for other work and blank here.
+
+Seasons, festivals and street events (ids 320-351), tileset 352 tiles / 1408px tall:
+
+| Id  | Tile                      | Id  | Tile                      |
+| --- | ------------------------- | --- | ------------------------- |
+| 320 | puddle                    | 336 | star lantern \*           |
+| 321 | puddle, rippling          | 337 | tricolour bunting \*      |
+| 322 | bonfire \*                | 338 | Eid lantern \*            |
+| 323 | moongphali cart \*        | 339 | Chhath ghat step          |
+| 324 | gola cart \*              | 340 | big screen, left \*       |
+| 325 | bhutta cart \*            | 341 | big screen, right \*      |
+| 326 | flower basket \*          | 342 | dharna banner \*          |
+| 327 | shakarkandi cart \*       | 343 | magician's table \*       |
+| 328 | kite \*                   | 344 | ghodi \*                  |
+| 329 | string lights \*          | 345 | band baaja \*             |
+| 330 | rangoli with diyas \*     | 346 | convoy car, front \*      |
+| 331 | marigold garland \*       | 347 | convoy car, back \*       |
+| 332 | Holi colour splash \*     | 348 | kirtan flag \*            |
+| 333 | pandal gate \*            | 349 | barricade \*              |
+| 334 | Ravan effigy, head \*     | 350 | festival stall \*         |
+| 335 | Ravan effigy, body \*     | 351 | angithi and chai kettle \* |
 
 \* Overlay tiles: transparent around the object, painted on top of a ground or wall tile.
 
