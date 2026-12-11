@@ -109,6 +109,15 @@ Ids 128-143 are reserved and left blank. Ids 144-204 are for markets, landmarks 
 | 163 | garland stall \*        | 184 | jetty               |     |                   |
 | 164 | gadget table \*         | 185 | reeds \*            |     |                   |
 
+Street booths (ids 240-243; 205-239 are left for other work and stay transparent). Original designs, no real logos:
+
+| Id  | Tile                          |
+| --- | ----------------------------- |
+| 240 | milk booth, badge half \*     |
+| 241 | milk booth, counter half \*   |
+| 242 | medical store, cross half \*  |
+| 243 | medical store, counter half \* |
+
 \* Overlay tiles: transparent around the object, painted on top of a ground or wall tile.
 
 Avatar sheet rows are down, left, right, up. In each row, frame 0 is the idle pose and frames 1 and 2 are the walk steps. `npcs.png` holds twenty sheets in the same layout side by side, so it is 60 frames wide. The order is in `NPC_SPRITES` (`src/shared/world/tiles.ts`): 0 aunty, 1 uncle, 2 office guy, 3 security guard, 4 student, 5 office woman, 6-7 blank (reserved), 8 hawker, 9 tourist, 10 jogger, 11 priest, 12 peacock, 13 monkey, 14 nilgai, 15 deer, 16 duck, 17 dog, 18 cow, 19 kid. The animal sheets use the same rows and frames, drawn four-legged (or winged) inside 16x16.

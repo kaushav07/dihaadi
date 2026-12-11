@@ -305,6 +305,15 @@ export const T = {
   /** Overlay. */
   statue: 203,
   sandstoneFloor: 204,
+  // 205-239 are left for other work.
+  /** Overlay: a milk booth (Mother Dairy), left half with the badge. */
+  milkBooth: 240,
+  /** Overlay: the milk booth's counter window, right half. */
+  milkBoothCounter: 241,
+  /** Overlay: a medical store kiosk, left half with the green cross. */
+  chemistBooth: 242,
+  /** Overlay: the medical store's glass counter, right half. */
+  chemistBoothCounter: 243,
 } as const;
 
 /** Sheets in npcs.png, left to right. */

@@ -2270,8 +2270,67 @@ function zoneTiles(c, at) {
   });
 }
 
+// Street booths (ids 240-243; 208-239 are left for other work and stay transparent).
+// Mother Dairy-style milk booth: an original design (green kiosk, white band, a milk drop), not the real logo.
+function boothTiles(c, at) {
+  const GREEN = 0x1f8a4c;
+  const DARK = 0x13603a;
+  const W = 0xffffff;
+  // 240 milk booth, left: green kiosk wall with a white band and a milk-drop badge (overlay, collides).
+  {
+    const [x, y] = at(240);
+    c.box(x, y + 1, TILE, TILE - 1, GREEN, OUTLINE);
+    c.rect(x + 1, y + 2, TILE - 2, 2, DARK);
+    c.rect(x + 1, y + 5, TILE - 2, 4, W);
+    // The drop: white on a green disc, sitting on the band.
+    for (let j = 0; j < 7; j++)
+      for (let i = 0; i < 7; i++) if (Math.hypot(i - 3, j - 3) <= 3.2) c.set(x + 5 + i, y + 4 + j, GREEN);
+    c.set(x + 8, y + 5, W);
+    c.rect(x + 7, y + 6, 3, 1, W);
+    c.rect(x + 6, y + 7, 5, 2, W);
+    c.rect(x + 7, y + 9, 3, 1, W);
+    c.rect(x + 1, y + 12, TILE - 2, 1, DARK);
+  }
+  // 241 milk booth, right: the counter window with milk pouches, dahi cups and an ice-cream freezer.
+  {
+    const [x, y] = at(241);
+    c.box(x, y + 1, TILE, TILE - 1, GREEN, OUTLINE);
+    c.rect(x + 1, y + 2, TILE - 2, 2, DARK);
+    c.box(x + 2, y + 5, 12, 6, 0x2b2d42, OUTLINE);
+    for (let i = 0; i < 4; i++) {
+      c.rect(x + 3 + i * 3, y + 6, 2, 3, W);
+      c.set(x + 3 + i * 3, y + 6, 0x57b8ff);
+    }
+    c.rect(x + 3, y + 9, 10, 1, 0xf4d35e);
+    c.box(x + 1, y + 11, 14, 4, W, OUTLINE);
+    c.rect(x + 3, y + 12, 4, 1, 0xd62828);
+    c.rect(x + 9, y + 12, 4, 1, 0x57b8ff);
+  }
+  // 242 medical store, left: white kiosk with a green cross sign (overlay, collides).
+  {
+    const [x, y] = at(242);
+    c.box(x, y + 1, TILE, TILE - 1, 0xf4f1de, OUTLINE);
+    c.rect(x + 1, y + 2, TILE - 2, 1, 0xc9c3a8);
+    c.rect(x + 6, y + 3, 4, 10, 0x2ecc71);
+    c.rect(x + 3, y + 6, 10, 4, 0x2ecc71);
+    c.rect(x + 7, y + 4, 2, 8, W);
+    c.rect(x + 4, y + 7, 8, 2, W);
+    c.rect(x + 1, y + 14, TILE - 2, 1, 0xc9c3a8);
+  }
+  // 243 medical store, right: a glass counter with strips and bottles.
+  {
+    const [x, y] = at(243);
+    c.box(x, y + 1, TILE, TILE - 1, 0xf4f1de, OUTLINE);
+    c.box(x + 1, y + 3, 14, 5, 0xbfe3f0, OUTLINE);
+    const meds = [0xd62828, 0x2f8cff, 0xffd23f, 0x9b5de5, 0x2ecc71];
+    for (let i = 0; i < 5; i++) c.rect(x + 2 + i * 3, y + 4, 2, 3, meds[i]);
+    c.box(x + 1, y + 9, 14, 5, 0xbfe3f0, OUTLINE);
+    for (let i = 0; i < 4; i++) c.rect(x + 3 + i * 3, y + 10, 2, 3, meds[(i + 2) % 5]);
+  }
+}
+
 // Tileset: 4 columns; ids 0-11 are indoor, 12-63 outdoor, 64 onward furniture for generated interiors. Tile ids (0-based) are listed in docs/art-pipeline.md.
-const TILE_COUNT = 208;
+const TILE_COUNT = 244;
 function tileset() {
   const c = new Canvas(TILE * 4, TILE * Math.ceil(TILE_COUNT / 4));
   const at = (i) => [(i % 4) * TILE, Math.floor(i / 4) * TILE];
@@ -2359,6 +2418,7 @@ function tileset() {
   interiorTiles(c, at);
   officeTiles(c, at);
   zoneTiles(c, at);
+  boothTiles(c, at);
   return c;
 }
 
