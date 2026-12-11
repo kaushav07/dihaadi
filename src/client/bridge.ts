@@ -1,5 +1,6 @@
 import type { RideMode } from "../shared/ride";
 import type { LocationView, Place } from "../shared/travel";
+import type { Animal, AnimalAct } from "../shared/world/animals";
 
 /** A place picked on the NCR Map, with the trip there as the client plans it. */
 export type TravelChoice = {
@@ -52,6 +53,13 @@ export type BridgeEvents = {
   "auto:hail": { driver: number };
   /** UI to game: the server took the fare; drive off and arrive in `to`'s street. */
   "ride:started": { to: Place; mode: RideMode; areaId: string };
+  /**
+   * Game to UI: the Player walked up to an animal; offer what to do with it. The street holds
+   * still until the UI sends `animal:chose` or (left alone) `dialogue:closed`.
+   */
+  "animal:menu": { animal: Animal; name: string };
+  /** UI to game: what the Player does with the animal. The game answers with a dialogue line. */
+  "animal:chose": { act: AnimalAct };
 };
 
 type Handler<T> = (payload: T) => void;
