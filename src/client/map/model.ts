@@ -53,6 +53,8 @@ export type BoardModel = {
 
 /** Map units of land round each place, so pins never sit on the coast. */
 export const ISLAND_MARGIN = 20;
+/** Map units of sea kept between two cities' islands. */
+export const ISLAND_GAP = 12;
 
 /**
  * The Yamuna, in map units, north to south: between Kashmere Gate and Shastri Park,
@@ -110,7 +112,12 @@ export function buildBoard(map: Pick<NcrMap, "cities" | "stations" | "areas" | "
       ...map.hubs.filter((h) => h.cityId === city.id),
     ];
     if (pts.length === 0) pts.push(city);
-    const outline = islandOutline(pts, ISLAND_MARGIN);
+    const others: Point[] = [
+      ...map.stations.filter((s) => stationCity.get(s.id) !== city.id),
+      ...map.hubs.filter((h) => h.cityId !== city.id),
+    ];
+    // Neighbouring cities' stations can be a few units apart: keep a strait of sea between.
+    const outline = islandOutline(pts, ISLAND_MARGIN, 72, 2, { points: others, gap: ISLAND_GAP });
     const b = bounds(outline);
     const rnd = seeded(97 + ci * 131);
     const trees: Island["trees"] = [];
