@@ -7,6 +7,7 @@ export * from "./life";
 export * from "./linkedout";
 export * from "./location";
 export * from "./messages";
+export * from "./metro";
 export * from "./network";
 export * from "./pay";
 export * from "./posts";
