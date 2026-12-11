@@ -28,6 +28,20 @@ const EXTERIOR: Record<string, number> = {
   cinema: T.cinemaWall,
 };
 
+/** The people who take orders in an Outlet (not ushers, guests or customers). */
+const COUNTER_STAFF = new Set([
+  "venue.cashier",
+  "venue.barista",
+  "venue.waiter",
+  "venue.bartender",
+  "venue.receptionist",
+  "venue.concierge",
+  "venue.bookseller",
+  "venue.halwai",
+  "venue.shopkeeper",
+  "venue.dhaba-owner",
+]);
+
 /** Room names on glass: dark text on frosted white. */
 const GLASS_SIGN = { bg: "#eef7fb", fg: "#1f2a44" };
 
@@ -46,6 +60,8 @@ export class VenueScene extends StreetScene {
   private exterior: number = T.wallCream;
   /** The emblem frame on the wall: the brand's, the Company's, or none for a plain tower. */
   private emblem: number | undefined;
+  /** The Outlet this room is, so its staff can sell its menu; none in offices. */
+  private outletName: string | null = null;
 
   constructor() {
     super("venue");
@@ -71,6 +87,7 @@ export class VenueScene extends StreetScene {
       this.plaqueStyle = brandStyle(outlet.name, outlet.kind);
       this.exterior = EXTERIOR[outlet.kind] ?? T.wallCream;
       this.emblem = outletEmblem(outlet.name, outlet.kind);
+      this.outletName = outlet.name;
     } else {
       const company = companies.find((c) => c.name === door.label && c.officeHubId === place.id);
       this.venue = generateVenue({ kind: "office", label: door.label, ...(company ? { company: company.id } : {}) });
@@ -80,6 +97,12 @@ export class VenueScene extends StreetScene {
     }
     this.hood = this.venue;
     return { banner: this.venue.title };
+  }
+
+  /** Staff behind the counter sell the Outlet's menu; the canteen and booths sell their own. */
+  protected shopOf(npc: StreetNpc): string | null {
+    if (this.outletName && !npc.wander && COUNTER_STAFF.has(npc.lineSetId)) return `outlet:${this.outletName}`;
+    return super.shopOf(npc);
   }
 
   /** Indoors, everyone who works or eats here is here (a room is only open when it is open). */
