@@ -425,6 +425,11 @@ export const T = {
   kiosk: 286,
   /** Overlay: the cinema box office window. */
   boxOffice: 287,
+  // 288-415 are kept for other work.
+  /** Friends' adda, drawn beside a friend in the street: a red plastic chair. */
+  addaChair: 416,
+  /** Friends' adda: a stool with two kulhads of chai. */
+  addaStool: 417,
 } as const;
 
 /** Sheets in npcs.png, left to right. */

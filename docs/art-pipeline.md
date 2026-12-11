@@ -137,7 +137,7 @@ Street booths (ids 268-271). Original designs, no real logos:
 | 270 | medical store, cross half \*   |
 | 271 | medical store, counter half \* |
 
-Mall tiles (ids 272-287), tileset 288 tiles / 1152px tall:
+Mall tiles (ids 272-287):
 
 | Id  | Tile                | Id  | Tile                  |
 | --- | ------------------- | --- | --------------------- |
@@ -149,6 +149,13 @@ Mall tiles (ids 272-287), tileset 288 tiles / 1152px tall:
 | 277 | shop window         | 285 | dust and cobweb \*    |
 | 278 | shop fascia band    | 286 | kiosk cart \*         |
 | 279 | shutter, TO LET     | 287 | box office \*         |
+
+Ids 288-415 are kept blank for other work. Friends' adda (ids 416-447), tileset 448 tiles / 1792px tall:
+
+| Id  | Tile                       |
+| --- | -------------------------- |
+| 416 | red plastic chair \*       |
+| 417 | stool with two kulhads \*  |
 
 \* Overlay tiles: transparent around the object, painted on top of a ground or wall tile.
 
