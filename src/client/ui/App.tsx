@@ -16,6 +16,7 @@ import { MetroPanels } from "./MetroPanels";
 import { MetroQuick } from "./MetroQuick";
 import { Panel } from "./Panel";
 import type { PhoneApp } from "./phone/apps";
+import { FamilyCall } from "./phone/FamilyCall";
 import { Phone } from "./phone/Phone";
 import { type PhoneDeps, PhoneScreen } from "./phone/PhoneScreens";
 import { usePhoneLife } from "./phone/usePhoneLife";
@@ -158,6 +159,7 @@ function Playing(props: {
   return (
     <>
       <CheckIn bridge={bridge} />
+      {auth.player && <FamilyCall bridge={bridge} playerId={auth.player.id} />}
       <Hud
         name={name}
         balance={life.bankBalance}
