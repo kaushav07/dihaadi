@@ -2,6 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 
 import type { ShopItem } from "../../shared/schema/shop";
 import { isEdible, type Menu, menuPreview } from "../../shared/shop";
+import { dishById } from "../../shared/social/collections";
 import { outlets as outletData } from "../../shared/world/outlets";
 import type { Bridge } from "../bridge";
 import { burst, formatRupees } from "../juice";
@@ -83,6 +84,10 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
       }
       burst(el, 10);
       bridge.emit("life:changed", undefined);
+      for (const id of result.ticked ?? []) {
+        const dish = dishById(id);
+        if (dish) toast(`Dilli ka Khana: ${dish.dish} ✓ (${dish.spot})`, "gold", dish.emoji);
+      }
       if (result.ate) {
         if (result.needs) setNeeds(result.needs);
         close();

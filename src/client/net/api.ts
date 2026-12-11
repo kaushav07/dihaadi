@@ -116,7 +116,7 @@ export async function fetchShop(): Promise<ShopState | null> {
 }
 
 export type BuyResult =
-  | { ok: true; item: ShopItem; ate: boolean; needs?: Needs; bankBalance: number }
+  | { ok: true; item: ShopItem; ate: boolean; needs?: Needs; bankBalance: number; ticked?: string[] }
   | { ok: false; error: string };
 
 /** Buys at the counter of `shop`; eats it here unless `eat` is false (goods always go in the bag). */
