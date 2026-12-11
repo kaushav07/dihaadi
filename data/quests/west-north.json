@@ -1,0 +1,109 @@
+[
+  {
+    "id": "chandni-chowk-parcel",
+    "title": "Chandni Chowk ka parcel",
+    "giver": { "name": "Munna Bhaiya", "sprite": "hawker" },
+    "place": "station:chandni-chowk",
+    "hours": { "from": 10, "to": 18 },
+    "hint": "Din mein Chandni Chowk ka dukandaar parcel pahunchane wala dhoondh raha hai.",
+    "offer": [
+      "Bhaiya, ye parcel Paranthe Wali Gali tak pahunchana hai. Gali mein gali hai, aur uske andar bhi gali.",
+      "Rasta bhoolna mat, aur paranthe khaane mat rukna. Parcel thanda ho jayega."
+    ],
+    "objective": {
+      "kind": "visit",
+      "place": "station:chandni-chowk",
+      "zone": "paranthe-wali-gali",
+      "todo": "Paranthe Wali Gali tak parcel pahunchao."
+    },
+    "reward": { "money": 160, "line": "Parcel pahuncha! Ek parantha ka paisa kata, baaki tera." }
+  },
+  {
+    "id": "rajouri-baraat",
+    "title": "Baraat ne road band kar di",
+    "giver": { "name": "Bandwala Bittu", "sprite": "uncle" },
+    "place": "station:rajouri-garden",
+    "hours": { "from": 19, "to": 23 },
+    "hint": "Raat ko Rajouri Garden mein baraat nikli hai, sadak band.",
+    "offer": [
+      "Ghoda, DJ, 200 log, sab road pe! Ambulance ka rasta band hai.",
+      "Dulha ko bhi pata hai ki sabko late ho raha hai. Kuch kar!"
+    ],
+    "objective": {
+      "kind": "choice",
+      "prompt": "Baraat ke beech ek ambulance phans gayi hai. DJ full volume pe hai.",
+      "options": [
+        {
+          "text": "DJ ko 5 minute ke liye music band karne bolo.",
+          "correct": true,
+          "reply": "DJ ne 'Kala Chashma' beech mein roka. Ambulance nikli. Sab ne taali bajayi."
+        },
+        {
+          "text": "Baraat ke saath naach lo, phir dekhte hain.",
+          "correct": false,
+          "reply": "Tumne 20 minute naach liya. Ambulance abhi bhi wahin. Phir try karo."
+        },
+        {
+          "text": "Dulhe se request karo, ghodi side karo.",
+          "correct": true,
+          "reply": "Dulha ghodi se utara, sab ko raasta diya. Aaj ka asli hero."
+        }
+      ]
+    },
+    "reward": { "money": 120, "line": "Shaadi mein khaana khaa ke jaana! Ye lo, pehle ka lifafa." }
+  },
+  {
+    "id": "rohini-inverter",
+    "title": "Bijli gayi, inverter chalu karo",
+    "giver": { "name": "Sharma Aunty", "sprite": "aunty" },
+    "place": "area:rohini",
+    "hours": { "from": 14, "to": 20 },
+    "hint": "Garmi mein Rohini mein bijli jaati hai. Aunty ko inverter chalana nahi aata.",
+    "offer": [
+      "Bijli chali gayi, pankha band, aur TV pe serial ka climax ruka hai!",
+      "Inverter ka kaun sa switch dabana hai? Pichhli baar mere pati ne dabaya toh poori society ki bijli gayi."
+    ],
+    "objective": {
+      "kind": "choice",
+      "prompt": "Inverter ke paas teen switch hain: MAINS, BATTERY, BYPASS.",
+      "options": [
+        {
+          "text": "BATTERY on karo.",
+          "correct": true,
+          "reply": "Pankha chal pada! Aunty ne tumhe 'bijli wala' ka darja diya."
+        },
+        {
+          "text": "BYPASS dabaa do.",
+          "correct": false,
+          "reply": "Kuch nahi hua. Aunty ne tumse bijli wale ko bulaane ko kaha. Phir try karo."
+        },
+        {
+          "text": "MAINS ko 20 baar daba do.",
+          "correct": false,
+          "reply": "Fuse udd gaya. Society mein shor. Phir try karo."
+        }
+      ]
+    },
+    "reward": { "money": 130, "line": "Serial ka climax bach gaya. Ye lo, laddoo ka paisa." }
+  },
+  {
+    "id": "karol-bagh-cow",
+    "title": "Sadak pe gaay",
+    "giver": { "name": "Traffic Sipahi Dube", "sprite": "guard" },
+    "place": "station:karol-bagh",
+    "hours": { "from": 8, "to": 20 },
+    "hint": "Karol Bagh mein ek gaay sadak ke beech baithi hai.",
+    "offer": [
+      "Gaay ji sadak ke beech aaram kar rahi hain. Traffic ruk gaya hai.",
+      "Pyaar se hatao. Dande se nahi, wo apni pehchaan wali hain."
+    ],
+    "objective": {
+      "kind": "act",
+      "act": "shoo",
+      "animal": "cow",
+      "count": 1,
+      "todo": "Gaay ko sadak se hatao (Shoo)."
+    },
+    "reward": { "money": 90, "line": "Gaay ji ne dhanyavaad nahi kaha. Par poonchh hilayi, wahi kaafi hai." }
+  }
+]
