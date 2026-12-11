@@ -44,6 +44,9 @@ export function locationRoutes(deps: SessionDeps) {
 
     const plan = planTrip(ncrMap, network, life.areaId, here.place, body.data.to);
     if (typeof plan === "string") return c.json({ error: plan }, 400);
+    // Riding the metro goes through a station's counter, gates and platform (/api/metro);
+    // this route only walks: to a nearby station, or out of one to the place it serves.
+    if (plan.route.hops > 0) return c.json({ error: "take_the_metro", fare: plan.fare }, 400);
     if (life.bankBalance < plan.fare) return c.json({ error: "insufficient_funds", fare: plan.fare }, 402);
 
     const trip = {
