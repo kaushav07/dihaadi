@@ -1,7 +1,8 @@
 import { and, asc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import type { Needs } from "../../shared/needs";
 import type { Db } from "../db";
-import { type CinemaTicketRow, cinemaTickets, lives, playerNeeds } from "../db/schema";
+import { type CinemaTicketRow, cinemaTickets, lives } from "../db/schema";
+import { needsWrite } from "../shop/store";
 
 export type NewTicket = { id: string; mallId: string; showId: string; seat: string; price: number; boughtAt: number };
 
@@ -76,17 +77,7 @@ export function cinemaStore(db: Db) {
             and(eq(cinemaTickets.id, ticketId), eq(cinemaTickets.playerId, playerId), isNull(cinemaTickets.watchedAt)),
           )
           .returning({ id: cinemaTickets.id }),
-        db
-          .insert(playerNeeds)
-          .select(sql`select ${playerId}, ${needs.bhookh}, ${needs.energy}, ${now} where changes() > 0`)
-          .onConflictDoUpdate({
-            target: playerNeeds.playerId,
-            set: {
-              bhookh: sql`excluded.bhookh`,
-              energy: sql`excluded.energy`,
-              updatedAt: sql`excluded.updated_at`,
-            },
-          }),
+        needsWrite(db, playerId, needs, now, sql`changes() > 0`),
       ])) as [{ id: string }[], unknown];
       return done.length > 0;
     },

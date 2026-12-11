@@ -11,17 +11,21 @@ export type NewBagItem = { id: string; itemId: string; source: string; available
  * guarded on the balance (and the bag's room), then the rest only `where changes() > 0`, so a
  * refused charge writes nothing.
  */
-/** Sets the Player's needs as of `at`, only where `guard` holds (e.g. `changes() > 0` in a batch). */
+/**
+ * Sets the Player's needs as of `at`, only where `guard` holds (e.g. `changes() > 0` in a batch).
+ * Eating counts as being seen playing.
+ */
 export function needsWrite(db: Db, playerId: string, needs: Needs, at: number, guard: SQL) {
   return db
     .insert(playerNeeds)
-    .select(sql`select ${playerId}, ${needs.bhookh}, ${needs.energy}, ${at} where ${guard}`)
+    .select(sql`select ${playerId}, ${needs.bhookh}, ${needs.energy}, ${at}, ${at} where ${guard}`)
     .onConflictDoUpdate({
       target: playerNeeds.playerId,
       set: {
         bhookh: sql`excluded.bhookh`,
         energy: sql`excluded.energy`,
         updatedAt: sql`excluded.updated_at`,
+        seenAt: sql`excluded.seen_at`,
       },
     });
 }
@@ -47,11 +51,17 @@ export function shopStore(db: Db) {
      * so it still gets hungry. Null without a Life.
      */
     async needs(playerId: string): Promise<NeedsRecord | null> {
+      return (await this.needsSeen(playerId))?.record ?? null;
+    },
+
+    /** The needs as last set, and when the Player was last seen playing (null: not since). */
+    async needsSeen(playerId: string): Promise<{ record: NeedsRecord; seenAt: number | null } | null> {
       const row = await db
         .select({
           bhookh: playerNeeds.bhookh,
           energy: playerNeeds.energy,
           updatedAt: playerNeeds.updatedAt,
+          seenAt: playerNeeds.seenAt,
           createdAt: lives.createdAt,
         })
         .from(lives)
@@ -60,9 +70,37 @@ export function shopStore(db: Db) {
         .get();
       if (!row) return null;
       if (row.bhookh === null || row.energy === null || row.updatedAt === null) {
-        return { ...NEEDS_START, at: row.createdAt.getTime() };
+        return { record: { ...NEEDS_START, at: row.createdAt.getTime() }, seenAt: null };
       }
-      return { bhookh: row.bhookh, energy: row.energy, at: row.updatedAt.getTime() };
+      return {
+        record: { bhookh: row.bhookh, energy: row.energy, at: row.updatedAt.getTime() },
+        seenAt: row.seenAt?.getTime() ?? null,
+      };
+    },
+
+    /**
+     * Notes the Player was seen at `now`. With `record` (needs restamped after time away), also
+     * writes it, unless the stored needs changed since `wasAt` (someone ate meanwhile).
+     */
+    async seen(playerId: string, now: number, record: NeedsRecord, wasAt: number): Promise<void> {
+      await db
+        .insert(playerNeeds)
+        .values({
+          playerId,
+          bhookh: record.bhookh,
+          energy: record.energy,
+          updatedAt: new Date(record.at),
+          seenAt: new Date(now),
+        })
+        .onConflictDoUpdate({
+          target: playerNeeds.playerId,
+          set: {
+            bhookh: sql`case when ${playerNeeds.updatedAt} = ${wasAt} then excluded.bhookh else ${playerNeeds.bhookh} end`,
+            energy: sql`case when ${playerNeeds.updatedAt} = ${wasAt} then excluded.energy else ${playerNeeds.energy} end`,
+            updatedAt: sql`case when ${playerNeeds.updatedAt} = ${wasAt} then excluded.updated_at else ${playerNeeds.updatedAt} end`,
+            seenAt: sql`excluded.seen_at`,
+          },
+        });
     },
 
     async bag(playerId: string): Promise<PlayerItemRow[]> {
