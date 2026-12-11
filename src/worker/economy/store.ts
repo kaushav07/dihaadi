@@ -1,5 +1,6 @@
 import { and, desc, eq, gte, inArray, lt, lte, type SQL, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
+import { moodAt } from "../../shared/economy/family";
 import { type EconomyState, type Move, newEconomy, normalizeEconomy } from "../../shared/economy/state";
 import type { Db } from "../db";
 import { runBatch } from "../db/batch";
@@ -121,6 +122,16 @@ export function economyStore(db: Db) {
         .update(lives)
         .set(place)
         .where(and(eq(lives.playerId, playerId), guard));
+    },
+
+    /** The Player's mood now (resting mood when there is no document yet); reads, never creates. */
+    async mood(playerId: string, now: number): Promise<number> {
+      const row = await db
+        .select({ state: playerEconomy.state })
+        .from(playerEconomy)
+        .where(eq(playerEconomy.playerId, playerId))
+        .get();
+      return moodAt(row ? normalizeEconomy(row.state).mood : null, now);
     },
 
     async job(playerId: string): Promise<JobRow | null> {

@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { startOfGameDay } from "../../shared/clock";
+import { moodWorkFactor, withMood } from "../../shared/economy/mood";
 import { gameMonthKey, gameMonthOf } from "../../shared/jobs/game-time";
 import { achievements } from "../../shared/linkedout";
 import { needsAt, workPenalty } from "../../shared/needs";
@@ -26,6 +27,7 @@ import {
 import { dateOf, shiftDate } from "../../shared/work/schedule";
 import { monthSummary, statusOf } from "../../shared/work/summary";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
+import { economyStore } from "../economy/store";
 import { jobsStore } from "../jobs/store";
 import { shopStore } from "../shop/store";
 import { workStore } from "./store";
@@ -117,9 +119,11 @@ export function workRoutes(deps: SessionDeps) {
     const levels = c.get("skills");
     // Hungry or tired, the work goes a little worse (never more than a nudge).
     const needsPenalty = workPenalty(needsAt(await shopStore(deps.db(c.env)).needs(ctx.playerId), now));
-    const quality = Math.max(
-      0,
-      workQuality({ approach, template: t, levels, seed: `${ctx.playerId}:${item.id}` }) - needsPenalty,
+    // A great mood lifts the work 5%, a low one drags it 5% (one mood: the economy's).
+    const mood = await economyStore(deps.db(c.env)).mood(ctx.playerId, now);
+    const quality = withMood(
+      Math.max(0, workQuality({ approach, template: t, levels, seed: `${ctx.playerId}:${item.id}` }) - needsPenalty),
+      mood,
     );
     const outcome = outcomeOf(quality);
     const grown = applySkillGains(levels, skillsUsed(approach, t), quality, item.urgency);
@@ -148,6 +152,7 @@ export function workRoutes(deps: SessionDeps) {
       line: outcomeLine(approach, outcome, `${ctx.playerId}:${item.id}`),
       completedAt: now,
       needsPenalty,
+      moodFactor: moodWorkFactor(mood),
       gains: grown.gains.map((g) => ({ ...skillView(g.skillId, g.level), gain: g.gain })),
       achievements: achievements.filter((a) => saved.newAchievements.includes(a.id)),
     });
