@@ -1022,7 +1022,7 @@ function onStreet(ctx: Ctx, to: GridTile): GridTile {
 function carveExtras(ctx: Ctx, top: number): void {
   const { plan, rng } = ctx;
   if (ctx.d === "lutyens") {
-    const big = plan.streets.find((s) => s.rows.length >= 5 && s.y - 3 >= top);
+    const big = plan.streets.find((s) => s.rows.length >= 5);
     const avenue = plan.avenues[0];
     if (big && avenue) {
       const cx = avenue.x + (avenue.w - 1) / 2;
