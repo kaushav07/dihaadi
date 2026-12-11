@@ -445,7 +445,7 @@ export class StreetScene extends Phaser.Scene {
     this.spawnWalkers();
     this.drawNight();
     if (this.day) {
-      drawSeasonFx(this, this.day, this.hood.width * TILE_SIZE, this.hood.height * TILE_SIZE);
+      drawSeasonFx(this, this.day, this.hood.width * TILE_SIZE, this.hood.height * TILE_SIZE, this.avatar);
       if (this.day.festivals.some((f) => f.festival.id === "holi"))
         holiColours(
           this.walkers.filter((w) => !isCreature(w.npc)).map((w) => w.sprite),
