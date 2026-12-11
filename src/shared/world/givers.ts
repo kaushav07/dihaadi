@@ -8,7 +8,32 @@ import { type GridTile, reachableFrom, type StreetNpc, type WalkMap } from "./ne
  * put (and still step aside when pushed past). Same map and givers, same spots.
  */
 export function placeGivers<M extends WalkMap>(map: M, givers: QuestGiver[], near: GridTile = map.spawn): M {
-  if (givers.length === 0) return map;
+  return placeStanding(
+    map,
+    givers.map((g) => ({ sprite: g.sprite, name: g.name, lineSetId: "zone.quest-giver", quest: g.questId })),
+    near,
+  );
+}
+
+/** A friend standing in the street: who, and which sheet. */
+export type StreetFriend = { friendId: string; name: string; sprite: number };
+
+/**
+ * Friends who are around stand near the arrival point like quest givers, after them, so the two
+ * never share a tile. Same map and friends, same spots.
+ */
+export function placeFriends<M extends WalkMap>(map: M, friends: StreetFriend[], near: GridTile = map.spawn): M {
+  return placeStanding(
+    map,
+    friends.map((f) => ({ sprite: f.sprite, name: f.name, lineSetId: "zone.friend", friend: f.friendId })),
+    near,
+  );
+}
+
+type Standing = Pick<StreetNpc, "sprite" | "name" | "lineSetId" | "quest" | "friend">;
+
+function placeStanding<M extends WalkMap>(map: M, people: Standing[], near: GridTile): M {
+  if (people.length === 0) return map;
   const W = map.width;
   const k = (t: GridTile) => t.y * W + t.x;
   const reach = reachableFrom(map, map.spawn);
@@ -31,22 +56,15 @@ export function placeGivers<M extends WalkMap>(map: M, givers: QuestGiver[], nea
     reach.has(k(t)) &&
     !keepOut.has(k(t)) &&
     !taken.has(k(t));
-  // Every other ring tile, so two givers never stand shoulder to shoulder.
+  // Every other ring tile, so two people never stand shoulder to shoulder.
   let i = 0;
-  for (const g of givers) {
+  for (const p of people) {
     while (i < spots.length && !ok(spots[i] as GridTile)) i++;
     const t = spots[i];
     if (!t) break;
     taken.add(k(t));
     i += 2;
-    npcs.push({
-      tile: t,
-      sprite: g.sprite,
-      lineSetId: "zone.quest-giver",
-      wander: false,
-      name: g.name,
-      quest: g.questId,
-    });
+    npcs.push({ tile: t, wander: false, ...p });
   }
   return { ...map, npcs };
 }
