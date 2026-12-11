@@ -5,6 +5,7 @@ import { MIN_FARE } from "../../shared/metro-trip";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
+import { playerLocations } from "../db/schema";
 import { createTestDb } from "../db/test-db";
 
 const BASE = "https://dihaadi.test";
@@ -217,5 +218,82 @@ describe("Namo Bharat premium coach", () => {
       premium: true,
     });
     expect(res.status).toBe(400);
+  });
+});
+
+describe("Namo Bharat's own gates", () => {
+  /** A signed-in Player standing at Anand Vihar, where the metro and Namo Bharat meet. */
+  async function atAnandVihar(): Promise<string> {
+    const cookie = await atLaxmiNagar();
+    await standAt("anand-vihar");
+    return cookie;
+  }
+
+  /** Puts the (only) Player at a station, as if they had walked there. */
+  async function standAt(stationId: string) {
+    await db.update(playerLocations).set({ place: `station:${stationId}`, tripFrom: null });
+  }
+
+  it("sells a QR ticket at the machine that opens Namo Bharat's gates, with nothing more at the exit", async () => {
+    const cookie = await atAnandVihar();
+    const before = await bank(cookie);
+    const qr = await call(cookie, "POST", "/metro/qr", { toStationId: "ghaziabad-rrts" });
+    expect(qr.status).toBe(201);
+    expect(await qr.json()).toMatchObject({ price: 30, qr: { from: "anand-vihar", to: "ghaziabad-rrts" } });
+    expect((await call(cookie, "POST", "/metro/qr", { toStationId: "guldhar" })).status).toBe(409);
+    // A QR ticket is no use at the metro's gates.
+    expect((await call(cookie, "POST", "/metro/tap-in", { media: "qr" })).status).toBe(409);
+    const tap = await call(cookie, "POST", "/metro/tap-in", { media: "qr", system: "rrts" });
+    expect(tap.status).toBe(201);
+    expect(await tap.json()).toMatchObject({ qr: null, inside: { system: "rrts", media: "qr" } });
+    await rideTo(cookie, "namo-bharat", "ghaziabad-rrts");
+    const out = await call(cookie, "POST", "/metro/tap-out", {});
+    expect(out.status).toBe(201);
+    expect(await out.json()).toMatchObject({ charged: 0, fare: 30 });
+    expect(await bank(cookie)).toBe(before - 30);
+  });
+
+  it("will not take a metro token, nor let metro riders board Namo Bharat", async () => {
+    const cookie = await atAnandVihar();
+    expect((await call(cookie, "POST", "/metro/token", { toStationId: "laxmi-nagar" })).status).toBe(201);
+    const refused = await call(cookie, "POST", "/metro/tap-in", { media: "token", system: "rrts" });
+    expect(refused.status).toBe(409);
+    expect(await refused.json()).toMatchObject({ error: "token_not_rrts" });
+    expect((await call(cookie, "POST", "/metro/tap-in", { media: "token" })).status).toBe(201);
+    const wrong = await call(cookie, "POST", "/metro/ride", { lineId: "namo-bharat", toStationId: "sahibabad" });
+    expect(wrong.status).toBe(409);
+    expect(await wrong.json()).toMatchObject({ error: "wrong_gates" });
+  });
+
+  it("takes the NCMC card at Namo Bharat's gates, at the chart fare", async () => {
+    const cookie = await atAnandVihar();
+    expect((await call(cookie, "POST", "/metro/card", { value: 200 })).status).toBe(201);
+    expect((await call(cookie, "POST", "/metro/tap-in", { media: "card", system: "rrts" })).status).toBe(201);
+    await rideTo(cookie, "namo-bharat", "sahibabad");
+    const out = await call(cookie, "POST", "/metro/tap-out", {});
+    expect(out.status).toBe(201);
+    expect(await out.json()).toMatchObject({ charged: 20, card: { balance: 180 } });
+  });
+
+  it("sells a QR ticket on the phone from anywhere, and a premium one rides the premium coach", async () => {
+    const cookie = await atLaxmiNagar();
+    const res = await call(cookie, "POST", "/metro/qr", {
+      fromStationId: "anand-vihar",
+      toStationId: "ghaziabad-rrts",
+      premium: true,
+    });
+    expect(res.status).toBe(201);
+    expect(await res.json()).toMatchObject({ price: 40, qr: { premium: true } });
+    await standAt("anand-vihar");
+    expect((await call(cookie, "POST", "/metro/tap-in", { media: "qr", system: "rrts" })).status).toBe(201);
+    const before = await bank(cookie);
+    const ride = await call(cookie, "POST", "/metro/ride", {
+      lineId: "namo-bharat",
+      toStationId: "ghaziabad-rrts",
+      premium: true,
+    });
+    expect(ride.status).toBe(201);
+    expect(await ride.json()).toMatchObject({ premium: true, surcharge: 0 });
+    expect(await bank(cookie)).toBe(before);
   });
 });
