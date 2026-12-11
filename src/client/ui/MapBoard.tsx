@@ -18,6 +18,7 @@ import {
   frame,
   screenToWorld,
   settled,
+  sizeStep,
   sizes,
   tierWithHysteresis,
   type Viewport,
@@ -221,9 +222,10 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
     if (L.applied && settled(L.applied, c)) return;
     L.applied = { ...c };
     g.setAttribute("transform", `translate(${L.vp.w / 2 - c.x * c.s} ${L.vp.h / 2 - c.y * c.s}) scale(${c.s})`);
-    if (Math.abs(c.s / (L.appliedSize || 1) - 1) > 0.01) {
-      L.appliedSize = c.s;
-      const z = sizes(c.s);
+    const step = sizeStep(c.s);
+    if (step !== L.appliedSize) {
+      L.appliedSize = step;
+      const z = sizes(step);
       const st = s0.style;
       st.setProperty("--pin", z.pin.toFixed(4));
       st.setProperty("--ls", z.label.toFixed(4));
@@ -236,8 +238,11 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
         s0.setAttribute("class", `mb-svg tier${tier}`);
       }
     }
+    // Names are re-placed once a zoom comes to rest, not on its way: placing them restyles the
+    // board, and doing it mid-zoom dropped frames.
+    const zooming = !!L.pinch || Math.abs(c.s / L.tgt.s - 1) > 0.01;
     const bucket = labelBucket(c.s);
-    if (bucket !== L.labelBucket) {
+    if (!zooming && bucket !== L.labelBucket) {
       L.labelBucket = bucket;
       layoutLabels(bucketScale(bucket));
     }
@@ -628,7 +633,11 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
     const d = L.drag;
     L.pointers.delete(e.pointerId);
     if (L.pinch) {
-      if (L.pointers.size < 2) L.pinch = null;
+      if (L.pointers.size < 2) {
+        L.pinch = null;
+        // Lay the names out for where the pinch stopped.
+        L.applied = null;
+      }
       L.drag = null;
       return;
     }
