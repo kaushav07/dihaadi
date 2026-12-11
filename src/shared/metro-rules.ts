@@ -3,6 +3,8 @@ import facts from "../../data/metro/metro.json";
 import { realMsPerGameDay, realToGame, startOfGameDay } from "./clock";
 import { MINUTES_PER_HOP } from "./metro";
 import type { MetroLine } from "./schema/map";
+import { metroSlowdown, weatherAt } from "./seasons/weather";
+import { hourOf } from "./world/hours";
 
 /**
  * How the Delhi Metro really runs (data/metro/metro.json): each line's headways and first and
@@ -203,4 +205,13 @@ export function validRecharge(amount: number, balance: number, first = false): b
   return (
     Number.isInteger(amount) && amount >= min && amount % CARD.rechargeStep === 0 && balance + amount <= CARD.maxBalance
   );
+}
+
+/**
+ * World Clock minutes to ride `hops` stops, boarding at a real instant: MINUTES_PER_HOP a stop,
+ * a little longer when winter fog slows the trains.
+ */
+export function metroRideMinutes(hops: number, realMs: number): number {
+  const t = realToGame(realMs);
+  return Math.ceil(hops * MINUTES_PER_HOP * metroSlowdown(weatherAt(t, hourOf(t))));
 }

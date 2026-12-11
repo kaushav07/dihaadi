@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { gameToReal } from "./clock";
 import { ncrMap } from "./map";
+import { MINUTES_PER_HOP } from "./metro";
 import {
   CARD,
   cardFare,
@@ -13,11 +14,13 @@ import {
   inService,
   isPeak,
   metroFacts,
+  metroRideMinutes,
   nextTrains,
   originDepartures,
   stopsAhead,
   validRecharge,
 } from "./metro-rules";
+import { foggyDay } from "./seasons/weather";
 
 const line = (id: string) => {
   const l = ncrMap.lines.find((x) => x.id === id);
@@ -106,5 +109,19 @@ describe("smart card", () => {
     expect(validRecharge(50, 0, true)).toBe(false);
     expect(validRecharge(130, 0)).toBe(false);
     expect(validRecharge(200, CARD.maxBalance - 100)).toBe(false);
+  });
+});
+
+describe("metroRideMinutes", () => {
+  it("takes MINUTES_PER_HOP a stop, longer in fog", () => {
+    const fogDay = Array.from({ length: 28 }, (_, i) => ({ year: 2027, month: 1, day: i + 1 })).find((d) =>
+      foggyDay(d),
+    );
+    expect(fogDay).toBeDefined();
+    if (!fogDay) return;
+    const foggyMorning = gameToReal({ ...fogDay, hour: 7, minute: 0 });
+    const summerNoon = gameToReal({ year: 2027, month: 5, day: 3, hour: 12, minute: 0 });
+    expect(metroRideMinutes(5, summerNoon)).toBe(5 * MINUTES_PER_HOP);
+    expect(metroRideMinutes(5, foggyMorning)).toBeGreaterThan(5 * MINUTES_PER_HOP);
   });
 });
