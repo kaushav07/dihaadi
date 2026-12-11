@@ -425,6 +425,71 @@ export const T = {
   kiosk: 286,
   /** Overlay: the cinema box office window. */
   boxOffice: 287,
+  // Ids 288-319 belong to other work (blank in this tileset).
+  /** Overlay you walk on: a rain puddle on a waterlogged road. */
+  puddle: 320,
+  /** Overlay you walk on: a puddle with rings from the rain. */
+  puddleRipple: 321,
+  /** Overlay: a winter bonfire, logs and flames. */
+  bonfire: 322,
+  /** Overlay: a moongphali and gajak cart with a smoking pan. */
+  cartMoongphali: 323,
+  /** Overlay: a gola and nimbu pani cart, ice block and bottles. */
+  cartGola: 324,
+  /** Overlay: a bhutta and pakode cart under a big umbrella. */
+  cartBhutta: 325,
+  /** Overlay: a flower basket of gajre and marigolds. */
+  cartPhool: 326,
+  /** Overlay: a shakarkandi cart with a coal angithi. */
+  cartShakarkandi: 327,
+  /** Overlay in the sky: a patang. */
+  kite: 328,
+  /** Overlay: a string of Diwali lights. */
+  stringLights: 329,
+  /** Overlay you walk on: a rangoli with diyas. */
+  rangoli: 330,
+  /** Overlay: a marigold garland strung across. */
+  marigoldGarland: 331,
+  /** Overlay you walk on: a splash of Holi colour. */
+  colourSplash: 332,
+  /** Overlay: a Durga Puja pandal's gate. */
+  pandal: 333,
+  /** Overlay: Ravan's head, the top of the effigy. */
+  effigyTop: 334,
+  /** Overlay: Ravan's body, the bottom of the effigy. */
+  effigyBottom: 335,
+  /** Overlay: a Christmas star lantern. */
+  starLantern: 336,
+  /** Overlay: tricolour bunting. */
+  tirangaBunting: 337,
+  /** Overlay: an Eid lantern with a crescent. */
+  eidLantern: 338,
+  /** Overlay you walk on: a Chhath ghat step with a soop of fruit. */
+  ghat: 339,
+  /** Overlay: the big screen at a dhaba, left half. */
+  bigScreenLeft: 340,
+  /** Overlay: the big screen, right half (the score). */
+  bigScreenRight: 341,
+  /** Overlay: a dharna banner on two poles. */
+  dharnaBanner: 342,
+  /** Overlay: a street magician's little table and hat. */
+  magicTable: 343,
+  /** Overlay: the baraat's decorated ghodi. */
+  ghodi: 344,
+  /** Overlay: a band-baaja drum and trumpet. */
+  bandBaaja: 345,
+  /** Overlay: a white convoy car, front half. */
+  convoyFront: 346,
+  /** Overlay: a convoy car, back half. */
+  convoyBack: 347,
+  /** Overlay: a saffron kirtan flag on a pole. */
+  kirtanFlag: 348,
+  /** Overlay: a police barricade. */
+  barricade: 349,
+  /** Overlay: a festival stall with a marigold canopy. */
+  festivalStall: 350,
+  /** Overlay: a chai kettle on an angithi. */
+  angithi: 351,
 } as const;
 
 /** Sheets in npcs.png, left to right. */
