@@ -139,16 +139,16 @@ Street booths (ids 268-271). Original designs, no real logos:
 
 Mall tiles (ids 272-287), tileset 288 tiles / 1152px tall:
 
-| Id  | Tile                  | Id  | Tile                  |
-| --- | --------------------- | --- | --------------------- |
-| 272 | mall floor, pearl     | 280 | frisking gate \*      |
-| 273 | mall floor, granite   | 281 | bag scanner \*        |
-| 274 | mall floor, beige     | 282 | food court counter \* |
-| 275 | mall floor, dusty     | 283 | mannequin \*          |
-| 276 | atrium inlay          | 284 | movie poster \*       |
-| 277 | shop window           | 285 | dust and cobweb \*    |
-| 278 | shop fascia band      | 286 | kiosk cart \*         |
-| 279 | shutter, TO LET       | 287 | box office \*         |
+| Id  | Tile                | Id  | Tile                  |
+| --- | ------------------- | --- | --------------------- |
+| 272 | mall floor, pearl   | 280 | frisking gate \*      |
+| 273 | mall floor, granite | 281 | bag scanner \*        |
+| 274 | mall floor, beige   | 282 | food court counter \* |
+| 275 | mall floor, dusty   | 283 | mannequin \*          |
+| 276 | atrium inlay        | 284 | movie poster \*       |
+| 277 | shop window         | 285 | dust and cobweb \*    |
+| 278 | shop fascia band    | 286 | kiosk cart \*         |
+| 279 | shutter, TO LET     | 287 | box office \*         |
 
 \* Overlay tiles: transparent around the object, painted on top of a ground or wall tile.
 
