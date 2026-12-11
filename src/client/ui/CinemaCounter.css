@@ -1,0 +1,108 @@
+/* ---------- The multiplex box office: shows, then a seat map ---------- */
+.cinema-counter {
+  width: min(560px, calc(100vw - 24px));
+}
+.cinema-held {
+  margin: 0;
+  font-size: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.cinema-ticket {
+  padding: 1px 6px;
+  border: 2px dashed #c9a227;
+  border-radius: 6px;
+  background: #fff8e6;
+}
+.cinema-loading {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.8;
+}
+.cinema-time {
+  min-width: 44px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.cinema-film {
+  margin: 0;
+  font-size: 13px;
+}
+.cinema-screen {
+  margin: 4px auto 2px;
+  width: 80%;
+  padding: 2px 0;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: #1b1b2f;
+  background: linear-gradient(#e9f1f7, #bfd7ea);
+  border-radius: 0 0 40% 40% / 0 0 100% 100%;
+}
+.cinema-grid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  overflow-x: auto;
+}
+.cinema-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.cinema-rowname {
+  width: 14px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.cinema-seat {
+  width: 18px;
+  height: 16px;
+  padding: 0;
+  border: 2px solid #5c1028;
+  border-radius: 4px 4px 2px 2px;
+  background: #e63946;
+  cursor: pointer;
+}
+.cinema-classic .cinema-seat {
+  background: #f4a3ab;
+}
+.cinema-recliner .cinema-seat {
+  width: 22px;
+  background: #9d0208;
+}
+.cinema-seat.aisle {
+  margin-right: 12px;
+}
+.cinema-seat.taken {
+  background: #8d99ae;
+  border-color: #6c757d;
+  cursor: not-allowed;
+}
+.cinema-seat.picked {
+  background: #06d6a0;
+  border-color: #047857;
+  transform: translateY(-2px);
+}
+.cinema-seat:focus-visible {
+  outline: 2px solid var(--line);
+  outline-offset: 1px;
+}
+.cinema-legend {
+  margin: 0;
+  font-size: 11px;
+  text-align: center;
+}
+.cinema-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+fieldset.cinema-grid {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
