@@ -27,7 +27,6 @@ export function needsWrite(db: Db, playerId: string, needs: Needs, at: number, g
 }
 
 export function shopStore(db: Db) {
-
   const charge = (playerId: string, price: number, extra?: SQL) =>
     db
       .update(lives)
