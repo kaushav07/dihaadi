@@ -1,0 +1,148 @@
+import { useEffect, useState } from "preact/hooks";
+
+import type { ShopItem } from "../../shared/schema/shop";
+import { isEdible, type Menu, menuPreview } from "../../shared/shop";
+import { outlets as outletData } from "../../shared/world/outlets";
+import type { Bridge } from "../bridge";
+import { burst, formatRupees } from "../juice";
+import { buyItem } from "../net/api";
+import { refreshShop, setNeeds } from "../shop-state";
+import { toast } from "../toasts";
+import "./ShopCounter.css";
+
+const ERRORS: Record<string, string> = {
+  insufficient_funds: "Card declined. UPI declined. Even the shopkeeper's smile declined.",
+  closed: "Shutter down hai. Come back when it is open.",
+  no_such_shop: "This shop is not here any more (or you are not). Walk up to the counter again.",
+  in_transit: "You are on the move. Buy when you get there.",
+  bag_full: "Jhola full hai. Eat something or stop shopping.",
+  not_on_menu: "'Yeh nahi milta, bhaiya.'",
+};
+
+/** "+30 Bhookh, +5 Energy" */
+export function gainText(item: Pick<ShopItem, "bhookh" | "energy">): string {
+  const parts: string[] = [];
+  if (item.bhookh) parts.push(`+${item.bhookh} Bhookh`);
+  if (item.energy) parts.push(`${item.energy > 0 ? "+" : ""}${item.energy} Energy`);
+  return parts.join(", ");
+}
+
+/** What eating says, by what was eaten. */
+export function eatLine(item: Pick<ShopItem, "name" | "kind" | "minutes">): string {
+  const verb = item.kind === "drink" ? "Sipped" : "Ate";
+  return `${verb} ${item.name} (${item.minutes} min).`;
+}
+
+/**
+ * The counter of whoever the Player walked up to: an Outlet's cashier, the Mother Dairy booth,
+ * the chemist, a hawker. Pick something; eat it here or take it in the bag. The server checks
+ * the shop is where the Player is and takes the money.
+ */
+export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: number }) {
+  const [open, setOpen] = useState<{ menu: Menu; name: string; greeting: string } | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(
+    () =>
+      bridge.on("shop:open", ({ shop, name, greeting }) => {
+        const menu = menuPreview(shop, outletData);
+        if (!menu || menu.items.length === 0) {
+          bridge.emit("dialogue:closed", undefined);
+          return;
+        }
+        setError(null);
+        setOpen({ menu, name, greeting });
+      }),
+    [bridge],
+  );
+
+  if (!open) return null;
+
+  function close() {
+    setOpen(null);
+    bridge.emit("dialogue:closed", undefined);
+  }
+
+  async function buy(item: ShopItem, eat: boolean, el: HTMLElement) {
+    if (!open) return;
+    setBusy(item.id);
+    setError(null);
+    try {
+      const result = await buyItem(open.menu.shop, item.id, eat);
+      if (!result.ok) {
+        setError(ERRORS[result.error] ?? `Could not buy (${result.error}).`);
+        return;
+      }
+      burst(el, 10);
+      bridge.emit("life:changed", undefined);
+      if (result.ate) {
+        if (result.needs) setNeeds(result.needs);
+        close();
+        bridge.emit("eat:start", { emoji: item.emoji, minutes: item.minutes });
+        toast(`${eatLine(item)} ${gainText(item)}`, "green", item.emoji);
+      } else {
+        toast(`${item.name} is in your Jhola.`, "gold", "🛍️");
+        void refreshShop();
+      }
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const { menu } = open;
+  return (
+    <div class="shop-counter" role="dialog" aria-label={menu.title}>
+      <div class="shop-head">
+        <span class="shop-title">{menu.title}</span>
+        <span class="shop-wallet">{formatRupees(balance)}</span>
+      </div>
+      <p class="shop-greeting">
+        <strong>{open.name}:</strong> {open.greeting}
+      </p>
+      <ul class="shop-menu">
+        {menu.items.map((item, i) => {
+          const edible = isEdible(item);
+          const short = balance < item.price;
+          return (
+            <li key={item.id} class="shop-item" style={{ animationDelay: `${i * 40}ms` }}>
+              <span class="shop-emoji" aria-hidden="true">
+                {item.emoji}
+              </span>
+              <span class="shop-text">
+                <strong>{item.name}</strong>
+                <small>{edible ? gainText(item) : "Goes in your Jhola"}</small>
+              </span>
+              <span class="shop-price">{formatRupees(item.price)}</span>
+              <span class="shop-actions">
+                <button
+                  type="button"
+                  class="shop-buy"
+                  disabled={busy !== null || short}
+                  onClick={(e) => void buy(item, true, e.currentTarget)}
+                >
+                  {busy === item.id ? "…" : edible ? (item.kind === "drink" ? "Piyo" : "Khao") : "Lo"}
+                </button>
+                {edible && (
+                  <button
+                    type="button"
+                    class="shop-parcel"
+                    disabled={busy !== null || short}
+                    title="Parcel: take it in your Jhola for later"
+                    onClick={(e) => void buy(item, false, e.currentTarget)}
+                  >
+                    Parcel
+                  </button>
+                )}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      {error && <p class="shop-error">{error}</p>}
+      <button type="button" class="shop-close" onClick={close}>
+        Bas, kuch nahi
+      </button>
+    </div>
+  );
+}
