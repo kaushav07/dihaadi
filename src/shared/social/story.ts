@@ -3,9 +3,10 @@
  * chapters. Each chapter opens with a short scene and has a goal; the next one opens once the
  * goal is met and claimed.
  *
- * Goals are gated on {@link StoryFacts}: numbers the Worker reads about the Life. Systems that do
- * not exist yet (appraisals, moving house, promotions) have a fact name already; until a system
- * provides it, it reads as 0 and the chapter's fallback (days worked, savings) opens the gate.
+ * Goals are gated on {@link StoryFacts}: numbers the Worker reads about the Life. Appraisals, home
+ * moves, job switches and promotions are real events from the economy, so those chapters wait for
+ * them. A fact for a system that does not exist yet reads as 0 until it gets a provider, so give
+ * such a gate a fallback (days worked, savings) in the same group.
  * To extend: add the fact here, then a provider in `src/worker/story/facts.ts`.
  */
 export type StoryFacts = {
@@ -26,9 +27,11 @@ export type StoryFacts = {
   bestFriendLevel: number;
   /** 1 once the Player has stood in Cyber City. */
   cyberCityVisits: number;
-  /** Provided by later systems; 0 until then. */
+  /** Appraisal letters received (each April). */
   appraisals: number;
+  /** Moves into a PG, 1RK or flat. */
   houseMoves: number;
+  /** Promotions at an appraisal, or a switch to a higher rung. */
   promotions: number;
 };
 
@@ -135,13 +138,8 @@ export const CHAPTERS: readonly Chapter[] = [
       { who: "Ritika", text: "Sab 'exceeds expectations' likhte hain. Phir 'meets' milta hai. Circle of life." },
     ],
     goal: {
-      text: "Pehla appraisal dekho (ya 40 din kaam karke dikhao).",
-      all: [
-        [
-          { fact: "appraisals", atLeast: 1 },
-          { fact: "daysWorked", atLeast: 40 },
-        ],
-      ],
+      text: "Pehla appraisal dekho (April mein aata hai, KaamDhanda mein).",
+      all: [[{ fact: "appraisals", atLeast: 1 }]],
     },
     reward: 600,
     outro: "Hike: 'competitive'. Matlab? Koi nahi jaanta. Party phir bhi di.",
@@ -155,13 +153,8 @@ export const CHAPTERS: readonly Chapter[] = [
       { who: "Sameer", text: "Switch kar le. Loyalty ka hike 7%, switch ka 40%. Maths hai bhai." },
     ],
     goal: {
-      text: "Naukri switch karo (ya 90 din tak tike raho, woh bhi kamaal hai).",
-      all: [
-        [
-          { fact: "jobSwitches", atLeast: 1 },
-          { fact: "daysWorked", atLeast: 90 },
-        ],
-      ],
+      text: "Naukri switch karo: KaamDhanda mein interview do, offer lo, notice serve karo.",
+      all: [[{ fact: "jobSwitches", atLeast: 1 }]],
     },
     reward: 800,
     outro: "Farewell mein samosa aur 'stay in touch'. Kabhi touch nahi hoga. Theek hai.",
@@ -175,13 +168,8 @@ export const CHAPTERS: readonly Chapter[] = [
       { who: "Broker", text: "Sir, 1BHK, metro se 'walking distance'. Bas 25 minute. Brokerage ek mahina." },
     ],
     goal: {
-      text: "Naya ghar lo (ya ₹75,000 jodo, deposit ke liye).",
-      all: [
-        [
-          { fact: "houseMoves", atLeast: 1 },
-          { fact: "bankBalance", atLeast: 75000 },
-        ],
-      ],
+      text: "Naya ghar lo: Ghar app se PG, 1RK ya flat mein shift karo.",
+      all: [[{ fact: "houseMoves", atLeast: 1 }]],
     },
     reward: 1000,
     outro: "Apna ghar. Apna geyser. Koi timer nahi. Bunty phir bhi har Sunday aata hai.",
@@ -196,14 +184,8 @@ export const CHAPTERS: readonly Chapter[] = [
       { who: "Ramesh Bhaiya", text: "Bada aadmi ban gaya mera chai wala customer. Aaj chai free." },
     ],
     goal: {
-      text: "Cyber City pahuncho aur team lead bano (promotion, ya 150 din kaam).",
-      all: [
-        [{ fact: "cyberCityVisits", atLeast: 1 }],
-        [
-          { fact: "promotions", atLeast: 1 },
-          { fact: "daysWorked", atLeast: 150 },
-        ],
-      ],
+      text: "Cyber City pahuncho aur promotion lo (appraisal mein, ya badi post pe switch).",
+      all: [[{ fact: "cyberCityVisits", atLeast: 1 }], [{ fact: "promotions", atLeast: 1 }]],
     },
     reward: 2000,
     outro: "Sector 62 ke PG se Cyber City ki team tak. Dilli ne thakaya bhi, banaya bhi. Kahaani jaari hai.",

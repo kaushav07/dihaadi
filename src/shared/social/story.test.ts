@@ -17,14 +17,32 @@ describe("story chapters", () => {
   });
 
   it("opens gates on any fact in a group, and needs every group", () => {
-    const appraisal = CHAPTERS[4];
-    const last = CHAPTERS[7];
-    if (!appraisal || !last) throw new Error("chapters missing");
-    expect(goalMet(appraisal.goal, {})).toBe(false);
-    expect(goalMet(appraisal.goal, { daysWorked: 40 })).toBe(true);
+    const goal = {
+      text: "",
+      all: [
+        [{ fact: "cyberCityVisits", atLeast: 1 }],
+        [
+          { fact: "appraisals", atLeast: 1 },
+          { fact: "daysWorked", atLeast: 40 },
+        ],
+      ],
+    } as const;
+    expect(goalMet(goal, {})).toBe(false);
+    expect(goalMet(goal, { daysWorked: 40 })).toBe(false);
+    expect(goalMet(goal, { daysWorked: 40, cyberCityVisits: 1 })).toBe(true);
+    expect(goalMet(goal, { appraisals: 1, cyberCityVisits: 1 })).toBe(true);
+  });
+
+  it("waits for a real appraisal, switch, move and promotion, not days or savings", () => {
+    const [appraisal, change, move, last] = [CHAPTERS[4], CHAPTERS[5], CHAPTERS[6], CHAPTERS[7]];
+    if (!appraisal || !change || !move || !last) throw new Error("chapters missing");
+    const grind = { daysWorked: 500, bankBalance: 1_000_000, cyberCityVisits: 1 };
+    for (const c of [appraisal, change, move, last]) expect(goalMet(c.goal, grind)).toBe(false);
     expect(goalMet(appraisal.goal, { appraisals: 1 })).toBe(true);
-    expect(goalMet(last.goal, { daysWorked: 200 })).toBe(false);
-    expect(goalMet(last.goal, { daysWorked: 200, cyberCityVisits: 1 })).toBe(true);
+    expect(goalMet(change.goal, { jobSwitches: 1 })).toBe(true);
+    expect(goalMet(move.goal, { houseMoves: 1 })).toBe(true);
+    expect(goalMet(last.goal, { promotions: 1 })).toBe(false);
+    expect(goalMet(last.goal, { promotions: 1, cyberCityVisits: 1 })).toBe(true);
   });
 
   it("shows progress by the closest gate", () => {
