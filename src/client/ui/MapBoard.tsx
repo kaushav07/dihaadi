@@ -15,6 +15,7 @@ import {
   clampScale,
   clampToBox,
   fitBox,
+  fitBoxUpTo,
   frame,
   homeMarkPx,
   screenToWorld,
@@ -74,6 +75,19 @@ type Live = {
   /** The zoom bucket the labels were last laid out for (NaN: lay them out again). */
   labelBucket: number;
 };
+
+/**
+ * Room the trip sheet takes off the bottom of the board, in px: measured once it is up (it is
+ * often taller than SHEET_PX, and on a phone half the screen), so the picked trip framed above it
+ * is not hidden behind it. Its spring-up transform is left out.
+ */
+function sheetBottom(board: HTMLElement | null): number {
+  const panel = document.querySelector<HTMLElement>("#ui .travel-panel");
+  const parent = panel?.offsetParent?.getBoundingClientRect();
+  if (!panel || !parent || !board) return UI_BOTTOM + SHEET_PX;
+  const top = parent.bottom - (Number.parseFloat(getComputedStyle(panel).bottom) || 0) - panel.offsetHeight;
+  return Math.max(UI_BOTTOM, board.getBoundingClientRect().bottom - top + 12);
+}
 
 let cachedPins: Point[] | null = null;
 /** Every station and hub pin, kept clear of labels. */
@@ -204,7 +218,7 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
       w: el?.clientWidth || innerWidth,
       h: el?.clientHeight || innerHeight,
       top: UI_TOP,
-      bottom: UI_BOTTOM + (sheet ? SHEET_PX : 0),
+      bottom: sheet ? sheetBottom(el) : UI_BOTTOM,
     };
   }
 
@@ -534,13 +548,19 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
     });
     bridge.emit("map:select", choice);
     if (v?.trip) return;
+    // Frame the trip once the sheet it opened is drawn, to keep it in view above the sheet.
+    setTimeout(() => frameChoice(place, at, !!choice.plan), 0);
+  }
+
+  function frameChoice(place: Place, at: Point, planned: boolean) {
+    const v = viewRef.current;
+    const home = homeRef.current;
     const from = v ? placeOf(v.place, home) : null;
-    if (v && home && from && choice.plan) {
+    if (v && home && from && planned) {
       const shape = routeShape(ncrMap, network, home, v.place, place, (p) => placeOf(p, home));
       if (shape) drawRoute(shape.points, true);
       const box = bounds(shape?.points ?? [from, at]);
-      const cam = fitBox(box, viewport(true), 40);
-      flyTo({ ...cam, s: Math.min(cam.s, live.current.fit * 3) });
+      flyTo(fitBoxUpTo(box, viewport(true), 40, live.current.fit * 3));
     } else {
       drawRoute([], false);
       flyTo(frame(at, Math.max(live.current.tgt.s, live.current.fit * 2.4), viewport(true)));

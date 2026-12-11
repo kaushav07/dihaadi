@@ -38,6 +38,17 @@ export function fitBox(
   return frame({ x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 }, s, vp);
 }
 
+/** Like fitBox, but never closer than `maxS`: the box stays centred in the clear part either way. */
+export function fitBoxUpTo(
+  box: { minX: number; minY: number; maxX: number; maxY: number },
+  vp: Viewport,
+  pad: number,
+  maxS: number,
+): Camera {
+  const s = Math.min(fitBox(box, vp, pad).s, maxS);
+  return frame({ x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 }, s, vp);
+}
+
 export function clampScale(s: number, fitScale: number): number {
   return Math.min(fitScale * MAX_ZOOM, Math.max(fitScale * MIN_ZOOM, s));
 }
