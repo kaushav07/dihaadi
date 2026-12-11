@@ -28,7 +28,14 @@ export function isEdible(item: Pick<ShopItem, "kind">): boolean {
 export type ShopId = string;
 
 /** A shop's counter: what it is called and what it sells. `kind` is set for Outlets (for opening hours). */
-export type Menu = { shop: ShopId; title: string; items: ShopItem[]; kind?: OutletKind };
+export type Menu = {
+  shop: ShopId;
+  title: string;
+  items: ShopItem[];
+  kind?: OutletKind;
+  /** A festival sale on: the fraction off goods (already taken off their prices). */
+  sale?: number;
+};
 
 function items(ids: readonly string[]): ShopItem[] {
   return ids.map((id) => byId.get(id)).filter((item): item is ShopItem => item !== undefined);
@@ -84,7 +91,18 @@ export type ShopContext = {
   atHub: boolean;
   /** The ids of the malls with a gate on the Player's street. */
   malls?: readonly string[];
+  /** A festival sale (`saleOn`): the fraction off goods in Outlets and mall shops. */
+  sale?: number;
 };
+
+/** Goods marked down for a festival sale; food, drink and shows keep their prices. */
+export function onSale(list: ShopItem[], sale: number | undefined): { items: ShopItem[]; sale?: number } {
+  if (!sale || sale <= 0 || !list.some((i) => i.kind === "goods")) return { items: list };
+  return {
+    items: list.map((i) => (i.kind === "goods" ? { ...i, price: Math.max(1, Math.round(i.price * (1 - sale))) } : i)),
+    sale,
+  };
+}
 
 /**
  * The menu of a shop the Player is at, or null when there is no such shop here. The server calls
@@ -98,7 +116,7 @@ export function menuAt(shop: ShopId, here: ShopContext): Menu | null {
   if (kind === "outlet") {
     const outlet = here.outlets.find((o) => o.name === key);
     if (!outlet) return null;
-    return { shop, title: outlet.name, items: items(outletMenuIds(outlet)), kind: outlet.kind };
+    return { shop, title: outlet.name, ...onSale(items(outletMenuIds(outlet)), here.sale), kind: outlet.kind };
   }
   if (kind === "street") {
     const menu = catalog.street[key];
@@ -115,7 +133,7 @@ export function menuAt(shop: ShopId, here: ShopContext): Menu | null {
     return {
       shop,
       title: counter.name,
-      items: items(mallMenuIds(counter)),
+      ...onSale(items(mallMenuIds(counter)), here.sale),
       kind: MALL_HOURS[counter.category] ?? "mall",
     };
   }
@@ -130,12 +148,16 @@ export function menuAt(shop: ShopId, here: ShopContext): Menu | null {
  * A shop's menu for showing at the counter, without checking where the Player is (the server
  * does that on purchase). An Outlet is looked up by name in the Outlet data.
  */
-export function menuPreview(shop: ShopId, allOutlets: Readonly<Record<string, readonly Outlet[]>>): Menu | null {
-  if (!shop.startsWith("outlet:")) return menuAt(shop, { outlets: [], atHub: true });
+export function menuPreview(
+  shop: ShopId,
+  allOutlets: Readonly<Record<string, readonly Outlet[]>>,
+  sale = 0,
+): Menu | null {
+  if (!shop.startsWith("outlet:")) return menuAt(shop, { outlets: [], atHub: true, sale });
   const name = shop.slice("outlet:".length);
   for (const list of Object.values(allOutlets)) {
     const outlet = list.find((o) => o.name === name);
-    if (outlet) return menuAt(shop, { outlets: [outlet], atHub: true });
+    if (outlet) return menuAt(shop, { outlets: [outlet], atHub: true, sale });
   }
   return null;
 }

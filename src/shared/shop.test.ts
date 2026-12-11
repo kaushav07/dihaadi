@@ -5,6 +5,7 @@ import {
   isEdible,
   menuAt,
   menuPreview,
+  onSale,
   outletMenuIds,
   shopForNpc,
   shopItem,
@@ -78,5 +79,28 @@ describe("shop catalog", () => {
     expect(zeptohTotal([{ itemId: "toned-milk", qty: 2 }])).toBe(milk * 2 + ZEPTOH.handlingFee + ZEPTOH.deliveryFee);
     expect(zeptohTotal([{ itemId: "atta", qty: 1 }])).toBe(270 + ZEPTOH.handlingFee);
     expect(zeptohTotal([{ itemId: "jeans", qty: 1 }])).toBeNull();
+  });
+});
+
+describe("festival sales", () => {
+  const shop = { outlets: [{ name: "Cheap Clothes Corner", kind: "store" as const }], atHub: false };
+
+  it("marks goods down in Outlets, and says so", () => {
+    const full = menuAt("outlet:Cheap Clothes Corner", shop);
+    const sale = menuAt("outlet:Cheap Clothes Corner", { ...shop, sale: 0.25 });
+    expect(full?.sale).toBeUndefined();
+    expect(sale?.sale).toBe(0.25);
+    const jeans = (m: typeof full) => m?.items.find((i) => i.id === "jeans")?.price ?? 0;
+    expect(jeans(sale)).toBe(Math.round(jeans(full) * 0.75));
+  });
+
+  it("leaves food and hawkers alone", () => {
+    const food = catalog.items.filter((i) => i.kind === "food").slice(0, 3);
+    expect(onSale(food, 0.5)).toEqual({ items: food });
+    expect(menuAt("vendor:Momo Wala", { ...shop, sale: 0.5 })?.items).toEqual(menuAt("vendor:Momo Wala", shop)?.items);
+  });
+
+  it("shows the sale at the counter too", () => {
+    expect(menuPreview("vendor:Patang Wala", {}, 0.2)?.sale).toBeUndefined();
   });
 });
