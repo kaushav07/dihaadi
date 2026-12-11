@@ -13,6 +13,7 @@ import {
   rideQuote,
   rideSeed,
 } from "../../shared/ride";
+import { autoFareSurcharge, isWaterlogged, weatherAt } from "../../shared/seasons/weather";
 import { arrivalTime, type Place, PlaceSchema, placeKey } from "../../shared/travel";
 import { hourOf } from "../../shared/world/hours";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
@@ -47,12 +48,17 @@ function quoteFor(
   if (km > rangeKm(body.mode)) return "too_far";
   const t = realToGame(now);
   const day = `${t.year}-${t.month}-${t.day}`;
+  const hour = hourOf(t);
+  // Rain puts fares up, and a waterlogged street where the Player hails puts them up more.
+  const street = from.kind === "home" ? `area:${homeAreaId}` : placeKey(from);
+  const weather = autoFareSurcharge(weatherAt(t, hour), isWaterlogged(street, t, hour));
   return rideQuote({
     seed: rideSeed(playerId, from, body.to, body.mode === "ubar" ? 0 : body.driver, day),
     km,
-    hour: hourOf(t),
+    hour,
     mode: body.mode,
     haggles: body.haggles,
+    weather,
   });
 }
 
