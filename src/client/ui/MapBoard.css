@@ -262,9 +262,8 @@
   fill: #5a3300;
   font-size: 13px;
 }
-.tier0 .mb-lab.t1,
-.tier0 .mb-lab.t2,
-.tier1 .mb-lab.t2 {
+/* Zoomed right out only city names show; past that, layoutLabels picks the names that fit. */
+.tier0 .mb-lab-st {
   display: none;
 }
 
