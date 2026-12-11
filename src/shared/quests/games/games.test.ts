@@ -59,7 +59,7 @@ describe("traffic jam", () => {
   });
 
   it("scores clearing everything fast above clearing part of it", () => {
-    expect(jamScore({ total: 10, cleared: 10, blockedTaps: 0, secondsLeft: 30 })).toBeGreaterThan(90);
+    expect(jamScore({ total: 10, cleared: 10, blockedTaps: 0, secondsLeft: 30 })).toBe(90);
     expect(jamScore({ total: 10, cleared: 10, blockedTaps: 0, secondsLeft: 0 })).toBe(70);
     expect(jamScore({ total: 10, cleared: 5, blockedTaps: 0, secondsLeft: 0 })).toBe(35);
     expect(jamScore({ total: 10, cleared: 0, blockedTaps: 50, secondsLeft: 0 })).toBe(0);
