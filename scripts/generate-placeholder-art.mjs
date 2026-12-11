@@ -2270,15 +2270,15 @@ function zoneTiles(c, at) {
   });
 }
 
-// Street booths (ids 240-243; 208-239 are left for other work and stay transparent).
+// Street booths (ids 268-271).
 // Mother Dairy-style milk booth: an original design (green kiosk, white band, a milk drop), not the real logo.
 function boothTiles(c, at) {
   const GREEN = 0x1f8a4c;
   const DARK = 0x13603a;
   const W = 0xffffff;
-  // 240 milk booth, left: green kiosk wall with a white band and a milk-drop badge (overlay, collides).
+  // 268 milk booth, left: green kiosk wall with a white band and a milk-drop badge (overlay, collides).
   {
-    const [x, y] = at(240);
+    const [x, y] = at(268);
     c.box(x, y + 1, TILE, TILE - 1, GREEN, OUTLINE);
     c.rect(x + 1, y + 2, TILE - 2, 2, DARK);
     c.rect(x + 1, y + 5, TILE - 2, 4, W);
@@ -2291,9 +2291,9 @@ function boothTiles(c, at) {
     c.rect(x + 7, y + 9, 3, 1, W);
     c.rect(x + 1, y + 12, TILE - 2, 1, DARK);
   }
-  // 241 milk booth, right: the counter window with milk pouches, dahi cups and an ice-cream freezer.
+  // 269 milk booth, right: the counter window with milk pouches, dahi cups and an ice-cream freezer.
   {
-    const [x, y] = at(241);
+    const [x, y] = at(269);
     c.box(x, y + 1, TILE, TILE - 1, GREEN, OUTLINE);
     c.rect(x + 1, y + 2, TILE - 2, 2, DARK);
     c.box(x + 2, y + 5, 12, 6, 0x2b2d42, OUTLINE);
@@ -2306,9 +2306,9 @@ function boothTiles(c, at) {
     c.rect(x + 3, y + 12, 4, 1, 0xd62828);
     c.rect(x + 9, y + 12, 4, 1, 0x57b8ff);
   }
-  // 242 medical store, left: white kiosk with a green cross sign (overlay, collides).
+  // 270 medical store, left: white kiosk with a green cross sign (overlay, collides).
   {
-    const [x, y] = at(242);
+    const [x, y] = at(270);
     c.box(x, y + 1, TILE, TILE - 1, 0xf4f1de, OUTLINE);
     c.rect(x + 1, y + 2, TILE - 2, 1, 0xc9c3a8);
     c.rect(x + 6, y + 3, 4, 10, 0x2ecc71);
@@ -2317,9 +2317,9 @@ function boothTiles(c, at) {
     c.rect(x + 4, y + 7, 8, 2, W);
     c.rect(x + 1, y + 14, TILE - 2, 1, 0xc9c3a8);
   }
-  // 243 medical store, right: a glass counter with strips and bottles.
+  // 271 medical store, right: a glass counter with strips and bottles.
   {
-    const [x, y] = at(243);
+    const [x, y] = at(271);
     c.box(x, y + 1, TILE, TILE - 1, 0xf4f1de, OUTLINE);
     c.box(x + 1, y + 3, 14, 5, 0xbfe3f0, OUTLINE);
     const meds = [0xd62828, 0x2f8cff, 0xffd23f, 0x9b5de5, 0x2ecc71];
@@ -2330,7 +2330,489 @@ function boothTiles(c, at) {
 }
 
 // Tileset: 4 columns; ids 0-11 are indoor, 12-63 outdoor, 64 onward furniture for generated interiors. Tile ids (0-based) are listed in docs/art-pipeline.md.
-const TILE_COUNT = 244;
+// Brick courses with staggered joints, for walls that show their bricks.
+function bricks(c, x, y, base, joint, seed) {
+  c.rect(x, y, TILE, TILE, base);
+  for (let row = 0; row < 4; row++) {
+    c.rect(x, y + row * 4 + 3, TILE, 1, joint);
+    for (let i = row % 2 ? 2 : 6; i < TILE; i += 8) c.rect(x + i, y + row * 4, 1, 3, joint);
+  }
+  speckle(c, x, y, joint, 0.03, seed);
+}
+
+// A round canopy for the big trees, lit from the top left, with an optional speckle of fruit or flowers.
+function canopy(c, x, y, r, cy, dark, mid, light, dots, seed) {
+  for (let j = 0; j < TILE; j++)
+    for (let i = 0; i < TILE; i++) {
+      const d = Math.hypot(i - 7.5, j - cy);
+      if (d >= r) continue;
+      const lit = Math.hypot(i - 5, j - (cy - 3)) < r * 0.55;
+      c.set(x + i, y + j, d > r - 1 ? OUTLINE : lit ? light : noise(i, j, seed) < 0.25 ? dark : mid);
+      if (dots && d < r - 1.5 && noise(i, j, seed + 1) < 0.1) c.set(x + i, y + j, dots);
+    }
+}
+
+// The look of each district: havelis, bungalows, glass, builder floors, sheds, societies and street furniture.
+function districtTiles(c, at) {
+  const T = (id, paint) => paint(...at(id));
+  // 224 haveli wall (ochre lime plaster, cracked), 225 faded maroon
+  for (const [id, base, light, dark] of [
+    [224, 0xe3b45e, 0xf2d08a, 0xb07f36],
+    [225, 0xa8524a, 0xc97a6c, 0x7a3532],
+  ])
+    T(id, (x, y) => {
+      wall(c, x, y, base, light, dark);
+      speckle(c, x, y + 3, dark, 0.06, id, 9);
+      c.set(x + 4, y + 5, dark);
+      c.set(x + 5, y + 6, dark);
+      c.set(x + 5, y + 7, dark);
+      c.rect(x, y + 2, TILE, 1, dark);
+    });
+  // 226 haveli roof: flat, parapet along the top, a charpai and a kite
+  T(226, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0xc9a878);
+    speckle(c, x, y, 0xb08f62, 0.12, 226);
+    c.rect(x, y, TILE, 3, 0xe8c890);
+    c.rect(x, y + 3, TILE, 1, 0x8f6b42);
+    for (let i = 1; i < TILE; i += 4) c.rect(x + i, y, 2, 1, 0x8f6b42);
+    c.box(x + 2, y + 7, 8, 5, 0x9c6a3a, OUTLINE);
+    for (let i = 3; i < 9; i += 2) c.rect(x + i, y + 8, 1, 3, 0xe8d6a8);
+    c.set(x + 12, y + 6, 0xff4d6d);
+    c.set(x + 13, y + 5, 0xff4d6d);
+    c.set(x + 13, y + 7, 0xff4d6d);
+    c.set(x + 14, y + 6, 0xff4d6d);
+    c.set(x + 13, y + 6, 0xffd23f);
+    c.rect(x, y + 15, TILE, 1, 0x8f6b42);
+  });
+  // 227 jharokha (overlay): a carved stone balcony with a little dome on brackets
+  T(227, (x, y) => {
+    spans(
+      c,
+      x,
+      y,
+      [
+        [1, 6, 9],
+        [2, 4, 11],
+        [3, 3, 12],
+      ],
+      0xd99a4a,
+    );
+    c.rect(x + 3, y + 4, 10, 1, 0x8f5a2a);
+    c.box(x + 3, y + 5, 10, 7, 0x3a2a30, OUTLINE);
+    c.rect(x + 5, y + 6, 1, 5, 0xd99a4a);
+    c.rect(x + 8, y + 6, 1, 5, 0xd99a4a);
+    c.rect(x + 11, y + 6, 1, 5, 0xd99a4a);
+    c.rect(x + 2, y + 12, 12, 2, 0xd99a4a);
+    c.rect(x + 2, y + 12, 12, 1, 0xf2c27a);
+    c.set(x + 4, y + 14, 0x8f5a2a);
+    c.set(x + 11, y + 14, 0x8f5a2a);
+    autoOutline(c, x, y);
+  });
+  // 228 arched door (overlay): studded wooden doors under a pointed arch
+  T(228, (x, y) => {
+    spans(
+      c,
+      x,
+      y,
+      [
+        [1, 6, 9],
+        [2, 4, 11],
+        [3, 3, 12],
+      ],
+      0xd99a4a,
+    );
+    c.rect(x + 2, y + 4, 12, 12, 0xd99a4a);
+    spans(
+      c,
+      x,
+      y,
+      [
+        [3, 7, 8],
+        [4, 5, 10],
+        [5, 4, 11],
+      ],
+      0x6e3820,
+    );
+    c.rect(x + 4, y + 6, 8, 10, 0x6e3820);
+    c.rect(x + 8, y + 4, 1, 12, 0x3e1f10);
+    for (let j = 7; j < 15; j += 3) for (const i of [5, 7, 10]) c.set(x + i, y + j, 0xffd23f);
+    autoOutline(c, x, y);
+  });
+  // 229 cobbles: worn grey-brown stones in a lane
+  T(229, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0x7c6f62);
+    for (let row = 0; row < 4; row++)
+      for (let col = 0; col < 3; col++) {
+        const sx = x + col * 6 - (row % 2) * 3 + 1;
+        const sy = y + row * 4 + 1;
+        for (let i = 0; i < 4; i++)
+          for (let j = 0; j < 2; j++) if (sx + i >= x && sx + i < x + TILE) c.set(sx + i, sy + j, 0x9a8c7c);
+        if (sx >= x) c.set(sx, sy, 0xb3a593);
+      }
+    speckle(c, x, y, 0x5e5349, 0.05, 229);
+  });
+  // 230 wires (overlay): cables strung edge to edge, slightly slack, with a loop and a cut-off end
+  T(230, (x, y) => {
+    for (const [y0, y1, col] of [
+      [2, 3, 0x1e1e24],
+      [4, 4, 0x2b2b30],
+      [5, 7, 0x1e1e24],
+      [8, 7, 0x3a3a44],
+      [3, 9, 0x2b2b30],
+    ])
+      for (let i = 0; i < TILE; i++) {
+        const t = i / 15;
+        c.set(x + i, y + Math.round(y0 + (y1 - y0) * t + 2 * t * (1 - t)), col);
+      }
+    for (const [i, j] of [
+      [10, 9],
+      [10, 10],
+      [11, 11],
+      [12, 11],
+      [13, 10],
+    ])
+      c.set(x + i, y + j, 0x1e1e24);
+    c.set(x + 5, y + 10, 0x1e1e24);
+    c.set(x + 5, y + 11, 0x1e1e24);
+  });
+  // 231 electric pole (overlay): concrete pole, transformer and a bird's nest of wire
+  T(231, (x, y) => {
+    c.rect(x + 7, y + 2, 2, 14, 0x9aa3b0);
+    c.rect(x + 7, y + 2, 1, 14, 0xc9ccd1);
+    c.rect(x + 2, y + 3, 12, 1, 0x5d616d);
+    c.box(x + 9, y + 7, 5, 5, 0x5d7a6a, OUTLINE);
+    c.rect(x + 10, y + 8, 3, 1, 0x8fb09e);
+    for (let i = 0; i < 6; i++) c.set(x + 3 + i * 2, y + 4 + (i % 3), 0x1e1e24);
+    c.rect(x + 3, y + 5, 4, 2, 0x1e1e24);
+    c.set(x + 1, y + 2, 0x1e1e24);
+    c.set(x + 14, y + 2, 0x1e1e24);
+    autoOutline(c, x, y);
+  });
+  // 232 bungalow wall: whitewash with a pilaster and a green-shuttered window
+  T(232, (x, y) => {
+    wall(c, x, y, 0xf4f1e6, 0xffffff, 0xd8d2c0);
+    c.rect(x, y + 2, 2, 11, 0xe2dccb);
+    c.rect(x + 14, y + 2, 2, 11, 0xe2dccb);
+    c.box(x + 5, y + 4, 6, 7, 0x3a7a4a, OUTLINE);
+    c.rect(x + 7, y + 5, 2, 5, 0x2b4a5e);
+  });
+  // 233 bungalow roof: hipped terracotta with a ridge
+  T(233, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0xc8643c);
+    for (let row = 0; row < 5; row++) c.rect(x, y + row * 3 + 2, TILE, 1, 0x9a4428);
+    c.rect(x, y, TILE, 1, 0xe48a5c);
+    c.rect(x, y + 7, TILE, 1, 0xe48a5c);
+    c.rect(x, y + 15, TILE, 1, 0x7a3420);
+  });
+  // 234 neem (overlay): a huge dark canopy with feathery edges
+  T(234, (x, y) => {
+    c.rect(x + 6, y + 11, 4, 5, OUTLINE);
+    c.rect(x + 7, y + 11, 2, 4, 0x6e4a2a);
+    canopy(c, x, y, 8, 6.5, 0x1f6a2a, 0x2a8034, 0x4aa648, 0, 234);
+  });
+  // 235 jamun (overlay): dense dark leaves with purple berries
+  T(235, (x, y) => {
+    c.rect(x + 6, y + 11, 4, 5, OUTLINE);
+    c.rect(x + 7, y + 11, 2, 4, 0x5a3a22);
+    canopy(c, x, y, 7.5, 6, 0x184f26, 0x23602e, 0x3d8a44, 0x5a2a6e, 235);
+  });
+  // 236 ashoka (overlay): tall and narrow, drooping
+  T(236, (x, y) => {
+    for (let j = 0; j < 16; j++) {
+      const half = Math.min(4, 1 + Math.floor(j / 3));
+      for (let i = 8 - half; i < 8 + half; i++) c.set(x + i, y + j, i < 8 ? 0x3d9a40 : 0x237030);
+    }
+    for (let j = 2; j < 16; j += 3) c.set(x + 6, y + j, 0x66c25a);
+    c.rect(x + 7, y + 14, 2, 2, 0x6e4a2a);
+    autoOutline(c, x, y);
+  });
+  // 237 gulmohar (overlay): a spreading canopy, flame red
+  T(237, (x, y) => {
+    c.rect(x + 6, y + 11, 4, 5, OUTLINE);
+    c.rect(x + 7, y + 11, 2, 4, 0x6e4a2a);
+    canopy(c, x, y, 7.5, 6, 0xb8281e, 0xe0442a, 0xff7a4a, 0x3d8f31, 237);
+  });
+  // 238 mirror glass: dark blue panels with a diagonal glare
+  T(238, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0x1f3f6e);
+    for (let j = 0; j < TILE; j++)
+      for (let i = 0; i < TILE; i++)
+        if ((i + j) % 16 < 3) c.set(x + i, y + j, (i + j) % 16 === 1 ? 0x9fd8ff : 0x3f6fae);
+    c.rect(x, y + 7, TILE, 1, 0x0f2240);
+    c.rect(x + 7, y, 1, TILE, 0x0f2240);
+    c.rect(x, y + 15, TILE, 1, OUTLINE);
+  });
+  // 239 viaduct pillar (overlay): a concrete pier from above, its cap and shadow
+  T(239, (x, y) => {
+    c.rect(x + 3, y + 12, 12, 3, 0x3a3d46);
+    c.box(x + 1, y + 1, 14, 6, 0xc9ccd1, OUTLINE);
+    c.rect(x + 2, y + 2, 12, 1, 0xe8eaee);
+    c.box(x + 5, y + 6, 6, 9, 0xb0b4bc, OUTLINE);
+    c.rect(x + 6, y + 7, 2, 7, 0xd6d9de);
+  });
+  // 240 viaduct deck (overlay): the concrete deck overhead, parapets and a rail
+  T(240, (x, y) => {
+    c.rect(x, y + 1, TILE, 13, 0xa9adb6);
+    c.rect(x, y + 1, TILE, 2, 0xd6d9de);
+    c.rect(x, y + 12, TILE, 2, 0x7d818b);
+    c.rect(x, y + 6, TILE, 1, 0x5d616d);
+    c.rect(x, y + 8, TILE, 1, 0x5d616d);
+    for (let i = 1; i < TILE; i += 4) c.rect(x + i, y + 5, 2, 5, 0x8b5a33);
+    c.rect(x, y, TILE, 1, OUTLINE);
+    c.rect(x, y + 14, TILE, 1, OUTLINE);
+  });
+  // 241 builder-floor facade: beige tiles with a dark band per floor
+  T(241, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0xe8d2b0);
+    for (let j = 0; j < TILE; j += 4) c.rect(x, y + j, TILE, 1, 0xcbb38e);
+    for (let i = 0; i < TILE; i += 4) c.rect(x + i, y, 1, TILE, 0xd8c09c);
+    c.rect(x, y + 12, TILE, 3, 0x8a6e5a);
+    c.rect(x, y + 15, TILE, 1, OUTLINE);
+  });
+  // 242 balcony (overlay): steel grill, a plant and washing on the line
+  T(242, (x, y) => {
+    c.rect(x + 1, y + 4, 14, 1, 0x3a3a44);
+    for (const [cx, col] of [
+      [3, 0xff4d6d],
+      [7, 0x2f8cff],
+      [11, 0xffd23f],
+    ])
+      c.rect(x + cx, y + 5, 3, 4, col);
+    c.box(x, y + 9, TILE, 6, 0x6e6e78, OUTLINE);
+    for (let i = 2; i < 15; i += 2) c.rect(x + i, y + 10, 1, 4, 0x2b2b30);
+    c.set(x + 13, y + 8, 0x2e9e4a);
+    c.set(x + 12, y + 7, 0x2e9e4a);
+    c.set(x + 14, y + 7, 0x2e9e4a);
+  });
+  // 243 shed wall: corrugated blue-grey sheet
+  T(243, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0x7d93a8);
+    for (let i = 0; i < TILE; i += 3) {
+      c.rect(x + i, y, 1, TILE, 0x5d7186);
+      c.rect(x + i + 1, y, 1, TILE, 0xa0b4c6);
+    }
+    speckle(c, x, y + 9, 0xb07040, 0.12, 243, 6);
+    c.rect(x, y + 15, TILE, 1, OUTLINE);
+  });
+  // 244 shed roof: sawtooth, glazed north lights
+  T(244, (x, y) => {
+    for (let row = 0; row < 2; row++) {
+      const yy = y + row * 8;
+      c.rect(x, yy, TILE, 5, 0x8d99ae);
+      c.rect(x, yy, TILE, 1, 0xb8c2d2);
+      c.rect(x, yy + 5, TILE, 3, 0x9fd3e8);
+      c.rect(x, yy + 7, TILE, 1, 0x4a5566);
+    }
+  });
+  // 245 chimney (overlay): a brick stack and a grey puff
+  T(245, (x, y) => {
+    c.rect(x + 6, y + 6, 4, 10, 0xa65a3a);
+    c.rect(x + 6, y + 6, 1, 10, 0xc97a52);
+    c.rect(x + 5, y + 6, 6, 1, 0x7a3a24);
+    for (const [cx, cy, r] of [
+      [8, 3, 2.6],
+      [11, 2, 2],
+      [5, 2, 1.6],
+    ])
+      for (let j = 0; j < 6; j++)
+        for (let i = 0; i < TILE; i++) if (Math.hypot(i - cx, j - cy) < r) c.set(x + i, y + j, 0xb8b4ab);
+    autoOutline(c, x, y);
+  });
+  // 246-247 truck, facing left, two tiles wide: painted cab, tarp over the load, Horn OK Please
+  {
+    const [x, y] = at(246);
+    c.box(x + 1, y + 3, 10, 10, 0xff8c1a, OUTLINE);
+    c.box(x + 2, y + 4, 5, 4, 0x9fe3f5, OUTLINE);
+    c.rect(x + 1, y + 9, 10, 1, 0x2f8cff);
+    c.rect(x + 1, y + 11, 10, 1, 0xffd23f);
+    c.box(x + 10, y + 1, 21, 12, 0x2f6fb0, OUTLINE);
+    for (let i = 12; i < 30; i += 4) c.rect(x + i, y + 2, 1, 10, 0x1f4f80);
+    c.rect(x + 11, y + 2, 19, 1, 0x5f9fe0);
+    for (let i = 0; i < 6; i++) c.set(x + 22 + i * 1, y + 11, i % 2 ? 0xffd23f : 0xff4d6d);
+    for (const wx of [3, 17, 24]) {
+      c.box(x + wx, y + 11, 5, 5, 0x2b2b30, OUTLINE);
+      c.set(x + wx + 2, y + 13, 0x8d99ae);
+    }
+    c.set(x + 1, y + 10, 0xfff1a8);
+  }
+  // 248 factory gate (overlay): a sliding steel gate, painted, with a wicket
+  T(248, (x, y) => {
+    c.box(x, y + 2, TILE, 14, 0x3f6f9a, OUTLINE);
+    for (let i = 2; i < 15; i += 3) c.rect(x + i, y + 3, 1, 12, 0x2a4f70);
+    c.rect(x + 1, y + 3, 14, 1, 0x6f9fca);
+    c.box(x + 4, y + 7, 6, 9, 0x2a4f70, OUTLINE);
+    c.rect(x, y + 1, TILE, 1, 0xffd23f);
+    c.set(x + 8, y + 11, 0xffd23f);
+  });
+  // 249 society wall: cream with a coping and a tile band
+  T(249, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0xf0e0c0);
+    c.rect(x, y, TILE, 3, 0xb0a080);
+    c.rect(x, y, TILE, 1, 0xd8c8a8);
+    c.rect(x, y + 8, TILE, 2, 0xc85a3a);
+    c.rect(x, y + 13, TILE, 2, 0xa89878);
+    c.rect(x + 7, y + 3, 1, 10, 0xd8c8a8);
+    c.rect(x, y + 15, TILE, 1, OUTLINE);
+  });
+  // 250 boom barrier (overlay): a red and white pole across the way in
+  T(250, (x, y) => {
+    for (let i = 0; i < TILE; i++) c.rect(x + i, y + 6, 1, 3, Math.floor(i / 3) % 2 ? 0xffffff : 0xe03a3a);
+    c.rect(x, y + 5, TILE, 1, OUTLINE);
+    c.rect(x, y + 9, TILE, 1, OUTLINE);
+    c.box(x, y + 4, 3, 8, 0x5d616d, OUTLINE);
+  });
+  // 251 guard cabin (overlay): a little white booth with a window and a register
+  T(251, (x, y) => {
+    c.box(x + 1, y + 1, 14, 4, 0x2f6fb0, OUTLINE);
+    c.box(x + 2, y + 4, 12, 12, 0xf4f1de, OUTLINE);
+    c.box(x + 4, y + 6, 8, 4, 0x7fd3f0, OUTLINE);
+    c.rect(x + 3, y + 11, 10, 2, 0x8b5a33);
+    c.rect(x + 5, y + 11, 4, 1, 0xf4f1de);
+  });
+  // 252 apartment wall: CGHS brick-red with cream bands and windows
+  T(252, (x, y) => {
+    bricks(c, x, y, 0xb85a44, 0x8a3e2e, 252);
+    c.rect(x, y, TILE, 2, 0xf0e0c0);
+    c.box(x + 2, y + 4, 5, 6, 0x7fd3f0, OUTLINE);
+    c.box(x + 9, y + 4, 5, 6, 0x7fd3f0, OUTLINE);
+    c.rect(x + 3, y + 5, 1, 2, 0xd6f4ff);
+    c.rect(x + 10, y + 5, 1, 2, 0xd6f4ff);
+    c.rect(x, y + 12, TILE, 2, 0xf0e0c0);
+    c.rect(x, y + 15, TILE, 1, OUTLINE);
+  });
+  // 253 coaching board (overlay): a loud flex banner, a face and a rank
+  T(253, (x, y) => {
+    c.box(x, y + 1, TILE, 12, 0xffd23f, OUTLINE);
+    c.rect(x + 1, y + 2, 14, 3, 0xe03a3a);
+    c.rect(x + 2, y + 3, 9, 1, 0xffffff);
+    c.box(x + 2, y + 6, 5, 6, 0xf0b890, OUTLINE);
+    c.rect(x + 3, y + 7, 3, 1, 0x2b2b30);
+    c.rect(x + 8, y + 6, 6, 2, 0x2f6fb0);
+    c.rect(x + 8, y + 9, 5, 1, 0x2b2b30);
+    c.rect(x + 8, y + 11, 6, 1, 0x2b2b30);
+    c.rect(x + 3, y + 13, 1, 3, OUTLINE);
+    c.rect(x + 12, y + 13, 1, 3, OUTLINE);
+  });
+  // 254 e-rickshaw (overlay): green and white body, a roof and a battery box
+  T(254, (x, y) => {
+    c.box(x + 1, y + 1, 14, 3, 0x2e9e4a, OUTLINE);
+    c.rect(x + 2, y + 2, 12, 1, 0x5fcf74);
+    c.rect(x + 2, y + 4, 1, 4, OUTLINE);
+    c.rect(x + 13, y + 4, 1, 4, OUTLINE);
+    c.box(x + 1, y + 7, 14, 6, 0xf4f1de, OUTLINE);
+    c.rect(x + 2, y + 9, 12, 1, 0x2e9e4a);
+    c.box(x + 5, y + 4, 6, 3, 0x2f8cff, OUTLINE);
+    wheel(c, x, y, 4, 13, 2);
+    wheel(c, x, y, 12, 13, 2);
+  });
+  // 255 ATM (overlay): a booth with a bank-blue sign and a screen
+  T(255, (x, y) => {
+    c.box(x + 1, y + 1, 14, 15, 0xe8eaee, OUTLINE);
+    c.rect(x + 2, y + 2, 12, 3, 0x1f4fa0);
+    c.rect(x + 4, y + 3, 8, 1, 0xffffff);
+    c.box(x + 4, y + 6, 8, 8, 0x5d616d, OUTLINE);
+    c.rect(x + 5, y + 7, 6, 3, 0x57d8f0);
+    c.rect(x + 5, y + 11, 6, 1, 0x2b2b30);
+  });
+  // 256 DTC bus stop (overlay): a shelter roof on posts, a bench and the route board
+  T(256, (x, y) => {
+    c.box(x, y + 1, TILE, 4, 0xe03a3a, OUTLINE);
+    c.rect(x + 1, y + 2, 14, 1, 0xff7a6a);
+    c.rect(x + 2, y + 5, 1, 10, OUTLINE);
+    c.rect(x + 13, y + 5, 1, 10, OUTLINE);
+    c.box(x + 4, y + 6, 8, 5, 0xf4f1de, OUTLINE);
+    c.rect(x + 5, y + 7, 6, 1, 0x2e9e4a);
+    c.rect(x + 5, y + 9, 4, 1, 0x2b2b30);
+    c.box(x + 1, y + 12, 14, 3, 0x9aa3b0, OUTLINE);
+  });
+  // 257 paan shop (overlay): a tiny kiosk, hanging pouches, a mirror
+  T(257, (x, y) => {
+    c.box(x + 1, y + 1, 14, 3, 0x2e9e4a, OUTLINE);
+    c.box(x + 1, y + 4, 14, 12, 0x8b5a33, OUTLINE);
+    c.rect(x + 2, y + 4, 12, 4, 0x3a2a20);
+    const p = [0xff4d6d, 0xffd23f, 0x2f8cff, 0xf4f1de, 0xff8c1a, 0x9b5de5];
+    for (let i = 0; i < 6; i++) c.rect(x + 2 + i * 2, y + 4, 1, 2 + (i % 2), p[i]);
+    c.rect(x + 2, y + 9, 12, 2, 0x3d8f31);
+    c.rect(x + 3, y + 9, 2, 1, 0x86de66);
+    c.rect(x + 10, y + 12, 3, 3, 0xbfe3f5);
+  });
+  // 258 sector sign (overlay): a green board on two posts, white lettering
+  T(258, (x, y) => {
+    c.box(x, y + 1, TILE, 9, 0x1f7a44, OUTLINE);
+    c.rect(x + 1, y + 2, 14, 1, 0xffffff);
+    c.rect(x + 3, y + 4, 4, 1, 0xffffff);
+    c.rect(x + 9, y + 4, 4, 1, 0xffffff);
+    c.rect(x + 3, y + 6, 7, 1, 0xffffff);
+    c.rect(x + 1, y + 8, 14, 1, 0xffffff);
+    c.rect(x + 3, y + 10, 1, 6, 0x8d99ae);
+    c.rect(x + 12, y + 10, 1, 6, 0x8d99ae);
+  });
+  // 259 red pavers: interlocking, a yellow kerb line on top
+  T(259, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0xc0584a);
+    for (let row = 0; row < 4; row++) {
+      c.rect(x, y + row * 4 + 3, TILE, 1, 0x8f3a30);
+      for (let i = row % 2 ? 0 : 4; i < TILE; i += 8) c.rect(x + i, y + row * 4, 1, 3, 0x8f3a30);
+      c.rect(x, y + row * 4, TILE, 1, 0xd8786a);
+    }
+    c.rect(x, y, TILE, 1, 0xe8c040);
+  });
+  // 260 dry grass: tired yellow-green, bare patches
+  T(260, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0xb8b45a);
+    speckle(c, x, y, 0xa09a48, 0.14, 260);
+    speckle(c, x, y, 0xc8a878, 0.08, 261);
+    for (let k = 0; k < 5; k++) {
+      const bx = Math.floor(noise(k, 1, 260) * 14) + 1;
+      const by = Math.floor(noise(k, 2, 260) * 13) + 2;
+      c.set(x + bx, y + by, 0x7a7a30);
+      c.set(x + bx, y + by - 1, 0xd8d080);
+    }
+  });
+  // 261 dust: packed dirt with tyre tracks
+  T(261, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0xc4a27a);
+    speckle(c, x, y, 0xa8865e, 0.12, 262);
+    speckle(c, x, y, 0xdcc09a, 0.06, 263);
+    for (const tx of [4, 11]) for (let j = 0; j < TILE; j += 2) c.rect(x + tx, y + j, 2, 1, 0x9a7a52);
+  });
+  // 262 colonnade: white Georgian columns in shadow
+  T(262, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0x6e6a62);
+    c.rect(x, y, TILE, 3, 0xf4f1e6);
+    c.rect(x, y + 2, TILE, 1, 0xd8d2c0);
+    for (const cx of [1, 9]) {
+      c.rect(x + cx, y + 3, 6, 11, 0xf4f1e6);
+      c.rect(x + cx + 4, y + 3, 2, 11, 0xd8d2c0);
+      c.rect(x + cx + 1, y + 3, 1, 11, 0xffffff);
+    }
+    c.rect(x, y + 14, TILE, 1, 0xd8d2c0);
+    c.rect(x, y + 15, TILE, 1, OUTLINE);
+  });
+  // 263 concrete wall: government grey with a ribbon window
+  T(263, (x, y) => {
+    c.rect(x, y, TILE, TILE, 0xa8a49a);
+    speckle(c, x, y, 0x8e8a80, 0.1, 263);
+    c.rect(x, y + 4, TILE, 5, 0x3f5f7a);
+    c.rect(x, y + 4, TILE, 1, 0x6f8faa);
+    for (let i = 3; i < TILE; i += 4) c.rect(x + i, y + 4, 1, 5, 0x5d616d);
+    c.rect(x, y + 10, TILE, 1, 0x7a766c);
+    c.rect(x, y + 15, TILE, 1, OUTLINE);
+  });
+  // 264 handcart (overlay): a wooden thela piled with vegetables
+  T(264, (x, y) => {
+    const veg = [0xe03a3a, 0x3d8f31, 0xff8c1a, 0x9b5de5, 0x86de66];
+    for (let i = 0; i < 12; i++) c.rect(x + 2 + i, y + 5 + (i % 2), 1, 2, veg[i % 5]);
+    c.box(x + 1, y + 7, 14, 4, 0xa9774a, OUTLINE);
+    c.rect(x + 2, y + 8, 12, 1, 0xd2a06a);
+    c.rect(x + 14, y + 9, 2, 1, 0x7d5632);
+    wheel(c, x, y, 4, 12, 3);
+    wheel(c, x, y, 11, 12, 3);
+  });
+}
+
+// Tileset: 4 columns; ids 0-11 are indoor, 12-63 outdoor, 64 onward furniture for generated interiors. Tile ids (0-based) are listed in docs/art-pipeline.md.
+const TILE_COUNT = 272;
 function tileset() {
   const c = new Canvas(TILE * 4, TILE * Math.ceil(TILE_COUNT / 4));
   const at = (i) => [(i % 4) * TILE, Math.floor(i / 4) * TILE];
@@ -2419,6 +2901,7 @@ function tileset() {
   officeTiles(c, at);
   zoneTiles(c, at);
   boothTiles(c, at);
+  districtTiles(c, at);
   return c;
 }
 
