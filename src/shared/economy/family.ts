@@ -98,9 +98,17 @@ export type FamilyState = {
   lastCallId: string | null;
   /** Rupees sent home, all time. */
   sentHome: number;
+  /** Whether Mummy-Papa's send-off money for the first PG has arrived. */
+  sendOffSent: boolean;
 };
 
-export const FAMILY_START: FamilyState = { missedStreak: 0, lastCallId: null, sentHome: 0 };
+export const FAMILY_START: FamilyState = { missedStreak: 0, lastCallId: null, sentHome: 0, sendOffSent: false };
+
+/**
+ * What the family sends once, on the first day in Delhi: enough for the cheapest PG's deposit and
+ * first month (see moveInCost), so moving out of the starter room is a choice from day one.
+ */
+export const SEND_OFF = 15_000;
 /** Missed calls in a row before mood dips, and by how much each time after. */
 export const MISSED_BEFORE_DIP = 3;
 export const MISSED_DIP = 2;

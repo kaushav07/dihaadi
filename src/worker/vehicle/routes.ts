@@ -20,6 +20,8 @@ import {
   MODELS,
   ParkingSchema,
   parkingFee,
+  type ResaleQuote,
+  resaleQuote,
   tankMilli,
   VALIDITY_DAYS,
 } from "../../shared/vehicle";
@@ -35,6 +37,31 @@ const FuelBody = z.union([
   z.object({ rupees: z.number().int().min(10).max(5000) }),
 ]);
 const DriveBody = z.object({ to: PlaceSchema, parking: ParkingSchema });
+/** The value the Player was quoted, so a changed price is never taken silently. */
+const SellBody = z.object({ value: z.number().int().min(0).max(10_000_000) });
+
+/** The resale quote for what `vehicleStore.get` returned, or null with no vehicle. */
+function quoteFor(state: Awaited<ReturnType<ReturnType<typeof vehicleStore>["get"]>>, now: number): ResaleQuote | null {
+  if (!state.vehicle) return null;
+  const unpaid = state.challans.filter((c) => c.paidAt === null);
+  // Every challan since purchase counts against the record; unpaid ones are cleared from the sale.
+  const record = [
+    ...unpaid,
+    ...Array.from({ length: Math.max(0, state.challanCount - unpaid.length) }, () => ({ amount: 0, paidAt: 0 })),
+  ];
+  return resaleQuote({
+    model: state.vehicle.model,
+    paid: state.paid,
+    boughtAt: state.vehicle.boughtAt,
+    now,
+    challans: record,
+  });
+}
+
+/** The vehicle state as the API returns it: no internal counts, plus the resale quote. */
+function view(state: Awaited<ReturnType<ReturnType<typeof vehicleStore>["get"]>>, now: number) {
+  return { vehicle: state.vehicle, challans: state.challans, resale: quoteFor(state, now) };
+}
 
 const DAY = 24 * 60;
 const gameDay = (now: number) => {
@@ -61,7 +88,12 @@ export function vehicleRoutes(deps: SessionDeps) {
     const state = await vehicleStore(db).get(playerId);
     const here = await locationStore(db).get(playerId, now);
     const week = listingWeek(realToGame(now));
-    return c.json({ ...state, listings: listingsFor(week), cityId: cityOf(ncrMap, here.place, life.areaId), now });
+    return c.json({
+      ...view(state, now),
+      listings: listingsFor(week),
+      cityId: cityOf(ncrMap, here.place, life.areaId),
+      now,
+    });
   });
 
   app.post("/buy", async (c) => {
@@ -87,7 +119,7 @@ export function vehicleRoutes(deps: SessionDeps) {
       const { vehicle } = await vehicleStore(db).get(playerId);
       return vehicle ? c.json({ error: "has_vehicle" }, 409) : c.json({ error: "insufficient_funds" }, 402);
     }
-    return c.json({ ...(await vehicleStore(db).get(playerId)), price: listing.price, bankBalance }, 201);
+    return c.json({ ...view(await vehicleStore(db).get(playerId), now), price: listing.price, bankBalance }, 201);
   });
 
   app.post("/fuel", async (c) => {
@@ -113,7 +145,7 @@ export function vehicleRoutes(deps: SessionDeps) {
     if (milli <= 0) return c.json({ error: "tank_full" }, 409);
     const bankBalance = await vehicleStore(db).fuel(playerId, milli, rupees, tankMilli(vehicle.model));
     if (bankBalance === null) return c.json({ error: "insufficient_funds", price: rupees }, 402);
-    return c.json({ ...(await vehicleStore(db).get(playerId)), milli, rupees, cityId, bankBalance }, 201);
+    return c.json({ ...view(await vehicleStore(db).get(playerId), now), milli, rupees, cityId, bankBalance }, 201);
   });
 
   for (const paper of ["puc", "insurance"] as const) {
@@ -130,20 +162,21 @@ export function vehicleRoutes(deps: SessionDeps) {
       const until = addGameMinutes(from, VALIDITY_DAYS[paper] * DAY);
       const bankBalance = await vehicleStore(db).papers(playerId, paper, price, until);
       if (bankBalance === null) return c.json({ error: "insufficient_funds", price }, 402);
-      return c.json({ ...(await vehicleStore(db).get(playerId)), price, bankBalance }, 201);
+      return c.json({ ...view(await vehicleStore(db).get(playerId), now), price, bankBalance }, 201);
     });
   }
 
   app.post("/helmet", async (c) => {
     const playerId = c.get("playerId");
     const db = deps.db(c.env);
+    const now = deps.now();
     const { vehicle } = await vehicleStore(db).get(playerId);
     if (!vehicle) return c.json({ error: "no_vehicle" }, 409);
     if (MODELS[vehicle.model].kind !== "two-wheeler") return c.json({ error: "not_two_wheeler" }, 400);
     if (vehicle.helmet) return c.json({ error: "has_helmet" }, 409);
     const bankBalance = await vehicleStore(db).helmet(playerId, HELMET_PRICE);
     if (bankBalance === null) return c.json({ error: "insufficient_funds", price: HELMET_PRICE }, 402);
-    return c.json({ ...(await vehicleStore(db).get(playerId)), price: HELMET_PRICE, bankBalance }, 201);
+    return c.json({ ...view(await vehicleStore(db).get(playerId), now), price: HELMET_PRICE, bankBalance }, 201);
   });
 
   app.post("/challans/:id/pay", async (c) => {
@@ -156,7 +189,28 @@ export function vehicleRoutes(deps: SessionDeps) {
     if (challan.paidAt !== null) return c.json({ error: "paid" }, 409);
     const bankBalance = await vehicleStore(db).payChallan(playerId, challan.id, challan.amount, now);
     if (bankBalance === null) return c.json({ error: "insufficient_funds", price: challan.amount }, 402);
-    return c.json({ ...(await vehicleStore(db).get(playerId)), price: challan.amount, bankBalance }, 201);
+    return c.json({ ...view(await vehicleStore(db).get(playerId), now), price: challan.amount, bankBalance }, 201);
+  });
+
+  app.post("/sell", async (c) => {
+    const body = SellBody.safeParse(await c.req.json().catch(() => null));
+    if (!body.success) return c.json({ error: "invalid_body" }, 400);
+    const playerId = c.get("playerId");
+    const db = deps.db(c.env);
+    const now = deps.now();
+    const here = await locationStore(db).get(playerId, now);
+    if (here.trip) return c.json({ error: "in_transit" }, 409);
+    const state = await vehicleStore(db).get(playerId);
+    const quote = quoteFor(state, now);
+    if (!state.vehicle || !quote) return c.json({ error: "no_vehicle" }, 409);
+    if (quote.value !== body.data.value) return c.json({ error: "price_changed", resale: quote }, 409);
+    if (quote.net < 0) return c.json({ error: "challans_exceed", resale: quote }, 409);
+    const name = MODELS[state.vehicle.model].name;
+    const note =
+      quote.challansDue > 0 ? `Sold ${name} on OldX (less ₹${quote.challansDue} challans)` : `Sold ${name} on OldX`;
+    const bankBalance = await vehicleStore(db).sell(playerId, { ...quote, now, note });
+    if (bankBalance === null) return c.json({ error: "price_changed" }, 409);
+    return c.json({ ...view(await vehicleStore(db).get(playerId), now), sold: quote, bankBalance }, 201);
   });
 
   app.post("/drive", async (c) => {

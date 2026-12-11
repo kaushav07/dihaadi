@@ -17,6 +17,8 @@ export const vehicles = sqliteTable("vehicles", {
   insuredUntil: integer("insured_until", { mode: "timestamp_ms" }).notNull(),
   helmet: integer("helmet", { mode: "boolean" }).notNull().default(false),
   boughtAt: integer("bought_at", { mode: "timestamp_ms" }).notNull(),
+  /** Whole rupees paid for it, the base of its resale price; 0 for rows bought before this was kept. */
+  price: integer("price").notNull().default(0),
 });
 
 /** Traffic challans issued on drives; paid on the phone. */

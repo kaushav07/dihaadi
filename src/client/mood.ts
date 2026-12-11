@@ -1,39 +1,37 @@
-import { addGameMinutes } from "../shared/clock";
+import { type MoodRecord, moodAt } from "../shared/economy/family";
+import { moodBadge } from "../shared/economy/mood";
 
 /**
- * A good mood after something fun (dancing with a baraat): it lasts a few World Clock hours and
- * shows on the HUD. Kept on this device only; it changes nothing on the server.
+ * The Player's mood as the HUD shows it. There is one mood, kept by the server in the economy
+ * document; this module only remembers the last value the server sent (with when), and drifts it
+ * towards rest with the same rule the server uses until the next answer comes.
  */
-export type Mood = { label: string; emoji: string; until: number };
+export type Mood = { label: string; emoji: string; value: number };
 
-const KEY = "dihaadi.mood";
+let last: MoodRecord | null = null;
+const listeners = new Set<() => void>();
 
-type Store = Pick<Storage, "getItem" | "setItem">;
-
-function store(): Store | null {
-  try {
-    return typeof localStorage === "undefined" ? null : localStorage;
-  } catch {
-    return null;
-  }
+/** Records a mood value the server just sent. */
+export function noteMood(value: number, at = Date.now()): void {
+  last = { value, at };
+  for (const l of listeners) l();
 }
 
-/** Cheers the Player up for `hours` World Clock hours from `now`. */
-export function cheerUp(label: string, emoji: string, hours: number, now = Date.now(), s = store()): Mood {
-  const mood = { label, emoji, until: addGameMinutes(now, hours * 60) };
-  s?.setItem(KEY, JSON.stringify(mood));
-  return mood;
+/** Calls `fn` whenever a new server mood arrives; returns the unsubscribe. */
+export function onMood(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
 }
 
-/** The mood now, or null once it has worn off. */
-export function moodNow(now = Date.now(), s = store()): Mood | null {
-  const raw = s?.getItem(KEY);
-  if (!raw) return null;
-  try {
-    const mood = JSON.parse(raw) as Partial<Mood>;
-    if (typeof mood.until !== "number" || typeof mood.label !== "string" || typeof mood.emoji !== "string") return null;
-    return mood.until > now ? (mood as Mood) : null;
-  } catch {
-    return null;
-  }
+/** The mood worth a HUD badge now (Mast or Udaas), or null for an ordinary or unknown mood. */
+export function moodNow(now = Date.now()): Mood | null {
+  if (!last) return null;
+  const value = moodAt(last, now);
+  const badge = moodBadge(value);
+  return badge ? { ...badge, value } : null;
+}
+
+/** Forgets the mood (signing out, tests). */
+export function forgetMood(): void {
+  last = null;
 }

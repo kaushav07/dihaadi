@@ -2,11 +2,13 @@ import { showClock, ticketToUse } from "../../shared/cinema";
 import type { StreetDoor, StreetPlace } from "../../shared/world/neighbourhood";
 import { generateZone } from "../../shared/world/zone";
 import type { ZoneMap } from "../../shared/world/zone-map";
+import { zoneById } from "../../shared/world/zones";
 import { fetchCinema } from "../net/api";
 import type { HallData } from "./CinemaHallScene";
 import type { MallRoomData } from "./MallShopScene";
 import {
   type Arrival,
+  type Dressing,
   drawZoneLabels,
   type StreetData,
   StreetScene,
@@ -49,10 +51,12 @@ export class ZoneScene extends StreetScene {
     return inner !== undefined && map.doors[inner] ? { door: inner, banner: null } : { banner: map.name };
   }
 
-  /** Out in the Zone, still at the street's place as far as the server knows. */
-  /** Zones (markets, landmarks, malls) keep their own look; the street outside carries the season. */
-  protected outdoors(): boolean {
-    return false;
+  /**
+   * Markets and landmarks are open to the sky: the weather and flowers show, with lighter
+   * festival decorations than the street. A mall is indoors: festival lights only.
+   */
+  protected dressing(): Dressing {
+    return zoneById(this.zone.zone)?.kind === "mall" ? "indoors" : "zone";
   }
 
   protected worldPlace(): { place: StreetPlace; zone: string | null } | null {

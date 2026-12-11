@@ -13,6 +13,7 @@ import {
   type Arrival,
   addEmblem,
   addLabel,
+  type Dressing,
   neighbourhoodFor,
   type StreetData,
   StreetScene,
@@ -133,9 +134,9 @@ export class VenueScene extends StreetScene {
   /** Indoors the lights are on. */
   protected drawNight(): void {}
 
-  /** Indoors: no weather, and the festival stays out in the street. */
-  protected outdoors(): boolean {
-    return false;
+  /** Indoors: no weather; festival lights along the walls. */
+  protected dressing(): Dressing {
+    return "indoors";
   }
 
   protected fitsWholeMap(): boolean {

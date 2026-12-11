@@ -3,7 +3,10 @@ import { catalog } from "../shop";
 import { EMPTY, reachableFrom } from "../world/neighbourhood";
 import { generateStreet } from "../world/street";
 import { T } from "../world/tiles";
-import { dressStreet, isPuddle } from "./dressing";
+import { generateVenue } from "../world/venue";
+import { generateZone } from "../world/zone";
+import { zones } from "../world/zones";
+import { dressIndoors, dressStreet, dressZone, isPuddle } from "./dressing";
 import { previewDate, worldDay } from "./today";
 
 const place = { kind: "area", id: "laxmi-nagar" } as const;
@@ -101,5 +104,43 @@ describe("dressStreet", () => {
       expect(street.deco[i]).toBe(EMPTY);
       expect(isPuddle(wet, { x: i % wet.width, y: Math.floor(i / wet.width) })).toBe(true);
     }
+  });
+});
+
+describe("dressZone", () => {
+  const market = zones.find((z) => z.kind === "market");
+  const map = market ? generateZone(market.id) : null;
+  if (!map) throw new Error("no market zone");
+
+  it("hangs the festival's lights and changes nothing on an ordinary dry day", () => {
+    const plain = at("2027-03-03T12:00", { season: "spring", weather: "clear" });
+    expect(dressZone(map, { ...plain, festivals: [] }, key)).toBe(map);
+    const diwali = dressZone(map, at("2027-10-29T20:00", { festival: "diwali" }), key);
+    expect(count(diwali.deco, T.stringLights)).toBeGreaterThan(0);
+    expect(dressZone(map, at("2027-10-29T20:00", { festival: "diwali" }), key)).toEqual(diwali);
+  });
+
+  it("never cuts off a tile", () => {
+    const dressed = dressZone(map, at("2027-03-14T12:00", { festival: "holi" }), key);
+    expect(dressed.collide).toEqual(map.collide);
+    expect(count(dressed.deco, T.colourSplash)).toBeGreaterThan(0);
+  });
+});
+
+describe("dressIndoors", () => {
+  const room = generateVenue({ kind: "office", label: "Infosus" });
+
+  it("strings garlands along the walls during a festival, and only then", () => {
+    expect(dressIndoors(room, { festivals: [] })).toBe(room);
+    const lit = dressIndoors(room, at("2027-10-29T20:00", { festival: "diwali" }));
+    const added = lit.deco.filter((d, i) => d !== room.deco[i]);
+    expect(added.length).toBeGreaterThan(0);
+    // Only on walls in front of open floor, never on the floor itself.
+    lit.deco.forEach((d, i) => {
+      if (d === room.deco[i]) return;
+      expect(room.collide[i]).toBe(true);
+      expect(room.collide[i + room.width]).toBe(false);
+    });
+    expect(lit.collide).toEqual(room.collide);
   });
 });

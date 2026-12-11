@@ -1,6 +1,6 @@
 import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
 import { type Place, placeKey } from "../../shared/travel";
-import type { Challan, Offence, VehicleModel, VehicleState } from "../../shared/vehicle";
+import { type Challan, MODELS, type Offence, type VehicleModel, type VehicleState } from "../../shared/vehicle";
 import type { Db } from "../db";
 import { challans, lives, playerLocations, vehicles } from "../db/schema";
 
@@ -17,15 +17,17 @@ export function vehicleStore(db: Db) {
   const owns = (playerId: string) => sql`exists (select 1 from ${vehicles} where ${vehicles.playerId} = ${playerId})`;
 
   /** Takes `price` from the bank if `extra` holds; returns the update to batch first. */
-  const charge = (playerId: string, price: number, extra: ReturnType<typeof sql>) =>
+  const charge = (playerId: string, price: number, extra: ReturnType<typeof sql>, note: string) =>
     db
       .update(lives)
-      .set({ bankBalance: sql`${lives.bankBalance} - ${price}` })
+      .set({ bankBalance: sql`${lives.bankBalance} - ${price}`, txnNote: note })
       .where(and(eq(lives.playerId, playerId), gte(lives.bankBalance, price), extra))
       .returning({ bankBalance: lives.bankBalance });
 
   return {
-    async get(playerId: string): Promise<{ vehicle: VehicleState | null; challans: Challan[] }> {
+    async get(
+      playerId: string,
+    ): Promise<{ vehicle: VehicleState | null; challans: Challan[]; paid: number; challanCount: number }> {
       const [row, list] = await Promise.all([
         db.select().from(vehicles).where(eq(vehicles.playerId, playerId)).get(),
         db
@@ -36,6 +38,13 @@ export function vehicleStore(db: Db) {
           .limit(CHALLAN_HISTORY + 20)
           .all(),
       ]);
+      const counted = row
+        ? await db
+            .select({ n: sql<number>`count(*)` })
+            .from(challans)
+            .where(and(eq(challans.playerId, playerId), gte(challans.issuedAt, row.boughtAt)))
+            .get()
+        : undefined;
       const unpaid = list.filter((c) => c.paidAt === null);
       const paid = list.filter((c) => c.paidAt !== null).slice(0, CHALLAN_HISTORY);
       return {
@@ -57,14 +66,16 @@ export function vehicleStore(db: Db) {
           issuedAt: c.issuedAt.getTime(),
           paidAt: c.paidAt ? c.paidAt.getTime() : null,
         })),
+        paid: row?.price ?? 0,
+        challanCount: counted?.n ?? 0,
       };
     },
 
     /** Buys a vehicle for `price` if the Player has none. Returns the new bank balance, or null. */
     async buy(playerId: string, price: number, v: Omit<VehicleState, "helmet">): Promise<number | null> {
-      const paid = charge(playerId, price, sql`not ${owns(playerId)}`);
+      const paid = charge(playerId, price, sql`not ${owns(playerId)}`, `Bought a ${MODELS[v.model].name} on OldX`);
       const record = db.insert(vehicles).select(
-        sql`select ${playerId}, ${v.model}, ${v.year}, ${v.fuel}, ${v.pucUntil}, ${v.insuredUntil}, 0, ${v.boughtAt}
+        sql`select ${playerId}, ${v.model}, ${v.year}, ${v.fuel}, ${v.pucUntil}, ${v.insuredUntil}, 0, ${v.boughtAt}, ${price}
             where changes() > 0`,
       );
       const [rows] = (await db.batch([paid, record])) as [{ bankBalance: number }[], unknown];
@@ -75,7 +86,7 @@ export function vehicleStore(db: Db) {
     async fuel(playerId: string, milli: number, rupees: number, tank: number): Promise<number | null> {
       const fits = sql`exists (select 1 from ${vehicles} where ${vehicles.playerId} = ${playerId}
         and ${vehicles.fuel} + ${milli} <= ${tank})`;
-      const paid = charge(playerId, rupees, fits);
+      const paid = charge(playerId, rupees, fits, "Fuel at the pump");
       const fill = db
         .update(vehicles)
         .set({ fuel: sql`${vehicles.fuel} + ${milli}` })
@@ -86,7 +97,7 @@ export function vehicleStore(db: Db) {
 
     /** Renews the PUC certificate or the insurance until `until`. Returns the bank balance, or null. */
     async papers(playerId: string, paper: "puc" | "insurance", price: number, until: number): Promise<number | null> {
-      const paid = charge(playerId, price, owns(playerId));
+      const paid = charge(playerId, price, owns(playerId), paper === "puc" ? "PUC certificate" : "Vehicle insurance");
       const set = paper === "puc" ? { pucUntil: new Date(until) } : { insuredUntil: new Date(until) };
       const renew = db
         .update(vehicles)
@@ -100,7 +111,7 @@ export function vehicleStore(db: Db) {
     async helmet(playerId: string, price: number): Promise<number | null> {
       const lacks = sql`exists (select 1 from ${vehicles} where ${vehicles.playerId} = ${playerId}
         and ${vehicles.helmet} = 0)`;
-      const paid = charge(playerId, price, lacks);
+      const paid = charge(playerId, price, lacks, "Helmet");
       const wear = db
         .update(vehicles)
         .set({ helmet: true })
@@ -113,7 +124,7 @@ export function vehicleStore(db: Db) {
     async payChallan(playerId: string, id: string, amount: number, now: number): Promise<number | null> {
       const due = sql`exists (select 1 from ${challans} where ${challans.id} = ${id}
         and ${challans.playerId} = ${playerId} and ${challans.paidAt} is null and ${challans.amount} = ${amount})`;
-      const paid = charge(playerId, amount, due);
+      const paid = charge(playerId, amount, due, "eChallan paid");
       const close = db
         .update(challans)
         .set({ paidAt: new Date(now) })
@@ -138,7 +149,7 @@ export function vehicleStore(db: Db) {
         and ${playerLocations.arrivesAt} > ${trip.departsAt})`;
       const fuelled = sql`exists (select 1 from ${vehicles} where ${vehicles.playerId} = ${playerId}
         and ${vehicles.fuel} >= ${fuelUsed})`;
-      const paid = charge(playerId, trip.fare, sql`not ${inTransit} and ${fuelled}`);
+      const paid = charge(playerId, trip.fare, sql`not ${inTransit} and ${fuelled}`, "Parking");
       const burn = db
         .update(vehicles)
         .set({ fuel: sql`${vehicles.fuel} - ${fuelUsed}` })
@@ -174,6 +185,44 @@ export function vehicleStore(db: Db) {
               ),
             ];
       const [rows] = (await db.batch([paid, burn, move, ...file])) as [{ bankBalance: number }[], ...unknown[]];
+      return rows[0]?.bankBalance ?? null;
+    },
+
+    /**
+     * Sells the vehicle for `value`: clears the unpaid challans out of it and banks the rest, all
+     * in one batch, and only while the Player still owns it, is not on the road and owes exactly
+     * `challansDue` (a drive filed since the quote changes the price). Returns the bank balance, or null.
+     */
+    async sell(
+      playerId: string,
+      sale: { value: number; challansDue: number; now: number; note: string },
+    ): Promise<number | null> {
+      const net = sale.value - sale.challansDue;
+      const owed = sql`(select coalesce(sum(${challans.amount}), 0) from ${challans}
+        where ${challans.playerId} = ${playerId} and ${challans.paidAt} is null)`;
+      const onRoad = sql`exists (select 1 from ${playerLocations}
+        where ${playerLocations.playerId} = ${playerId}
+        and ${playerLocations.tripFrom} is not null
+        and ${playerLocations.arrivesAt} > ${sale.now})`;
+      const credit = db
+        .update(lives)
+        .set({ bankBalance: sql`${lives.bankBalance} + ${net}`, txnNote: sale.note })
+        .where(
+          and(
+            eq(lives.playerId, playerId),
+            owns(playerId),
+            sql`${owed} = ${sale.challansDue}`,
+            sql`not ${onRoad}`,
+            sql`${lives.bankBalance} + ${net} >= 0`,
+          ),
+        )
+        .returning({ bankBalance: lives.bankBalance });
+      const hand = db.delete(vehicles).where(and(eq(vehicles.playerId, playerId), sql`changes() > 0`));
+      const clear = db
+        .update(challans)
+        .set({ paidAt: new Date(sale.now) })
+        .where(and(eq(challans.playerId, playerId), isNull(challans.paidAt), sql`changes() > 0`));
+      const [rows] = (await db.batch([credit, hand, clear])) as [{ bankBalance: number }[], ...unknown[]];
       return rows[0]?.bankBalance ?? null;
     },
   };

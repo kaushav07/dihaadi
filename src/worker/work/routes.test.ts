@@ -2,6 +2,8 @@ import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { startOfGameDay, startOfGameMonth } from "../../shared/clock";
 import { companies } from "../../shared/companies";
+import { withMood } from "../../shared/economy/mood";
+import { newEconomy } from "../../shared/economy/state";
 import { gameDateKey } from "../../shared/jobs/game-time";
 import { roles } from "../../shared/roles";
 import { skills as allSkills } from "../../shared/skills";
@@ -9,7 +11,7 @@ import { workItemsBetween } from "../../shared/work/generate";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
-import { jobs, lives, playerAchievements, workCompletions } from "../db/schema";
+import { jobs, lives, playerAchievements, playerEconomy, workCompletions } from "../db/schema";
 import { createTestDb } from "../db/test-db";
 
 const BASE = "https://dihaadi.test";
@@ -21,11 +23,12 @@ const DAY_MS = startOfGameDay(2027, 4, 2) - startOfGameDay(2027, 4, 1);
 let db: Db;
 let app: ReturnType<typeof createApp>;
 let now: number;
+let ids = 0;
 
 beforeEach(() => {
   db = createTestDb();
   now = startOfGameDay(2027, 4, 9) + DAY_MS / 2;
-  let ids = 0;
+  ids = 0;
   app = createApp({
     presence: () => ({ ping: async () => "pong", fetch: async () => new Response(null) }),
     identify: async () => null,
@@ -176,6 +179,27 @@ describe("POST /items/:id/complete", () => {
     const listed = (await items(cookie)).find((i) => i.id === item.id);
     expect(listed?.status).toBe("done");
     expect(listed?.result).toMatchObject({ quality: result.quality });
+  });
+
+  it("does the work 5% better in a great mood", async () => {
+    const run = async (mood: number | null) => {
+      db = createTestDb();
+      ids = 0;
+      const { cookie, id } = await worker();
+      if (mood !== null) {
+        const state = { ...newEconomy(), mood: { value: mood, at: now } };
+        await db.insert(playerEconomy).values({ playerId: id, state, rev: "r" });
+      }
+      const item = await firstOpen(cookie);
+      const res = await api(cookie, "POST", `/items/${item.id}/complete`, { approachId: "by-the-book" });
+      return (await res.json()) as { quality: number; moodFactor: number };
+    };
+    const plain = await run(null);
+    const happy = await run(95);
+    const low = await run(10);
+    expect(plain.moodFactor).toBe(1);
+    expect(happy).toEqual({ ...happy, moodFactor: 1.05, quality: withMood(plain.quality, 95) });
+    expect(low).toEqual({ ...low, moodFactor: 0.95, quality: withMood(plain.quality, 10) });
   });
 
   it("rejects an unknown item, a future item, a bad approach and a bad body", async () => {

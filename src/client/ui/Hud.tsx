@@ -6,7 +6,8 @@ import type { WorldDay } from "../../shared/seasons/today";
 import { WEATHER_INFO } from "../../shared/seasons/weather";
 import { dayHere } from "../game/world-day";
 import { countUp, floatText, flyCoins, formatRupees, shake } from "../juice";
-import { type Mood, moodNow } from "../mood";
+import { type Mood, moodNow, onMood } from "../mood";
+import { refreshMood } from "../net/economy";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -29,7 +30,7 @@ export function seasonLabel(day: Pick<WorldDay, "season" | "weather" | "festival
     `${season.name}: ${season.blurb}`,
     `Mausam: ${weather.name}`,
     ...day.festivals.map((f) => `${f.festival.emoji} ${f.festival.name}`),
-    ...(mood ? [`Mood: ${mood.label}`] : []),
+    ...(mood ? [`Mood: ${mood.label} (${mood.value}/100, work ${mood.value >= 50 ? "+5%" : "−5%"})`] : []),
   ].join("\n");
   return { icons, text, title };
 }
@@ -83,8 +84,17 @@ export function Hud({
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 5_000);
-    return () => clearInterval(id);
+    const off = onMood(() => setNow(Date.now()));
+    return () => {
+      clearInterval(id);
+      off();
+    };
   }, []);
+
+  // The mood is the server's: look again when the Life changes (pay, moves, calls home).
+  useEffect(() => {
+    if (balance !== null) void refreshMood();
+  }, [balance]);
 
   useEffect(() => {
     const el = amount.current;

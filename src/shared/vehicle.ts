@@ -1,5 +1,6 @@
 import { z } from "zod";
 import data from "../../data/transport/vehicles.json";
+import { realToGame } from "./clock";
 import { mapPoint, rideKm } from "./ride";
 import type { NcrMap } from "./schema/map";
 import { type Place, placeKey } from "./travel";
@@ -228,4 +229,47 @@ export function listingsFor(week: string): Listing[] {
 /** The game week a moment falls in, as `year-month-week`, for listings. */
 export function listingWeek(t: { year: number; month: number; day: number }): string {
   return `${t.year}-${t.month}-${Math.floor((t.day - 1) / 7)}`;
+}
+
+/** What a buyer on OldX pays straight away: a haggle off the value. */
+export const RESALE_HAGGLE = 0.9;
+/** Value lost per game month owned. */
+export const RESALE_MONTHLY_DROP = 0.015;
+/** Value lost per challan on its record (paid or not), and the most that can take off. */
+export const RESALE_CHALLAN_DROP = 0.03;
+export const RESALE_CHALLAN_CAP = 0.15;
+/** The value never falls below this share of the price paid: a running gaadi always sells. */
+export const RESALE_FLOOR = 0.3;
+
+export type ResaleQuote = {
+  /** The fair used price, whole rupees, a multiple of ₹500. */
+  value: number;
+  /** Unpaid challans, cleared out of the sale. */
+  challansDue: number;
+  /** What reaches the bank: value less challans; negative means the sale cannot go through. */
+  net: number;
+};
+
+/**
+ * A fair used price for the Player's vehicle: the price paid (or the model's going rate for old
+ * rows), less a haggle, 1.5% a game month owned and 3% per challan (at most 15%), never under
+ * 30% of the price. Unpaid challans are paid out of the sale.
+ */
+export function resaleQuote(opts: {
+  model: VehicleModel;
+  paid: number;
+  boughtAt: number;
+  now: number;
+  challans: { amount: number; paidAt: number | null }[];
+}): ResaleQuote {
+  const base = opts.paid > 0 ? opts.paid : MODELS[opts.model].price;
+  const from = realToGame(opts.boughtAt);
+  const to = realToGame(Math.max(opts.now, opts.boughtAt));
+  const months = Math.max(0, to.year * 12 + to.month - (from.year * 12 + from.month));
+  const age = Math.max(0, 1 - RESALE_MONTHLY_DROP * months);
+  const record = 1 - Math.min(RESALE_CHALLAN_CAP, RESALE_CHALLAN_DROP * opts.challans.length);
+  const factor = Math.max(RESALE_FLOOR, RESALE_HAGGLE * age * record);
+  const value = Math.floor((base * factor) / 500) * 500;
+  const challansDue = opts.challans.filter((c) => c.paidAt === null).reduce((s, c) => s + c.amount, 0);
+  return { value, challansDue, net: value - challansDue };
 }

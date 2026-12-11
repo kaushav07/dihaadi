@@ -3,7 +3,17 @@ import { companies } from "../companies";
 import { newCard, spend } from "./credit-card";
 import { housingOption, newLease } from "./housing";
 import { fdMaturityValue, navOf } from "./invest";
-import { type EconomyState, netWorth, newEconomy, normalizeEconomy, notify, settleMonth } from "./state";
+import {
+  countMilestone,
+  type EconomyState,
+  isStepUp,
+  milestonesOf,
+  netWorth,
+  newEconomy,
+  normalizeEconomy,
+  notify,
+  settleMonth,
+} from "./state";
 
 const flat = housingOption("1rk-noida-15");
 const delhiFlat = housingOption("1rk-munirka");
@@ -82,6 +92,8 @@ describe("settling a month", () => {
     });
     expect(r.appraisal?.newCtc).toBeGreaterThan(400_000);
     expect(r.state.career.lastAppraisal?.month).toBe("2028-04");
+    expect(r.state.milestones.appraisals).toBe(1);
+    expect(r.state.milestones.promotions).toBe(r.appraisal?.promotedTo ? 1 : 0);
   });
 });
 
@@ -105,5 +117,25 @@ describe("state document", () => {
     for (let i = 0; i < 40; i++) s = notify(s, { month: "2027-01", kind: "bills", text: `n${i}` });
     expect(s.inbox).toHaveLength(30);
     expect(s.inbox[0]?.text).toBe("n39");
+  });
+});
+
+describe("milestones", () => {
+  it("start at zero and count up", () => {
+    expect(milestonesOf(newEconomy())).toEqual({ appraisals: 0, promotions: 0, moves: 0 });
+    expect(milestonesOf(countMilestone(newEconomy(), "moves")).moves).toBe(1);
+  });
+
+  it("read older documents' lease and last appraisal as one each", () => {
+    const old = normalizeEconomy({ lease: newLease(flat, "2027-01") });
+    expect(old.milestones).toEqual({ appraisals: 0, promotions: 0, moves: 0 });
+    expect(milestonesOf(old).moves).toBe(1);
+  });
+
+  it("call a switch to a higher rung a step up", () => {
+    expect(isStepUp("junior", "senior")).toBe(true);
+    expect(isStepUp("senior", "senior")).toBe(false);
+    expect(isStepUp("lead", "junior")).toBe(false);
+    expect(isStepUp(null, "lead")).toBe(false);
   });
 });

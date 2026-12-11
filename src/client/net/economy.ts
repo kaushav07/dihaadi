@@ -1,5 +1,12 @@
 import type { EconomyView } from "../../worker/economy/view";
 import { apiFetch } from "../api";
+import { noteMood } from "../mood";
+
+/** Every economy answer carries the mood: keep the HUD's copy current. */
+function seeMood(json: unknown): void {
+  const mood = (json as { mood?: { value?: unknown } } | null)?.mood;
+  if (typeof mood?.value === "number") noteMood(mood.value);
+}
 
 export type { EconomyView };
 
@@ -22,7 +29,21 @@ export type EconomyResult = { ok: true; view: EconomyView & Record<string, unkno
 
 export async function fetchEconomy(): Promise<EconomyView | null> {
   const res = await apiFetch("/api/economy");
-  return res.ok ? ((await res.json()) as EconomyView) : null;
+  if (!res.ok) return null;
+  const view = (await res.json()) as EconomyView;
+  seeMood(view);
+  return view;
+}
+
+/** The mood only (cheap), for the HUD. */
+export async function refreshMood(): Promise<void> {
+  const res = await apiFetch("/api/economy/mood").catch(() => null);
+  if (res?.ok) seeMood(await res.json());
+}
+
+/** Joining in a street event (the baraat dance): the server checks it is on here, once a day. */
+export async function joinStreetEvent(event: string): Promise<EconomyResult> {
+  return economyPost("/mood/event", { event });
 }
 
 export async function fetchUpi(before: number | null = null): Promise<UpiTxn[]> {
@@ -44,5 +65,6 @@ export async function economyPost(path: string, body: unknown = {}): Promise<Eco
   });
   const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok) return { ok: false, error: typeof json.error === "string" ? json.error : `http_${res.status}` };
+  seeMood(json);
   return { ok: true, view: json as EconomyView & Record<string, unknown> };
 }

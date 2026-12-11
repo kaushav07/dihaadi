@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { gameToReal, REAL_DAY_MS } from "../../shared/clock";
 import { companies } from "../../shared/companies";
 import { interviewQuestions } from "../../shared/economy/career";
-import { callOn } from "../../shared/economy/family";
+import { callOn, SEND_OFF } from "../../shared/economy/family";
+import { HOUSING_OPTIONS, moveInCost } from "../../shared/economy/housing";
+import { streetEventAt } from "../../shared/seasons/events";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
@@ -54,6 +56,8 @@ async function withLife(money = 100_000): Promise<string> {
   const cookie = header.split(";")[0] ?? "";
   const life = { degreeId: "btech-cse", collegeTierId: "tier-1", cityId: "delhi", areaId: "laxmi-nagar" };
   expect((await call(cookie, "POST", "/life", life)).status).toBe(201);
+  // The first look at the economy brings the family's send-off; tests start from a set balance after it.
+  await call(cookie, "GET", "/economy");
   await setBalance(money);
   return cookie;
 }
@@ -278,6 +282,21 @@ describe("/api/economy", () => {
     expect(r.body.mood.value).toBeGreaterThan(60);
   });
 
+  it("family: sends ₹15,000 once on the first day, enough to move into the cheapest PG", async () => {
+    const res = await call(null, "POST", "/auth/dev-login", { name: "Asha" });
+    const cookie =
+      (res.headers.getSetCookie().find((h) => h.startsWith(`${SESSION_COOKIE}=`)) ?? "").split(";")[0] ?? "";
+    const life = { degreeId: "bca", collegeTierId: "tier-3", cityId: "delhi", areaId: "laxmi-nagar" };
+    expect((await call(cookie, "POST", "/life", life)).status).toBe(201);
+    const start = await balance();
+    await view(cookie);
+    expect(await balance()).toBe(start + SEND_OFF);
+    await view(cookie);
+    expect(await balance()).toBe(start + SEND_OFF);
+    const cheapest = Math.min(...HOUSING_OPTIONS.filter((o) => o.kind === "pg").map((o) => moveInCost(o).total));
+    expect(start + SEND_OFF).toBeGreaterThanOrEqual(cheapest);
+  });
+
   it("family: picks up a ringing call, sends money home", async () => {
     const cookie = await withLife();
     let ring: number | null = null;
@@ -308,5 +327,37 @@ describe("/api/economy", () => {
     const summary = (await res.json()) as { settled: { rent: number }[] };
     expect(summary.settled.at(-1)?.rent).toBe(0);
     expect(after).toBe(100_000 - 8_500 * 2);
+  });
+});
+
+describe("mood from street events", () => {
+  /** The first wedding-season hour with a baraat in the Laxmi Nagar street. */
+  function baraatHour(): number {
+    for (let day = 1; day <= 28; day++)
+      for (let hour = 17; hour < 23; hour++) {
+        const d = { year: 2027, month: 2, day };
+        if (streetEventAt("area:laxmi-nagar", d, hour)?.id === "baraat") return gameToReal({ ...d, hour, minute: 10 });
+      }
+    throw new Error("no baraat in February");
+  }
+
+  it("a baraat dance where one is really on makes the mood Mast, once a day", async () => {
+    const cookie = await withLife();
+    now = baraatHour();
+    const r = await post(cookie, "/mood/event", { event: "baraat" });
+    expect(r.status).toBe(201);
+    expect(r.body.mood).toMatchObject({ badge: { label: "Mast" }, workFactor: 1.05 });
+    expect((await post(cookie, "/mood/event", { event: "baraat" })).status).toBe(409);
+    const got = (await (await call(cookie, "GET", "/economy/mood")).json()) as { mood: { value: number } };
+    expect(got.mood.value).toBeGreaterThanOrEqual(80);
+  });
+
+  it("refuses an event that is not on here", async () => {
+    const cookie = await withLife();
+    now = gameToReal({ year: 2027, month: 2, day: 10, hour: 3, minute: 0 });
+    const r = await post(cookie, "/mood/event", { event: "baraat" });
+    expect(r.status).toBe(409);
+    expect(r.body).toMatchObject({ error: "no_event_here" });
+    expect((await post(cookie, "/mood/event", { event: "party" })).status).toBe(404);
   });
 });
