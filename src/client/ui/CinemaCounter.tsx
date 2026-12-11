@@ -9,14 +9,19 @@ import {
   showClock,
 } from "../../shared/cinema";
 import type { Bridge } from "../bridge";
+import { refreshEconomy } from "../economy-state";
 import { burst, formatRupees } from "../juice";
-import { buyTicket, type CinemaListing, fetchCinema } from "../net/api";
+import { buyTicket, type CinemaListing, fetchCinema, type PayVia } from "../net/api";
 import { toast } from "../toasts";
+import { canPay, PayChoice, useCardAvailable } from "./PayChoice";
 import "./ShopCounter.css";
 import "./CinemaCounter.css";
 
 const ERRORS: Record<string, string> = {
   insufficient_funds: "Card declined. Box office uncle ne 'next' bol diya.",
+  no_card: "No Udhaar card yet. Apply in PhonePaisa.",
+  over_limit: "Card limit khatam. 'UPI kar do, sir.'",
+  try_again: "Card machine says 'processing'. Try again.",
   seat_taken: "Yeh seat abhi abhi kisi ne le li. Doosri chuno.",
   show_closed: "Is show ki booking band ho gayi. Agla dekho.",
   not_here: "Box office yahan hai, aap kahin aur. Mall mein aao pehle.",
@@ -45,6 +50,8 @@ export function CinemaCounter({ bridge, balance }: { bridge: Bridge; balance: nu
   const [seat, setSeat] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [via, setVia] = useState<PayVia>("upi");
+  const cardAvailable = useCardAvailable();
 
   useEffect(
     () =>
@@ -79,13 +86,14 @@ export function CinemaCounter({ bridge, balance }: { bridge: Bridge; balance: nu
     setBusy(true);
     setError(null);
     try {
-      const result = await buyTicket(mallId, show.id, seat);
+      const result = await buyTicket(mallId, show.id, seat, via);
       if (!result.ok) {
         setError(ERRORS[result.error] ?? `Could not book (${result.error}).`);
         if (result.error === "seat_taken") void fetchCinema(mallId).then((l) => l && setListing(l));
         return;
       }
       burst(el, 12);
+      if (via === "card") void refreshEconomy();
       bridge.emit("life:changed", undefined);
       toast(
         `${show.movie.title}, ${showClock(show.startsAt)}, Audi ${show.audi}, Seat ${seat}. Audi ${showClock(show.doorsAt)} pe khulega.`,
@@ -187,7 +195,7 @@ export function CinemaCounter({ bridge, balance }: { bridge: Bridge; balance: nu
             <button
               type="button"
               class="shop-buy"
-              disabled={!seat || busy || (seat !== null && balance < seatPrice(show, seat))}
+              disabled={!seat || busy || (seat !== null && !canPay(via, seatPrice(show, seat), balance, cardAvailable))}
               onClick={(e) => void buy(e.currentTarget)}
             >
               {busy ? "…" : seat ? `Book ${seat} · ${formatRupees(seatPrice(show, seat))}` : "Seat chuno"}
@@ -195,6 +203,7 @@ export function CinemaCounter({ bridge, balance }: { bridge: Bridge; balance: nu
           </div>
         </div>
       )}
+      <PayChoice via={via} onChange={setVia} cardAvailable={cardAvailable} />
       {error && <p class="shop-error">{error}</p>}
       <button type="button" class="shop-close" onClick={close}>
         Baad mein
