@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { addGameMinutes } from "../../shared/clock";
 import { ncrMap } from "../../shared/map";
-import { MINUTES_PER_HOP, metroNetwork } from "../../shared/metro";
+import { metroNetwork } from "../../shared/metro";
 import {
   CARD,
   cardFare,
@@ -10,6 +10,7 @@ import {
   hopsBetween,
   inService,
   metroFacts,
+  metroRideMinutes,
   validRecharge,
 } from "../../shared/metro-rules";
 import { journeyFare } from "../../shared/metro-trip";
@@ -156,7 +157,8 @@ export function metroRoutes(deps: SessionDeps) {
     const hops = line ? hopsBetween(line, at.stationId, body.data.toStationId) : null;
     if (!line || !hops) return c.json({ error: "not_on_line" }, 400);
     if (!inService(line, at.stationId, gameMoment(now))) return c.json({ error: "no_service" }, 409);
-    const minutes = hops * MINUTES_PER_HOP;
+    // Fog slows the trains a little.
+    const minutes = metroRideMinutes(hops, now);
     const trip = {
       fromStationId: at.stationId,
       toStationId: body.data.toStationId,
