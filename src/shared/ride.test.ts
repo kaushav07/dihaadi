@@ -128,3 +128,23 @@ describe("haggling", () => {
     expect(rideQuote({ ...base, mode: "ubar", hour: 23.5, seed: "x", haggles: 0 }).fare).toBeGreaterThan(day.fare);
   });
 });
+
+describe("weather fares", () => {
+  const base = { km: 8, hour: 12, mode: "auto" as const, haggles: 0, seed: "rain" };
+
+  it("puts the meter up in the rain, and says so", () => {
+    const dry = rideQuote(base);
+    const wet = rideQuote({ ...base, weather: 1.25 });
+    expect(wet.meter).toBeGreaterThan(dry.meter);
+    expect(wet.fare).toBeGreaterThanOrEqual(dry.fare);
+    expect(wet.weather).toBe(1.25);
+    expect(dry.weather).toBeUndefined();
+    expect(rideQuote({ ...base, weather: 1 })).toEqual(dry);
+  });
+
+  it("surges Ubar too", () => {
+    expect(rideQuote({ ...base, mode: "ubar", weather: 1.4 }).fare).toBeGreaterThan(
+      rideQuote({ ...base, mode: "ubar" }).fare,
+    );
+  });
+});

@@ -120,7 +120,17 @@ describe("routes on the real NCR Map", () => {
     expect(route).not.toBeNull();
     expect(route?.interchanges).toBeGreaterThanOrEqual(1);
     expect(route?.legs.some((l) => l.kind === "walk")).toBe(true);
-    expect(route?.fare).toBe(64);
+    // ₹35 on the Airport Express to Dhaula Kuan, then ₹64 by DMRC bands for the rest.
+    expect(route?.fare).toBe(99);
+  });
+
+  it("charges Namo Bharat by its own table on top of the metro fare", () => {
+    const rrts = net.route("sarai-kale-khan-nizamuddin", "meerut-south");
+    expect(rrts?.legs).toEqual([expect.objectContaining({ kind: "ride", lineId: "namo-bharat" })]);
+    expect(rrts?.fare).toBe(170);
+    const mixed = net.route("rajiv-chowk", "modipuram");
+    expect(mixed?.legs.some((l) => l.kind === "ride" && l.lineId === "namo-bharat")).toBe(true);
+    expect(mixed?.fare).toBeGreaterThan(170);
   });
 
   it("reaches every station from Rajiv Chowk", () => {

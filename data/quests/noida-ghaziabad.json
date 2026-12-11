@@ -44,5 +44,48 @@
     ],
     "objective": { "kind": "minigame", "game": "wifi-fix", "pass": 55 },
     "reward": { "money": 140, "line": "Chal gaya! Ab bahu ki meeting mein 'mute' bhi chalega." }
+  },
+  {
+    "id": "indirapuram-tanker",
+    "title": "Tanker aa gaya!",
+    "giver": {
+      "name": "Gupta ji (RWA)",
+      "sprite": "uncle"
+    },
+    "place": "area:ghaziabad-indirapuram",
+    "hours": {
+      "from": 6,
+      "to": 10
+    },
+    "hint": "Garmi mein Indirapuram ki taps subah sookh jaati hain. RWA wale Gupta ji tanker ka intezaam karte hain.",
+    "offer": [
+      "Beta, supply phir se band hai. Tanker gate pe khada hai, aur poori building balti leke neeche aa gayi hai!",
+      "Line lagwa do. Warna dhakka-mukki mein aadha paani sadak pe jayega."
+    ],
+    "objective": {
+      "kind": "choice",
+      "prompt": "Tanker ek, flats chaalees. Paani kaise baantoge?",
+      "options": [
+        {
+          "text": "Floor-wise line: har flat ki do balti, phir doosra round.",
+          "correct": true,
+          "reply": "Waah! Sabko mila, koi jhagda nahi. Gupta ji ne chai bhi pila di."
+        },
+        {
+          "text": "Jo pehle aaye, wo bhar le.",
+          "correct": false,
+          "reply": "Top floor wale uncle ne pipe hi kheench liya. Aadha tanker unki tanki mein."
+        },
+        {
+          "text": "Pehle meri balti, main hi toh organise kar raha hoon.",
+          "correct": false,
+          "reply": "Aunty log ne aisi nazar se dekha ki balti khaali reh gayi."
+        }
+      ]
+    },
+    "reward": {
+      "money": 250,
+      "line": "Shabaash! Agle mahine se RO lagwa lo, aur tanker ka number save kar lo."
+    }
   }
 ]

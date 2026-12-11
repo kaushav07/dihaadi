@@ -901,6 +901,46 @@
       "minutes": 5
     },
     {
+      "id": "popcorn-salted",
+      "name": "Salted Popcorn (Medium)",
+      "emoji": "🍿",
+      "price": 360,
+      "kind": "food",
+      "bhookh": 18,
+      "energy": 3,
+      "minutes": 10
+    },
+    {
+      "id": "popcorn-caramel",
+      "name": "Caramel Popcorn (Medium)",
+      "emoji": "🍯",
+      "price": 420,
+      "kind": "food",
+      "bhookh": 20,
+      "energy": 6,
+      "minutes": 10
+    },
+    {
+      "id": "cinema-pepsi",
+      "name": "Pepsi (Regular)",
+      "emoji": "🥤",
+      "price": 280,
+      "kind": "drink",
+      "bhookh": 2,
+      "energy": 10,
+      "minutes": 5
+    },
+    {
+      "id": "nachos-combo",
+      "name": "Nachos Combo (Nachos + Pepsi)",
+      "emoji": "🧀",
+      "price": 580,
+      "kind": "food",
+      "bhookh": 28,
+      "energy": 10,
+      "minutes": 12
+    },
+    {
       "id": "cinema-ticket",
       "name": "Movie Ticket",
       "emoji": "🎟️",
@@ -917,7 +957,7 @@
       "price": 299,
       "kind": "goods",
       "bhookh": 0,
-      "energy": 0,
+      "energy": 2,
       "minutes": 0
     },
     {
@@ -1187,7 +1227,7 @@
       "price": 150,
       "kind": "goods",
       "bhookh": 0,
-      "energy": 0,
+      "energy": 3,
       "minutes": 0
     },
     {
@@ -1197,7 +1237,7 @@
       "price": 350,
       "kind": "goods",
       "bhookh": 0,
-      "energy": 0,
+      "energy": 5,
       "minutes": 0
     },
     {
@@ -1207,7 +1247,7 @@
       "price": 1999,
       "kind": "goods",
       "bhookh": 0,
-      "energy": 0,
+      "energy": 4,
       "minutes": 0
     },
     {
@@ -1237,7 +1277,7 @@
       "price": 799,
       "kind": "goods",
       "bhookh": 0,
-      "energy": 0,
+      "energy": 2,
       "minutes": 0
     },
     {
@@ -1247,7 +1287,7 @@
       "price": 1499,
       "kind": "goods",
       "bhookh": 0,
-      "energy": 0,
+      "energy": 3,
       "minutes": 0
     },
     {
@@ -1257,7 +1297,7 @@
       "price": 1299,
       "kind": "goods",
       "bhookh": 0,
-      "energy": 0,
+      "energy": 4,
       "minutes": 0
     },
     {
@@ -1287,7 +1327,7 @@
       "price": 250,
       "kind": "goods",
       "bhookh": 0,
-      "energy": 0,
+      "energy": 2,
       "minutes": 0
     },
     {
@@ -1417,7 +1457,7 @@
       "price": 1499,
       "kind": "goods",
       "bhookh": 0,
-      "energy": 0,
+      "energy": 3,
       "minutes": 0
     },
     {
@@ -1427,7 +1467,7 @@
       "price": 1299,
       "kind": "goods",
       "bhookh": 0,
-      "energy": 0,
+      "energy": 4,
       "minutes": 0
     },
     {
@@ -1437,7 +1477,7 @@
       "price": 699,
       "kind": "goods",
       "bhookh": 0,
-      "energy": 0,
+      "energy": 3,
       "minutes": 0
     },
     {
@@ -1447,7 +1487,7 @@
       "price": 1799,
       "kind": "goods",
       "bhookh": 0,
-      "energy": 0,
+      "energy": 5,
       "minutes": 0
     },
     {
@@ -1457,7 +1497,7 @@
       "price": 2499,
       "kind": "goods",
       "bhookh": 0,
-      "energy": 0,
+      "energy": 5,
       "minutes": 0
     },
     {
@@ -1467,7 +1507,7 @@
       "price": 3999,
       "kind": "goods",
       "bhookh": 0,
-      "energy": 0,
+      "energy": 6,
       "minutes": 0
     },
     {
@@ -1477,7 +1517,7 @@
       "price": 2995,
       "kind": "goods",
       "bhookh": 0,
-      "energy": 0,
+      "energy": 4,
       "minutes": 0
     },
     {
@@ -1487,7 +1527,7 @@
       "price": 799,
       "kind": "goods",
       "bhookh": 0,
-      "energy": 0,
+      "energy": 2,
       "minutes": 0
     },
     {
@@ -1497,7 +1537,7 @@
       "price": 185000,
       "kind": "goods",
       "bhookh": 0,
-      "energy": 0,
+      "energy": 6,
       "minutes": 0
     },
     {
@@ -1539,6 +1579,376 @@
       "bhookh": 0,
       "energy": -8,
       "minutes": 45
+    },
+    {
+      "id": "moongphali",
+      "name": "Garam moongphali",
+      "emoji": "🥜",
+      "price": 30,
+      "kind": "food",
+      "bhookh": 12,
+      "energy": 4,
+      "minutes": 5
+    },
+    {
+      "id": "gajak",
+      "name": "Gajak",
+      "emoji": "🍬",
+      "price": 40,
+      "kind": "food",
+      "bhookh": 10,
+      "energy": 6,
+      "minutes": 3
+    },
+    {
+      "id": "sweater",
+      "name": "Haath ka bana sweater",
+      "emoji": "🧶",
+      "price": 450,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "gajra",
+      "name": "Mogra gajra",
+      "emoji": "🌼",
+      "price": 30,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "genda-mala",
+      "name": "Genda phool ki mala",
+      "emoji": "🏵️",
+      "price": 50,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "nimbu-pani",
+      "name": "Nimbu pani",
+      "emoji": "🍋",
+      "price": 20,
+      "kind": "drink",
+      "bhookh": 4,
+      "energy": 12,
+      "minutes": 3
+    },
+    {
+      "id": "gola",
+      "name": "Baraf ka gola",
+      "emoji": "🍧",
+      "price": 30,
+      "kind": "food",
+      "bhookh": 4,
+      "energy": 10,
+      "minutes": 4
+    },
+    {
+      "id": "aam",
+      "name": "Dussehri aam",
+      "emoji": "🥭",
+      "price": 60,
+      "kind": "food",
+      "bhookh": 14,
+      "energy": 8,
+      "minutes": 5
+    },
+    {
+      "id": "pakode",
+      "name": "Garam pakode",
+      "emoji": "🧆",
+      "price": 50,
+      "kind": "food",
+      "bhookh": 22,
+      "energy": 4,
+      "minutes": 8
+    },
+    {
+      "id": "bhutta",
+      "name": "Nimbu-namak bhutta",
+      "emoji": "🌽",
+      "price": 30,
+      "kind": "food",
+      "bhookh": 14,
+      "energy": 4,
+      "minutes": 6
+    },
+    {
+      "id": "chhatri",
+      "name": "Chhatri",
+      "emoji": "☂️",
+      "price": 250,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "shakarkandi",
+      "name": "Shakarkandi chaat",
+      "emoji": "🍠",
+      "price": 40,
+      "kind": "food",
+      "bhookh": 16,
+      "energy": 4,
+      "minutes": 6
+    },
+    {
+      "id": "plum-cake",
+      "name": "Plum cake",
+      "emoji": "🎂",
+      "price": 120,
+      "kind": "food",
+      "bhookh": 18,
+      "energy": 6,
+      "minutes": 5
+    },
+    {
+      "id": "santa-cap",
+      "name": "Santa ki topi",
+      "emoji": "🎅",
+      "price": 50,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "party-hat",
+      "name": "Party ki topi",
+      "emoji": "🥳",
+      "price": 30,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "patang",
+      "name": "Patang aur manjha",
+      "emoji": "🪁",
+      "price": 60,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "rewri",
+      "name": "Rewri",
+      "emoji": "🍬",
+      "price": 30,
+      "kind": "food",
+      "bhookh": 8,
+      "energy": 6,
+      "minutes": 3
+    },
+    {
+      "id": "til-ladoo",
+      "name": "Til ke ladoo",
+      "emoji": "🟤",
+      "price": 40,
+      "kind": "food",
+      "bhookh": 12,
+      "energy": 6,
+      "minutes": 4
+    },
+    {
+      "id": "tiranga",
+      "name": "Chhota tiranga",
+      "emoji": "🇮🇳",
+      "price": 20,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "gujiya",
+      "name": "Gujiya",
+      "emoji": "🥟",
+      "price": 40,
+      "kind": "food",
+      "bhookh": 14,
+      "energy": 6,
+      "minutes": 4
+    },
+    {
+      "id": "thandai",
+      "name": "Thandai",
+      "emoji": "🥛",
+      "price": 50,
+      "kind": "drink",
+      "bhookh": 8,
+      "energy": 8,
+      "minutes": 4
+    },
+    {
+      "id": "gulal",
+      "name": "Gulal ka packet",
+      "emoji": "🎨",
+      "price": 40,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "pichkari",
+      "name": "Pichkari",
+      "emoji": "🔫",
+      "price": 120,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "sewaiyan",
+      "name": "Meethi sewaiyan",
+      "emoji": "🍜",
+      "price": 50,
+      "kind": "food",
+      "bhookh": 18,
+      "energy": 6,
+      "minutes": 6
+    },
+    {
+      "id": "sheer-khurma",
+      "name": "Sheer khurma",
+      "emoji": "🥣",
+      "price": 60,
+      "kind": "food",
+      "bhookh": 16,
+      "energy": 8,
+      "minutes": 6
+    },
+    {
+      "id": "attar",
+      "name": "Attar ki shishi",
+      "emoji": "🧴",
+      "price": 150,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "kuttu-puri",
+      "name": "Kuttu ki puri",
+      "emoji": "🫓",
+      "price": 70,
+      "kind": "food",
+      "bhookh": 26,
+      "energy": 4,
+      "minutes": 10
+    },
+    {
+      "id": "sabudana-vada",
+      "name": "Sabudana vada",
+      "emoji": "🧆",
+      "price": 50,
+      "kind": "food",
+      "bhookh": 18,
+      "energy": 4,
+      "minutes": 6
+    },
+    {
+      "id": "rosogolla",
+      "name": "Rosogolla",
+      "emoji": "⚪",
+      "price": 40,
+      "kind": "food",
+      "bhookh": 10,
+      "energy": 6,
+      "minutes": 3
+    },
+    {
+      "id": "mishti-doi",
+      "name": "Mishti doi",
+      "emoji": "🍮",
+      "price": 50,
+      "kind": "food",
+      "bhookh": 12,
+      "energy": 6,
+      "minutes": 4
+    },
+    {
+      "id": "bhog-khichdi",
+      "name": "Bhog ki khichdi",
+      "emoji": "🍛",
+      "price": 40,
+      "kind": "food",
+      "bhookh": 30,
+      "energy": 6,
+      "minutes": 10
+    },
+    {
+      "id": "ravan-mask",
+      "name": "Ravan ka mukhauta",
+      "emoji": "👹",
+      "price": 60,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "mehendi",
+      "name": "Mehendi cone",
+      "emoji": "🌿",
+      "price": 40,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "karva-thali",
+      "name": "Karva Chauth ki thali",
+      "emoji": "🌕",
+      "price": 200,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "diya-set",
+      "name": "Mitti ke diye (12)",
+      "emoji": "🪔",
+      "price": 60,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "thekua",
+      "name": "Thekua",
+      "emoji": "🍪",
+      "price": 30,
+      "kind": "food",
+      "bhookh": 14,
+      "energy": 6,
+      "minutes": 4
+    },
+    {
+      "id": "patka",
+      "name": "Patka (sar dhakne ke liye)",
+      "emoji": "🧣",
+      "price": 30,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
     }
   ],
   "brands": {
@@ -1646,7 +2056,24 @@
     "Bartan Wala": ["steel-tiffin"],
     "Phool Wala": ["garland"],
     "Halwai": ["jalebi", "mithai-box", "samosa"],
-    "Kapde Wala": ["tshirt", "kurta"]
+    "Kapde Wala": ["tshirt", "kurta"],
+    "Moongphali Wala": ["moongphali", "gajak", "cutting-chai", "sweater"],
+    "Gajre Wali": ["gajra", "genda-mala"],
+    "Nimbu Pani Wala": ["nimbu-pani", "gola", "aam"],
+    "Pakode Wala": ["pakode", "cutting-chai", "bhutta", "chhatri"],
+    "Shakarkandi Wala": ["shakarkandi", "kulhad-chai"],
+    "Cake Wala": ["plum-cake", "santa-cap", "party-hat"],
+    "Patang Wala": ["patang", "gajak", "rewri", "til-ladoo", "moongphali"],
+    "Jhande Wala": ["tiranga", "jalebi"],
+    "Gujiya Wala": ["gujiya", "thandai", "gulal", "pichkari"],
+    "Sewaiyan Wala": ["sewaiyan", "sheer-khurma", "attar"],
+    "Vrat Wala": ["kuttu-puri", "sabudana-vada"],
+    "Mishti Wala": ["rosogolla", "mishti-doi", "bhog-khichdi"],
+    "Jalebi Wala": ["jalebi", "ravan-mask"],
+    "Mehendi Wali": ["mehendi", "karva-thali"],
+    "Mithai Wala": ["mithai-box", "kaju-katli", "diya-set"],
+    "Thekua Wali": ["thekua"],
+    "Prasad Wala": ["patka"]
   },
   "zeptoh": [
     "toned-milk",

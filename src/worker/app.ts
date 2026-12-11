@@ -3,8 +3,12 @@ import { Hono } from "hono";
 import { type Identity, locationIdSchema } from "../shared/presence/protocol";
 import { type AuthDeps, authRoutes } from "./auth/routes";
 import { checkInRoutes } from "./check-in/routes";
+import { cinemaRoutes } from "./cinema/routes";
+import { collectionRoutes } from "./collections/routes";
 import { D1_WARN_ROWS_READ, D1_WARN_ROWS_WRITTEN, meterD1, newUsage } from "./db/meter";
+import { economyRoutes } from "./economy/routes";
 import { foodRoutes } from "./food/routes";
+import { friendRoutes } from "./friends/routes";
 import { gigRoutes } from "./gigs/routes";
 import { jobsRoutes } from "./jobs/routes";
 import { lifeRoutes } from "./life/routes";
@@ -16,6 +20,9 @@ import { payRoutes } from "./pay/routes";
 import { questRoutes } from "./quests/routes";
 import { rideRoutes } from "./ride/routes";
 import { shopRoutes } from "./shop/routes";
+import { storyRoutes } from "./story/routes";
+import { transitRoutes } from "./transit/routes";
+import { vehicleRoutes } from "./vehicle/routes";
 import { workRoutes } from "./work/routes";
 
 /** The part of a Presence Durable Object stub the API uses. */
@@ -74,12 +81,19 @@ export function createApp(deps: Deps) {
   app.route("/check-in", checkInRoutes(deps));
   app.route("/pay", payRoutes(deps));
   app.route("/ride", rideRoutes(deps));
+  app.route("/transit", transitRoutes(deps));
+  app.route("/vehicle", vehicleRoutes(deps));
   app.route("/food", foodRoutes(deps));
   app.route("/metro", metroRoutes(deps));
   app.route("/shop", shopRoutes(deps));
+  app.route("/cinema", cinemaRoutes(deps));
   app.route("/gigs", gigRoutes(deps));
   app.route("/quests", questRoutes(deps));
+  app.route("/friends", friendRoutes(deps));
+  app.route("/story", storyRoutes(deps));
+  app.route("/collections", collectionRoutes(deps));
   app.route("/work", workRoutes(deps));
+  app.route("/economy", economyRoutes(deps));
 
   // Live Players at a location (office or metro station) over a WebSocket.
   app.get("/presence/:locationId", async (c) => {

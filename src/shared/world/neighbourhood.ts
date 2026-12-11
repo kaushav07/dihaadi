@@ -6,6 +6,7 @@ import { outletsFor } from "./outlets";
 import { type Rng, seededRng } from "./random";
 import { NPC_SPRITES, T } from "./tiles";
 import { districtLayout, restyleMarket } from "./town";
+import { addTransportSpots } from "./transport-spots";
 
 /**
  * The outdoor neighbourhood around a place (ADR 0007), generated from the place's id so
@@ -21,7 +22,7 @@ export type GridTile = { x: number; y: number };
  * Where a door leads: the Player's Home, an office tower, the station interior, an Outlet,
  * a Zone's gate (a market or landmark), or (inside a building or Zone) back out to the street.
  */
-export type DoorTarget = "home" | "interior" | "station" | "outlet" | "exit" | "zone" | "metro";
+export type DoorTarget = "home" | "interior" | "station" | "outlet" | "exit" | "zone" | "metro" | "shop" | "hall";
 /**
  * `outlet` is the index into the neighbourhood's `outlets` when the target is "outlet".
  * Doors face down (the Player walks up into them) unless `facing` is "up", as an exit in
@@ -36,6 +37,8 @@ export type StreetDoor = {
   facing?: "up";
   zone?: string;
   metro?: string;
+  /** A mall shop's name, when the target is "shop" (its door in a mall). */
+  shop?: string;
 };
 /**
  * A person standing in the street. `lineSetId` is "<theme>.<character>" in data/world/npc-lines.json.
@@ -57,8 +60,12 @@ export type StreetNpc = {
   owner?: number;
   /** A side quest giver: the quest's id (data/quests). Talking opens the quest. */
   quest?: string;
+  /** One of the recurring friends (src/shared/social/friends.ts). Talking opens what you can do together. */
+  friend?: string;
   /** Someone at a counter (a mall shop): the shop id whose menu talking opens. */
   shop?: string;
+  /** Part of a street event's cast (a baraat, a convoy): the event's id. */
+  event?: string;
 };
 /** Text the Player reads by facing the tile (a signboard or a shop front). */
 export type StreetSign = { tile: GridTile; text: string };
@@ -1076,6 +1083,7 @@ export function generateNeighbourhood(place: StreetPlace, opts: NeighbourhoodOpt
     bands = plan.bands;
   }
   addBooths(b, spawn, seededRng(`${place.kind}:${place.id}:booths`), { minY: 2, maxY: NEIGHBOURHOOD_HEIGHT - 2 });
+  addTransportSpots(b, place, spawn, seededRng(`${place.kind}:${place.id}:transport`));
   moreLife(b, theme, spawn, bands, seededRng(`${place.kind}:${place.id}:people`));
   return {
     theme,

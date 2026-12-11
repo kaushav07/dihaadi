@@ -45,7 +45,7 @@ export function metroStore(db: Db) {
       const price = deposit + value;
       const charge = db
         .update(lives)
-        .set({ bankBalance: sql`${lives.bankBalance} - ${price}` })
+        .set({ bankBalance: sql`${lives.bankBalance} - ${price}`, txnNote: "Metro smart card (deposit + value)" })
         .where(and(eq(lives.playerId, playerId), gte(lives.bankBalance, price), sql`not ${hasCard(playerId)}`))
         .returning({ bankBalance: lives.bankBalance });
       const record = db
@@ -61,7 +61,7 @@ export function metroStore(db: Db) {
         and ${metroCards.balance} + ${amount} <= ${max})`;
       const charge = db
         .update(lives)
-        .set({ bankBalance: sql`${lives.bankBalance} - ${amount}` })
+        .set({ bankBalance: sql`${lives.bankBalance} - ${amount}`, txnNote: "Metro card recharge" })
         .where(and(eq(lives.playerId, playerId), gte(lives.bankBalance, amount), fits))
         .returning({ bankBalance: lives.bankBalance });
       const topUp = db
@@ -93,7 +93,7 @@ export function metroStore(db: Db) {
         and ${metroPasses.tokenStationId} is not null and ${metroPasses.tokenBoughtAt} > ${liveSince})`;
       const charge = db
         .update(lives)
-        .set({ bankBalance: sql`${lives.bankBalance} - ${fare}` })
+        .set({ bankBalance: sql`${lives.bankBalance} - ${fare}`, txnNote: "Metro token" })
         .where(
           and(
             eq(lives.playerId, playerId),
@@ -200,6 +200,54 @@ export function metroStore(db: Db) {
       return rows.length > 0;
     },
 
+    /**
+     * Boards a Namo Bharat premium coach: pays the premium over the standard fare from the bank
+     * and records the ride, in one batch, under the same conditions as `ride`. Returns the new
+     * bank balance, or null if nothing happened (not inside, already riding, or short of money).
+     */
+    async ridePremium(
+      playerId: string,
+      trip: { fromStationId: string; toStationId: string; departsAt: number; arrivesAt: number },
+      surcharge: number,
+    ): Promise<number | null> {
+      const riding = sql`exists (select 1 from ${playerLocations}
+        where ${playerLocations.playerId} = ${playerId}
+        and ${playerLocations.tripFrom} is not null
+        and ${playerLocations.arrivesAt} > ${trip.departsAt})`;
+      const charge = db
+        .update(lives)
+        .set({ bankBalance: sql`${lives.bankBalance} - ${surcharge}` })
+        .where(
+          and(
+            eq(lives.playerId, playerId),
+            gte(lives.bankBalance, surcharge),
+            sql`${inside(playerId)}`,
+            sql`not ${riding}`,
+          ),
+        )
+        .returning({ bankBalance: lives.bankBalance });
+      const from = placeKey({ kind: "station", id: trip.fromStationId });
+      const to = placeKey({ kind: "station", id: trip.toStationId });
+      const record = db
+        .insert(playerLocations)
+        .select(
+          sql`select ${playerId}, ${to}, ${from}, ${trip.departsAt}, ${trip.arrivesAt}, ${surcharge}
+            where changes() > 0`,
+        )
+        .onConflictDoUpdate({
+          target: playerLocations.playerId,
+          set: {
+            place: sql`excluded.place`,
+            tripFrom: sql`excluded.trip_from`,
+            departsAt: sql`excluded.departs_at`,
+            arrivesAt: sql`excluded.arrives_at`,
+            fare: sql`excluded.fare`,
+          },
+        });
+      const [paid] = (await db.batch([charge, record])) as [{ bankBalance: number }[], unknown];
+      return paid[0]?.bankBalance ?? null;
+    },
+
     /** Taps out with the card, taking `charge` off it. Returns the card's new balance, or null. */
     async tapOutCard(playerId: string, charge: number): Promise<number | null> {
       const byCard = sql`exists (select 1 from ${metroPasses} where ${metroPasses.playerId} = ${playerId}
@@ -226,7 +274,7 @@ export function metroStore(db: Db) {
         and ${metroPasses.entryStationId} is not null and ${metroPasses.entryMedia} = 'token')`;
       const pay = db
         .update(lives)
-        .set({ bankBalance: sql`${lives.bankBalance} - ${excess}` })
+        .set({ bankBalance: sql`${lives.bankBalance} - ${excess}`, txnNote: "Metro excess fare" })
         .where(and(eq(lives.playerId, playerId), excess > 0 ? gte(lives.bankBalance, excess) : undefined, byToken))
         .returning({ bankBalance: lives.bankBalance });
       const out = db

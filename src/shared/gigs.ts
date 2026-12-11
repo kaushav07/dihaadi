@@ -223,7 +223,17 @@ export function settleGig(gig: Pick<ActiveGig, "id" | "pay" | "deadlineAt">, now
 }
 
 /** Partner stats as the app shows them. */
-export type GigStats = { completed: number; earned: number; rating: number | null; ratings: number };
+export type GigStats = {
+  completed: number;
+  earned: number;
+  rating: number | null;
+  ratings: number;
+  /** The partner rating the app ranks you by, in hundredths (shared/gig-rating). */
+  stars: number;
+  /** Gigs done today (game day) towards the daily incentive. */
+  today: number;
+  target: { orders: number; bonus: number } | null;
+};
 
 export function averageRating(sum: number, count: number): number | null {
   return count === 0 ? null : Math.round((sum / count) * 10) / 10;

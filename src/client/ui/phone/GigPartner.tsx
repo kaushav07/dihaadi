@@ -1,4 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
+import { starsLabel } from "../../../shared/gig-rating";
 import { type ActiveGig, GIG_APPS, type GigApp, type GigOffer, gigLines, type settleGig } from "../../../shared/gigs";
 import type { Place } from "../../../shared/travel";
 import type { Bridge } from "../../bridge";
@@ -95,7 +96,13 @@ export function GigPartner(props: { bridge: Bridge; app: GigApp; areaId: string;
   async function goOnline(el: HTMLElement) {
     const r = await step("online", { app }, el);
     if (r) {
-      setNote(r.offer ? null : "No orders nearby. Try somewhere busier (or wait for lunch rush).");
+      setNote(
+        r.offer
+          ? null
+          : view && view.stats.stars < 450
+            ? `No orders right now. Rating ${starsLabel(view.stats.stars)}: the algorithm is giving them to 4.5+ partners. Deliver on time to climb back.`
+            : "No orders nearby. Try somewhere busier (or wait for lunch rush).",
+      );
       await load();
     }
   }
@@ -103,13 +110,13 @@ export function GigPartner(props: { bridge: Bridge; app: GigApp; areaId: string;
   async function deliver(el: HTMLElement, active: ActiveGig) {
     const r = await step("deliver", {}, el);
     if (!r) return;
-    const pay = r.pay as ReturnType<typeof settleGig>;
+    const pay = r.pay as ReturnType<typeof settleGig> & { bonus: number };
     bridge.emit("life:changed", undefined);
     const tipLine = pay.tip > 0 ? pick(gigLines.tipLines, active.id).replace("{tip}", String(pay.tip)) : "";
     const line = pay.late ? pick(gigLines.lateLines, active.id) : tipLine || pick(gigLines.noTipLines, active.id);
     setNote(`${pick(gigLines.dropLines, active.id)} ${line}`);
     toast(
-      `${rules.label}: +${formatRupees(pay.total)}${pay.tip ? ` (tip ${formatRupees(pay.tip)})` : ""} · ${"★".repeat(pay.rating)}`,
+      `${rules.label}: +${formatRupees(pay.total)}${pay.tip ? ` (tip ${formatRupees(pay.tip)})` : ""}${pay.bonus ? ` + daily target bonus ${formatRupees(pay.bonus)}!` : ""} · ${"★".repeat(pay.rating)}`,
       "green",
       "💸",
     );
@@ -133,7 +140,7 @@ export function GigPartner(props: { bridge: Bridge; app: GigApp; areaId: string;
     <div class={`gp gp-${app}`}>
       <section class="gp-stats">
         <span>
-          <strong>{view.stats.rating === null ? "New" : `★ ${view.stats.rating}`}</strong>
+          <strong class={view.stats.stars < 420 ? "gp-low" : undefined}>★ {starsLabel(view.stats.stars)}</strong>
           <small>{view.stats.ratings} ratings</small>
         </span>
         <span>
@@ -144,6 +151,18 @@ export function GigPartner(props: { bridge: Bridge; app: GigApp; areaId: string;
           <strong>{formatRupees(view.stats.earned)}</strong>
           <small>earned</small>
         </span>
+        {view.stats.target && (
+          <span title={`Daily incentive: ${view.stats.target.orders} gigs → ${formatRupees(view.stats.target.bonus)}`}>
+            <strong>
+              {Math.min(view.stats.today, view.stats.target.orders)}/{view.stats.target.orders}
+            </strong>
+            <small>
+              {view.stats.today >= view.stats.target.orders
+                ? "bonus paid ✓"
+                : `for +${formatRupees(view.stats.target.bonus)}`}
+            </small>
+          </span>
+        )}
         <span>
           <strong>{view.rainy ? "🌧️" : "☀️"}</strong>
           <small>{view.rainy ? "rain surge" : "clear"}</small>

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { addGameMinutes, gameToReal } from "../../shared/clock";
 import type { ActiveGig, GigOffer } from "../../shared/gigs";
+import { gameDateKey } from "../../shared/jobs/game-time";
 import { START_OVER_PHRASE } from "../../shared/life";
 import { type Place, placeKey } from "../../shared/travel";
 import { createApp } from "../app";
@@ -106,6 +107,44 @@ describe("/api/gigs", () => {
     const view = (await (await call(cookie, "GET", "/gigs")).json()) as { stats: { completed: number }; gig: null };
     expect(view.stats.completed).toBe(1);
     expect(view.gig).toBeNull();
+  });
+
+  it("rates the partner, logs the payout in the UPI history and pays the daily target bonus", async () => {
+    const cookie = await withLife();
+    await teleport({ kind: "station", id: "rajiv-chowk" });
+    const offer = await online(cookie);
+    await call(cookie, "POST", "/gigs/accept", { offerId: offer.id });
+    await teleport(offer.pickup);
+    await call(cookie, "POST", "/gigs/pickup");
+    await teleport(offer.drop);
+    // One short of today's target already done.
+    const today = gameDateKey(now);
+    await db.run(`update gig_partners set day_key = '${today}', day_orders = 19`);
+    const res = await call(cookie, "POST", "/gigs/deliver");
+    const body = (await res.json()) as {
+      pay: { total: number; bonus: number; rating: number };
+      stats: { stars: number; today: number };
+    };
+    expect(body.pay.bonus).toBe(300);
+    expect(body.stats.today).toBe(20);
+    expect(body.stats.stars).toBe(Math.round(480 * 0.9 + body.pay.rating * 10));
+    const upi = (await (await call(cookie, "GET", "/economy/upi")).json()) as {
+      txns: { amount: number; note: string }[];
+    };
+    expect(upi.txns[0]).toMatchObject({ amount: body.pay.total, note: "Gig payout" });
+  });
+
+  it("sends fewer orders to a partner with a low rating", async () => {
+    const cookie = await withLife();
+    await teleport({ kind: "station", id: "rajiv-chowk" });
+    await online(cookie);
+    await db.run("update gig_partners set stars = 300");
+    let none = 0;
+    for (let i = 0; i < 12; i++) {
+      const res = await call(cookie, "POST", "/gigs/skip");
+      if (((await res.json()) as { offer: unknown }).offer === null) none++;
+    }
+    expect(none).toBeGreaterThan(3);
   });
 
   it("lets only one of two simultaneous deliveries pay", async () => {

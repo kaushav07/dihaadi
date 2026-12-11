@@ -1,3 +1,4 @@
+import type { ShowView, TicketView } from "../../shared/cinema";
 import { clockOffset } from "../../shared/clock";
 import type { ActiveGig, GigApp, GigOffer, GigStats } from "../../shared/gigs";
 import type { Needs } from "../../shared/needs";
@@ -116,7 +117,7 @@ export async function fetchShop(): Promise<ShopState | null> {
 }
 
 export type BuyResult =
-  | { ok: true; item: ShopItem; ate: boolean; needs?: Needs; bankBalance: number }
+  | { ok: true; item: ShopItem; ate: boolean; needs?: Needs; bankBalance: number; ticked?: string[] }
   | { ok: false; error: string };
 
 /** Buys at the counter of `shop`; eats it here unless `eat` is false (goods always go in the bag). */
@@ -209,4 +210,37 @@ export async function completeQuest(
   const { res, body } = await postJson(`/api/quests/${id}/complete`, proof);
   if (!res.ok) return { ok: false, error: errorOf(res, body) };
   return { ok: true, ...(body as Omit<QuestCompleted, "ok">) };
+}
+
+/** A mall multiplex's next shows, seats gone and prices, and the Player's tickets there. */
+export type CinemaListing = {
+  mall: { id: string; name: string; chain: string; status: string };
+  shows: ShowView[];
+  tickets: TicketView[];
+  now: number;
+};
+
+export async function fetchCinema(mallId: string): Promise<CinemaListing | null> {
+  const res = await apiFetch(`/api/cinema/${encodeURIComponent(mallId)}`);
+  return res.ok ? ((await res.json()) as CinemaListing) : null;
+}
+
+export type TicketResult =
+  | { ok: true; ticket: TicketView; bankBalance: number; hallOpen: boolean }
+  | { ok: false; error: string };
+
+/** Buys one seat at a show; the server checks the Player is at the mall and the seat is free. */
+export async function buyTicket(mallId: string, showId: string, seat: string): Promise<TicketResult> {
+  const { res, body } = await postJson("/api/cinema/ticket", { mallId, showId, seat });
+  if (!res.ok) return { ok: false, error: errorOf(res, body) };
+  return { ok: true, ...(body as Omit<Extract<TicketResult, { ok: true }>, "ok">) };
+}
+
+export type WatchResult = { ok: true; needs: Needs; movie: string } | { ok: false; error: string };
+
+/** Sat through to the end: the film's lift, once per ticket. */
+export async function finishFilm(ticketId: string): Promise<WatchResult> {
+  const { res, body } = await postJson("/api/cinema/watch", { ticketId });
+  if (!res.ok) return { ok: false, error: errorOf(res, body) };
+  return { ok: true, ...(body as Omit<Extract<WatchResult, { ok: true }>, "ok">) };
 }

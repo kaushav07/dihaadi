@@ -31,7 +31,7 @@ export function foodStore(db: Db) {
         and ${foodOrders.deliversAt} > ${order.orderedAt})`;
       const charge = db
         .update(lives)
-        .set({ bankBalance: sql`${lives.bankBalance} - ${order.price}` })
+        .set({ bankBalance: sql`${lives.bankBalance} - ${order.price}`, txnNote: "Zwiggy order" })
         .where(and(eq(lives.playerId, playerId), gte(lives.bankBalance, order.price), sql`not ${onTheWay}`))
         .returning({ bankBalance: lives.bankBalance });
       const record = db

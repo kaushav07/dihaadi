@@ -15,6 +15,7 @@ import { monthsBetween, nextMonth, type SettledMonth, settleMonths } from "../..
 import type { Db } from "../db";
 import { runBatch } from "../db/batch";
 import type { AttendanceRow } from "../db/schema";
+import { economyStore } from "../economy/store";
 import { checkInStore } from "./store";
 
 const NO_LEAVE: LeaveBalance = { casual: 0, sick: 0, earned: 0 };
@@ -96,7 +97,9 @@ export async function checkIn(db: Db, playerId: string, now: number): Promise<Ch
     // Unpaid days stored so far plus the ones resolved just now.
     const unpaid = job ? await store.unpaidFrom(playerId, months[0] as string) : new Map<string, number>();
     for (const m of resolvedMonths) unpaid.set(m.month, (unpaid.get(m.month) ?? 0) + m.unpaid);
+    const leaseFrom = (await economyStore(db).leaseStarts([playerId])).get(playerId) ?? null;
     settled = settleMonths({
+      leaseFrom,
       months,
       balance: life.bankBalance,
       cityId: life.cityId,

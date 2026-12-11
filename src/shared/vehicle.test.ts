@@ -1,0 +1,95 @@
+import { describe, expect, it } from "vitest";
+import { ncrMap } from "./map";
+import { metroNetwork } from "./metro";
+import { rideMinutes } from "./ride";
+import {
+  CHALLANS,
+  cityOf,
+  driveChallans,
+  driveKm,
+  driveMinutes,
+  fillUp,
+  fuelFor,
+  fuelNeeded,
+  fuelPrice,
+  listingsFor,
+  listingWeek,
+  MODELS,
+  parkingFee,
+  tankMilli,
+} from "./vehicle";
+
+describe("own vehicle", () => {
+  it("prices fuel by city at NCR rates", () => {
+    expect(fuelPrice("petrol", "delhi")).toBeCloseTo(102.12);
+    expect(fuelPrice("cng", "noida")).toBeGreaterThan(fuelPrice("cng", "delhi"));
+    expect(fuelPrice("petrol", "atlantis")).toBe(fuelPrice("petrol", "delhi"));
+  });
+
+  it("knows which city a place is in", () => {
+    expect(cityOf(ncrMap, { kind: "hub", id: "cyber-city" }, "laxmi-nagar")).toBe("gurugram");
+    expect(cityOf(ncrMap, { kind: "home" }, "laxmi-nagar")).toBe("delhi");
+    expect(cityOf(ncrMap, { kind: "station", id: "rajiv-chowk" }, "laxmi-nagar")).toBe("delhi");
+  });
+
+  it("fills a tank to the brim, and sells fuel by the rupee", () => {
+    const full = fillUp("activa", 0, "delhi");
+    expect(full.milli).toBe(tankMilli("activa"));
+    expect(full.rupees).toBe(Math.ceil(5.3 * 102.12));
+    expect(fillUp("activa", tankMilli("activa"), "delhi")).toEqual({ milli: 0, rupees: 0 });
+    expect(fuelFor("activa", 0, "delhi", 100)).toBe(Math.floor((100 / 102.12) * 1000));
+    expect(fuelFor("activa", tankMilli("activa") - 10, "delhi", 500)).toBe(10);
+  });
+
+  it("is quicker than the metro or an auto across town, and burns fuel", () => {
+    const from = { kind: "home" as const };
+    const to = { kind: "hub" as const, id: "connaught-place" };
+    const km = driveKm(ncrMap, from, to, "laxmi-nagar");
+    if (km === null) throw new Error("no km");
+    expect(driveMinutes("activa", km)).toBeLessThan(rideMinutes(km / 1.2, "auto"));
+    const metro = metroNetwork(ncrMap).route("laxmi-nagar", "rajiv-chowk");
+    expect(driveMinutes("splendor", km)).toBeLessThan((metro?.minutes ?? 0) + 20);
+    expect(fuelNeeded("activa", 45)).toBe(1000);
+    expect(fuelNeeded("wagonr", 14)).toBe(500);
+  });
+
+  it("charges parking at lots only", () => {
+    expect(parkingFee("alto", "lot")).toBe(MODELS.alto.parking);
+    expect(parkingFee("alto", "street")).toBe(0);
+  });
+
+  it("issues only the challans that apply, the same way for the same drive", () => {
+    const lawful = { model: "activa" as const, helmet: true, pucValid: true, insured: true, parking: "lot" as const };
+    const reckless = {
+      model: "activa" as const,
+      helmet: false,
+      pucValid: false,
+      insured: false,
+      parking: "street" as const,
+    };
+    let caught = 0;
+    for (let i = 0; i < 200; i++) {
+      const fine = driveChallans({ seed: `s${i}`, ...lawful });
+      expect(fine.every((o) => o === "red-light")).toBe(true);
+      caught += driveChallans({ seed: `s${i}`, ...reckless }).length;
+    }
+    expect(caught).toBeGreaterThan(100);
+    expect(driveChallans({ seed: "x", ...reckless })).toEqual(driveChallans({ seed: "x", ...reckless }));
+    expect(driveChallans({ seed: "x", ...lawful, model: "alto", helmet: false })).not.toContain("no-helmet");
+    expect(CHALLANS["puc-expired"].amount).toBe(10000);
+  });
+
+  it("lists the same used vehicles all week, near their going price", () => {
+    const week = listingWeek({ year: 2027, month: 3, day: 3 });
+    expect(week).toBe(listingWeek({ year: 2027, month: 3, day: 7 }));
+    expect(week).not.toBe(listingWeek({ year: 2027, month: 3, day: 8 }));
+    const list = listingsFor(week);
+    expect(list).toEqual(listingsFor(week));
+    expect(new Set(list.map((l) => l.model)).size).toBe(4);
+    for (const l of list) {
+      expect(l.price).toBeGreaterThan(MODELS[l.model].price * 0.8);
+      expect(l.price).toBeLessThan(MODELS[l.model].price * 1.35);
+      expect(l.fuel).toBeLessThanOrEqual(tankMilli(l.model));
+    }
+  });
+});

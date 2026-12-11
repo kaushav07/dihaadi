@@ -2329,6 +2329,660 @@ function boothTiles(c, at) {
   }
 }
 
+// Seasons, festivals and street events (ids 320-351). Ids 288-319 belong to other work and stay blank here.
+function disc(c, x, y, cx, cy, r, hex) {
+  for (let dy = -r; dy <= r; dy++)
+    for (let dx = -r; dx <= r; dx++) if (dx * dx + dy * dy <= r * r + 1) c.set(x + cx + dx, y + cy + dy, hex);
+}
+
+// A wooden hand cart: a box on two wheels, with the goods on top drawn by the caller.
+function handCart(c, x, y, body) {
+  c.box(x + 1, y + 8, 14, 5, body, OUTLINE);
+  c.rect(x + 2, y + 9, 12, 1, 0xffffff);
+  wheel(c, x, y, 4, 13, 2);
+  wheel(c, x, y, 12, 13, 2);
+}
+
+function seasonTiles(c, at) {
+  // 320 puddle: a flat blue-grey pool on the road (walkable overlay).
+  {
+    const [x, y] = at(320);
+    for (let dy = -4; dy <= 4; dy++)
+      for (let dx = -7; dx <= 7; dx++)
+        if ((dx * dx) / 49 + (dy * dy) / 16 <= 1) c.set(x + 8 + dx, y + 8 + dy, dy < -1 ? 0x8fb3c9 : 0x6d94ad);
+    c.rect(x + 4, y + 6, 4, 1, 0xd8ecf5);
+    c.rect(x + 10, y + 9, 2, 1, 0xd8ecf5);
+  }
+  // 321 puddle with ripples from the rain.
+  {
+    const [x, y] = at(321);
+    for (let dy = -4; dy <= 4; dy++)
+      for (let dx = -7; dx <= 7; dx++)
+        if ((dx * dx) / 49 + (dy * dy) / 16 <= 1) c.set(x + 8 + dx, y + 8 + dy, 0x6d94ad);
+    for (const [cx, cy] of [
+      [5, 7],
+      [11, 9],
+    ]) {
+      c.set(x + cx - 2, y + cy, 0xd8ecf5);
+      c.set(x + cx + 2, y + cy, 0xd8ecf5);
+      c.set(x + cx, y + cy - 1, 0xd8ecf5);
+      c.set(x + cx, y + cy + 1, 0xd8ecf5);
+    }
+  }
+  // 322 bonfire: crossed logs and a three-tone flame.
+  {
+    const [x, y] = at(322);
+    c.box(x + 2, y + 12, 12, 3, 0x7a4a2a, OUTLINE);
+    c.rect(x + 4, y + 11, 8, 1, 0x5c3820);
+    disc(c, x, y, 8, 8, 4, 0xe85d04);
+    disc(c, x, y, 8, 9, 3, 0xfaa307);
+    disc(c, x, y, 8, 10, 1, 0xffe066);
+    c.set(x + 8, y + 3, 0xe85d04);
+    c.set(x + 6, y + 4, 0xfaa307);
+  }
+  // 323 moongphali cart: a mound of peanuts round a smoking clay pot.
+  {
+    const [x, y] = at(323);
+    handCart(c, x, y, 0x8d5a2b);
+    for (let i = 0; i < 6; i++) c.rect(x + 2 + i * 2, y + 6 + (i % 2), 2, 2, 0xc8955b);
+    c.box(x + 6, y + 4, 4, 4, 0x9c3b1b, OUTLINE);
+    c.set(x + 7, y + 2, 0xd9d9d9);
+    c.set(x + 8, y + 1, 0xd9d9d9);
+  }
+  // 324 gola cart: an ice block, coloured syrup bottles, a striped umbrella pole.
+  {
+    const [x, y] = at(324);
+    handCart(c, x, y, 0x2a9d8f);
+    c.box(x + 2, y + 4, 5, 4, 0xe0f7ff, OUTLINE);
+    for (const [i, col] of [0xe63946, 0xffb703, 0x8338ec].entries()) c.box(x + 8 + i * 2, y + 3, 2, 5, col, OUTLINE);
+  }
+  // 325 bhutta cart: corn on coals under a big umbrella.
+  {
+    const [x, y] = at(325);
+    handCart(c, x, y, 0x6b4f3a);
+    for (let i = 0; i < 16; i++)
+      c.rect(x + i, y + 1 + Math.round(Math.abs(i - 8) / 3), 1, 2, i % 4 < 2 ? 0x264653 : 0xe9c46a);
+    c.rect(x + 8, y + 3, 1, 5, OUTLINE);
+    c.rect(x + 2, y + 7, 12, 1, 0xd62828);
+    for (let i = 0; i < 3; i++) c.box(x + 3 + i * 4, y + 6, 3, 2, 0xf4d35e, OUTLINE);
+  }
+  // 326 flower basket: marigolds and white gajre in a round basket.
+  {
+    const [x, y] = at(326);
+    c.box(x + 2, y + 9, 12, 6, 0xb08968, OUTLINE);
+    for (let i = 0; i < 5; i++) disc(c, x, y, 4 + i * 2, 8 - (i % 2), 1, i % 2 ? 0xf8f9fa : 0xf77f00);
+    c.rect(x + 3, y + 11, 10, 1, 0x7f5539);
+  }
+  // 327 shakarkandi cart: a coal angithi with sweet potatoes on top.
+  {
+    const [x, y] = at(327);
+    handCart(c, x, y, 0x495057);
+    c.box(x + 3, y + 5, 10, 3, 0x343a40, OUTLINE);
+    c.rect(x + 4, y + 6, 8, 1, 0xe85d04);
+    for (let i = 0; i < 3; i++) c.box(x + 3 + i * 3, y + 3, 3, 2, 0x9d4e5d, OUTLINE);
+  }
+  // 328 kite: a diamond patang with a tail.
+  {
+    const [x, y] = at(328);
+    for (let d = 0; d <= 5; d++) {
+      c.rect(x + 8 - d, y + 1 + d, d * 2 + 1, 1, d < 3 ? 0xef476f : 0xffd166);
+      c.rect(x + 8 - (5 - d), y + 7 + d, (5 - d) * 2 + 1, 1, d < 3 ? 0x118ab2 : 0x06d6a0);
+    }
+    c.rect(x + 8, y + 1, 1, 12, OUTLINE);
+    c.set(x + 9, y + 13, 0xef476f);
+    c.set(x + 10, y + 14, 0xffd166);
+    c.set(x + 11, y + 15, 0xef476f);
+  }
+  // 329 string lights: a sagging wire of coloured bulbs.
+  {
+    const [x, y] = at(329);
+    const cols = [0xffd166, 0xef476f, 0x06d6a0, 0x4cc9f0];
+    for (let i = 0; i < TILE; i++) {
+      const sag = Math.round(Math.sin((i / TILE) * Math.PI) * 3);
+      c.set(x + i, y + 3 + sag, OUTLINE);
+      if (i % 4 === 2) disc(c, x, y, i, 5 + sag, 1, cols[(i >> 2) % 4]);
+    }
+  }
+  // 330 rangoli with diyas: a round pattern of colour and four little lamps.
+  {
+    const [x, y] = at(330);
+    disc(c, x, y, 8, 8, 6, 0xef476f);
+    disc(c, x, y, 8, 8, 4, 0xffd166);
+    disc(c, x, y, 8, 8, 2, 0x06d6a0);
+    c.set(x + 8, y + 8, 0xffffff);
+    for (const [cx, cy] of [
+      [8, 1],
+      [1, 8],
+      [15, 8],
+      [8, 15],
+    ]) {
+      c.rect(x + cx - 1, y + cy, 3, 1, 0x9c3b1b);
+      c.set(x + cx, y + cy - 1, 0xffd166);
+    }
+  }
+  // 331 marigold garland: orange and yellow flowers strung in a dip.
+  {
+    const [x, y] = at(331);
+    for (let i = 0; i < TILE; i += 2) {
+      const sag = Math.round(Math.sin((i / TILE) * Math.PI) * 4);
+      disc(c, x, y, i + 1, 3 + sag, 1, (i >> 1) % 2 ? 0xffb703 : 0xf77f00);
+    }
+    c.rect(x + 7, y + 8, 2, 4, 0x2d6a4f);
+  }
+  // 332 colour splash: Holi gulal in three blobs (walkable overlay).
+  {
+    const [x, y] = at(332);
+    disc(c, x, y, 5, 6, 3, 0xff4d9d);
+    disc(c, x, y, 11, 9, 3, 0x3a86ff);
+    disc(c, x, y, 6, 12, 2, 0x70e000);
+    c.set(x + 13, y + 3, 0xffd60a);
+    c.set(x + 2, y + 14, 0xff4d9d);
+  }
+  // 333 pandal: a tall cloth gate with a red-and-white arch and a lamp.
+  {
+    const [x, y] = at(333);
+    c.box(x + 1, y + 2, 14, 14, 0xfff1e6, OUTLINE);
+    for (let i = 1; i < 15; i++) c.set(x + i, y + 3 + Math.round(Math.abs(i - 8) / 2), 0xd00000);
+    c.rect(x + 5, y + 8, 6, 8, 0xd00000);
+    c.rect(x + 6, y + 9, 4, 7, 0xffba08);
+    disc(c, x, y, 8, 5, 1, 0xffd166);
+  }
+  // 334 Ravan's head: a crowned face with a moustache, painted bright.
+  {
+    const [x, y] = at(334);
+    c.box(x + 3, y + 4, 10, 12, 0x2d6a4f, OUTLINE);
+    for (let i = 0; i < 5; i++) c.rect(x + 3 + i * 2, y + 1 + (i % 2), 2, 3, 0xffd166);
+    c.rect(x + 5, y + 7, 2, 2, 0xffffff);
+    c.rect(x + 9, y + 7, 2, 2, 0xffffff);
+    c.set(x + 6, y + 8, OUTLINE);
+    c.set(x + 10, y + 8, OUTLINE);
+    c.rect(x + 5, y + 11, 6, 1, OUTLINE);
+    c.set(x + 4, y + 10, OUTLINE);
+    c.set(x + 11, y + 10, OUTLINE);
+  }
+  // 335 Ravan's body: a red robe on a bamboo frame.
+  {
+    const [x, y] = at(335);
+    c.box(x + 2, y, 12, 12, 0xc1121f, OUTLINE);
+    c.rect(x + 3, y + 3, 10, 1, 0xffd166);
+    c.rect(x + 3, y + 8, 10, 1, 0xffd166);
+    c.rect(x + 4, y + 12, 1, 4, 0xa98467);
+    c.rect(x + 11, y + 12, 1, 4, 0xa98467);
+  }
+  // 336 star lantern: a five-point paper star with a glow.
+  {
+    const [x, y] = at(336);
+    c.rect(x + 8, y, 1, 3, OUTLINE);
+    disc(c, x, y, 8, 8, 3, 0xffd60a);
+    c.rect(x + 3, y + 7, 11, 2, 0xffd60a);
+    c.rect(x + 7, y + 3, 3, 11, 0xffd60a);
+    c.set(x + 8, y + 8, 0xffffff);
+    c.rect(x + 6, y + 14, 5, 1, 0xd00000);
+  }
+  // 337 tricolour bunting: saffron, white and green flags on a string.
+  {
+    const [x, y] = at(337);
+    c.rect(x, y + 2, TILE, 1, OUTLINE);
+    const cols = [0xff9933, 0xffffff, 0x138808];
+    for (let i = 0; i < 4; i++) {
+      const col = cols[i % 3];
+      for (let d = 0; d < 5; d++) c.rect(x + i * 4 + Math.floor(d / 2), y + 3 + d, 4 - d, 1, col);
+    }
+  }
+  // 338 Eid lantern: a green fanoos with a crescent on top.
+  {
+    const [x, y] = at(338);
+    c.rect(x + 8, y, 1, 2, OUTLINE);
+    c.set(x + 7, y + 2, 0xffd166);
+    c.set(x + 6, y + 3, 0xffd166);
+    c.set(x + 7, y + 4, 0xffd166);
+    c.box(x + 5, y + 5, 7, 8, 0x2a9d8f, OUTLINE);
+    c.rect(x + 7, y + 7, 3, 4, 0xffd166);
+    c.rect(x + 6, y + 13, 5, 1, OUTLINE);
+  }
+  // 339 ghat step: stone steps into the water, with a soop of fruit and a diya.
+  {
+    const [x, y] = at(339);
+    c.rect(x, y, TILE, 6, 0xc9b79c);
+    c.rect(x, y + 5, TILE, 1, 0x9c8b70);
+    c.rect(x, y + 6, TILE, 10, 0x4f8fba);
+    c.rect(x + 2, y + 9, 4, 1, 0x9ccde8);
+    c.rect(x + 9, y + 12, 5, 1, 0x9ccde8);
+    c.box(x + 4, y + 1, 8, 4, 0xd4a373, OUTLINE);
+    c.set(x + 6, y + 2, 0xe63946);
+    c.set(x + 8, y + 2, 0xffb703);
+    c.set(x + 10, y + 2, 0x70e000);
+    c.set(x + 13, y + 2, 0xffd166);
+  }
+  // 340-341 big screen: a dark screen on a stand, a pitch on the left, the score on the right.
+  for (const [id, left] of [
+    [340, true],
+    [341, false],
+  ]) {
+    const [x, y] = at(id);
+    c.rect(x, y + 1, TILE, 11, OUTLINE);
+    c.rect(left ? x + 1 : x, y + 2, 15, 9, 0x1b4332);
+    c.rect(left ? x + 2 : x + 12, y + 12, 1, 4, 0x6c757d);
+    if (left) {
+      c.rect(x + 6, y + 4, 4, 6, 0xb7a57a);
+      c.set(x + 8, y + 5, 0xffffff);
+    } else {
+      c.rect(x + 2, y + 4, 9, 2, 0x0077b6);
+      c.rect(x + 3, y + 7, 2, 2, 0xffffff);
+      c.rect(x + 6, y + 7, 2, 2, 0xffffff);
+      c.rect(x + 9, y + 7, 2, 2, 0xffffff);
+    }
+  }
+  // 342 dharna banner: white cloth with lines of writing on two poles.
+  {
+    const [x, y] = at(342);
+    c.rect(x + 1, y + 1, 1, 15, 0x8d6e63);
+    c.rect(x + 14, y + 1, 1, 15, 0x8d6e63);
+    c.box(x + 2, y + 2, 12, 7, 0xfefae0, OUTLINE);
+    c.rect(x + 4, y + 4, 8, 1, 0x1d3557);
+    c.rect(x + 4, y + 6, 6, 1, 0xe63946);
+    c.rect(x + 1, y + 13, 14, 2, 0x588157);
+  }
+  // 343 magic table: a draped table, a top hat and a wand.
+  {
+    const [x, y] = at(343);
+    c.box(x + 2, y + 8, 12, 7, 0x7b2cbf, OUTLINE);
+    c.rect(x + 3, y + 9, 10, 1, 0xffd166);
+    c.box(x + 5, y + 3, 6, 5, 0x212529, OUTLINE);
+    c.rect(x + 4, y + 7, 8, 1, OUTLINE);
+    c.rect(x + 6, y + 5, 4, 1, 0xd00000);
+    c.rect(x + 12, y + 2, 1, 6, OUTLINE);
+    c.set(x + 12, y + 2, 0xffffff);
+  }
+  // 344 ghodi: a white mare in a red and gold saddle cloth, facing left.
+  {
+    const [x, y] = at(344);
+    c.box(x + 3, y + 6, 11, 5, 0xf8f9fa, OUTLINE);
+    c.box(x + 1, y + 2, 4, 6, 0xf8f9fa, OUTLINE);
+    c.set(x + 2, y + 4, OUTLINE);
+    c.rect(x + 6, y + 6, 6, 4, 0xc1121f);
+    c.rect(x + 6, y + 9, 6, 1, 0xffd166);
+    for (const lx of [4, 6, 10, 12]) c.rect(x + lx, y + 11, 1, 4, OUTLINE);
+    c.rect(x + 14, y + 7, 1, 4, 0xadb5bd);
+    c.set(x + 3, y + 1, 0xffd166);
+  }
+  // 345 band baaja: a big drum and a brass trumpet.
+  {
+    const [x, y] = at(345);
+    c.box(x + 1, y + 6, 8, 9, 0xd00000, OUTLINE);
+    c.rect(x + 2, y + 7, 6, 1, 0xffd166);
+    c.rect(x + 2, y + 13, 6, 1, 0xffd166);
+    for (let i = 0; i < 6; i++) c.set(x + 2 + i, y + 8 + (i % 2) * 4, 0xffffff);
+    c.rect(x + 9, y + 5, 5, 1, 0xe9c46a);
+    disc(c, x, y, 14, 5, 1, 0xe9c46a);
+    c.rect(x + 10, y + 4, 1, 3, 0xb08968);
+  }
+  // 346-347 convoy car: a long white SUV with tinted windows and a little flag.
+  for (const [id, front] of [
+    [346, true],
+    [347, false],
+  ]) {
+    const [x, y] = at(id);
+    c.box(front ? x + 1 : x, y + 6, 15, 7, 0xf8f9fa, OUTLINE);
+    c.rect(front ? x + 3 : x, y + 3, front ? 13 : 13, 4, OUTLINE);
+    c.rect(front ? x + 4 : x + 1, y + 4, 11, 2, 0x343a40);
+    wheel(c, x, y, front ? 5 : 11, 13, 2);
+    if (front) {
+      c.rect(x + 2, y + 1, 1, 6, OUTLINE);
+      c.rect(x + 3, y + 1, 3, 1, 0xff9933);
+      c.rect(x + 3, y + 2, 3, 1, 0xffffff);
+      c.rect(x + 3, y + 3, 3, 1, 0x138808);
+      c.set(x + 1, y + 9, 0xffd166);
+    } else c.set(x + 15, y + 9, 0xe63946);
+  }
+  // 348 kirtan flag: a saffron pennant on a tall pole, with a little dholak below.
+  {
+    const [x, y] = at(348);
+    c.rect(x + 4, y, 1, 16, 0x8d6e63);
+    for (let d = 0; d < 6; d++) c.rect(x + 5, y + 1 + d, 9 - d * 1.5, 1, 0xff9f1c);
+    c.box(x + 7, y + 11, 7, 4, 0xbc6c25, OUTLINE);
+    c.rect(x + 8, y + 12, 5, 1, 0xfefae0);
+  }
+  // 349 barricade: a red-and-white striped police barrier (collides).
+  {
+    const [x, y] = at(349);
+    c.box(x, y + 5, TILE, 5, 0xffffff, OUTLINE);
+    for (let i = 1; i < 15; i++) if (Math.floor(i / 3) % 2) c.rect(x + i, y + 6, 1, 3, 0xd00000);
+    c.rect(x + 2, y + 10, 1, 5, OUTLINE);
+    c.rect(x + 13, y + 10, 1, 5, OUTLINE);
+    c.rect(x + 1, y + 14, 3, 1, OUTLINE);
+    c.rect(x + 12, y + 14, 3, 1, OUTLINE);
+  }
+  // 350 festival stall: a marigold-hung canopy over a table of sweets.
+  {
+    const [x, y] = at(350);
+    awning(c, x, y, 0xf77f00, 0xffd166);
+    for (let i = 0; i < 8; i++) c.set(x + 1 + i * 2, y + 8, i % 2 ? 0xffb703 : 0xe85d04);
+    c.box(x, y + 10, TILE, 6, 0xa9774a, OUTLINE);
+    for (let i = 0; i < 4; i++) c.box(x + 1 + i * 4, y + 8, 3, 3, [0xf8f9fa, 0xffd6e0, 0xb5e48c, 0xffe066][i], OUTLINE);
+  }
+  // 351 angithi with a chai kettle: a coal stove glowing under a dented kettle.
+  {
+    const [x, y] = at(351);
+    c.box(x + 3, y + 9, 10, 6, 0x6c757d, OUTLINE);
+    c.rect(x + 4, y + 10, 8, 2, 0xe85d04);
+    c.set(x + 6, y + 10, 0xffd166);
+    c.box(x + 5, y + 4, 6, 5, 0xadb5bd, OUTLINE);
+    c.rect(x + 11, y + 5, 2, 1, 0xadb5bd);
+    c.rect(x + 7, y + 3, 2, 1, OUTLINE);
+    c.set(x + 6, y + 1, 0xe9ecef);
+    c.set(x + 7, y, 0xe9ecef);
+  }
+}
+
+// Mall shop and cinema tiles (ids 288-319): racks, shelves, counters, trial rooms, the dark hall and its seats.
+function mallShopTiles(c, at) {
+  const W = 0xffffff;
+  const shirts = [0xef476f, 0x118ab2, 0xffd166, 0x06d6a0, 0x9b5de5, 0xf4f1de];
+  // 288 clothes rack: a chrome rail with shirts hanging (collides).
+  {
+    const [x, y] = at(288);
+    c.rect(x + 1, y + 2, 14, 1, 0xb8bfcc);
+    c.rect(x + 1, y + 2, 1, 13, 0x8d99ae);
+    c.rect(x + 14, y + 2, 1, 13, 0x8d99ae);
+    for (let i = 0; i < 5; i++) c.box(x + 2 + i * 2 + (i > 2 ? 1 : 0), y + 3, 3, 8, shirts[i], OUTLINE);
+    c.rect(x, y + 15, TILE, 1, OUTLINE);
+  }
+  // 289 shoe wall: three shelves of pairs (collides).
+  {
+    const [x, y] = at(289);
+    c.box(x, y, TILE, TILE, 0xf4f1de, OUTLINE);
+    for (let r = 0; r < 3; r++) {
+      c.rect(x + 1, y + 5 + r * 5, 14, 1, 0x8d6e4f);
+      for (let k = 0; k < 3; k++) c.rect(x + 2 + k * 5, y + 3 + r * 5, 3, 2, shirts[(r + k) % shirts.length]);
+    }
+  }
+  // 290 gadget table: a white display table with phones and a laptop (collides).
+  {
+    const [x, y] = at(290);
+    c.box(x, y + 5, TILE, 8, 0xe9ecef, OUTLINE);
+    c.rect(x + 2, y + 6, 6, 4, 0x2b2d42);
+    c.rect(x + 3, y + 7, 4, 2, 0x4cc9f0);
+    for (let k = 0; k < 2; k++) c.box(x + 9 + k * 3, y + 6, 2, 4, 0x1b1b2f, 0x8d99ae);
+    c.rect(x + 2, y + 13, 2, 3, OUTLINE);
+    c.rect(x + 12, y + 13, 2, 3, OUTLINE);
+  }
+  // 291 beauty counter: a glass case of lipsticks and bottles, lit from below (collides).
+  {
+    const [x, y] = at(291);
+    c.box(x, y + 4, TILE, 12, 0xffe5ec, OUTLINE);
+    c.rect(x + 1, y + 5, 14, 4, 0xd8f3ff);
+    const tubes = [0xd00000, 0xff477e, 0x9d0208, 0xffb3c6, 0x6a040f];
+    for (let k = 0; k < 5; k++) c.rect(x + 2 + k * 3, y + 5, 1, 3, tubes[k]);
+    c.rect(x + 1, y + 12, 14, 1, 0xff8fab);
+  }
+  // 292 bookshelf: tall, with colourful spines (collides).
+  {
+    const [x, y] = at(292);
+    c.box(x, y, TILE, TILE, 0x7f5539, OUTLINE);
+    for (let r = 0; r < 3; r++) {
+      for (let k = 0; k < 6; k++) c.rect(x + 2 + k * 2, y + 1 + r * 5, 1, 4, shirts[(r * 2 + k) % shirts.length]);
+      c.rect(x + 1, y + 5 + r * 5, 14, 1, 0x582f0e);
+    }
+  }
+  // 293 trial room: a booth with a drawn curtain (collides).
+  {
+    const [x, y] = at(293);
+    c.box(x, y, TILE, TILE, 0xdee2e6, OUTLINE);
+    c.rect(x + 2, y + 2, 12, 14, 0x8338ec);
+    for (let k = 0; k < 4; k++) c.rect(x + 3 + k * 3, y + 2, 1, 14, 0x6a1fd0);
+    c.rect(x + 1, y + 1, 14, 1, 0xb8bfcc);
+  }
+  // 294 till: a white checkout counter with a card machine and a bag (collides).
+  {
+    const [x, y] = at(294);
+    c.box(x, y + 5, TILE, 11, 0xf8f9fa, OUTLINE);
+    c.rect(x, y + 5, TILE, 2, 0x2b2d42);
+    c.box(x + 2, y + 2, 4, 4, 0x2b2d42, OUTLINE);
+    c.rect(x + 3, y + 3, 2, 1, 0x06d6a0);
+    c.box(x + 10, y + 1, 4, 5, 0xffd166, OUTLINE);
+  }
+  // 295 shop floor, light wood planks. 296 shop floor, glossy white.
+  {
+    const [x, y] = at(295);
+    c.rect(x, y, TILE, TILE, 0xe3c9a0);
+    for (let r = 0; r < 4; r++) c.rect(x, y + r * 4 + 3, TILE, 1, 0xc9a97c);
+    c.rect(x + 5, y, 1, 4, 0xc9a97c);
+    c.rect(x + 11, y + 4, 1, 4, 0xc9a97c);
+    c.rect(x + 3, y + 8, 1, 4, 0xc9a97c);
+    c.rect(x + 9, y + 12, 1, 4, 0xc9a97c);
+  }
+  {
+    const [x, y] = at(296);
+    c.rect(x, y, TILE, TILE, 0xf8f9fa);
+    c.rect(x, y + 15, TILE, 1, 0xe2e5e9);
+    c.rect(x + 15, y, 1, TILE, 0xe2e5e9);
+    for (let i = 0; i < 4; i++) c.set(x + 3 + i, y + 6 - i, W);
+  }
+  // 297 cinema carpet: deep maroon with a small gold pattern.
+  {
+    const [x, y] = at(297);
+    c.rect(x, y, TILE, TILE, 0x3c0d1a);
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 4; j++) if ((i + j) % 2 === 0) c.set(x + 2 + i * 4, y + 2 + j * 4, 0x9a7b1c);
+  }
+  // 298 cinema seat (red, seen from behind), 299 the same with someone in it, 300 a recliner.
+  for (const [id, head] of [
+    [298, false],
+    [299, true],
+  ]) {
+    const [x, y] = at(id);
+    c.rect(x, y, TILE, TILE, 0x3c0d1a);
+    c.box(x + 2, y + 3, 12, 10, 0xc1121f, OUTLINE);
+    c.rect(x + 3, y + 4, 10, 2, 0xe63946);
+    c.rect(x + 1, y + 8, 1, 6, 0x22040c);
+    c.rect(x + 14, y + 8, 1, 6, 0x22040c);
+    if (head) {
+      c.box(x + 5, y, 6, 6, 0x2b2d42, OUTLINE);
+      c.rect(x + 6, y + 1, 4, 1, 0x495057);
+    }
+  }
+  {
+    const [x, y] = at(300);
+    c.rect(x, y, TILE, TILE, 0x3c0d1a);
+    c.box(x + 1, y + 2, 14, 12, 0x6a040f, OUTLINE);
+    c.rect(x + 2, y + 3, 12, 3, 0x9d0208);
+    c.rect(x + 1, y + 7, 2, 7, 0x3a0510);
+    c.rect(x + 13, y + 7, 2, 7, 0x3a0510);
+    c.rect(x + 5, y + 14, 6, 1, 0xc9a227);
+  }
+  // 301 screen: silver-white, glowing at the edges (collides).
+  {
+    const [x, y] = at(301);
+    c.rect(x, y, TILE, TILE, 0x10101a);
+    c.rect(x, y + 2, TILE, 12, 0xe9f1f7);
+    c.rect(x, y + 2, TILE, 1, 0xbfd7ea);
+    c.rect(x, y + 13, TILE, 1, 0xbfd7ea);
+  }
+  // 302 hall wall: dark padded acoustic panels (collides).
+  {
+    const [x, y] = at(302);
+    c.rect(x, y, TILE, TILE, 0x1b1b2f);
+    for (let i = 0; i < 2; i++)
+      for (let j = 0; j < 2; j++) c.box(x + 1 + i * 8, y + 1 + j * 8, 6, 6, 0x2a2a44, 0x141424);
+  }
+  // 303 EXIT sign, glowing green over the hall's door (collides).
+  {
+    const [x, y] = at(303);
+    c.rect(x, y, TILE, TILE, 0x1b1b2f);
+    c.box(x + 1, y + 4, 14, 7, 0x06d6a0, 0x047857);
+    c.rect(x + 3, y + 6, 10, 1, W);
+    c.rect(x + 3, y + 8, 6, 1, W);
+  }
+  // 304 aisle step: dark floor with a small step light.
+  {
+    const [x, y] = at(304);
+    c.rect(x, y, TILE, TILE, 0x241016);
+    c.rect(x, y + 14, TILE, 2, 0x140a0d);
+    c.rect(x + 6, y + 13, 4, 1, 0xffd166);
+  }
+  // 305 popcorn machine: a glass box full of popcorn (collides).
+  {
+    const [x, y] = at(305);
+    c.box(x + 1, y, 14, 4, 0xd00000, OUTLINE);
+    c.rect(x + 3, y + 1, 10, 2, 0xffd166);
+    c.box(x + 1, y + 4, 14, 9, 0xd8f3ff, OUTLINE);
+    c.rect(x + 2, y + 7, 12, 5, 0xfff3b0);
+    for (let k = 0; k < 6; k++) c.set(x + 3 + k * 2, y + 6 + (k % 2), 0xffe066);
+    c.box(x + 1, y + 13, 14, 3, 0xd00000, OUTLINE);
+  }
+  // 306 candy counter: a glass counter of combos with a menu strip (collides).
+  {
+    const [x, y] = at(306);
+    c.box(x, y + 4, TILE, 12, 0x2b2d42, OUTLINE);
+    c.rect(x, y, TILE, 4, 0xffd166);
+    c.rect(x + 2, y + 1, 3, 2, 0xd00000);
+    c.rect(x + 7, y + 1, 3, 2, 0x118ab2);
+    c.rect(x + 1, y + 6, 14, 4, 0xd8f3ff);
+    c.rect(x + 3, y + 7, 2, 2, 0xffd166);
+    c.rect(x + 8, y + 7, 2, 2, 0xef476f);
+  }
+  // 307 showtime board: a black digital board with amber rows (collides).
+  {
+    const [x, y] = at(307);
+    c.box(x, y + 1, TILE, 13, 0x0b0b12, 0x495057);
+    for (let r = 0; r < 4; r++) {
+      c.rect(x + 2, y + 3 + r * 3, 6, 1, 0xffb703);
+      c.rect(x + 10, y + 3 + r * 3, 4, 1, 0xfb8500);
+    }
+  }
+  // 308 full-length mirror on a stand (collides).
+  {
+    const [x, y] = at(308);
+    c.box(x + 4, y, 8, 14, 0xc9a227, OUTLINE);
+    c.rect(x + 5, y + 1, 6, 12, 0xcfe8f3);
+    for (let i = 0; i < 3; i++) c.set(x + 6 + i, y + 5 - i, W);
+    c.rect(x + 3, y + 14, 10, 2, OUTLINE);
+  }
+  // 309 SALE standee: red board on a foot (collides).
+  {
+    const [x, y] = at(309);
+    c.box(x + 3, y + 1, 10, 10, 0xd00000, OUTLINE);
+    c.rect(x + 5, y + 4, 6, 1, W);
+    c.rect(x + 5, y + 6, 6, 1, W);
+    c.rect(x + 7, y + 11, 2, 3, OUTLINE);
+    c.rect(x + 4, y + 14, 8, 2, OUTLINE);
+  }
+  // 310 a stack of shopping bags (collides).
+  {
+    const [x, y] = at(310);
+    c.box(x + 2, y + 6, 6, 9, 0xffd166, OUTLINE);
+    c.box(x + 7, y + 4, 7, 11, 0xef476f, OUTLINE);
+    c.rect(x + 4, y + 4, 2, 2, OUTLINE);
+    c.rect(x + 9, y + 2, 3, 2, OUTLINE);
+  }
+  // 311 toy shelf: a ball, blocks and a teddy (collides).
+  {
+    const [x, y] = at(311);
+    c.box(x, y, TILE, TILE, 0xfff1e6, OUTLINE);
+    c.rect(x + 1, y + 7, 14, 1, 0xb08968);
+    c.box(x + 2, y + 2, 4, 4, 0x118ab2, OUTLINE);
+    c.box(x + 9, y + 1, 5, 5, 0xef476f, OUTLINE);
+    c.box(x + 3, y + 9, 5, 6, 0x9c6644, OUTLINE);
+    c.rect(x + 10, y + 10, 3, 3, 0x06d6a0);
+  }
+  // 312 TV wall: three screens showing colour bars (collides).
+  {
+    const [x, y] = at(312);
+    c.rect(x, y, TILE, TILE, 0xdee2e6);
+    for (let k = 0; k < 3; k++) {
+      c.box(x + 1, y + 1 + k * 5, 14, 4, 0x111111, OUTLINE);
+      for (let b = 0; b < 4; b++) c.rect(x + 2 + b * 3, y + 2 + k * 5, 3, 2, shirts[(b + k) % shirts.length]);
+    }
+  }
+  // 313 perfume shelf: glass shelves of bottles (collides).
+  {
+    const [x, y] = at(313);
+    c.box(x, y, TILE, TILE, 0xf1f3f5, OUTLINE);
+    const glass = [0xffc8dd, 0xbde0fe, 0xffd166, 0xcdb4db];
+    for (let r = 0; r < 2; r++) {
+      c.rect(x + 1, y + 7 + r * 7, 14, 1, 0xadb5bd);
+      for (let k = 0; k < 4; k++) c.box(x + 2 + k * 3, y + 3 + r * 7, 2, 4, glass[(k + r) % 4], 0x6c757d);
+    }
+  }
+  // 314 hall door: padded double doors (a door).
+  {
+    const [x, y] = at(314);
+    c.box(x, y, TILE, TILE, 0x3c0d1a, OUTLINE);
+    c.rect(x + 1, y + 1, 6, 14, 0x6a040f);
+    c.rect(x + 9, y + 1, 6, 14, 0x6a040f);
+    for (let k = 0; k < 3; k++) {
+      c.set(x + 4, y + 4 + k * 4, 0xc9a227);
+      c.set(x + 12, y + 4 + k * 4, 0xc9a227);
+    }
+  }
+  // 315 empty rack: a bare rail with hangers (a dying shop) (collides).
+  {
+    const [x, y] = at(315);
+    c.rect(x + 1, y + 2, 14, 1, 0x8d99ae);
+    c.rect(x + 1, y + 2, 1, 13, 0x6c757d);
+    c.rect(x + 14, y + 2, 1, 13, 0x6c757d);
+    for (let k = 0; k < 3; k++) c.rect(x + 4 + k * 3, y + 3, 1, 2, 0x6c757d);
+    c.rect(x, y + 15, TILE, 1, OUTLINE);
+  }
+  // 316 a display under a dust sheet (collides).
+  {
+    const [x, y] = at(316);
+    c.box(x + 1, y + 3, 14, 12, 0xd6ccc2, 0x9c8f80);
+    c.rect(x + 3, y + 5, 3, 1, 0xbcb0a2);
+    c.rect(x + 8, y + 9, 5, 1, 0xbcb0a2);
+    c.rect(x + 1, y + 15, 14, 1, 0x8c8270);
+  }
+  // 317 projector beam: pale light across the dark floor (walkable overlay).
+  {
+    const [x, y] = at(317);
+    for (let i = 0; i < TILE; i += 2) for (let j = (i / 2) % 2; j < TILE; j += 4) c.set(x + j, y + i, 0x6c6f8a);
+  }
+  // 318 aisle runner: carpet with a gold edge (walkable).
+  {
+    const [x, y] = at(318);
+    c.rect(x, y, TILE, TILE, 0x5c1028);
+    c.rect(x + 1, y, 1, TILE, 0xc9a227);
+    c.rect(x + 14, y, 1, TILE, 0xc9a227);
+  }
+  // 319 dark hall floor.
+  {
+    const [x, y] = at(319);
+    c.rect(x, y, TILE, TILE, 0x241016);
+    speckle(c, x, y, 0x2e1620, 0.1, 319);
+  }
+}
+
+// Friends' adda (ids 416-447): where a friend hangs out.
+function socialTiles(c, at) {
+  // 416 a red plastic chair, the kind every Delhi function and tapri has (overlay).
+  {
+    const [x, y] = at(416);
+    const RED = 0xd62828;
+    c.box(x + 4, y + 1, 8, 7, RED, OUTLINE);
+    c.rect(x + 5, y + 2, 6, 1, 0xf07167);
+    c.rect(x + 5, y + 4, 6, 1, 0xa4161a);
+    c.box(x + 3, y + 8, 10, 3, RED, OUTLINE);
+    c.rect(x + 4, y + 11, 1, 4, OUTLINE);
+    c.rect(x + 11, y + 11, 1, 4, OUTLINE);
+    c.rect(x + 6, y + 11, 1, 3, 0xa4161a);
+    c.rect(x + 9, y + 11, 1, 3, 0xa4161a);
+  }
+  // 417 a wooden stool with two kulhads of chai and a plate of rusk (overlay).
+  {
+    const [x, y] = at(417);
+    c.box(x + 2, y + 7, 12, 3, 0xa0522d, OUTLINE);
+    c.rect(x + 3, y + 10, 1, 5, OUTLINE);
+    c.rect(x + 12, y + 10, 1, 5, OUTLINE);
+    for (const cx of [4, 9]) {
+      c.box(x + cx, y + 3, 4, 4, 0xc8553d, OUTLINE);
+      c.rect(x + cx + 1, y + 4, 2, 1, 0xf1dca7);
+    }
+    c.set(x + 6, y + 1, 0xe0e0e0);
+    c.set(x + 11, y + 2, 0xe0e0e0);
+  }
+}
+
 // Tileset: 4 columns; ids 0-11 are indoor, 12-63 outdoor, 64 onward furniture for generated interiors. Tile ids (0-based) are listed in docs/art-pipeline.md.
 // Brick courses with staggered joints, for walls that show their bricks.
 function bricks(c, x, y, base, joint, seed) {
@@ -2978,7 +3632,263 @@ function mallTiles(c, at) {
 }
 
 // Tileset: 4 columns; ids 0-11 are indoor, 12-63 outdoor, 64 onward furniture for generated interiors. Tile ids (0-based) are listed in docs/art-pipeline.md.
-const TILE_COUNT = 288;
+// Transport tiles (ids 352-383): a petrol pump, a parking sign, buses in four liveries, a scooter,
+// a small car and the back of an e-rickshaw. Ids 288-351 belong to other branches and stay blank
+// here; 368-383 are reserved for transport. Every vehicle faces left, front tile first.
+function bus(c, x, y, body, stripe, front) {
+  // Box body on two wheels, a row of windows, a destination board on the front tile.
+  c.rect(x, y + 2, TILE, 11, body);
+  c.rect(x, y + 4, TILE, 4, 0x2f4058);
+  for (let i = front ? 5 : 1; i < TILE - 1; i += 4) c.rect(x + i, y + 4, 1, 4, body);
+  c.rect(x, y + 9, TILE, 2, stripe);
+  c.rect(x, y + 12, TILE, 1, 0x3a3a44);
+  if (front) {
+    c.rect(x, y + 2, 1, 11, 0x3a3a44);
+    c.rect(x + 1, y + 3, 4, 1, 0xf6c445);
+    c.rect(x + 1, y + 10, 2, 1, 0xfff4c4);
+    wheel(c, x, y, 5, 13, 2);
+  } else {
+    c.rect(x + TILE - 1, y + 2, 1, 11, 0x3a3a44);
+    c.rect(x + TILE - 2, y + 10, 1, 1, 0xd8343a);
+    wheel(c, x, y, 10, 13, 2);
+  }
+  autoOutline(c, x, y);
+}
+function transportTiles(c, at) {
+  // 352 petrol pump: a dispenser with a price window and a hose (overlay, collides).
+  {
+    const [x, y] = at(352);
+    c.rect(x + 4, y + 2, 8, 13, 0xf0f0f0);
+    c.rect(x + 4, y + 2, 8, 3, 0x1f6fd1);
+    c.rect(x + 5, y + 6, 6, 3, 0x1b1d24);
+    c.rect(x + 6, y + 7, 4, 1, 0x7cf08a);
+    c.rect(x + 5, y + 10, 6, 1, 0xd8343a);
+    c.rect(x + 12, y + 6, 2, 1, 0x2b2d36);
+    c.rect(x + 13, y + 7, 1, 5, 0x2b2d36);
+    c.rect(x + 3, y + 14, 10, 1, 0x8d99ae);
+    autoOutline(c, x, y);
+  }
+  // 353 fuel price board on a pole: petrol, CNG (overlay, collides).
+  {
+    const [x, y] = at(353);
+    c.rect(x + 7, y + 9, 2, 6, 0x8d99ae);
+    c.rect(x + 2, y + 1, 12, 9, 0x1f6fd1);
+    c.rect(x + 3, y + 2, 10, 3, 0xf0f0f0);
+    c.rect(x + 4, y + 3, 3, 1, 0xd8343a);
+    c.rect(x + 9, y + 3, 3, 1, 0xd8343a);
+    c.rect(x + 3, y + 6, 10, 3, 0xf0f0f0);
+    c.rect(x + 4, y + 7, 3, 1, 0x2e8b57);
+    c.rect(x + 9, y + 7, 3, 1, 0x2e8b57);
+    autoOutline(c, x, y);
+  }
+  // 354 parking sign: a blue square with a white P (overlay, collides).
+  {
+    const [x, y] = at(354);
+    c.rect(x + 7, y + 9, 2, 6, 0x8d99ae);
+    c.rect(x + 3, y + 1, 10, 9, 0x1f5fbf);
+    c.rect(x + 6, y + 3, 1, 5, 0xffffff);
+    c.rect(x + 7, y + 3, 3, 1, 0xffffff);
+    c.rect(x + 9, y + 4, 1, 1, 0xffffff);
+    c.rect(x + 7, y + 5, 3, 1, 0xffffff);
+    autoOutline(c, x, y);
+  }
+  // 355-362 buses, front then back: DTC red AC, cluster orange AC, DTC green CNG, cluster red CNG.
+  const liveries = [
+    [0xc8102e, 0xf2f2f2],
+    [0xf28c28, 0xfff1d6],
+    [0x2e8b57, 0xf6d32d],
+    [0xb22222, 0x5bc0de],
+  ];
+  liveries.forEach(([body, stripe], i) => {
+    const [fx, fy] = at(355 + i * 2);
+    bus(c, fx, fy, body, stripe, true);
+    const [bx, by] = at(356 + i * 2);
+    bus(c, bx, by, body, stripe, false);
+  });
+  // 363-364 scooter with its rider in a helmet, front then back.
+  {
+    const [x, y] = at(363);
+    wheel(c, x, y, 5, 12, 3);
+    c.rect(x + 3, y + 5, 2, 5, 0x8d99ae);
+    c.rect(x + 2, y + 4, 4, 1, 0x2b2d36);
+    c.rect(x + 5, y + 9, 11, 3, 0xd8343a);
+    c.rect(x + 9, y + 2, 5, 7, 0x3c6fd1);
+    c.rect(x + 9, y + 0, 5, 3, 0x2b2d36);
+    c.rect(x + 9, y + 1, 1, 1, 0x9ad1ff);
+    autoOutline(c, x, y);
+    const [bx, by] = at(364);
+    wheel(c, bx, by, 9, 12, 3);
+    c.rect(bx, by + 8, 11, 4, 0xd8343a);
+    c.rect(bx, by + 6, 8, 2, 0x2b2d36);
+    c.rect(bx + 12, by + 10, 2, 1, 0x8d99ae);
+    autoOutline(c, bx, by);
+  }
+  // 365-366 small hatchback, front then back.
+  {
+    const [x, y] = at(365);
+    c.rect(x + 1, y + 7, 15, 5, 0xe8e8ee);
+    c.rect(x + 6, y + 3, 10, 4, 0xe8e8ee);
+    c.rect(x + 7, y + 4, 4, 3, 0x2f4058);
+    c.rect(x + 12, y + 4, 4, 3, 0x2f4058);
+    c.rect(x + 1, y + 8, 2, 1, 0xfff4c4);
+    wheel(c, x, y, 6, 12, 2);
+    autoOutline(c, x, y);
+    const [bx, by] = at(366);
+    c.rect(bx, by + 7, 13, 5, 0xe8e8ee);
+    c.rect(bx, by + 3, 9, 4, 0xe8e8ee);
+    c.rect(bx + 1, by + 4, 4, 3, 0x2f4058);
+    c.rect(bx + 12, by + 8, 1, 1, 0xd8343a);
+    wheel(c, bx, by, 9, 12, 2);
+    autoOutline(c, bx, by);
+  }
+  // 367 back of an e-rickshaw: the bench with passengers' knees and a green canopy.
+  {
+    const [x, y] = at(367);
+    c.rect(x, y + 2, 12, 2, 0x2e8b57);
+    c.rect(x + 11, y + 4, 1, 6, 0x8d99ae);
+    c.rect(x, y + 8, 12, 3, 0x3a8fd1);
+    c.rect(x + 2, y + 5, 3, 3, 0xe0a070);
+    c.rect(x + 6, y + 5, 3, 3, 0xc98a5a);
+    wheel(c, x, y, 7, 12, 3);
+    autoOutline(c, x, y);
+  }
+}
+
+// Life-economy home tiles (ids 384-415): what a PG, a 1RK or a shared flat has in it, the
+// inverter, the RO, the cooler and the water cans.
+// All original pixel art.
+function homeTiles(c, at) {
+  // 384 inverter with its battery: a grey box with a green lamp on a black tubular battery (collides).
+  {
+    const [x, y] = at(384);
+    c.box(x + 1, y + 8, 14, 8, 0x26272e, OUTLINE);
+    c.rect(x + 3, y + 7, 2, 1, 0xd62828);
+    c.rect(x + 11, y + 7, 2, 1, 0x3a86ff);
+    c.box(x + 3, y + 1, 10, 7, 0xb8bec9, OUTLINE);
+    c.rect(x + 5, y + 3, 4, 2, 0x2b2d42);
+    c.set(x + 10, y + 3, 0x2ecc71);
+    c.rect(x + 3, y + 11, 10, 1, 0x44475a);
+  }
+  // 385 RO purifier on the wall: white body, blue tank window, a tap (collides).
+  {
+    const [x, y] = at(385);
+    c.box(x + 3, y + 1, 10, 13, 0xf4f6fb, OUTLINE);
+    c.rect(x + 5, y + 3, 6, 5, 0x8ecae6);
+    c.rect(x + 5, y + 6, 6, 2, 0x219ebc);
+    c.set(x + 11, y + 10, 0x2ecc71);
+    c.rect(x + 7, y + 13, 2, 2, 0x9aa1ad);
+  }
+  // 386 desert cooler: brown body with straw-mat grilles (collides).
+  {
+    const [x, y] = at(386);
+    c.box(x + 1, y + 1, 14, 15, 0x8d6e63, OUTLINE);
+    for (let i = 0; i < 3; i++) {
+      c.rect(x + 3, y + 3 + i * 4, 10, 3, 0xd4a373);
+      c.rect(x + 3, y + 4 + i * 4, 10, 1, 0xb08050);
+    }
+  }
+  // 387 stack of 20 L water cans (collides).
+  {
+    const [x, y] = at(387);
+    for (const [dx, dy] of [
+      [1, 8],
+      [8, 8],
+      [4, 1],
+    ]) {
+      c.box(x + dx, y + dy, 7, 8, 0x5aa9e6, OUTLINE);
+      c.rect(x + dx + 2, y + dy + 1, 3, 1, 0xa9d6f5);
+      c.rect(x + dx + 3, y + dy - 1, 1, 1, 0x1d4ed8);
+    }
+  }
+  // 388 bunk bed, top bunk (collides) and 389 bottom bunk (collides).
+  {
+    const [x, y] = at(388);
+    c.box(x, y + 2, TILE, 12, 0x6d4c41, OUTLINE);
+    c.rect(x + 2, y + 4, 12, 6, 0xe76f51);
+    c.rect(x + 2, y + 4, 4, 3, 0xf4f1de);
+    c.rect(x + 1, y + 14, 2, 2, 0x6d4c41);
+    c.rect(x + 13, y + 14, 2, 2, 0x6d4c41);
+  }
+  {
+    const [x, y] = at(389);
+    c.rect(x + 1, y, 2, 4, 0x6d4c41);
+    c.rect(x + 13, y, 2, 4, 0x6d4c41);
+    c.box(x, y + 4, TILE, 11, 0x6d4c41, OUTLINE);
+    c.rect(x + 2, y + 6, 12, 6, 0x2a9d8f);
+    c.rect(x + 2, y + 6, 4, 3, 0xf4f1de);
+  }
+  // 390 kitchen slab with a two-burner gas stove (collides).
+  {
+    const [x, y] = at(390);
+    c.box(x, y + 4, TILE, 12, 0x6b7280, OUTLINE);
+    c.rect(x + 1, y + 5, TILE - 2, 2, 0x9ca3af);
+    c.box(x + 2, y + 7, 12, 5, 0x1f2937, OUTLINE);
+    c.rect(x + 4, y + 9, 2, 1, 0x3a86ff);
+    c.rect(x + 10, y + 9, 2, 1, 0xf77f00);
+  }
+  // 391 kitchen slab with a steel sink and a dripping tap (collides).
+  {
+    const [x, y] = at(391);
+    c.box(x, y + 4, TILE, 12, 0x6b7280, OUTLINE);
+    c.rect(x + 1, y + 5, TILE - 2, 2, 0x9ca3af);
+    c.box(x + 3, y + 7, 10, 5, 0xc5cad3, OUTLINE);
+    c.rect(x + 7, y + 3, 2, 4, 0x9aa1ad);
+    c.set(x + 8, y + 9, 0x8ecae6);
+  }
+  // 392 sofa, left half, and 393 right half (collide).
+  for (const [id, flip] of [
+    [392, false],
+    [393, true],
+  ]) {
+    const [x, y] = at(id);
+    c.box(x, y + 5, TILE, 10, 0x3d5a80, OUTLINE);
+    c.rect(x, y + 3, TILE, 4, 0x293241);
+    c.rect(flip ? x + 12 : x, y + 3, 4, 12, 0x293241);
+    c.rect(flip ? x + 2 : x + 5, y + 8, 8, 4, 0x98c1d9);
+  }
+  // 394 PG mess table with a steel thali (collides).
+  {
+    const [x, y] = at(394);
+    c.box(x, y + 5, TILE, 7, 0xa1887f, OUTLINE);
+    c.rect(x + 2, y + 12, 2, 4, 0x6d4c41);
+    c.rect(x + 12, y + 12, 2, 4, 0x6d4c41);
+    c.box(x + 4, y + 6, 8, 5, 0xc5cad3, OUTLINE);
+    c.rect(x + 5, y + 7, 2, 2, 0xf4a261);
+    c.rect(x + 8, y + 7, 3, 2, 0xffffff);
+    c.set(x + 9, y + 9, 0x2a9d8f);
+  }
+  // 395 study table piled with books (an aspirant's desk) (collides).
+  {
+    const [x, y] = at(395);
+    c.box(x, y + 7, TILE, 6, 0x8d6e63, OUTLINE);
+    c.rect(x + 1, y + 13, 2, 3, 0x6d4c41);
+    c.rect(x + 13, y + 13, 2, 3, 0x6d4c41);
+    const books = [0xd62828, 0x2f8cff, 0xffd23f, 0x2ecc71];
+    books.forEach((col, i) => {
+      c.rect(x + 2, y + 6 - i * 2, 7, 2, col);
+    });
+    c.box(x + 10, y + 3, 4, 4, 0xfff3c4, OUTLINE);
+  }
+  // 396 framed rent agreement on the wall ("11 months") (walkable wall decor).
+  {
+    const [x, y] = at(396);
+    c.box(x + 3, y + 2, 10, 12, 0xfff8e7, OUTLINE);
+    for (let i = 0; i < 4; i++) c.rect(x + 5, y + 4 + i * 2, 6, 1, 0x9aa1ad);
+    c.rect(x + 9, y + 11, 3, 2, 0xd62828);
+  }
+  // 397 shoe rack with chappals and office shoes (collides).
+  {
+    const [x, y] = at(397);
+    c.box(x + 1, y + 4, 14, 11, 0x8d6e63, OUTLINE);
+    c.rect(x + 2, y + 9, 12, 1, 0x6d4c41);
+    c.rect(x + 3, y + 6, 4, 2, 0x1f2937);
+    c.rect(x + 9, y + 6, 4, 2, 0x1f2937);
+    c.rect(x + 3, y + 11, 4, 2, 0x2a9d8f);
+    c.rect(x + 9, y + 11, 4, 2, 0xe76f51);
+  }
+}
+
+const TILE_COUNT = 448;
 function tileset() {
   const c = new Canvas(TILE * 4, TILE * Math.ceil(TILE_COUNT / 4));
   const at = (i) => [(i % 4) * TILE, Math.floor(i / 4) * TILE];
@@ -3069,6 +3979,11 @@ function tileset() {
   boothTiles(c, at);
   districtTiles(c, at);
   mallTiles(c, at);
+  seasonTiles(c, at);
+  transportTiles(c, at);
+  mallShopTiles(c, at);
+  socialTiles(c, at);
+  homeTiles(c, at);
   return c;
 }
 

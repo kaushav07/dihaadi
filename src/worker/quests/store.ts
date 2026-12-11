@@ -81,7 +81,7 @@ export function questStore(db: Db) {
         .returning({ questId: sideQuests.questId });
       const pay = db
         .update(lives)
-        .set({ bankBalance: sql`${lives.bankBalance} + ${reward}` })
+        .set({ bankBalance: sql`${lives.bankBalance} + ${reward}`, txnNote: "Side quest reward" })
         .where(and(eq(lives.playerId, playerId), sql`changes() > 0`))
         .returning({ bankBalance: lives.bankBalance });
       const [, paid] = (await db.batch([finish, pay])) as [unknown, { bankBalance: number }[]];

@@ -137,7 +137,7 @@ Street booths (ids 268-271). Original designs, no real logos:
 | 270 | medical store, cross half \*   |
 | 271 | medical store, counter half \* |
 
-Mall tiles (ids 272-287), tileset 288 tiles / 1152px tall:
+Mall tiles (ids 272-287):
 
 | Id  | Tile                | Id  | Tile                  |
 | --- | ------------------- | --- | --------------------- |
@@ -149,6 +149,55 @@ Mall tiles (ids 272-287), tileset 288 tiles / 1152px tall:
 | 277 | shop window         | 285 | dust and cobweb \*    |
 | 278 | shop fascia band    | 286 | kiosk cart \*         |
 | 279 | shutter, TO LET     | 287 | box office \*         |
+
+Mall shop and cinema tiles (ids 288-319), tileset 320 tiles / 1280px tall:
+
+| id  | tile              | id  | tile               |
+| --- | ----------------- | --- | ------------------ |
+| 288 | clothes rack \*   | 304 | aisle step         |
+| 289 | shoe wall \*      | 305 | popcorn machine \* |
+| 290 | gadget table \*   | 306 | candy counter \*   |
+| 291 | beauty counter \* | 307 | showtime board \*  |
+| 292 | bookshelf \*      | 308 | mirror \*          |
+| 293 | trial room \*     | 309 | SALE standee \*    |
+| 294 | till \*           | 310 | shopping bags \*   |
+| 295 | shop floor, wood  | 311 | toy shelf \*       |
+| 296 | shop floor, white | 312 | TV wall \*         |
+| 297 | cinema carpet     | 313 | perfume shelf \*   |
+| 298 | cinema seat       | 314 | hall door          |
+| 299 | seat, taken       | 315 | empty rack \*      |
+| 300 | recliner          | 316 | dust sheet \*      |
+| 301 | screen \*         | 317 | projector beam     |
+| 302 | hall wall \*      | 318 | aisle runner       |
+| 303 | EXIT sign \*      | 319 | hall floor         |
+
+Seasons, festivals and street events (ids 320-351), tileset 352 tiles / 1408px tall:
+
+| Id  | Tile                  | Id  | Tile                       |
+| --- | --------------------- | --- | -------------------------- |
+| 320 | puddle                | 336 | star lantern \*            |
+| 321 | puddle, rippling      | 337 | tricolour bunting \*       |
+| 322 | bonfire \*            | 338 | Eid lantern \*             |
+| 323 | moongphali cart \*    | 339 | Chhath ghat step           |
+| 324 | gola cart \*          | 340 | big screen, left \*        |
+| 325 | bhutta cart \*        | 341 | big screen, right \*       |
+| 326 | flower basket \*      | 342 | dharna banner \*           |
+| 327 | shakarkandi cart \*   | 343 | magician's table \*        |
+| 328 | kite \*               | 344 | ghodi \*                   |
+| 329 | string lights \*      | 345 | band baaja \*              |
+| 330 | rangoli with diyas \* | 346 | convoy car, front \*       |
+| 331 | marigold garland \*   | 347 | convoy car, back \*        |
+| 332 | Holi colour splash \* | 348 | kirtan flag \*             |
+| 333 | pandal gate \*        | 349 | barricade \*               |
+| 334 | Ravan effigy, head \* | 350 | festival stall \*          |
+| 335 | Ravan effigy, body \* | 351 | angithi and chai kettle \* |
+
+Ids 384-415 are reserved. Friends' adda (ids 416-447), tileset 448 tiles / 1792px tall:
+
+| Id  | Tile                      |
+| --- | ------------------------- |
+| 416 | red plastic chair \*      |
+| 417 | stool with two kulhads \* |
 
 \* Overlay tiles: transparent around the object, painted on top of a ground or wall tile.
 

@@ -1,0 +1,40 @@
+{
+  "$comment": "Lines that price their own way instead of by DMRC distance bands. A ride between two stations of one of these lines costs the difference of their fares from the line's first station, never under `min`. `minutesPerHop` is World Clock minutes a stop (DMRC lines take 2). Sources: .claude/notes/world-research/transport.md.",
+  "namo-bharat": {
+    "min": 20,
+    "premiumMultiplier": 1.5,
+    "minutesPerHop": 4,
+    "fromOrigin": {
+      "sarai-kale-khan-nizamuddin": 0,
+      "new-ashok-nagar": 30,
+      "anand-vihar": 50,
+      "sahibabad": 70,
+      "ghaziabad-rrts": 80,
+      "guldhar": 100,
+      "duhai": 110,
+      "duhai-depot": 115,
+      "muradnagar": 120,
+      "modinagar-south": 140,
+      "modinagar-north": 150,
+      "meerut-south": 170,
+      "shatabdi-nagar": 180,
+      "begumpul": 200,
+      "modipuram": 210
+    },
+    "source": "Standard fares from Sarai Kale Khan, Feb 2026 (news24online); premium 1.5x after NCRTC's ₹20/₹30 minimums; Duhai Depot interpolated."
+  },
+  "airport-express": {
+    "min": 15,
+    "minutesPerHop": 4,
+    "fromOrigin": {
+      "new-delhi": 0,
+      "shivaji-stadium": 15,
+      "dhaula-kuan": 35,
+      "delhi-aerocity": 55,
+      "igi-airport": 65,
+      "dwarka-sector-21": 70,
+      "yashobhoomi-dwarka-sector-25": 75
+    },
+    "source": "New Delhi-T3 ₹60 before the Aug 2025 revision (up to +₹5 on this line); intermediate steps are estimates."
+  }
+}

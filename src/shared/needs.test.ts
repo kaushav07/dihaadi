@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { addGameMinutes } from "./clock";
-import { eat, gameMinutesBetween, moodOf, NEEDS_START, needsAt, workPenalty } from "./needs";
+import { addGameMinutes, gameToReal } from "./clock";
+import { eat, energyMinutesBetween, gameMinutesBetween, moodOf, NEEDS_START, needsAt, workPenalty } from "./needs";
 
 const T0 = Date.UTC(2027, 2, 4, 6);
 
@@ -30,5 +30,23 @@ describe("needs", () => {
     expect(moodOf({ bhookh: 10, energy: 10 })).toBe("both");
     expect(workPenalty({ bhookh: 10, energy: 10 })).toBeLessThanOrEqual(10);
     expect(workPenalty({ bhookh: 60, energy: 60 })).toBe(0);
+  });
+
+  it("runs Energy down faster in summer, and Bhookh at the same pace all year", () => {
+    const may = gameToReal({ year: 2027, month: 5, day: 10, hour: 8, minute: 0 });
+    const jan = gameToReal({ year: 2027, month: 1, day: 10, hour: 8, minute: 0 });
+    const later = (t: number) => addGameMinutes(t, 300);
+    expect(energyMinutesBetween(may, later(may))).toBeCloseTo(375, 0);
+    expect(energyMinutesBetween(jan, later(jan))).toBeCloseTo(300, 0);
+    const start = { bhookh: 80, energy: 80 };
+    const summer = needsAt({ ...start, at: may }, later(may));
+    const winter = needsAt({ ...start, at: jan }, later(jan));
+    expect(summer.energy).toBeLessThan(winter.energy);
+    expect(summer.bhookh).toBe(winter.bhookh);
+  });
+
+  it("switches from winter to spring pace mid-February", () => {
+    const feb14 = gameToReal({ year: 2027, month: 2, day: 14, hour: 22, minute: 0 });
+    expect(energyMinutesBetween(feb14, addGameMinutes(feb14, 240))).toBeCloseTo(240, 0);
   });
 });

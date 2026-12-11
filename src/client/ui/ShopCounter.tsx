@@ -1,9 +1,11 @@
 import { useEffect, useState } from "preact/hooks";
 
 import type { ShopItem } from "../../shared/schema/shop";
-import { isEdible, type Menu, menuPreview } from "../../shared/shop";
+import { buyLift, isEdible, type Menu, menuPreview } from "../../shared/shop";
+import { dishById } from "../../shared/social/collections";
 import { outlets as outletData } from "../../shared/world/outlets";
 import type { Bridge } from "../bridge";
+import { saleNow } from "../game/world-day";
 import { burst, formatRupees } from "../juice";
 import { buyItem } from "../net/api";
 import { refreshShop, setNeeds } from "../shop-state";
@@ -53,7 +55,9 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
   useEffect(
     () =>
       bridge.on("shop:open", ({ shop, name, greeting }) => {
-        const menu = menuPreview(shop, outletData);
+        // The box office has its own counter (CinemaCounter).
+        if (shop.startsWith("cinema:")) return;
+        const menu = menuPreview(shop, outletData, saleNow());
         if (!menu || menu.items.length === 0) {
           bridge.emit("dialogue:closed", undefined);
           return;
@@ -83,13 +87,20 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
       }
       burst(el, 10);
       bridge.emit("life:changed", undefined);
+      for (const id of result.ticked ?? []) {
+        const dish = dishById(id);
+        if (dish) toast(`Dilli ka Khana: ${dish.dish} ✓ (${dish.spot})`, "gold", dish.emoji);
+      }
       if (result.ate) {
         if (result.needs) setNeeds(result.needs);
         close();
         bridge.emit("eat:start", { emoji: item.emoji, minutes: item.minutes, show: item.kind === "show" });
         toast(`${eatLine(item)} ${gainText(item)}`, "green", item.emoji);
       } else {
-        toast(`${item.name} is in your Jhola.`, "gold", "🛍️");
+        // Something new to wear or use: a small lift, there and then.
+        if (result.needs) setNeeds(result.needs);
+        const lift = buyLift(item);
+        toast(`${item.name} is in your Jhola.${lift ? ` Naya hai, mood fresh: +${lift} Energy.` : ""}`, "gold", "🛍️");
         void refreshShop();
       }
     } finally {
@@ -102,6 +113,7 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
     <div class="shop-counter" role="dialog" aria-label={menu.title}>
       <div class="shop-head">
         <span class="shop-title">{menu.title}</span>
+        {menu.sale ? <span class="shop-sale">Festival sale −{Math.round(menu.sale * 100)}%</span> : null}
         <span class="shop-wallet">{formatRupees(balance)}</span>
       </div>
       <p class="shop-greeting">
@@ -118,7 +130,13 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
               </span>
               <span class="shop-text">
                 <strong>{item.name}</strong>
-                <small>{edible ? gainText(item) : "Goes in your Jhola"}</small>
+                <small>
+                  {edible
+                    ? gainText(item)
+                    : buyLift(item)
+                      ? `Goes in your Jhola · +${buyLift(item)} Energy, naya hai`
+                      : "Goes in your Jhola"}
+                </small>
               </span>
               <span class="shop-price">{formatRupees(item.price)}</span>
               <span class="shop-actions">

@@ -2,7 +2,9 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { addGameMinutes, realToGame } from "../../shared/clock";
 import { eat, type Needs, needsAt } from "../../shared/needs";
-import { BAG_LIMIT, bagThing, isEdible, menuAt, ZEPTOH, zeptohTotal } from "../../shared/shop";
+import { saleOn } from "../../shared/seasons/festivals";
+import { BAG_LIMIT, bagThing, buyLift, isEdible, menuAt, ZEPTOH, zeptohTotal } from "../../shared/shop";
+import { dishesEatenAt } from "../../shared/social/collections";
 import type { Place } from "../../shared/travel";
 import { hourOf, isOpen } from "../../shared/world/hours";
 import { outletsFor } from "../../shared/world/outlets";
@@ -10,6 +12,7 @@ import { seededRng } from "../../shared/world/random";
 import { zonesAt } from "../../shared/world/zones";
 import type { SessionDeps } from "../auth/require-player";
 import { requirePlayer } from "../auth/require-player";
+import { collectionStore } from "../collections/store";
 import type { PlayerItemRow } from "../db/schema";
 import { lifeStore } from "../life/store";
 import { locationStore } from "../location/store";
@@ -100,6 +103,7 @@ export function shopRoutes(deps: SessionDeps & { newId: () => string }) {
       malls: zonesAt(street)
         .filter((z) => z.kind === "mall")
         .map((z) => z.id),
+      sale: saleOn(realToGame(now)),
     });
     if (!menu) return c.json({ error: "no_such_shop" }, 404);
     if (menu.kind && !isOpen(menu.kind, hourOf(realToGame(now)))) return c.json({ error: "closed" }, 409);
@@ -113,16 +117,23 @@ export function shopRoutes(deps: SessionDeps & { newId: () => string }) {
       const needs = eat(needsAt(await store.needs(playerId), now), item);
       const bankBalance = await store.buyAndEat(playerId, item.price, needs, now);
       if (bankBalance === null) return c.json({ error: "insufficient_funds", price: item.price }, 402);
-      return c.json({ item, ate: true, needs, bankBalance, now }, 201);
+      // Eating a famous dish at its famous place ticks it on the "Dilli ka Khana" checklist.
+      const dishes = dishesEatenAt(body.data.shop, street.id).map((d) => ({ kind: "dish" as const, id: d.id }));
+      const ticked = (await collectionStore(db).stamp(playerId, dishes, now)).map((s) => s.id);
+      return c.json({ item, ate: true, needs, bankBalance, now, ticked }, 201);
     }
+    // Something new to wear lifts the mood a little: a few points of Energy, there and then.
+    const lift = buyLift(item);
+    const needs = lift > 0 ? eat(needsAt(await store.needs(playerId), now), { bhookh: 0, energy: lift }) : undefined;
     const bankBalance = await store.buyToBag(
       playerId,
       item.price,
       [{ id: deps.newId(), itemId: item.id, source: body.data.shop, availableAt: now }],
       BAG_LIMIT,
+      needs ? { needs, now } : undefined,
     );
     if (bankBalance === null) return refused((await lifeStore(db).get(playerId))?.bankBalance ?? 0, item.price);
-    return c.json({ item, ate: false, bankBalance, now }, 201);
+    return c.json({ item, ate: false, bankBalance, now, ...(needs ? { needs } : {}) }, 201);
   });
 
   app.post("/eat", async (c) => {

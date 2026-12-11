@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FESTIVAL_IDS } from "../seasons/festivals";
 import { NPC_SPRITES } from "../world/tiles";
 import { idSchema } from "./skills";
 
@@ -59,6 +60,8 @@ export const questSchema = z
     place: questPlaceKeySchema,
     /** A Zone inside that place the giver stands in, or absent for the street itself. */
     zone: idSchema.optional(),
+    /** A festival quest: the giver is only around while this festival is on. */
+    festival: z.enum(FESTIVAL_IDS).optional(),
     /** World Clock hours the giver is around: `from` up to `to`. `from > to` wraps past midnight. */
     hours: z.object({ from: z.number().min(0).max(24), to: z.number().min(0).max(24) }),
     /** What the Kaam Chalu app says before the Player has found the giver. */

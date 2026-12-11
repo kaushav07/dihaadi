@@ -11,24 +11,26 @@ export type NewBagItem = { id: string; itemId: string; source: string; available
  * guarded on the balance (and the bag's room), then the rest only `where changes() > 0`, so a
  * refused charge writes nothing.
  */
-export function shopStore(db: Db) {
-  const needsWrite = (playerId: string, needs: Needs, at: number, guard: SQL) =>
-    db
-      .insert(playerNeeds)
-      .select(sql`select ${playerId}, ${needs.bhookh}, ${needs.energy}, ${at} where ${guard}`)
-      .onConflictDoUpdate({
-        target: playerNeeds.playerId,
-        set: {
-          bhookh: sql`excluded.bhookh`,
-          energy: sql`excluded.energy`,
-          updatedAt: sql`excluded.updated_at`,
-        },
-      });
+/** Sets the Player's needs as of `at`, only where `guard` holds (e.g. `changes() > 0` in a batch). */
+export function needsWrite(db: Db, playerId: string, needs: Needs, at: number, guard: SQL) {
+  return db
+    .insert(playerNeeds)
+    .select(sql`select ${playerId}, ${needs.bhookh}, ${needs.energy}, ${at} where ${guard}`)
+    .onConflictDoUpdate({
+      target: playerNeeds.playerId,
+      set: {
+        bhookh: sql`excluded.bhookh`,
+        energy: sql`excluded.energy`,
+        updatedAt: sql`excluded.updated_at`,
+      },
+    });
+}
 
+export function shopStore(db: Db) {
   const charge = (playerId: string, price: number, extra?: SQL) =>
     db
       .update(lives)
-      .set({ bankBalance: sql`${lives.bankBalance} - ${price}` })
+      .set({ bankBalance: sql`${lives.bankBalance} - ${price}`, txnNote: "Shop purchase" })
       .where(and(eq(lives.playerId, playerId), gte(lives.bankBalance, price), extra))
       .returning({ bankBalance: lives.bankBalance });
 
@@ -76,7 +78,7 @@ export function shopStore(db: Db) {
     async buyAndEat(playerId: string, price: number, needs: Needs, now: number): Promise<number | null> {
       const [paid] = (await db.batch([
         charge(playerId, price),
-        needsWrite(playerId, needs, now, sql`changes() > 0`),
+        needsWrite(db, playerId, needs, now, sql`changes() > 0`),
       ])) as [{ bankBalance: number }[], unknown];
       return paid[0]?.bankBalance ?? null;
     },
@@ -85,11 +87,24 @@ export function shopStore(db: Db) {
      * Pays and puts things in the bag, if they fit under `limit`. Returns the new balance, or
      * null if the balance was short or the bag full (the caller works out which).
      */
-    async buyToBag(playerId: string, price: number, items: NewBagItem[], limit: number): Promise<number | null> {
+    async buyToBag(
+      playerId: string,
+      price: number,
+      items: NewBagItem[],
+      limit: number,
+      /** The needs after the lift of something new (clothes, shoes), written only if the rest was. */
+      lift?: { needs: Needs; now: number },
+    ): Promise<number | null> {
       const room = sql`(select count(*) from ${playerItems} where ${playerItems.playerId} = ${playerId}) + ${items.length} <= ${limit}`;
-      const [paid] = (await db.batch([charge(playerId, price, room), bagInsert(playerId, items)])) as [
+      const [paid] = (await (lift
+        ? db.batch([
+            charge(playerId, price, room),
+            bagInsert(playerId, items),
+            needsWrite(db, playerId, lift.needs, lift.now, sql`changes() > 0`),
+          ])
+        : db.batch([charge(playerId, price, room), bagInsert(playerId, items)]))) as [
         { bankBalance: number }[],
-        unknown,
+        ...unknown[],
       ];
       return paid[0]?.bankBalance ?? null;
     },
@@ -119,7 +134,7 @@ export function shopStore(db: Db) {
           .delete(playerItems)
           .where(and(eq(playerItems.id, rowId), eq(playerItems.playerId, playerId)))
           .returning({ id: playerItems.id }),
-        needsWrite(playerId, needs, now, sql`changes() > 0`),
+        needsWrite(db, playerId, needs, now, sql`changes() > 0`),
       ])) as [{ id: string }[], unknown];
       return gone.length > 0;
     },

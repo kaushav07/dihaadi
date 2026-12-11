@@ -425,6 +425,149 @@ export const T = {
   kiosk: 286,
   /** Overlay: the cinema box office window. */
   boxOffice: 287,
+  /** Mall shops (solid): a rail of shirts, a wall of shoes, a gadget table, a glass beauty counter. */
+  shopRack: 288,
+  shoeWall: 289,
+  gadgetDisplay: 290,
+  beautyCounter: 291,
+  /** Solid: a tall bookshelf of coloured spines. */
+  mallBookshelf: 292,
+  /** Solid: a trial room with its curtain drawn. */
+  trialRoom: 293,
+  /** Solid: the checkout counter with a card machine. */
+  till: 294,
+  /** Shop floors: light wood planks and glossy white. */
+  shopFloorWood: 295,
+  shopFloorWhite: 296,
+  /** The cinema lobby's maroon carpet. */
+  cinemaCarpet: 297,
+  /** Cinema seats from behind: empty, someone in it, a recliner. */
+  cinemaSeat: 298,
+  cinemaSeatTaken: 299,
+  recliner: 300,
+  /** Solid: the silver screen. */
+  screen: 301,
+  /** Solid: the hall's dark padded wall. */
+  hallWall: 302,
+  /** Solid: the glowing EXIT sign. */
+  exitSign: 303,
+  /** The hall's dark floor with a step light. */
+  aisleStep: 304,
+  /** Solid: the popcorn machine and the candy counter. */
+  popcornMachine: 305,
+  candyCounter: 306,
+  /** Solid: the digital showtime board. */
+  showtimeBoard: 307,
+  /** Solid: a full-length mirror, a SALE standee, a pile of shopping bags. */
+  mirror: 308,
+  saleSign: 309,
+  shoppingBags: 310,
+  /** Solid: a toy shelf, a wall of TVs, a perfume shelf. */
+  toyShelf: 311,
+  tvWall: 312,
+  perfumeShelf: 313,
+  /** The hall's padded double door. */
+  hallDoor: 314,
+  /** Solid: a bare rail (a dying shop) and a display under a dust sheet. */
+  emptyRack: 315,
+  dustSheet: 316,
+  /** Walkable overlay: the projector's light across the floor. */
+  projectorBeam: 317,
+  /** Walkable: the aisle runner and the dark hall floor. */
+  aisleRunner: 318,
+  hallFloor: 319,
+  /** Overlay you walk on: a rain puddle on a waterlogged road. */
+  puddle: 320,
+  /** Overlay you walk on: a puddle with rings from the rain. */
+  puddleRipple: 321,
+  /** Overlay: a winter bonfire, logs and flames. */
+  bonfire: 322,
+  /** Overlay: a moongphali and gajak cart with a smoking pan. */
+  cartMoongphali: 323,
+  /** Overlay: a gola and nimbu pani cart, ice block and bottles. */
+  cartGola: 324,
+  /** Overlay: a bhutta and pakode cart under a big umbrella. */
+  cartBhutta: 325,
+  /** Overlay: a flower basket of gajre and marigolds. */
+  cartPhool: 326,
+  /** Overlay: a shakarkandi cart with a coal angithi. */
+  cartShakarkandi: 327,
+  /** Overlay in the sky: a patang. */
+  kite: 328,
+  /** Overlay: a string of Diwali lights. */
+  stringLights: 329,
+  /** Overlay you walk on: a rangoli with diyas. */
+  rangoli: 330,
+  /** Overlay: a marigold garland strung across. */
+  marigoldGarland: 331,
+  /** Overlay you walk on: a splash of Holi colour. */
+  colourSplash: 332,
+  /** Overlay: a Durga Puja pandal's gate. */
+  pandal: 333,
+  /** Overlay: Ravan's head, the top of the effigy. */
+  effigyTop: 334,
+  /** Overlay: Ravan's body, the bottom of the effigy. */
+  effigyBottom: 335,
+  /** Overlay: a Christmas star lantern. */
+  starLantern: 336,
+  /** Overlay: tricolour bunting. */
+  tirangaBunting: 337,
+  /** Overlay: an Eid lantern with a crescent. */
+  eidLantern: 338,
+  /** Overlay you walk on: a Chhath ghat step with a soop of fruit. */
+  ghat: 339,
+  /** Overlay: the big screen at a dhaba, left half. */
+  bigScreenLeft: 340,
+  /** Overlay: the big screen, right half (the score). */
+  bigScreenRight: 341,
+  /** Overlay: a dharna banner on two poles. */
+  dharnaBanner: 342,
+  /** Overlay: a street magician's little table and hat. */
+  magicTable: 343,
+  /** Overlay: the baraat's decorated ghodi. */
+  ghodi: 344,
+  /** Overlay: a band-baaja drum and trumpet. */
+  bandBaaja: 345,
+  /** Overlay: a white convoy car, front half. */
+  convoyFront: 346,
+  /** Overlay: a convoy car, back half. */
+  convoyBack: 347,
+  /** Overlay: a saffron kirtan flag on a pole. */
+  kirtanFlag: 348,
+  /** Overlay: a police barricade. */
+  barricade: 349,
+  /** Overlay: a festival stall with a marigold canopy. */
+  festivalStall: 350,
+  /** Overlay: a chai kettle on an angithi. */
+  angithi: 351,
+  // Transport, 352-383:
+  /** Overlay: a petrol pump dispenser; face it to fill up. */
+  fuelPump: 352,
+  /** Overlay: the pump's price board. */
+  fuelBoard: 353,
+  /** Overlay: a paid parking sign. */
+  parkingSign: 354,
+  /** Buses for the ride animation, front then back: DTC red AC, cluster orange AC, DTC green CNG, cluster red CNG. */
+  busRedAcFront: 355,
+  busRedAcBack: 356,
+  busOrangeAcFront: 357,
+  busOrangeAcBack: 358,
+  busGreenCngFront: 359,
+  busGreenCngBack: 360,
+  busRedCngFront: 361,
+  busRedCngBack: 362,
+  /** The Player's scooter, front then back. */
+  scooterFront: 363,
+  scooterBack: 364,
+  /** The Player's car, front then back. */
+  carFront: 365,
+  carBack: 366,
+  /** The passenger bench behind an e-rickshaw (eRickshaw is its front). */
+  eRickshawBack: 367,
+  /** Friends' adda, drawn beside a friend in the street: a red plastic chair. */
+  addaChair: 416,
+  /** Friends' adda: a stool with two kulhads of chai. */
+  addaStool: 417,
 } as const;
 
 /** Sheets in npcs.png, left to right. */

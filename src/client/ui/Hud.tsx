@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { realToGame } from "../../shared/clock";
 import { LOW_NEED, type Needs } from "../../shared/needs";
+import { SEASON_INFO } from "../../shared/seasons/season";
+import type { WorldDay } from "../../shared/seasons/today";
+import { WEATHER_INFO } from "../../shared/seasons/weather";
+import { dayHere } from "../game/world-day";
 import { countUp, floatText, flyCoins, formatRupees, shake } from "../juice";
+import { type Mood, moodNow } from "../mood";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -11,6 +16,22 @@ export function gameClockLabel(realMs: number): string {
   const hh = String(t.hour).padStart(2, "0");
   const mm = String(t.minute).padStart(2, "0");
   return `${t.day} ${MONTHS[t.month - 1]} ${t.year} · ${hh}:${mm}`;
+}
+
+/** The season pill: the season, the weather and any festival, short for the bar and long for the tooltip. */
+export function seasonLabel(day: Pick<WorldDay, "season" | "weather" | "festivals">, mood: Mood | null = null) {
+  const season = SEASON_INFO[day.season];
+  const weather = WEATHER_INFO[day.weather];
+  const festival = day.festivals[0]?.festival;
+  const icons = `${season.emoji}${weather.emoji}${festival ? festival.emoji : ""}${mood ? mood.emoji : ""}`;
+  const text = festival ? festival.name : season.name;
+  const title = [
+    `${season.name}: ${season.blurb}`,
+    `Mausam: ${weather.name}`,
+    ...day.festivals.map((f) => `${f.festival.emoji} ${f.festival.name}`),
+    ...(mood ? [`Mood: ${mood.label}`] : []),
+  ].join("\n");
+  return { icons, text, title };
 }
 
 /**
@@ -109,12 +130,26 @@ export function Hud({
         </div>
       )}
       {needs && <NeedsPill needs={needs} {...(onNeeds ? { onOpen: onNeeds } : {})} />}
+      <SeasonPill now={now} />
       <div class="pill hud-clock" title="World Clock">
         <span class="pill-icon pill-icon-date" aria-hidden="true">
           ☕
         </span>
         <span class="pill-text">{gameClockLabel(now)}</span>
       </div>
+    </div>
+  );
+}
+
+/** The season, the weather and today's festival, next to the clock. */
+function SeasonPill({ now }: { now: number }) {
+  const { icons, text, title } = seasonLabel(dayHere(null, now), moodNow(now));
+  return (
+    <div class="pill hud-season" title={title} role="status" aria-label={title}>
+      <span class="pill-icon hud-season-icons" aria-hidden="true">
+        {icons}
+      </span>
+      <span class="pill-text">{text}</span>
     </div>
   );
 }

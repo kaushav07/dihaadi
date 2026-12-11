@@ -1,0 +1,552 @@
+import { Hono } from "hono";
+import { z } from "zod";
+import { companies } from "../../shared/companies";
+import { tankerCost } from "../../shared/economy/bills";
+import {
+  BOSS_EVENTS,
+  interviewQuestions,
+  offerCtc,
+  openingsFor,
+  scoreInterview,
+  switchHike,
+} from "../../shared/economy/career";
+import { addEmi, canSpend, newCard, payableNow, pay as payCard, spend } from "../../shared/economy/credit-card";
+import {
+  addMood,
+  answerCall,
+  callBack,
+  missCall,
+  REPLIES,
+  ringingAt,
+  SEND_HOME_AMOUNTS,
+  sendHomeMood,
+} from "../../shared/economy/family";
+import { housingOption, moveInCost, moveOutRefund, newLease } from "../../shared/economy/housing";
+import {
+  FD_MIN,
+  FD_RATES,
+  type Fd,
+  type FdTerm,
+  fdBreakValue,
+  navOf,
+  SIP_MIN,
+  sipValue,
+} from "../../shared/economy/invest";
+import { type EconomyState, type Move, notify, purchase } from "../../shared/economy/state";
+import { addGameDays, gameDateKey, gameMonthKey, gameMonthOf } from "../../shared/jobs/game-time";
+import { requirePlayer, type SessionDeps } from "../auth/require-player";
+import type { Db } from "../db";
+import { lifeStore } from "../life/store";
+import { type Extra, economyStore } from "./store";
+import { syncEconomy } from "./sync";
+import { economyView, tankerDue } from "./view";
+
+const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+
+const MoveBody = z.object({ optionId: z.string().min(1).max(60) });
+const BuyBody = z.object({
+  itemId: z.string().min(1).max(40),
+  pay: z.enum(["upi", "card", "emi"]),
+  months: z.number().int().optional(),
+});
+const FdBody = z.object({
+  amount: z.number().int().min(FD_MIN).max(10_000_000),
+  term: z.union([z.literal(6), z.literal(12), z.literal(24)]),
+});
+const SipBody = z.object({ monthly: z.number().int().min(0).max(1_000_000) });
+const AmountBody = z.object({ amount: z.number().int().positive().max(10_000_000) });
+const ChoiceBody = z.object({ choice: z.string().min(1).max(40) });
+const InterviewBody = z.object({
+  openingId: z.string().min(1).max(80),
+  answers: z.array(z.number().int().min(0).max(5)).max(10),
+});
+const ReplyBody = z.object({ reply: z.string().min(1).max(20) });
+
+/**
+ * The money and life layer: housing, bills, inverter and RO, FDs, SIP, the Udhaar card,
+ * appraisals and switching jobs, and family calls. Every route first syncs the economy (months
+ * that ended are settled lazily), then makes its change as one revision-guarded atomic batch.
+ */
+export function economyRoutes(deps: SessionDeps) {
+  const app = new Hono<{ Bindings: Env; Variables: { playerId: string } }>();
+  app.use(requirePlayer(deps));
+
+  async function context(db: Db, playerId: string, now: number) {
+    const life = await lifeStore(db).get(playerId);
+    if (!life) return null;
+    const synced = await syncEconomy(db, playerId, now);
+    const job = await economyStore(db).job(playerId);
+    return { life, job, ...synced };
+  }
+
+  async function respond(db: Db, playerId: string, now: number, extra: Record<string, unknown> = {}) {
+    const ctx = await context(db, playerId, now);
+    if (!ctx) return null;
+    return {
+      ...economyView({ playerId, state: ctx.state, balance: ctx.balance, cityId: ctx.life.cityId, job: ctx.job, now }),
+      ...extra,
+    };
+  }
+
+  /**
+   * Runs a change: `decide` gets the synced state and returns the new state, the money moves,
+   * how much balance it needs, and any extra statements; or an error. Commits atomically.
+   */
+  function change(
+    path: string,
+    schema: z.ZodTypeAny | null,
+    decide: (input: {
+      body: unknown;
+      state: EconomyState;
+      balance: number;
+      ctx: NonNullable<Awaited<ReturnType<typeof context>>>;
+      now: number;
+      month: string;
+      playerId: string;
+      db: Db;
+    }) =>
+      | {
+          state: EconomyState;
+          moves?: Move[];
+          need?: number;
+          extra?: Extra;
+          result?: Record<string, unknown>;
+        }
+      | { error: string; status: 402 | 404 | 409; extra?: Record<string, unknown> },
+  ) {
+    app.post(path, async (c) => {
+      let body: unknown = {};
+      if (schema) {
+        const parsed = schema.safeParse(await c.req.json().catch(() => null));
+        if (!parsed.success) return c.json({ error: "invalid_body" }, 400);
+        body = parsed.data;
+      }
+      const playerId = c.get("playerId");
+      const db = deps.db(c.env);
+      const now = deps.now();
+      const ctx = await context(db, playerId, now);
+      if (!ctx) return c.json({ error: "no_life" }, 404);
+      const month = gameMonthKey(gameMonthOf(now));
+      const out = decide({ body, state: ctx.state, balance: ctx.balance, ctx, now, month, playerId, db });
+      if ("error" in out) return c.json({ error: out.error, ...out.extra }, out.status);
+      const moves = out.moves ?? [];
+      const spent = -moves.reduce((n, m) => n + Math.min(0, m.amount), 0);
+      const need = out.need ?? spent;
+      if (need > ctx.balance) return c.json({ error: "insufficient_funds", price: need }, 402);
+      const after = await economyStore(db).commit(playerId, ctx.rev, out.state, moves, { need, extra: out.extra });
+      if (after === null) return c.json({ error: "try_again" }, 409);
+      return c.json((await respond(db, playerId, now, out.result ?? {})) ?? {}, 201);
+    });
+  }
+
+  app.get("/", async (c) => {
+    const playerId = c.get("playerId");
+    const view = await respond(deps.db(c.env), playerId, deps.now());
+    if (!view) return c.json({ error: "no_life" }, 404);
+    return c.json(view);
+  });
+
+  app.get("/upi", async (c) => {
+    const before = Number(c.req.query("before"));
+    const rows = await economyStore(deps.db(c.env)).txns(
+      c.get("playerId"),
+      Number.isFinite(before) && before > 0 ? before : null,
+    );
+    return c.json({
+      txns: rows.map((r) => ({
+        id: r.id,
+        amount: r.amount,
+        balanceAfter: r.balanceAfter,
+        note: r.note,
+        at: r.at.getTime(),
+      })),
+    });
+  });
+
+  // ---- Housing ----
+
+  change("/home/move", MoveBody, ({ body, state, month, playerId, now, db }) => {
+    const option = housingOption((body as z.infer<typeof MoveBody>).optionId);
+    if (!option) return { error: "unknown_home", status: 404 };
+    if (state.lease?.optionId === option.id) return { error: "already_here", status: 409 };
+    const cost = moveInCost(option);
+    const moves: Move[] = [];
+    let s = state;
+    if (state.lease) {
+      const out = moveOutRefund(state.lease, month);
+      if (out.refund > 0) moves.push({ amount: out.refund, note: "Old deposit back (after painting & cleaning)" });
+      s = notify(s, {
+        month,
+        kind: "home",
+        text: `Moved out. Deposit ${rupees(out.deposit)}, back ${rupees(out.refund)}.`,
+      });
+    }
+    if (cost.broker > 0) moves.push({ amount: -cost.broker, note: "Broker fee (one month's rent)" });
+    moves.push({ amount: -cost.deposit, note: "Security deposit" });
+    moves.push({ amount: -cost.rent, note: "First month's rent" });
+    const net = -moves.reduce((n, m) => n + m.amount, 0);
+    s = notify(
+      { ...s, lease: newLease(option, month), tankerMonth: null },
+      { month, kind: "home", text: `Moved into ${option.name}. 11-month agreement signed on a ₹100 stamp paper.` },
+    );
+    s = { ...s, mood: addMood(s.mood, 5, now) };
+    return {
+      state: s,
+      moves,
+      need: Math.max(0, net),
+      extra: (g) => [economyStore(db).moveHome(playerId, g, { cityId: option.cityId, areaId: option.areaId })],
+    };
+  });
+
+  change("/home/pay-rent", null, ({ state, month }) => {
+    const lease = state.lease;
+    if (!lease || lease.arrears <= 0) return { error: "nothing_due", status: 409 };
+    return {
+      state: notify(
+        { ...state, lease: { ...lease, arrears: 0, missed: 0 } },
+        { month, kind: "rent", text: "Dues cleared. Landlord uncle smiles for the first time." },
+      ),
+      moves: [{ amount: -lease.arrears, note: "Rent dues to landlord" }],
+    };
+  });
+
+  change("/home/tanker", null, ({ state, month, now }) => {
+    if (!tankerDue(state, month) || !state.lease) return { error: "no_tanker_needed", status: 409 };
+    const cost = tankerCost(state.lease.kind);
+    return {
+      state: notify(
+        { ...state, tankerMonth: month, mood: addMood(state.mood, 3, now) },
+        { month, kind: "home", text: "Tanker came at 6 am. The whole building cheered. Buckets filled." },
+      ),
+      moves: [{ amount: -cost, note: "Water tanker (summer)" }],
+    };
+  });
+
+  change("/buy", BuyBody, ({ body, state, month, now }) => {
+    const b = body as z.infer<typeof BuyBody>;
+    const item = purchase(b.itemId);
+    if (!item) return { error: "unknown_item", status: 404 };
+    const owned =
+      item.id === "inverter"
+        ? state.inverterAt !== null
+        : item.id === "ro"
+          ? state.ro
+          : state.gadgets.includes(item.id);
+    if (owned) return { error: "already_owned", status: 409 };
+    let s: EconomyState = {
+      ...state,
+      inverterAt: item.id === "inverter" ? now : state.inverterAt,
+      ro: item.id === "ro" ? true : state.ro,
+      gadgets: item.id === "inverter" || item.id === "ro" ? state.gadgets : [...state.gadgets, item.id],
+    };
+    s = notify(s, { month, kind: "home", text: `Bought: ${item.label}.` });
+    if (b.pay === "upi") return { state: s, moves: [{ amount: -item.price, note: item.label }] };
+    if (!state.card) return { error: "no_card", status: 409 };
+    if (!canSpend(state.card, item.price)) return { error: "over_limit", status: 402 };
+    if (b.pay === "card") return { state: { ...s, card: spend(state.card, item.price) } };
+    const months = b.months ?? item.emiMonths[0] ?? 6;
+    if (!item.emiMonths.includes(months)) return { error: "bad_emi_term", status: 409 };
+    return {
+      state: {
+        ...s,
+        card: addEmi(state.card, { id: `${item.id}:${month}`, label: item.label, price: item.price, months }),
+      },
+    };
+  });
+
+  // ---- Savings ----
+
+  change("/fd", FdBody, ({ body, state, month }) => {
+    const b = body as z.infer<typeof FdBody>;
+    if (state.fds.length >= 5) return { error: "too_many_fds", status: 409 };
+    const fd: Fd = {
+      id: `fd-${month}-${state.fds.length}-${b.amount}`,
+      principal: b.amount,
+      rate: FD_RATES[b.term as FdTerm],
+      term: b.term as FdTerm,
+      startMonth: month,
+    };
+    return {
+      state: notify(
+        { ...state, fds: [...state.fds, fd] },
+        { month, kind: "fd", text: `FD booked: ${rupees(b.amount)} for ${b.term} months at ${fd.rate}%.` },
+      ),
+      moves: [{ amount: -b.amount, note: `Bharosa Bank FD (${b.term} months)` }],
+    };
+  });
+
+  app.post("/fd/:id/break", async (c) => {
+    const id = c.req.param("id");
+    const playerId = c.get("playerId");
+    const db = deps.db(c.env);
+    const now = deps.now();
+    const ctx = await context(db, playerId, now);
+    if (!ctx) return c.json({ error: "no_life" }, 404);
+    const fd = ctx.state.fds.find((f) => f.id === id);
+    if (!fd) return c.json({ error: "not_found" }, 404);
+    const month = gameMonthKey(gameMonthOf(now));
+    const value = fdBreakValue(fd, month);
+    const state = notify(
+      { ...ctx.state, fds: ctx.state.fds.filter((f) => f.id !== id) },
+      { month, kind: "fd", text: `FD broken early: ${rupees(value)} back (1% penalty).` },
+    );
+    const after = await economyStore(db).commit(playerId, ctx.rev, state, [{ amount: value, note: "FD broken early" }]);
+    if (after === null) return c.json({ error: "try_again" }, 409);
+    return c.json(await respond(db, playerId, now), 201);
+  });
+
+  change("/sip", SipBody, ({ body, state, month }) => {
+    const { monthly } = body as z.infer<typeof SipBody>;
+    if (monthly > 0 && monthly < SIP_MIN) return { error: "sip_too_small", status: 409 };
+    const sip = state.sip ?? { monthly: 0, units: 0, invested: 0, active: false };
+    return {
+      state: notify(
+        { ...state, sip: { ...sip, monthly: monthly || sip.monthly, active: monthly > 0 } },
+        {
+          month,
+          kind: "sip",
+          text:
+            monthly > 0 ? `SIP set: ${rupees(monthly)} a month, on the 1st.` : "SIP paused. The units stay invested.",
+        },
+      ),
+    };
+  });
+
+  change("/sip/redeem", null, ({ state, month }) => {
+    if (!state.sip || state.sip.units <= 0) return { error: "nothing_to_redeem", status: 409 };
+    const value = sipValue(state.sip, month);
+    return {
+      state: notify(
+        { ...state, sip: null },
+        { month, kind: "sip", text: `Redeemed ${state.sip.units} units at NAV ${navOf(month)}: ${rupees(value)}.` },
+      ),
+      moves: [{ amount: value, note: "SIP redeemed (Chillar Nifty)" }],
+    };
+  });
+
+  // ---- Credit card ----
+
+  change("/card/apply", null, ({ state, ctx, month }) => {
+    if (state.card) return { error: "already_have_card", status: 409 };
+    if (!ctx.job) return { error: "needs_job", status: 409 };
+    const card = newCard(ctx.job.ctc);
+    return {
+      state: notify(
+        { ...state, card },
+        {
+          month,
+          kind: "card",
+          text: `Udhaar Platinum approved! Limit ${rupees(card.limit)}. Use responsibly (nobody does).`,
+        },
+      ),
+    };
+  });
+
+  change("/card/pay", AmountBody, ({ body, state, month }) => {
+    const { amount } = body as z.infer<typeof AmountBody>;
+    if (!state.card) return { error: "no_card", status: 409 };
+    const due = payableNow(state.card);
+    if (due <= 0) return { error: "nothing_due", status: 409 };
+    const paid = Math.min(amount, due);
+    return {
+      state: notify(
+        { ...state, card: payCard(state.card, paid) },
+        { month, kind: "card", text: `Card payment ${rupees(paid)} received. Thank you for banking with Bharosa.` },
+      ),
+      moves: [{ amount: -paid, note: "Udhaar card bill payment" }],
+    };
+  });
+
+  // ---- Career ----
+
+  change("/career/boss", ChoiceBody, ({ body, state, now, month }) => {
+    const pending = state.career.boss;
+    const event = pending ? BOSS_EVENTS.find((e) => e.id === pending.eventId) : undefined;
+    const choice = event?.choices.find((c) => c.id === (body as z.infer<typeof ChoiceBody>).choice);
+    if (!event || !choice) return { error: "no_event", status: 409 };
+    const goodwill = Math.max(-3, Math.min(3, state.career.goodwill + choice.goodwill));
+    return {
+      state: notify(
+        { ...state, career: { ...state.career, boss: null, goodwill }, mood: addMood(state.mood, choice.mood, now) },
+        { month, kind: "career", text: choice.reply },
+      ),
+      result: { reply: choice.reply },
+    };
+  });
+
+  change("/career/resign", null, ({ state, ctx, now, month }) => {
+    if (!ctx.job) return { error: "no_job", status: 409 };
+    if (state.career.notice) return { error: "already_resigned", status: 409 };
+    const company = companies.find((c) => c.id === ctx.job?.companyId);
+    const days = company?.noticePeriodDays ?? 30;
+    const endsAt = addGameDays(now, days);
+    return {
+      state: notify(
+        { ...state, career: { ...state.career, notice: { endsAt, companyId: ctx.job.companyId }, boss: null } },
+        {
+          month,
+          kind: "career",
+          text: `Resigned. ${days}-day notice period starts. Manager: 'Let's talk about a counter-offer.'`,
+        },
+      ),
+    };
+  });
+
+  app.get("/career/openings", async (c) => {
+    const playerId = c.get("playerId");
+    const db = deps.db(c.env);
+    const now = deps.now();
+    const ctx = await context(db, playerId, now);
+    if (!ctx) return c.json({ error: "no_life" }, 404);
+    const month = gameMonthKey(gameMonthOf(now));
+    const openings = openingsFor(month, companies, ctx.job && { companyId: ctx.job.companyId, level: ctx.job.level });
+    return c.json({
+      month,
+      openings: openings.map((o) => ({
+        ...o,
+        interviewed: ctx.state.career.interviewed.includes(o.id),
+        questions: interviewQuestions(playerId, o.id).map(({ id, q, options }) => ({ id, q, options })),
+      })),
+    });
+  });
+
+  change("/career/interview", InterviewBody, ({ body, state, ctx, playerId, month }) => {
+    const b = body as z.infer<typeof InterviewBody>;
+    const opening = openingsFor(
+      month,
+      companies,
+      ctx.job && { companyId: ctx.job.companyId, level: ctx.job.level },
+    ).find((o) => o.id === b.openingId);
+    if (!opening) return { error: "opening_closed", status: 404 };
+    if (state.career.interviewed.includes(opening.id)) return { error: "already_interviewed", status: 409 };
+    const questions = interviewQuestions(playerId, opening.id);
+    const correct = scoreInterview(questions, b.answers);
+    const hike = switchHike(correct, opening.stretch);
+    const interviewed = [opening.id, ...state.career.interviewed].slice(0, 20);
+    if (hike === null) {
+      return {
+        state: { ...state, career: { ...state.career, interviewed } },
+        result: { interview: { correct, offer: null, line: "'We will get back to you.' (They will not.)" } },
+      };
+    }
+    const offer = {
+      companyId: opening.companyId,
+      level: opening.level,
+      title: opening.title,
+      ctc: offerCtc(opening, ctx.job?.ctc ?? null, hike),
+    };
+    return {
+      state: notify(
+        { ...state, career: { ...state.career, interviewed, offer } },
+        {
+          month,
+          kind: "career",
+          text: `Offer from ${opening.companyName}: ${opening.title}, ${rupees(offer.ctc)} CTC.`,
+        },
+      ),
+      result: { interview: { correct, offer, line: "HR: 'Congratulations! Please share your last 3 payslips.'" } },
+    };
+  });
+
+  /** Accepting the offer: join now if jobless, else resign (if not already) and join when notice ends. */
+  change("/career/accept", null, ({ state, ctx, now, month, playerId, db }) => {
+    const offer = state.career.offer;
+    if (!offer) return { error: "no_offer", status: 409 };
+    const company = companies.find((c) => c.id === offer.companyId);
+    if (!company) return { error: "unknown_company", status: 409 };
+    if (ctx.job) {
+      if (state.career.notice)
+        return {
+          state: notify(state, { month, kind: "career", text: `Joining ${company.name} when the notice ends.` }),
+        };
+      const own = companies.find((c) => c.id === ctx.job?.companyId);
+      const endsAt = addGameDays(now, own?.noticePeriodDays ?? 30);
+      return {
+        state: notify(
+          { ...state, career: { ...state.career, notice: { endsAt, companyId: ctx.job.companyId }, boss: null } },
+          {
+            month,
+            kind: "career",
+            text: `Accepted ${company.name}. Resigned; joining after ${own?.noticePeriodDays ?? 30} days' notice.`,
+          },
+        ),
+      };
+    }
+    const job = {
+      playerId,
+      companyId: company.id,
+      roleId: "software-engineer",
+      level: offer.level,
+      title: offer.title,
+      ctc: offer.ctc,
+      workSchedule: company.workSchedule,
+      startedAt: new Date(now),
+      startedGameDate: gameDateKey(now),
+    };
+    return {
+      state: notify(
+        { ...state, career: { ...state.career, offer: null, levelSince: month, goodwill: 0 } },
+        { month, kind: "career", text: `Joined ${company.name} as ${offer.title}.` },
+      ),
+      extra: (g) => [economyStore(db).startJob(g, job)],
+    };
+  });
+
+  // ---- Family ----
+
+  change("/family/answer", ReplyBody, ({ body, state, playerId, now, month }) => {
+    const call = ringingAt(playerId, now);
+    if (!call) return { error: "no_call", status: 409 };
+    const reply = REPLIES.find((r) => r.id === (body as z.infer<typeof ReplyBody>).reply);
+    if (!reply) return { error: "bad_reply", status: 409 };
+    const r = answerCall(state.family, call.id, reply.mood);
+    if (r.mood === 0) return { error: "already_answered", status: 409 };
+    return {
+      state: notify(
+        { ...state, family: r.state, mood: addMood(state.mood, r.mood, now) },
+        { month, kind: "family", text: `${call.caller}: "Achha beta, khush raho." ❤️` },
+      ),
+      result: { call: { caller: call.caller, line: call.line, reply: reply.text } },
+    };
+  });
+
+  change("/family/decline", null, ({ state, playerId, now, month }) => {
+    const call = ringingAt(playerId, now);
+    if (!call) return { error: "no_call", status: 409 };
+    const r = missCall(state.family, call.id);
+    return {
+      state: notify(
+        { ...state, family: r.state, mood: r.mood ? addMood(state.mood, r.mood, now) : state.mood },
+        { month, kind: "family", text: `${call.caller}: "Busy hoge. Baad mein baat karte hain."` },
+      ),
+    };
+  });
+
+  change("/family/call-back", null, ({ state, now, month }) => {
+    const r = callBack(state.family);
+    return {
+      state: notify(
+        { ...state, family: r.state, mood: addMood(state.mood, r.mood, now) },
+        { month, kind: "family", text: 'Mummy: "Arre, tumne call kiya! Papa, dekho!" ❤️' },
+      ),
+    };
+  });
+
+  change("/family/send", AmountBody, ({ body, state, now, month }) => {
+    const { amount } = body as z.infer<typeof AmountBody>;
+    if (!(SEND_HOME_AMOUNTS as readonly number[]).includes(amount)) return { error: "bad_amount", status: 409 };
+    return {
+      state: notify(
+        {
+          ...state,
+          family: { ...state.family, sentHome: state.family.sentHome + amount },
+          mood: addMood(state.mood, sendHomeMood(amount), now),
+        },
+        { month, kind: "family", text: 'Papa: "Iski kya zaroorat thi? …Thank you beta."' },
+      ),
+      moves: [{ amount: -amount, note: "Sent home to Mummy-Papa" }],
+    };
+  });
+
+  return app;
+}

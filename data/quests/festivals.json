@@ -1,0 +1,548 @@
+[
+  {
+    "id": "lohri-patang",
+    "title": "Sankranti ki patang",
+    "festival": "lohri",
+    "giver": {
+      "name": "Pappu Patangbaaz",
+      "sprite": "kid"
+    },
+    "place": "hub:chandni-chowk",
+    "hours": {
+      "from": 9,
+      "to": 18
+    },
+    "hint": "Purani Dilli ki chhaton pe patang-baazi. Pappu ko ek saathi chahiye.",
+    "offer": [
+      "Bhaiya! Chhat pe chalo, aaj Sankranti hai. Pura aasmaan patangon se bhara hai.",
+      "Wo kaali patang roz meri kaat deta hai. Aaj aap udao, main charkhi pakadta hoon."
+    ],
+    "objective": {
+      "kind": "minigame",
+      "game": "kite-patang",
+      "pass": 50
+    },
+    "reward": {
+      "money": 200,
+      "line": "Bo kaata! Aaj humari patang sabse upar thi. Gajak lo, meri taraf se."
+    }
+  },
+  {
+    "id": "republic-day-parade",
+    "title": "Parade ka raasta",
+    "festival": "republic-day",
+    "giver": {
+      "name": "Hawaldar Singh",
+      "sprite": "guard"
+    },
+    "place": "station:central-secretariat",
+    "hours": {
+      "from": 6,
+      "to": 13
+    },
+    "hint": "Kartavya Path ke paas roads band hain. Hawaldar ji raasta samjha rahe hain.",
+    "offer": [
+      "Jai Hind! Aaj Kartavya Path pe parade hai, aage ki saari sadkein band hain.",
+      "Ek tourist family raasta pooch rahi hai. Aap batao, unhe kaise bhejein?"
+    ],
+    "objective": {
+      "kind": "choice",
+      "prompt": "Parade dekhne Kartavya Path kaise jaayein?",
+      "options": [
+        {
+          "text": "Pass leke, metro se aao, aage paidal. Security check mein time lagega.",
+          "correct": true,
+          "reply": "Bilkul sahi. Aur pani ki bottle ghar pe chhod ke aana, andar allowed nahi."
+        },
+        {
+          "text": "Car seedha India Gate tak le jao, wahin park kar dena.",
+          "correct": false,
+          "reply": "Aaj? Car? Tow wala aapke peeche peeche aa jaayega."
+        },
+        {
+          "text": "Barricade ke neeche se nikal jao, kisi ko pata nahi chalega.",
+          "correct": false,
+          "reply": "Beta, aaj yahan har pedh ke peeche ek jawaan khada hai."
+        }
+      ]
+    },
+    "reward": {
+      "money": 150,
+      "line": "Family khush, main khush. Jhanda lo, gaadi pe laga lena."
+    }
+  },
+  {
+    "id": "holi-gujiya",
+    "title": "Gujiya ka gyaan",
+    "festival": "holi",
+    "giver": {
+      "name": "Sharma Aunty",
+      "sprite": "aunty"
+    },
+    "place": "area:laxmi-nagar",
+    "hours": {
+      "from": 8,
+      "to": 18
+    },
+    "hint": "Sharma Aunty ke ghar gujiya ban rahi hai. Unhe ek taste-tester chahiye.",
+    "offer": [
+      "Holi hai! Pehle gulal, phir gujiya. Haan, haath dho ke.",
+      "Par pehle batao, gujiya mein bharte kya hain? Galat bola toh sirf thandai milegi."
+    ],
+    "objective": {
+      "kind": "choice",
+      "prompt": "Gujiya mein kya bharte hain?",
+      "options": [
+        {
+          "text": "Khoya, suji, dry fruits aur thodi si elaichi.",
+          "correct": true,
+          "reply": "Waah! Ek nahi, do lo. Teesri kal."
+        },
+        {
+          "text": "Aloo aur matar.",
+          "correct": false,
+          "reply": "Wo samosa hai, beta. Holi pe samosa bhi chalega, par gujiya nahi."
+        },
+        {
+          "text": "Maggi.",
+          "correct": false,
+          "reply": "Ye aajkal ke bachche..."
+        }
+      ]
+    },
+    "reward": {
+      "money": 120,
+      "line": "Bura na mano, Holi hai! Ye lo gujiya ka dibba, ghar le jaana."
+    }
+  },
+  {
+    "id": "eid-sewaiyan",
+    "title": "Sewaiyan Jama Masjid se",
+    "festival": "eid",
+    "giver": {
+      "name": "Rehana Khala",
+      "sprite": "aunty"
+    },
+    "place": "hub:chandni-chowk",
+    "hours": {
+      "from": 7,
+      "to": 21
+    },
+    "hint": "Rehana Khala ko Jama Masjid wali gali ki sewaiyan chahiye.",
+    "offer": [
+      "Eid Mubarak, beta! Ghar pe mehmaan aa rahe hain, aur sewaiyan kam pad gayi.",
+      "Jama Masjid ke paas wali dukaan se le aao? Wahan ki baat hi alag hai."
+    ],
+    "objective": {
+      "kind": "visit",
+      "place": "station:jama-masjid",
+      "todo": "Jama Masjid jaao, sewaiyan le aao"
+    },
+    "reward": {
+      "money": 200,
+      "line": "Jeete raho! Ye lo Eidi. Aur sheer khurma khaye bina mat jaana."
+    }
+  },
+  {
+    "id": "navratri-dandiya",
+    "title": "Dandiya ki taal",
+    "festival": "navratri",
+    "giver": {
+      "name": "Mehta Bhabhi",
+      "sprite": "officeWoman"
+    },
+    "place": "area:kalkaji",
+    "hours": {
+      "from": 17,
+      "to": 23
+    },
+    "hint": "Kalkaji mein dandiya night. Mehta Bhabhi ko ek partner chahiye.",
+    "offer": [
+      "Jai Mata Di! Aaj dandiya night hai, aur mera partner Gurgaon mein traffic mein phansa hai.",
+      "Steps aate hain? Ek chhota sa test lete hain."
+    ],
+    "objective": {
+      "kind": "choice",
+      "prompt": "Dandiya mein sabse zaroori kya hai?",
+      "options": [
+        {
+          "text": "Taal pe chalna aur saamne wale ki ungliyan bachana.",
+          "correct": true,
+          "reply": "Ekdum sahi! Chalo, circle mein aao."
+        },
+        {
+          "text": "Sabse zor se danda maarna.",
+          "correct": false,
+          "reply": "Ye dandiya hai, cricket nahi."
+        },
+        {
+          "text": "Phone pe reel banana.",
+          "correct": false,
+          "reply": "Reel baad mein, pehle step."
+        }
+      ]
+    },
+    "reward": {
+      "money": 150,
+      "line": "Kya taal thi! Agle saal bhi aana, main pass rakh dungi."
+    }
+  },
+  {
+    "id": "durga-puja-dhunuchi",
+    "title": "Dhunuchi naach",
+    "festival": "durga-puja",
+    "giver": {
+      "name": "Bose Dada",
+      "sprite": "uncle"
+    },
+    "place": "area:kalkaji",
+    "hours": {
+      "from": 10,
+      "to": 24
+    },
+    "hint": "CR Park ke pandal se Bose Dada aaye hain. Unka sawaal suno.",
+    "offer": [
+      "Shubho Pujo! CR Park ka pandal dekha? Is saal theme hai 'Purani Dilli'.",
+      "Ek sawaal. Sahi jawab pe bhog ki khichdi meri taraf se."
+    ],
+    "objective": {
+      "kind": "choice",
+      "prompt": "Dhunuchi naach kab hota hai?",
+      "options": [
+        {
+          "text": "Sandhya aarti ke time, dhaak ki taal pe.",
+          "correct": true,
+          "reply": "Sahi! Tum toh aadhe Bengali ho gaye."
+        },
+        {
+          "text": "Subah 6 baje, jogging ke saath.",
+          "correct": false,
+          "reply": "Na na, wo toh Lodhi Garden wale karte hain."
+        },
+        {
+          "text": "Jab DJ 'Kala Chashma' bajaye.",
+          "correct": false,
+          "reply": "Hmm. Wo bhi hota hai. Par asli jawab nahi."
+        }
+      ]
+    },
+    "reward": {
+      "money": 150,
+      "line": "Darun! Bhog lo, aur mishti doi bhi."
+    }
+  },
+  {
+    "id": "dussehra-ramlila",
+    "title": "Ramlila ka quiz",
+    "festival": "dussehra",
+    "giver": {
+      "name": "Ramlila Committee Wale",
+      "sprite": "priest"
+    },
+    "place": "hub:chandni-chowk",
+    "hours": {
+      "from": 12,
+      "to": 22
+    },
+    "hint": "Lal Qila wali Ramlila committee quiz kar rahi hai. Inaam bhi hai.",
+    "offer": [
+      "Aao, aao! Aaj Ravan dahan hai. Usse pehle ek chhota sa quiz.",
+      "Sahi jawab pe front row ki seat. Galat pe, pedh ke peeche."
+    ],
+    "objective": {
+      "kind": "choice",
+      "prompt": "Ravan ke kitne sir the?",
+      "options": [
+        {
+          "text": "Dus.",
+          "correct": true,
+          "reply": "Shabaash! Front row tumhari. Aatishbaazi se door baithna."
+        },
+        {
+          "text": "Ek, par bahut bada.",
+          "correct": false,
+          "reply": "Ye kaun si Ramayan padhi hai?"
+        },
+        {
+          "text": "Jitne Delhi mein flyover.",
+          "correct": false,
+          "reply": "Itne toh Ravan ke bhi nahi the."
+        }
+      ]
+    },
+    "reward": {
+      "money": 150,
+      "line": "Burai pe achhai ki jeet! Jalebi lo, garam hai."
+    }
+  },
+  {
+    "id": "karva-chauth-chaand",
+    "title": "Chaand kab niklega?",
+    "festival": "karva-chauth",
+    "giver": {
+      "name": "Kapoor Aunty",
+      "sprite": "aunty"
+    },
+    "place": "area:patel-nagar",
+    "hours": {
+      "from": 16,
+      "to": 23
+    },
+    "hint": "Kapoor Aunty chhat pe chhalni leke khadi hain. Chaand ka intezaar.",
+    "offer": ["Subah se kuch nahi khaya. Bas chaand nikal aaye.", "Tum batao, chaand ka pata kaise karein?"],
+    "objective": {
+      "kind": "choice",
+      "prompt": "Chaand kab niklega, kaise pata karein?",
+      "options": [
+        {
+          "text": "Calendar app pe chandrodaya ka time dekho, aur chhat pe chalo.",
+          "correct": true,
+          "reply": "Arre haan! 8:14. Bas das minute."
+        },
+        {
+          "text": "Chhalni se suraj ko dekh lo.",
+          "correct": false,
+          "reply": "Suraj? Beta, wo toh subah ka tha. Chaand ka poocha hai."
+        },
+        {
+          "text": "Gurgaon se dikhega, wahan jaao.",
+          "correct": false,
+          "reply": "Gurgaon tak jaate jaate agla Karva Chauth aa jaayega."
+        }
+      ]
+    },
+    "reward": {
+      "money": 120,
+      "line": "Wo raha chaand! Ye lo mithai, tumne bhi kuch nahi khaya lagta hai."
+    }
+  },
+  {
+    "id": "diwali-gift-budget",
+    "title": "Diwali gift budget",
+    "festival": "diwali",
+    "giver": {
+      "name": "Team Lead Tanvi",
+      "sprite": "officeWoman"
+    },
+    "place": "hub:connaught-place",
+    "hours": {
+      "from": 9,
+      "to": 20
+    },
+    "hint": "Office mein Diwali gifts ka budget ₹500. Tanvi ko ek plan chahiye.",
+    "offer": [
+      "Happy Diwali! HR ne team gifts ke liye ₹500 diye hain. Poore ₹500. Pachaas log.",
+      "Tum batao, isme kya karein ki koi naraz na ho?"
+    ],
+    "objective": {
+      "kind": "choice",
+      "prompt": "₹500 mein pachaas logon ke liye Diwali gift?",
+      "options": [
+        {
+          "text": "Ek bada mithai ka dibba aur diye, pantry mein sab ke liye.",
+          "correct": true,
+          "reply": "Budget mein, sab khush, aur pantry mein raunak. Genius!"
+        },
+        {
+          "text": "Har ek ko ₹500 ka gift card.",
+          "correct": false,
+          "reply": "Ye ₹25,000 ho gaya. HR ko kaun samjhayega?"
+        },
+        {
+          "text": "Kuch nahi, 'thoughts count'.",
+          "correct": false,
+          "reply": "Thoughts se mithai nahi aati, dost."
+        }
+      ]
+    },
+    "reward": {
+      "money": 300,
+      "line": "Diwali bonus nahi, par ye lo thank-you. Shubh Deepawali!"
+    }
+  },
+  {
+    "id": "bhai-dooj-tikka",
+    "title": "Bhai Dooj ka gift",
+    "festival": "bhai-dooj",
+    "giver": {
+      "name": "Chhoti Behen",
+      "sprite": "student"
+    },
+    "place": "area:laxmi-nagar",
+    "hours": {
+      "from": 8,
+      "to": 20
+    },
+    "hint": "Ek behen apne bhai ke gift ka wait kar rahi hai. Usse baat karo.",
+    "offer": ["Bhaiya tikka lagwane aaye, gift bhool gaye! Aap batao, ₹300 mein kya lein?"],
+    "objective": {
+      "kind": "choice",
+      "prompt": "₹300 mein Bhai Dooj ka gift?",
+      "options": [
+        {
+          "text": "Uski pasand ki kitaab aur ek chocolate.",
+          "correct": true,
+          "reply": "Perfect! Budget mein bhi, dil mein bhi."
+        },
+        {
+          "text": "Naya iPhone.",
+          "correct": false,
+          "reply": "₹300 mein? EMI ki pehli kisht bhi nahi."
+        },
+        {
+          "text": "Kuch nahi, tikka hi kaafi hai.",
+          "correct": false,
+          "reply": "Tikka main lagaungi, gift bhaiya denge. Rule hai."
+        }
+      ]
+    },
+    "reward": {
+      "money": 100,
+      "line": "Bhaiya ne gift diya, maine mithai. Ye lo aapka hissa!"
+    }
+  },
+  {
+    "id": "chhath-ghat",
+    "title": "Ghat tak soop",
+    "festival": "chhath",
+    "giver": {
+      "name": "Sinha Ji",
+      "sprite": "uncle"
+    },
+    "place": "hub:ito",
+    "hours": {
+      "from": 5,
+      "to": 19
+    },
+    "hint": "Sinha Ji ko Yamuna ghat tak prasad ka soop pahunchana hai.",
+    "offer": [
+      "Chhath ki badhaai! Ghar se sab ghat chale gaye, ek soop yahin reh gaya.",
+      "Yamuna Bank wale ghat tak pahuncha doge? Arghya ka time ho raha hai."
+    ],
+    "objective": {
+      "kind": "visit",
+      "place": "station:yamuna-bank",
+      "todo": "Yamuna Bank ke ghat tak soop le jaao"
+    },
+    "reward": {
+      "money": 200,
+      "line": "Time pe pahunch gaye! Thekua lo, gud wala. Chhathi Maiya bhala karein."
+    }
+  },
+  {
+    "id": "gurpurab-langar",
+    "title": "Langar seva",
+    "festival": "gurpurab",
+    "giver": {
+      "name": "Sewadar Ji",
+      "sprite": "priest"
+    },
+    "place": "station:shivaji-stadium",
+    "hours": {
+      "from": 6,
+      "to": 22
+    },
+    "hint": "Bangla Sahib ke langar mein sewa chal rahi hai. Sewadar ji se miliye.",
+    "offer": [
+      "Waheguru Ji Ka Khalsa, Waheguru Ji Ki Fateh! Langar mein haath bataoge?",
+      "Pehle ek baat batao, langar mein kaise baithte hain?"
+    ],
+    "objective": {
+      "kind": "choice",
+      "prompt": "Langar mein kaise baithte hain?",
+      "options": [
+        {
+          "text": "Sar dhak ke, pangat mein zameen pe, sab ek saath.",
+          "correct": true,
+          "reply": "Sahi. Yahan koi bada chhota nahi. Aao, roti baanto."
+        },
+        {
+          "text": "VIP table maang ke.",
+          "correct": false,
+          "reply": "Yahan VIP sirf bhookh hai, dost."
+        },
+        {
+          "text": "Khade khade, jaldi mein.",
+          "correct": false,
+          "reply": "Jaldi kis baat ki? Baitho, aaram se khao."
+        }
+      ]
+    },
+    "reward": {
+      "money": 150,
+      "line": "Sewa ka phal milta hai. Ye lo kada prasad, aur chai."
+    }
+  },
+  {
+    "id": "christmas-lights",
+    "title": "Khan Market ki lights",
+    "festival": "christmas",
+    "giver": {
+      "name": "Aunty Rosemary",
+      "sprite": "aunty"
+    },
+    "place": "hub:connaught-place",
+    "hours": {
+      "from": 16,
+      "to": 23
+    },
+    "hint": "Aunty Rosemary ke paas Khan Market ki bakery ka plum cake order hai.",
+    "offer": [
+      "Merry Christmas, child! CP ki lights dekhi? Ab Khan Market jaana hai, cake lene.",
+      "Mere ghutne jawab de gaye. Tum le aaoge?"
+    ],
+    "objective": {
+      "kind": "visit",
+      "place": "station:khan-market",
+      "todo": "Khan Market jaao, plum cake le aao"
+    },
+    "reward": {
+      "money": 200,
+      "line": "Bless you! Aadha cake tumhara. Aur ye topi bhi, Santa wali."
+    }
+  },
+  {
+    "id": "new-year-resolution",
+    "title": "Resolution ka sach",
+    "festival": "new-year",
+    "giver": {
+      "name": "Gym Wala Bunty",
+      "sprite": "jogger"
+    },
+    "place": "hub:connaught-place",
+    "hours": {
+      "from": 18,
+      "to": 3
+    },
+    "hint": "Bunty har saal naye logon ko gym join karwata hai. Is saal aapki baari.",
+    "offer": [
+      "Happy New Year, bro! Resolution kya hai? Gym? Main bhi wahi bolta hoon har saal.",
+      "Bata, sabse achha resolution kaunsa hai?"
+    ],
+    "objective": {
+      "kind": "choice",
+      "prompt": "Sabse achha New Year resolution?",
+      "options": [
+        {
+          "text": "Chhota sa: roz das minute walk. Nibh jaayega.",
+          "correct": true,
+          "reply": "Bro, practical! Ye wala chalega. January ke baad bhi."
+        },
+        {
+          "text": "Roz 5 baje uthke 2 ghante gym.",
+          "correct": false,
+          "reply": "Bro, 3 January ko milte hain. Rajai mein."
+        },
+        {
+          "text": "Is saal koi resolution nahi.",
+          "correct": false,
+          "reply": "Ye bhi ek resolution hai, bro. Respect."
+        }
+      ]
+    },
+    "reward": {
+      "money": 100,
+      "line": "Naya saal, naya tu! Chal, ek cutting chai, gym kal se."
+    }
+  }
+]

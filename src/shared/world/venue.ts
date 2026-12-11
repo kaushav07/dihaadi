@@ -37,7 +37,7 @@ const NO_SIGN = "";
 const OFFICE_CARPET = 8;
 
 /** A room under construction: walls round the edge, an exit in the middle of the bottom wall. */
-class Room {
+export class Room {
   readonly ground: number[];
   readonly build: number[];
   readonly deco: number[];
@@ -980,11 +980,25 @@ function officeRoom(spec: OfficeVenue): { room: Room; style: string; labels: Ven
 export function generateVenue(spec: OutletVenue | OfficeVenue): Venue {
   const { room: r, style, labels } = spec.kind === "outlet" ? outletRoom(spec) : officeRoom(spec);
   const title = spec.kind === "outlet" ? spec.outlet.name : spec.label;
+  return roomVenue(r, title, style, labels, welcome(spec));
+}
+
+/**
+ * A finished room as a Venue: the name plaque centred on the top wall (its tiles readable,
+ * saying `welcomeLine`), and everything the room holds.
+ */
+export function roomVenue(
+  r: Room,
+  title: string,
+  style: string,
+  labels: VenueLabel[],
+  welcomeLine = "Welcome! Bill counter pe banega.",
+): Venue {
   const pw = Math.min(6, Math.max(3, Math.ceil(title.length / 3)));
   const plaque: Plaque = { x: Math.floor((r.width - pw) / 2), y: 0, w: pw };
   for (let x = plaque.x; x < plaque.x + pw; x++) {
     r.deco[r.i(x, 0)] = T.plaque;
-    r.sign(x, 1, r.signs.some((s) => s.tile.x === x && s.tile.y === 1) ? NO_SIGN : `${title}. ${welcome(spec)}`);
+    r.sign(x, 1, r.signs.some((s) => s.tile.x === x && s.tile.y === 1) ? NO_SIGN : `${title}. ${welcomeLine}`);
   }
   return {
     width: r.width,

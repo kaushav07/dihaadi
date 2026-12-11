@@ -1,28 +1,47 @@
-import { useEffect } from "preact/hooks";
-import { inWindow, nextStep, windowText } from "../../../shared/quests/engine";
+import { useEffect, useState } from "preact/hooks";
+import { inSeason, inWindow, nextStep, windowText } from "../../../shared/quests/engine";
 import { quests } from "../../../shared/quests/quests";
+import { dayHere } from "../../game/world-day";
 import { worldHour } from "../../game/world-hour";
+import { fetchStory, type StoryState } from "../../net/social";
 import { activeQuests, questState, questStatus, refreshQuests, useQuestState } from "../quests/store";
 import "./KaamChalu.css";
 
 /** "Kaam Chalu": the side quest log. What is in hand, what is done today, and where to look for more. */
 export function KaamChalu() {
   const state = useQuestState();
+  const [story, setStory] = useState<StoryState | null>(null);
   useEffect(() => {
     void refreshQuests();
+    void fetchStory().then(setStory);
   }, []);
+  const chapter = story?.current;
   const active = activeQuests();
   const done = quests.filter((q) => questStatus(q.id) === "done");
   const hour = worldHour();
-  const open = quests.filter((q) => questStatus(q.id) === "none");
-  // Quests whose giver is around right now come first.
-  const hints = [...open.filter((q) => inWindow(q.hours, hour)), ...open.filter((q) => !inWindow(q.hours, hour))].slice(
-    0,
-    6,
-  );
+  const festivals = dayHere(null).festivals.map((f) => f.festival.id);
+  const open = quests.filter((q) => questStatus(q.id) === "none" && inSeason(q, festivals));
+  // Festival quests first (they do not wait), then quests whose giver is around right now.
+  const now = (q: (typeof open)[number]) => (q.festival ? 0 : 1) + (inWindow(q.hours, hour) ? 0 : 2);
+  const hints = [...open].sort((a, b) => now(a) - now(b)).slice(0, 6);
 
   return (
     <div class="kc">
+      {chapter && (
+        <section>
+          <h3>Kahaani</h3>
+          <article class={chapter.met ? "kc-card kc-done" : "kc-card"}>
+            <strong>
+              Chapter {chapter.n}: {chapter.title}
+            </strong>
+            <span>{chapter.goal.text}</span>
+            <small>
+              {chapter.progress.map((p) => `${p.have}/${p.need}`).join(" · ")}
+              {chapter.met ? " · Kahaani app mein pura karo!" : ""}
+            </small>
+          </article>
+        </section>
+      )}
       <section>
         <h3>Abhi chal raha hai</h3>
         {active.length === 0 && <p class="kc-empty">Koi kaam nahi. Gali mein "!" wale logon se baat karo.</p>}

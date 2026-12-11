@@ -6,6 +6,7 @@ import { AnimalMenu } from "./AnimalMenu";
 import { AccountActions, type Auth, SignInSplash, useAuth } from "./AuthPanel";
 import { AutoRide } from "./AutoRide";
 import { CheckIn } from "./CheckIn";
+import { CinemaCounter } from "./CinemaCounter";
 import { Dialogue } from "./Dialogue";
 import { Hud } from "./Hud";
 import { APP_TITLES, Laptop, type LaptopApp } from "./Laptop";
@@ -16,14 +17,17 @@ import { MetroPanels } from "./MetroPanels";
 import { MetroQuick } from "./MetroQuick";
 import { Panel } from "./Panel";
 import type { PhoneApp } from "./phone/apps";
+import { FamilyCall } from "./phone/FamilyCall";
 import { Phone } from "./phone/Phone";
 import { type PhoneDeps, PhoneScreen } from "./phone/PhoneScreens";
 import { usePhoneLife } from "./phone/usePhoneLife";
 import { Quests } from "./quests/Quests";
 import { activeQuests, useQuestState } from "./quests/store";
 import { ShopCounter } from "./ShopCounter";
+import { SocialWorld } from "./social/SocialWorld";
 import { type Tab, TabBar } from "./TabBar";
 import { Toasts } from "./Toasts";
+import { TransportSheet } from "./TransportSheet";
 import { TravelPanel } from "./TravelPanel";
 import { WorldResting } from "./WorldResting";
 
@@ -158,6 +162,7 @@ function Playing(props: {
   return (
     <>
       <CheckIn bridge={bridge} />
+      {auth.player && <FamilyCall bridge={bridge} playerId={auth.player.id} />}
       <Hud
         name={name}
         balance={life.bankBalance}
@@ -200,10 +205,13 @@ function Playing(props: {
         </Phone>
       )}
       <AutoRide bridge={bridge} areaId={life.areaId} />
+      <TransportSheet bridge={bridge} areaId={life.areaId} />
       <MetroPanels bridge={bridge} />
       <MetroQuick bridge={bridge} />
       <ShopCounter bridge={bridge} balance={life.bankBalance} />
+      <CinemaCounter bridge={bridge} balance={life.bankBalance} />
       <Quests bridge={bridge} />
+      <SocialWorld bridge={bridge} />
     </>
   );
 }

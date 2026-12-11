@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   bagThing,
+  buyLift,
   catalog,
   isEdible,
   menuAt,
   menuPreview,
+  onSale,
   outletMenuIds,
   shopForNpc,
   shopItem,
@@ -73,10 +75,48 @@ describe("shop catalog", () => {
     expect(bagThing("zwiggy:caviar")).toBeUndefined();
   });
 
+  it("gives new clothes a small lift when bought, and food none until eaten", () => {
+    const shirt = shopItem("brand-shirt");
+    expect(shirt && buyLift(shirt)).toBeGreaterThan(0);
+    expect(shirt && buyLift(shirt)).toBeLessThanOrEqual(10);
+    const popcorn = shopItem("popcorn-salted");
+    expect(popcorn && buyLift(popcorn)).toBe(0);
+  });
+
+  it("sells popcorn, Pepsi and nachos at the multiplex snack counter at multiplex prices", () => {
+    const menu = menuAt("mall:v3s-mall/Cinepolis Snacks", { outlets: [], atHub: false });
+    expect(menu?.items.map((i) => i.id)).toEqual(["popcorn-salted", "popcorn-caramel", "cinema-pepsi", "nachos-combo"]);
+    for (const item of menu?.items ?? []) expect(item.price).toBeGreaterThanOrEqual(250);
+    expect(menuAt("mall:v3s-mall/Cinepolis Box Office", { outlets: [], atHub: false })?.items).toEqual([]);
+  });
+
   it("prices a Zeptoh basket with fees", () => {
     const milk = shopItem("toned-milk")?.price ?? 0;
     expect(zeptohTotal([{ itemId: "toned-milk", qty: 2 }])).toBe(milk * 2 + ZEPTOH.handlingFee + ZEPTOH.deliveryFee);
     expect(zeptohTotal([{ itemId: "atta", qty: 1 }])).toBe(270 + ZEPTOH.handlingFee);
     expect(zeptohTotal([{ itemId: "jeans", qty: 1 }])).toBeNull();
+  });
+});
+
+describe("festival sales", () => {
+  const shop = { outlets: [{ name: "Cheap Clothes Corner", kind: "store" as const }], atHub: false };
+
+  it("marks goods down in Outlets, and says so", () => {
+    const full = menuAt("outlet:Cheap Clothes Corner", shop);
+    const sale = menuAt("outlet:Cheap Clothes Corner", { ...shop, sale: 0.25 });
+    expect(full?.sale).toBeUndefined();
+    expect(sale?.sale).toBe(0.25);
+    const jeans = (m: typeof full) => m?.items.find((i) => i.id === "jeans")?.price ?? 0;
+    expect(jeans(sale)).toBe(Math.round(jeans(full) * 0.75));
+  });
+
+  it("leaves food and hawkers alone", () => {
+    const food = catalog.items.filter((i) => i.kind === "food").slice(0, 3);
+    expect(onSale(food, 0.5)).toEqual({ items: food });
+    expect(menuAt("vendor:Momo Wala", { ...shop, sale: 0.5 })?.items).toEqual(menuAt("vendor:Momo Wala", shop)?.items);
+  });
+
+  it("shows the sale at the counter too", () => {
+    expect(menuPreview("vendor:Patang Wala", {}, 0.2)?.sale).toBeUndefined();
   });
 });

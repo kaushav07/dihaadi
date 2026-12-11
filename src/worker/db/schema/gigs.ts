@@ -21,6 +21,11 @@ export const gigPartners = sqliteTable("gig_partners", {
   earned: integer("earned").notNull().default(0),
   ratingSum: integer("rating_sum").notNull().default(0),
   ratingCount: integer("rating_count").notNull().default(0),
+  /** The partner rating in hundredths: a moving average, new partners at 4.80 (shared/gig-rating). */
+  stars: integer("stars").notNull().default(480),
+  /** Game day ("YYYY-MM-DD") and gigs finished on it, for the daily incentive. */
+  dayKey: text("day_key"),
+  dayOrders: integer("day_orders").notNull().default(0),
 });
 
 export type GigPartnerRow = typeof gigPartners.$inferSelect;

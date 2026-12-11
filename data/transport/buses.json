@@ -1,0 +1,68 @@
+{
+  "$comment": "DTC and cluster bus routes between places on the NCR Map. Stops are place keys (station:<id> or hub:<id>) in running order; real routes stop far more often, the game keeps the stops it has places for. Headways in minutes are estimates. Sources: .claude/notes/world-research/transport.md.",
+  "routes": [
+    {
+      "number": "534",
+      "from": "Anand Vihar ISBT",
+      "to": "Mehrauli",
+      "fleet": ["red-ac", "green-cng", "red-ac", "orange-ac"],
+      "headway": { "peak": 12, "offPeak": 20 },
+      "first": "06:00",
+      "last": "22:00",
+      "stops": [
+        "station:anand-vihar",
+        "station:sarai-kale-khan-nizamuddin",
+        "station:ashram",
+        "station:kalkaji-mandir",
+        "hub:nehru-place",
+        "station:chirag-delhi",
+        "station:malviya-nagar",
+        "station:qutab-minar"
+      ],
+      "source": "https://yometro.com/buses/dtc-bus-route-534"
+    },
+    {
+      "number": "764",
+      "from": "Najafgarh Terminal",
+      "to": "Nehru Place Terminal",
+      "fleet": ["orange-ac", "red-cng", "orange-ac", "green-cng"],
+      "headway": { "peak": 10, "offPeak": 18 },
+      "first": "06:00",
+      "last": "22:30",
+      "stops": [
+        "station:najafgarh",
+        "station:dwarka-mor",
+        "station:dwarka-sector-13",
+        "station:palam",
+        "station:vasant-vihar",
+        "station:r-k-puram",
+        "station:iit-delhi",
+        "station:panchsheel-park",
+        "hub:nehru-place"
+      ],
+      "source": "https://yometro.com/buses/dtc-bus-route-764"
+    },
+    {
+      "number": "423",
+      "from": "Ambedkar Nagar",
+      "to": "Mori Gate",
+      "fleet": ["green-cng", "red-cng", "red-ac"],
+      "headway": { "peak": 15, "offPeak": 25 },
+      "first": "06:00",
+      "last": "21:30",
+      "stops": [
+        "station:chirag-delhi",
+        "station:greater-kailash",
+        "station:moolchand",
+        "station:lajpat-nagar",
+        "station:jangpura",
+        "station:jawaharlal-nehru-stadium",
+        "station:supreme-court",
+        "hub:ito",
+        "station:delhi-gate",
+        "station:kashmere-gate"
+      ],
+      "source": "https://wiki.openstreetmap.org/wiki/Delhi/Buses (terminals; the stops between are judgement calls)"
+    }
+  ]
+}

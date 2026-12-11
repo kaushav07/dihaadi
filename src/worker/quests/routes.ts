@@ -1,8 +1,9 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { realToGame } from "../../shared/clock";
-import { checkProof, inWindow, questDayKey } from "../../shared/quests/engine";
+import { checkProof, inSeason, inWindow, questDayKey } from "../../shared/quests/engine";
 import { questById } from "../../shared/quests/quests";
+import { festivalsOn } from "../../shared/seasons/festivals";
 import { placeKey } from "../../shared/travel";
 import { hourOf } from "../../shared/world/hours";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
@@ -52,6 +53,8 @@ export function questRoutes(deps: SessionDeps) {
     if (at !== quest.place) return c.json({ error: "not_here" }, 409);
     const t = realToGame(now);
     if (!inWindow(quest.hours, hourOf(t))) return c.json({ error: "wrong_hour" }, 409);
+    const festivals = festivalsOn(t).map((f) => f.festival.id);
+    if (!inSeason(quest, festivals)) return c.json({ error: "not_today" }, 409);
     const day = questDayKey(t);
     const store = questStore(db);
     if (!(await store.accept(playerId, quest.id, day, now))) {

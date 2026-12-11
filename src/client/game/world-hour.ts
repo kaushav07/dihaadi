@@ -1,14 +1,19 @@
 import { realToGame } from "../../shared/clock";
+import { previewDate } from "../../shared/seasons/today";
 import { hourOf } from "../../shared/world/hours";
 
 /**
  * The hour on the World Clock (0 to 24, with fractions), as the top bar shows it.
- * In dev, `?hour=2` pins it, for trying the night.
+ * In dev, `?hour=2` pins it, for trying the night, and `?date=2026-11-01T19:00` jumps to that game time.
  */
 export function worldHour(now = Date.now()): number {
   if (import.meta.env.DEV) {
-    const pinned = new URLSearchParams(location.search).get("hour");
+    const q = new URLSearchParams(location.search);
+    const pinned = q.get("hour");
     if (pinned !== null && pinned !== "" && Number.isFinite(Number(pinned))) return Number(pinned) % 24;
+    const date = q.get("date");
+    const at = date ? previewDate(date) : null;
+    if (at !== null) return hourOf(realToGame(at));
   }
   return hourOf(realToGame(now));
 }

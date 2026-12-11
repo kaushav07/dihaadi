@@ -3,12 +3,20 @@ import type { Auth } from "../AuthPanel";
 import { AccountActions } from "../AuthPanel";
 import { Laptop } from "../Laptop";
 import { type Life, LifeSummary } from "../LifePanel";
+import { DilliDiary } from "../social/DilliDiary";
+import { Kahaani } from "../social/Kahaani";
+import { Yaar } from "../social/Yaar";
 import { BATTERY, CARRIER, type PhoneApp } from "./apps";
 import { CalendarApp } from "./CalendarApp";
+import { Gaadi } from "./Gaadi";
+import { Ghar } from "./Ghar";
 import { GigPartner } from "./GigPartner";
 import { Instaglam } from "./Instaglam";
 import { Jhola } from "./Jhola";
 import { KaamChalu } from "./KaamChalu";
+import { KaamDhanda } from "./KaamDhanda";
+import { OldX } from "./OldX";
+import { PhonePaisa } from "./PhonePaisa";
 import { Ubar } from "./Ubar";
 import type { PhoneLife } from "./usePhoneLife";
 import { WhatsUpp } from "./WhatsUpp";
@@ -38,20 +46,28 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
       return <Laptop bridge={deps.bridge} app="work" />;
     case "kaamchalu":
       return <KaamChalu />;
+    case "yaar":
+      return <Yaar bridge={deps.bridge} />;
+    case "kahaani":
+      return <Kahaani bridge={deps.bridge} />;
+    case "diary":
+      return <DilliDiary bridge={deps.bridge} />;
     case "paisa":
       return (
-        <>
-          <div class="phone-card phone-card-paisa">
-            <strong>UPI ID: {deps.auth.player?.name.toLowerCase().replace(/\s+/g, ".") ?? "you"}@paisa</strong>
-            <small>Scratch card won: ₹0. Better luck next time!</small>
-          </div>
-          <Laptop bridge={deps.bridge} app="payslips" />
-        </>
+        <PhonePaisa bridge={deps.bridge} upiId={deps.auth.player?.name.toLowerCase().replace(/\s+/g, ".") ?? "you"} />
       );
+    case "ghar":
+      return <Ghar bridge={deps.bridge} />;
+    case "kaamdhanda":
+      return <KaamDhanda bridge={deps.bridge} />;
     case "zwiggy":
       return <Zwiggy bridge={deps.bridge} />;
     case "ubar":
       return <Ubar bridge={deps.bridge} areaId={deps.life.areaId} close={deps.close} />;
+    case "oldx":
+      return <OldX bridge={deps.bridge} />;
+    case "gaadi":
+      return <Gaadi bridge={deps.bridge} areaId={deps.life.areaId} close={deps.close} />;
     case "zeptoh":
       return <Zeptoh bridge={deps.bridge} />;
     case "jhola":

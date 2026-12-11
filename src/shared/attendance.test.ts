@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   accrueLeave,
+  halfDayEnd,
   istDateKey,
   istDayStart,
   istDaysBetween,
@@ -57,16 +58,17 @@ describe("IST real days", () => {
 });
 
 describe("workdaysBetween", () => {
-  it("gives 21 workdays in January 2027 on a 5-day week", () => {
+  it("gives 19 workdays in January 2027 on a 5-day week (New Year's Day and Republic Day are holidays)", () => {
     const days = workdaysBetween(fiveDay, JAN, FEB, 0);
-    expect(days).toHaveLength(21);
-    expect(days[0]).toMatchObject({ date: "2027-01-01", month: "2027-01", shift: "General", wfh: true });
-    expect(days[1]?.date).toBe("2027-01-04");
+    expect(days).toHaveLength(19);
+    expect(days[0]).toMatchObject({ date: "2027-01-04", month: "2027-01", shift: "General", wfh: false });
+    expect(days[4]).toMatchObject({ date: "2027-01-08", wfh: true });
+    expect(days.some((d) => d.date === "2027-01-26")).toBe(false);
     expect(days.every((d) => d.startsAt >= JAN && d.startsAt < FEB)).toBe(true);
   });
 
-  it("gives 26 workdays in January 2027 on a 6-day week", () => {
-    expect(workdaysBetween(sixDay, JAN, FEB, 0)).toHaveLength(26);
+  it("gives 24 workdays in January 2027 on a 6-day week", () => {
+    expect(workdaysBetween(sixDay, JAN, FEB, 0)).toHaveLength(24);
   });
 
   it("only counts shifts that start inside the window", () => {
@@ -77,24 +79,40 @@ describe("workdaysBetween", () => {
   });
 
   it("gives one rotating day off a week and rotates shifts weekly", () => {
-    // 2027-01-04 is a Monday; take four whole weeks.
-    const from = gameToReal({ year: 2027, month: 1, day: 4, hour: 0, minute: 0 });
-    const to = gameToReal({ year: 2027, month: 2, day: 1, hour: 0, minute: 0 });
+    // 2027-02-01 is a Monday; take four whole weeks (no festivals in them).
+    const from = gameToReal({ year: 2027, month: 2, day: 1, hour: 0, minute: 0 });
+    const to = gameToReal({ year: 2027, month: 3, day: 1, hour: 0, minute: 0 });
     for (const seed of [0, 3, 6]) {
       const days = workdaysBetween(rotational, from, to, seed);
       expect(days).toHaveLength(24);
       const offs: number[] = [];
-      for (let d = 4; d <= 31; d++) {
-        if (!shiftOn(rotational, { year: 2027, month: 1, day: d }, seed)) offs.push(d);
+      for (let d = 1; d <= 28; d++) {
+        if (!shiftOn(rotational, { year: 2027, month: 2, day: d }, seed)) offs.push(d);
       }
       expect(offs).toHaveLength(4);
       // The off day moves one weekday later each week.
-      const weekdayIndex = offs.map((d) => (d - 4) % 7);
+      const weekdayIndex = offs.map((d) => (d - 1) % 7);
       const firstOff = weekdayIndex[0] as number;
       expect(weekdayIndex).toEqual([0, 1, 2, 3].map((i) => (firstOff + i) % 7));
       const shifts = new Set(days.map((d) => d.shift));
       expect(shifts).toEqual(new Set(["Morning", "Evening"]));
     }
+  });
+
+  it("gives everyone festival holidays off and closes early on half-days", () => {
+    expect(shiftOn(sixDay, { year: 2027, month: 1, day: 26 }, 0)).toBeNull();
+    expect(shiftOn(rotational, { year: 2027, month: 10, day: 29 }, 3)).toBeNull();
+    // Karva Chauth 2027 is a Monday.
+    const karvaChauth = shiftOn(fiveDay, { year: 2027, month: 10, day: 18 }, 0);
+    const ordinary = shiftOn(fiveDay, { year: 2027, month: 10, day: 25 }, 0);
+    expect(karvaChauth?.start).toBe(ordinary?.start);
+    expect(karvaChauth?.end).toBe(halfDayEnd(ordinary?.start ?? "", ordinary?.end ?? ""));
+    expect(karvaChauth?.end).not.toBe(ordinary?.end);
+  });
+
+  it("works out half-day ends, night shifts too", () => {
+    expect(halfDayEnd("09:00", "18:00")).toBe("13:30");
+    expect(halfDayEnd("22:00", "06:00")).toBe("02:00");
   });
 
   it("puts a night shift on the real day it starts, across IST midnight", () => {

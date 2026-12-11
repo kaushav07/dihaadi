@@ -24,15 +24,35 @@ export function inWindow(hours: { from: number; to: number }, hour: number): boo
   return hours.from < hours.to ? h >= hours.from && h < hours.to : h >= hours.from || h < hours.to;
 }
 
-/** Quests whose giver stands at this place (and Zone, or null for the street) at this hour. */
-export function questsAt(place: QuestPlace, zone: string | null, hour: number): Quest[] {
+/** Whether a quest can be had while these festivals are on: everyday quests always, festival ones on their days. */
+export function inSeason(quest: Pick<Quest, "festival">, festivals: readonly string[]): boolean {
+  return quest.festival === undefined || festivals.includes(quest.festival);
+}
+
+/**
+ * Quests whose giver stands at this place (and Zone, or null for the street) at this hour.
+ * Festival quests only turn up while their festival (one of `festivals`) is on.
+ */
+export function questsAt(
+  place: QuestPlace,
+  zone: string | null,
+  hour: number,
+  festivals: readonly string[] = [],
+): Quest[] {
   const key = questPlaceKey(place);
-  return quests.filter((q) => q.place === key && (q.zone ?? null) === zone && inWindow(q.hours, hour));
+  return quests.filter(
+    (q) => q.place === key && (q.zone ?? null) === zone && inWindow(q.hours, hour) && inSeason(q, festivals),
+  );
 }
 
 /** The people in this street or Zone who offer a side quest right now. */
-export function questGiversAt(place: QuestPlace, zone: string | null, hour: number): QuestGiver[] {
-  return questsAt(place, zone, hour).map((q) => ({
+export function questGiversAt(
+  place: QuestPlace,
+  zone: string | null,
+  hour: number,
+  festivals: readonly string[] = [],
+): QuestGiver[] {
+  return questsAt(place, zone, hour, festivals).map((q) => ({
     questId: q.id,
     name: q.giver.name,
     sprite: NPC_SPRITES[q.giver.sprite],

@@ -884,3 +884,17 @@ body {
     width: 30px;
   }
 }
+
+/* ---------- Season, weather and festival in the HUD ---------- */
+#ui .hud-season .hud-season-icons {
+  width: auto;
+  padding: 0 4px;
+  background: transparent;
+  font-size: 12px;
+  letter-spacing: -1px;
+}
+@media (max-width: 520px) {
+  #ui .hud-season .pill-text {
+    display: none;
+  }
+}
