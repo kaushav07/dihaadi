@@ -65,7 +65,7 @@ const LOOKS: Record<Exclude<District, "south-delhi">, Look> = {
     trees: [T.neemTree, T.bush],
     gaps: 0.05,
     height: [4, 6],
-    plaza: T.sandstoneFloor,
+    plaza: T.marketFloor,
   },
   lutyens: {
     grass: [T.lawn, T.lawn, T.grass],
@@ -220,10 +220,11 @@ function rows(
     si = 1;
   }
   for (let k = 0; ; k++) {
-    const bh = heights[k % heights.length] as number;
     const s = streets[si++ % streets.length] as number[];
     const left = LAST_ROW + 1 - y;
-    if (left - bh - s.length < 3 + last.length) {
+    // A band may shrink a little so one more street fits above the last.
+    const bh = Math.min(heights[k % heights.length] as number, left - s.length - 3 - last.length);
+    if (bh < 4) {
       out.bands.push({ top: y, bottom: LAST_ROW - last.length });
       out.streets.push({ y: LAST_ROW + 1 - last.length, rows: last });
       return out;
@@ -515,7 +516,8 @@ function building(
   const { b, rng, look } = ctx;
   const full = band.bottom - band.top + 1;
   const h = Math.min(opts.h ?? rng.int(look.height[0], look.height[1]), full);
-  const wallRows = Math.max(1, Math.min(h - 1, h >= 5 ? 3 : h >= 4 ? 2 : 1));
+  // Tall buildings show more facade than roof.
+  const wallRows = Math.max(1, h >= 5 ? h - 2 : h >= 4 ? 2 : 1);
   const roof = opts.roof ?? rng.pick(look.roofs);
   const s = b.building(x, band.bottom, w, h, { roof, wall: opts.wall ?? rng.pick(look.walls), wallRows });
   const doorX = rng.int(x + (w > 2 ? 1 : 0), x + w - (w > 2 ? 2 : 1));
@@ -724,7 +726,10 @@ function lot(ctx: Ctx, x: number, band: Band, room: number, nearMarket: boolean)
     }
     case "dwarka": {
       if (room >= 9 && full >= 6) return fitOr(room, () => society(ctx, x, band, room, false));
-      return greens(room);
+      if (room < 4) return greens(room);
+      // A lone DDA block where a society will not fit.
+      const w = width(4, 6);
+      return fitOr(w, () => building(ctx, x, band, w));
     }
     case "ghaziabad": {
       const w = width(3, 5);
@@ -888,11 +893,11 @@ function furnish(ctx: Ctx, count: number): void {
       }
   }
   if (ctx.d === "old-delhi" || ctx.d === "east-delhi" || ctx.d === "ghaziabad") {
-    // A web of wires over the narrow lanes.
-    for (let n = rng.int(8, 14); n > 0; n--) {
-      const x = rng.int(2, b.width - 3);
+    // A web of wires strung along the lanes, a few tiles at a time.
+    for (let n = rng.int(5, 8); n > 0; n--) {
       const y = rng.int(1, LAST_ROW - 1);
-      if (ctx.street[b.i(x, y)] && b.isFree(x, y)) b.overlay(x, y, T.wires, false);
+      for (let x = rng.int(2, b.width - 8), run = rng.int(3, 6); run > 0; x++, run--)
+        if (ctx.street[b.i(x, y)] && b.isFree(x, y)) b.overlay(x, y, T.wires, false);
     }
   }
 }
@@ -1175,7 +1180,7 @@ export function districtResidential(b: Builder, d: Ctx["d"], name: string, isHom
     { w: 4, h: 4, place: (x, band) => kirana(b, x, band, `${rng.pick(SHOPKEEPERS[d])} General Store`) },
     { w: 3, place: (x, band) => chaiTapri(b, x, band, "residential.chaiwala") },
   ];
-  if (d !== "old-delhi" && d !== "east-delhi" && d !== "ghaziabad")
+  if (d !== "old-delhi" && d !== "east-delhi" && d !== "ghaziabad" && d !== "dwarka")
     specials.push({ w: parkW, place: (x, band) => park(b, x, band, parkW) });
   // Noida has a park in every block.
   if (d === "noida" || d === "greater-noida")
