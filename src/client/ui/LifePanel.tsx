@@ -23,6 +23,8 @@ export type Life = {
 const maxLevelOf = (id: string) => allSkills.find((s) => s.id === id)?.maxLevel ?? 10;
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const titleCase = (id: string) => id.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
+/** A Skill's own name ("DSA", "Code Review"), not its id title-cased ("Dsa"). */
+export const skillName = (id: string) => allSkills.find((s) => s.id === id)?.name ?? titleCase(id);
 
 /** The Player's Life: undefined while loading, null when there is none (or nobody is signed in). */
 export function useLife(bridge: Bridge): [Life | null | undefined, (life: Life | null) => void] {
@@ -165,7 +167,7 @@ export function LifeSummary({ life, onErased }: { life: Life; onErased: () => vo
       <ul class="skill-bars">
         {topSkills.map(([id, level]) => (
           <li key={id}>
-            <span>{titleCase(id)}</span>
+            <span>{skillName(id)}</span>
             <span class="skill-bar">
               <span style={{ width: `${Math.min(100, (level / maxLevelOf(id)) * 100)}%` }} />
             </span>
