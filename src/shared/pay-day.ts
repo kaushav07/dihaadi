@@ -133,3 +133,25 @@ export function payDayMoves(settled: readonly SettledMonth[]): PayDayMove[] {
     return moves;
   });
 }
+
+/** What the old Job owes when a notice period ends partway through a month. */
+export type FinalSettlement = { month: MonthKey; days: number; inHand: number; payslip: Payslip };
+
+/**
+ * The final settlement when the notice period ends: pay day pays only the Job held at month end,
+ * so the old Job pays In-hand, pro rata, for the days of the last month worked before
+ * `lastDayGameDate` (the day the notice ends and any new Job starts; "YYYY-MM-DD"), counted from
+ * the joining date if it was the same month. Null if no day of that month was worked.
+ */
+export function finalSettlement(job: PayDayJob, lastDayGameDate: string): FinalSettlement | null {
+  const month = lastDayGameDate.slice(0, 7);
+  const { year, month: m } = parse(month);
+  const dim = daysInMonth(year, m);
+  const endDay = Number(lastDayGameDate.slice(8, 10));
+  // Days worked: those on or after the joining date, before the day the notice ended.
+  const days = Math.max(0, Math.min(endDay - 1, daysFrom(month, job.startedGameDate) - (dim - endDay + 1)));
+  if (days <= 0) return null;
+  const structure = salaryStructure(job.ctc, job.variablePayPercent, job.level === "intern");
+  const payslip = monthlyPayslip(structure, { daysInMonth: dim, employedDays: days, unpaidDays: 0 });
+  return payslip.inHand > 0 ? { month, days, inHand: payslip.inHand, payslip } : null;
+}
