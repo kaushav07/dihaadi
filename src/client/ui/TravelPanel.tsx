@@ -1,6 +1,10 @@
 import { useEffect, useState } from "preact/hooks";
+import { CARD, cardFare, gameMoment } from "../../shared/metro-rules";
+import type { MetroState } from "../../shared/metro-trip";
 import type { Bridge, TravelChoice } from "../bridge";
+import { type Journey, startJourney, stationName } from "../metro/journey";
 import { travelTo } from "../net/api";
+import { fetchMetro } from "../net/metro";
 import { toast } from "../toasts";
 import "./TravelPanel.css";
 
@@ -13,6 +17,8 @@ const ERRORS: Record<string, string> = {
   unauthorized: "Sign in first.",
   same_place: "You are already here.",
   no_route: "The metro does not go there.",
+  inside_metro: "You are inside the metro gates. Tap out first.",
+  take_the_metro: "That is a metro ride: go through the station.",
 };
 
 /** The line under the title: what is here, and whether it is a new city. */
@@ -31,12 +37,14 @@ export function TravelPanel({ bridge }: { bridge: Bridge }) {
   const [choice, setChoice] = useState<TravelChoice | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [metro, setMetro] = useState<MetroState | null>(null);
 
   useEffect(
     () =>
       bridge.on("map:select", (next) => {
         setChoice(next);
         setError(null);
+        void fetchMetro().then(setMetro);
       }),
     [bridge],
   );
@@ -49,7 +57,24 @@ export function TravelPanel({ bridge }: { bridge: Bridge }) {
     bridge.emit("panel:closed", undefined);
   };
 
-  async function go(c: TravelChoice) {
+  /**
+   * A metro journey: remember it, then get to the first station. Already there: straight in
+   * (or, on the quick way, straight on). Elsewhere: walk to it first; arriving carries on.
+   */
+  async function ride(c: TravelChoice, mode: Journey["mode"]) {
+    const plan = c.plan;
+    if (!plan?.fromStationId || !plan.toStationId) return;
+    startJourney({ to: c.place, toName: c.name, finalStationId: plan.toStationId, mode });
+    const start = { kind: "station", id: plan.fromStationId } as const;
+    if (plan.from?.kind === "station" && plan.from.id === plan.fromStationId) {
+      setChoice(null);
+      bridge.emit("map:enter", start);
+      return;
+    }
+    await go({ ...c, place: start, name: stationName(plan.fromStationId) }, true);
+  }
+
+  async function go(c: TravelChoice, toStation = false) {
     setBusy(true);
     setError(null);
     try {
@@ -60,7 +85,7 @@ export function TravelPanel({ bridge }: { bridge: Bridge }) {
       }
       bridge.emit("travel:started", { place: result.place, trip: result.trip, now: result.now });
       bridge.emit("life:changed", undefined);
-      toast(`Chalo! Off to ${c.name}`, "blue", "🚇");
+      toast(toStation ? `Pehle ${c.name} station, paidal` : `Chalo! Off to ${c.name}`, "blue", toStation ? "🚶" : "🚇");
       setChoice(null);
     } finally {
       setBusy(false);
@@ -89,6 +114,7 @@ export function TravelPanel({ bridge }: { bridge: Bridge }) {
           <div class="travel-stats">
             <div>
               Kiraya<b>{plan.fare > 0 ? rupees(plan.fare) : "Free"}</b>
+              {plan.fare > 0 && <small>card {rupees(cardFare(plan.fare, gameMoment(Date.now()).minuteOfDay))}</small>}
             </div>
             <div>
               Time<b>{plan.minutes} min</b>
@@ -120,12 +146,60 @@ export function TravelPanel({ bridge }: { bridge: Bridge }) {
           Andar chalo
         </button>
       ) : (
-        plan && (
+        plan &&
+        (plan.hops === 0 ? (
           <button type="button" class="travel-go" disabled={busy} onClick={() => go(choice)}>
-            {busy ? "Booking…" : "Chalo!"}
+            {busy ? "Chal rahe…" : "Paidal chalo!"}
           </button>
-        )
+        ) : (
+          <MetroButtons
+            busy={busy}
+            metro={metro}
+            fare={plan.fare}
+            startName={plan.fromStationId ? stationName(plan.fromStationId) : ""}
+            atStation={plan.from?.kind === "station"}
+            onWalk={() => ride(choice, "walk")}
+            onQuick={() => ride(choice, "quick")}
+          />
+        ))
       )}
     </div>
+  );
+}
+
+/**
+ * The two ways onto the metro: walk the station yourself (counter, gates, platform), or, with a
+ * Smart Card that can pass the gates, let the card do it on the map. Both wait for real trains.
+ */
+function MetroButtons(props: {
+  busy: boolean;
+  metro: MetroState | null;
+  fare: number;
+  startName: string;
+  atStation: boolean;
+  onWalk: () => void;
+  onQuick: () => void;
+}) {
+  const card = props.metro?.card;
+  const quick = !!card && card.balance >= CARD.minEntryBalance;
+  return (
+    <>
+      <p class="travel-lines">
+        {props.atStation ? `${props.startName} station se` : `Pehle paidal ${props.startName} station`}
+        {card ? ` · card ${rupees(card.balance)}` : " · token counter pe milega"}
+      </p>
+      <button type="button" class="travel-go" disabled={props.busy} onClick={props.onWalk}>
+        {props.busy ? "Chal rahe…" : "Station chalo!"}
+      </button>
+      <button
+        type="button"
+        class="travel-go travel-go-gold"
+        disabled={props.busy || !quick}
+        title={quick ? "Tap in, train ka wait, ride, tap out: sab map pe" : "Pehle station pe Smart Card banwao"}
+        onClick={props.onQuick}
+      >
+        {quick ? "⚡ Smart Card se seedha" : card ? "Card recharge karo" : "Smart Card nahi hai"}
+      </button>
+    </>
   );
 }

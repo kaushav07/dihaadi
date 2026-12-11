@@ -10,6 +10,7 @@ import { lifeRoutes } from "./life/routes";
 import { handleError } from "./limits";
 import { linkedoutRoutes } from "./linkedout/routes";
 import { locationRoutes } from "./location/routes";
+import { metroRoutes } from "./metro/routes";
 import { payRoutes } from "./pay/routes";
 import { rideRoutes } from "./ride/routes";
 import { workRoutes } from "./work/routes";
@@ -71,6 +72,7 @@ export function createApp(deps: Deps) {
   app.route("/pay", payRoutes(deps));
   app.route("/ride", rideRoutes(deps));
   app.route("/food", foodRoutes(deps));
+  app.route("/metro", metroRoutes(deps));
   app.route("/work", workRoutes(deps));
 
   // Live Players at a location (office or metro station) over a WebSocket.
