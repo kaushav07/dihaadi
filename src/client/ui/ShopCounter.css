@@ -155,3 +155,13 @@
     justify-content: flex-end;
   }
 }
+
+.shop-sale {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #ef476f;
+  color: #fff8e6;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}

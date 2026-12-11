@@ -4,6 +4,7 @@ import type { ShopItem } from "../../shared/schema/shop";
 import { isEdible, type Menu, menuPreview } from "../../shared/shop";
 import { outlets as outletData } from "../../shared/world/outlets";
 import type { Bridge } from "../bridge";
+import { saleNow } from "../game/world-day";
 import { burst, formatRupees } from "../juice";
 import { buyItem } from "../net/api";
 import { refreshShop, setNeeds } from "../shop-state";
@@ -53,7 +54,7 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
   useEffect(
     () =>
       bridge.on("shop:open", ({ shop, name, greeting }) => {
-        const menu = menuPreview(shop, outletData);
+        const menu = menuPreview(shop, outletData, saleNow());
         if (!menu || menu.items.length === 0) {
           bridge.emit("dialogue:closed", undefined);
           return;
@@ -102,6 +103,7 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
     <div class="shop-counter" role="dialog" aria-label={menu.title}>
       <div class="shop-head">
         <span class="shop-title">{menu.title}</span>
+        {menu.sale ? <span class="shop-sale">Festival sale −{Math.round(menu.sale * 100)}%</span> : null}
         <span class="shop-wallet">{formatRupees(balance)}</span>
       </div>
       <p class="shop-greeting">
