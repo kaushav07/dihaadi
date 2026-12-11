@@ -136,6 +136,42 @@ export const marketSchema = z.object({
 export const landmarksSchema = z.array(landmarkSchema);
 export const marketsSchema = z.array(marketSchema);
 
+/** How big a mall is: drives its floor plan. */
+export const mallSizeSchema = z.enum(["mega", "large", "neighbourhood"]);
+/** Whether a mall still trades: a dying mall is half shutters, a dead one all shutters and dust. */
+export const mallStatusSchema = z.enum(["open", "dying", "dead"]);
+
+/** A real Delhi NCR shopping mall, from the giant ones to the ghost malls. */
+export const mallSchema = z.object({
+  id: idSchema,
+  name: z.string().min(1),
+  city: z.string().min(1),
+  locality: z.string().min(1),
+  /** An Area or hub whose street also has a gate to it (Laxmi Nagar for V3S), or null. */
+  placeId: idSchema.nullable(),
+  /** Metro stations nearby, nearest first; the first one's street has the gate in. */
+  nearestStationIds: z.array(idSchema).min(1),
+  x: z.number().min(0).max(1000),
+  y: z.number().min(0).max(1000),
+  size: mallSizeSchema,
+  /** The cinema chain upstairs (PVR, INOX, Cinepolis...), or null when there is none. */
+  multiplex: z.string().min(1).nullable(),
+  foodCourt: z.boolean(),
+  /** Big stores that hold the mall up (Lifestyle, Shoppers Stop, Big Bazaar...). */
+  anchors: z.array(z.string().min(1)),
+  /** Other shops known to be there. */
+  brands: z.array(z.string().min(1)),
+  status: mallStatusSchema,
+  opened: z.number().int().min(1990).max(2030).nullable(),
+  /** One line about the place, for its signs and people. */
+  quip: z.string().min(1),
+});
+export const mallsSchema = z.array(mallSchema);
+
+export type MallSize = z.infer<typeof mallSizeSchema>;
+export type MallStatus = z.infer<typeof mallStatusSchema>;
+export type Mall = z.infer<typeof mallSchema>;
+
 export type LandmarkCategory = z.infer<typeof landmarkCategorySchema>;
 export type Landmark = z.infer<typeof landmarkSchema>;
 export type MarketStall = z.infer<typeof marketStallSchema>;
