@@ -18,6 +18,8 @@ import {
 export type Loaded = { state: EconomyState; rev: string };
 /** The condition "this commit's save happened", for statements batched with it. */
 export type Guard = SQL;
+/** Extra statements for a commit, made with its guard. */
+export type Extra = (guard: Guard) => BatchItem<"sqlite">[];
 
 /**
  * All D1 access for the economy. Every change is one batch: the document is saved only if it is
@@ -56,7 +58,7 @@ export function economyStore(db: Db) {
       rev: string,
       state: EconomyState,
       moves: readonly Move[],
-      opts: { need?: number; extra?: (guard: Guard) => BatchItem<"sqlite">[] } = {},
+      opts: { need?: number; extra?: Extra } = {},
     ): Promise<number | null> {
       const next = crypto.randomUUID();
       const need = opts.need ?? 0;

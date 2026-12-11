@@ -4,6 +4,7 @@ import { type Identity, locationIdSchema } from "../shared/presence/protocol";
 import { type AuthDeps, authRoutes } from "./auth/routes";
 import { checkInRoutes } from "./check-in/routes";
 import { D1_WARN_ROWS_READ, D1_WARN_ROWS_WRITTEN, meterD1, newUsage } from "./db/meter";
+import { economyRoutes } from "./economy/routes";
 import { foodRoutes } from "./food/routes";
 import { gigRoutes } from "./gigs/routes";
 import { jobsRoutes } from "./jobs/routes";
@@ -80,6 +81,7 @@ export function createApp(deps: Deps) {
   app.route("/gigs", gigRoutes(deps));
   app.route("/quests", questRoutes(deps));
   app.route("/work", workRoutes(deps));
+  app.route("/economy", economyRoutes(deps));
 
   // Live Players at a location (office or metro station) over a WebSocket.
   app.get("/presence/:locationId", async (c) => {
