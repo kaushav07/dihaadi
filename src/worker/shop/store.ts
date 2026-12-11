@@ -1,15 +1,17 @@
 import { and, asc, eq, gte, lte, type SQL, sql } from "drizzle-orm";
+import type { BatchItem } from "drizzle-orm/batch";
 import { NEEDS_START, type Needs, type NeedsRecord } from "../../shared/needs";
 import type { Db } from "../db";
 import { lives, type PlayerItemRow, playerItems, playerNeeds } from "../db/schema";
+import { type Payment, runPaid } from "../economy/payment";
 
 /** One thing going into the bag. */
 export type NewBagItem = { id: string; itemId: string; source: string; availableAt: number };
 
 /**
- * All D1 access for needs and the bag. Every purchase is one atomic batch: the charge first,
- * guarded on the balance (and the bag's room), then the rest only `where changes() > 0`, so a
- * refused charge writes nothing.
+ * All D1 access for needs and the bag. Every purchase is one atomic batch: the payment first
+ * (`Payment.take`, guarded on the balance or the card's revision, and the bag's room), then the
+ * rest only `where changes() > 0`, so a refused payment writes nothing.
  */
 /**
  * Sets the Player's needs as of `at`, only where `guard` holds (e.g. `changes() > 0` in a batch).
@@ -31,13 +33,6 @@ export function needsWrite(db: Db, playerId: string, needs: Needs, at: number, g
 }
 
 export function shopStore(db: Db) {
-  const charge = (playerId: string, price: number, extra?: SQL) =>
-    db
-      .update(lives)
-      .set({ bankBalance: sql`${lives.bankBalance} - ${price}`, txnNote: "Shop purchase" })
-      .where(and(eq(lives.playerId, playerId), gte(lives.bankBalance, price), extra))
-      .returning({ bankBalance: lives.bankBalance });
-
   const bagInsert = (playerId: string, items: NewBagItem[]) => {
     const rows = items.map(
       (i) => sql`select ${i.id}, ${playerId}, ${i.itemId}, ${i.source}, ${i.availableAt} where changes() > 0`,
@@ -112,39 +107,28 @@ export function shopStore(db: Db) {
         .all();
     },
 
-    /** Pays and eats on the spot. Returns the new balance, or null if the balance was short. */
-    async buyAndEat(playerId: string, price: number, needs: Needs, now: number): Promise<number | null> {
-      const [paid] = (await db.batch([
-        charge(playerId, price),
-        needsWrite(db, playerId, needs, now, sql`changes() > 0`),
-      ])) as [{ bankBalance: number }[], unknown];
-      return paid[0]?.bankBalance ?? null;
+    /** Pays (bank or card) and eats on the spot. Returns the new balance, or null if nothing was paid. */
+    async buyAndEat(playerId: string, pay: Payment, needs: Needs, now: number): Promise<number | null> {
+      return runPaid(db, pay, [needsWrite(db, playerId, needs, now, sql`changes() > 0`)]);
     },
 
     /**
-     * Pays and puts things in the bag, if they fit under `limit`. Returns the new balance, or
-     * null if the balance was short or the bag full (the caller works out which).
+     * Pays (bank or card) and puts things in the bag, if they fit under `limit`. Returns the new
+     * balance, or null if nothing was paid: short, over the card limit, or the bag full (the
+     * caller works out which).
      */
     async buyToBag(
       playerId: string,
-      price: number,
+      pay: Payment,
       items: NewBagItem[],
       limit: number,
       /** The needs after the lift of something new (clothes, shoes), written only if the rest was. */
       lift?: { needs: Needs; now: number },
     ): Promise<number | null> {
       const room = sql`(select count(*) from ${playerItems} where ${playerItems.playerId} = ${playerId}) + ${items.length} <= ${limit}`;
-      const [paid] = (await (lift
-        ? db.batch([
-            charge(playerId, price, room),
-            bagInsert(playerId, items),
-            needsWrite(db, playerId, lift.needs, lift.now, sql`changes() > 0`),
-          ])
-        : db.batch([charge(playerId, price, room), bagInsert(playerId, items)]))) as [
-        { bankBalance: number }[],
-        ...unknown[],
-      ];
-      return paid[0]?.bankBalance ?? null;
+      const rest: BatchItem<"sqlite">[] = [bagInsert(playerId, items)];
+      if (lift) rest.push(needsWrite(db, playerId, lift.needs, lift.now, sql`changes() > 0`));
+      return runPaid(db, pay, rest, room);
     },
 
     /** The oldest usable one of an item in the bag, if any. */
