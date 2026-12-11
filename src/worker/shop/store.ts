@@ -1,5 +1,5 @@
 import { and, asc, eq, gte, lte, type SQL, sql } from "drizzle-orm";
-import type { Needs, NeedsRecord } from "../../shared/needs";
+import { NEEDS_START, type Needs, type NeedsRecord } from "../../shared/needs";
 import type { Db } from "../db";
 import { lives, type PlayerItemRow, playerItems, playerNeeds } from "../db/schema";
 
@@ -40,9 +40,27 @@ export function shopStore(db: Db) {
   };
 
   return {
+    /**
+     * The needs as last set; a Life that never ate starts at {@link NEEDS_START} when it began,
+     * so it still gets hungry. Null without a Life.
+     */
     async needs(playerId: string): Promise<NeedsRecord | null> {
-      const row = await db.select().from(playerNeeds).where(eq(playerNeeds.playerId, playerId)).get();
-      return row ? { bhookh: row.bhookh, energy: row.energy, at: row.updatedAt.getTime() } : null;
+      const row = await db
+        .select({
+          bhookh: playerNeeds.bhookh,
+          energy: playerNeeds.energy,
+          updatedAt: playerNeeds.updatedAt,
+          createdAt: lives.createdAt,
+        })
+        .from(lives)
+        .leftJoin(playerNeeds, eq(playerNeeds.playerId, lives.playerId))
+        .where(eq(lives.playerId, playerId))
+        .get();
+      if (!row) return null;
+      if (row.bhookh === null || row.energy === null || row.updatedAt === null) {
+        return { ...NEEDS_START, at: row.createdAt.getTime() };
+      }
+      return { bhookh: row.bhookh, energy: row.energy, at: row.updatedAt.getTime() };
     },
 
     async bag(playerId: string): Promise<PlayerItemRow[]> {
