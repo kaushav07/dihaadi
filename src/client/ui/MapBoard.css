@@ -79,15 +79,6 @@
 }
 
 /* ---- Islands ---- */
-/* The gentle bob is for the zoomed-out diorama; zoomed in it read as the map jittering under a drag. */
-.tier0 .mb-board {
-  animation: mb-bob 5s ease-in-out infinite;
-}
-@keyframes mb-bob {
-  50% {
-    transform: translateY(-1.5px);
-  }
-}
 .mb-isle-edge2 {
   fill: color-mix(in srgb, var(--edge2), #0b0c20 calc(var(--n) * 55%));
 }
