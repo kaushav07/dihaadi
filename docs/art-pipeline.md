@@ -109,6 +109,25 @@ Ids 128-143 are reserved and left blank. Ids 144-204 are for markets, landmarks 
 | 163 | garland stall \*        | 184 | jetty               |     |                   |
 | 164 | gadget table \*         | 185 | reeds \*            |     |                   |
 
+Ids 208-223 are reserved for other work. Ids 224-264 give each district its look (265-267 are blank):
+
+| Id  | Tile                | Id  | Tile               | Id  | Tile              |
+| --- | ------------------- | --- | ------------------ | --- | ----------------- |
+| 224 | haveli wall, ochre  | 238 | mirror glass       | 252 | apartment wall    |
+| 225 | haveli wall, maroon | 239 | viaduct pillar \*  | 253 | coaching board \* |
+| 226 | haveli roof         | 240 | viaduct deck \*    | 254 | e-rickshaw \*     |
+| 227 | jharokha \*         | 241 | builder-floor wall | 255 | ATM \*            |
+| 228 | arched door \*      | 242 | balcony \*         | 256 | DTC bus stop \*   |
+| 229 | cobbles             | 243 | shed wall          | 257 | paan shop \*      |
+| 230 | overhead wires \*   | 244 | sawtooth roof      | 258 | sector sign \*    |
+| 231 | electric pole \*    | 245 | chimney \*         | 259 | red pavers        |
+| 232 | bungalow wall       | 246 | truck, front \*    | 260 | dry grass         |
+| 233 | bungalow roof       | 247 | truck, back \*     | 261 | dust              |
+| 234 | neem tree \*        | 248 | factory gate \*    | 262 | colonnade         |
+| 235 | jamun tree \*       | 249 | society wall       | 263 | concrete wall     |
+| 236 | ashoka tree \*      | 250 | boom barrier \*    | 264 | handcart \*       |
+| 237 | gulmohar \*         | 251 | guard cabin \*     |     |                   |
+
 \* Overlay tiles: transparent around the object, painted on top of a ground or wall tile.
 
 Avatar sheet rows are down, left, right, up. In each row, frame 0 is the idle pose and frames 1 and 2 are the walk steps. `npcs.png` holds twenty sheets in the same layout side by side, so it is 60 frames wide. The order is in `NPC_SPRITES` (`src/shared/world/tiles.ts`): 0 aunty, 1 uncle, 2 office guy, 3 security guard, 4 student, 5 office woman, 6-7 blank (reserved), 8 hawker, 9 tourist, 10 jogger, 11 priest, 12 peacock, 13 monkey, 14 nilgai, 15 deer, 16 duck, 17 dog, 18 cow, 19 kid. The animal sheets use the same rows and frames, drawn four-legged (or winged) inside 16x16.
