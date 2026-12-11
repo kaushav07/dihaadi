@@ -55,6 +55,8 @@ export type EconomyState = {
   career: Career;
   family: FamilyState;
   mood: MoodRecord | null;
+  /** Street events joined for mood: event id → the game day (`y-m-d`) last joined. */
+  moodEvents: Record<string, string>;
   /** The month a summer tanker was last booked. */
   tankerMonth: MonthKey | null;
   inbox: Notice[];
@@ -85,6 +87,7 @@ export function newEconomy(): EconomyState {
     },
     family: { ...FAMILY_START },
     mood: null,
+    moodEvents: {},
     tankerMonth: null,
     inbox: [],
     milestones: { appraisals: 0, promotions: 0, moves: 0 },

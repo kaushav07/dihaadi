@@ -6,6 +6,7 @@ import { moodAt, moodLabel, REPLIES, ringingAt, SEND_HOME_AMOUNTS } from "../../
 import { HOUSING_OPTIONS, moveInCost, moveOutRefund, rentStatus } from "../../shared/economy/housing";
 import { FD_RATES, fdMaturityMonth, fdMaturityValue, fdValueAt, navOf, sipValue } from "../../shared/economy/invest";
 import { isPeakSummer } from "../../shared/economy/months";
+import { moodBadge, moodWorkFactor } from "../../shared/economy/mood";
 import { powerAt } from "../../shared/economy/power";
 import { type EconomyState, netWorth, PURCHASES } from "../../shared/economy/state";
 import { gameMonthKey, gameMonthOf } from "../../shared/jobs/game-time";
@@ -38,7 +39,7 @@ export function economyView(input: {
     now,
     month,
     balance,
-    mood: { value: mood, label: moodLabel(mood) },
+    mood: moodView(mood),
     home: {
       lease,
       status: rentStatus(lease?.missed ?? 0),
@@ -104,3 +105,8 @@ export function economyView(input: {
 }
 
 export type EconomyView = ReturnType<typeof economyView>;
+
+/** Mood as the API shows it: the value, its words, the HUD badge and the work nudge. */
+export function moodView(mood: number) {
+  return { value: mood, label: moodLabel(mood), badge: moodBadge(mood), workFactor: moodWorkFactor(mood) };
+}

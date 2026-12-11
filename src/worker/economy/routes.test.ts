@@ -5,6 +5,7 @@ import { companies } from "../../shared/companies";
 import { interviewQuestions } from "../../shared/economy/career";
 import { callOn, SEND_OFF } from "../../shared/economy/family";
 import { HOUSING_OPTIONS, moveInCost } from "../../shared/economy/housing";
+import { streetEventAt } from "../../shared/seasons/events";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
@@ -326,5 +327,37 @@ describe("/api/economy", () => {
     const summary = (await res.json()) as { settled: { rent: number }[] };
     expect(summary.settled.at(-1)?.rent).toBe(0);
     expect(after).toBe(100_000 - 8_500 * 2);
+  });
+});
+
+describe("mood from street events", () => {
+  /** The first wedding-season hour with a baraat in the Laxmi Nagar street. */
+  function baraatHour(): number {
+    for (let day = 1; day <= 28; day++)
+      for (let hour = 17; hour < 23; hour++) {
+        const d = { year: 2027, month: 2, day };
+        if (streetEventAt("area:laxmi-nagar", d, hour)?.id === "baraat") return gameToReal({ ...d, hour, minute: 10 });
+      }
+    throw new Error("no baraat in February");
+  }
+
+  it("a baraat dance where one is really on makes the mood Mast, once a day", async () => {
+    const cookie = await withLife();
+    now = baraatHour();
+    const r = await post(cookie, "/mood/event", { event: "baraat" });
+    expect(r.status).toBe(201);
+    expect(r.body.mood).toMatchObject({ badge: { label: "Mast" }, workFactor: 1.05 });
+    expect((await post(cookie, "/mood/event", { event: "baraat" })).status).toBe(409);
+    const got = (await (await call(cookie, "GET", "/economy/mood")).json()) as { mood: { value: number } };
+    expect(got.mood.value).toBeGreaterThanOrEqual(80);
+  });
+
+  it("refuses an event that is not on here", async () => {
+    const cookie = await withLife();
+    now = gameToReal({ year: 2027, month: 2, day: 10, hour: 3, minute: 0 });
+    const r = await post(cookie, "/mood/event", { event: "baraat" });
+    expect(r.status).toBe(409);
+    expect(r.body).toMatchObject({ error: "no_event_here" });
+    expect((await post(cookie, "/mood/event", { event: "party" })).status).toBe(404);
   });
 });

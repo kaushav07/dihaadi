@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
+import { realToGame } from "../../shared/clock";
 import { companies } from "../../shared/companies";
 import { tankerCost } from "../../shared/economy/bills";
 import {
@@ -16,6 +17,7 @@ import {
   answerCall,
   callBack,
   missCall,
+  moodAt,
   REPLIES,
   ringingAt,
   SEND_HOME_AMOUNTS,
@@ -32,14 +34,19 @@ import {
   SIP_MIN,
   sipValue,
 } from "../../shared/economy/invest";
+import { joinEvent } from "../../shared/economy/mood";
 import { countMilestone, type EconomyState, type Move, notify, purchase } from "../../shared/economy/state";
 import { addGameDays, gameDateKey, gameMonthKey, gameMonthOf } from "../../shared/jobs/game-time";
+import { isStreetEventId } from "../../shared/seasons/events";
+import { worldDay } from "../../shared/seasons/today";
+import { placeKey } from "../../shared/travel";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
 import type { Db } from "../db";
 import { lifeStore } from "../life/store";
+import { locationStore } from "../location/store";
 import { type Extra, economyStore } from "./store";
 import { syncEconomy } from "./sync";
-import { economyView, tankerDue } from "./view";
+import { economyView, moodView, tankerDue } from "./view";
 
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
@@ -61,6 +68,9 @@ const InterviewBody = z.object({
   answers: z.array(z.number().int().min(0).max(5)).max(10),
 });
 const ReplyBody = z.object({ reply: z.string().min(1).max(20) });
+const MoodEventBody = z.object({ event: z.string().min(1).max(20) });
+/** World Clock minutes into the next hour that joining the last hour's event still counts. */
+const EVENT_GRACE_MINUTES = 30;
 
 /**
  * The money and life layer: housing, bills, inverter and RO, FDs, SIP, the Udhaar card,
@@ -75,8 +85,8 @@ export function economyRoutes(deps: SessionDeps) {
     const life = await lifeStore(db).get(playerId);
     if (!life) return null;
     const synced = await syncEconomy(db, playerId, now);
-    const job = await economyStore(db).job(playerId);
-    return { life, job, ...synced };
+    const [job, here] = await Promise.all([economyStore(db).job(playerId), locationStore(db).get(playerId, now)]);
+    return { life, job, here, ...synced };
   }
 
   async function respond(db: Db, playerId: string, now: number, extra: Record<string, unknown> = {}) {
@@ -529,6 +539,35 @@ export function economyRoutes(deps: SessionDeps) {
         { ...state, family: r.state, mood: addMood(state.mood, r.mood, now) },
         { month, kind: "family", text: 'Mummy: "Arre, tumne call kiya! Papa, dekho!" ❤️' },
       ),
+    };
+  });
+
+  // ---- Mood ----
+
+  app.get("/mood", async (c) => {
+    const ctx = await context(deps.db(c.env), c.get("playerId"), deps.now());
+    if (!ctx) return c.json({ error: "no_life" }, 404);
+    return c.json({ mood: moodView(moodAt(ctx.state.mood, deps.now())) });
+  });
+
+  /** Joining in a street event (dancing with a baraat): only one really on where the Player stands, once a game day. */
+  change("/mood/event", MoodEventBody, ({ body, state, ctx, now }) => {
+    const event = (body as z.infer<typeof MoodEventBody>).event;
+    if (!isStreetEventId(event)) return { error: "unknown_event", status: 404 };
+    if (ctx.here.trip) return { error: "in_transit", status: 409 };
+    // The street the client dresses: Home is the home Area's street.
+    const street = ctx.here.place.kind === "home" ? `area:${ctx.life.areaId}` : placeKey(ctx.here.place);
+    const today = worldDay(street, now);
+    // A dance that began just before the hour turned still counts.
+    const early = realToGame(now).minute < EVENT_GRACE_MINUTES && today.hour > 0;
+    const before = early ? worldDay(street, now, {}, today.hour - 1).event : null;
+    if (today.event?.id !== event && before?.id !== event) return { error: "no_event_here", status: 409 };
+    const d = today.day;
+    const joined = joinEvent(state.mood, state.moodEvents, event, `${d.year}-${d.month}-${d.day}`, now);
+    if (!joined) return { error: "already_joined", status: 409 };
+    return {
+      state: { ...state, mood: joined.mood, moodEvents: joined.log },
+      result: { joined: { event, delta: joined.delta } },
     };
   });
 
