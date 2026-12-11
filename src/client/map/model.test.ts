@@ -16,6 +16,18 @@ describe("buildBoard", () => {
     for (const h of board.hubs) expect(insidePolygon(h, outline.get(h.cityId) ?? []), h.id).toBe(true);
   });
 
+  it("keeps a strait of sea between neighbouring islands", () => {
+    for (const a of board.islands)
+      for (const b of board.islands) {
+        if (a === b) continue;
+        const inside = a.outline.filter((p) => insidePolygon(p, b.outline));
+        expect(inside, `${a.cityId} coast inside ${b.cityId}`).toEqual([]);
+        // Coasts never touch; where stations allow, a full strait of sea runs between.
+        const gap = Math.min(...a.outline.flatMap((p) => b.outline.map((q) => Math.hypot(p.x - q.x, p.y - q.y))));
+        expect(gap, `${a.cityId} to ${b.cityId}`).toBeGreaterThan(2);
+      }
+  });
+
   it("scatters trees and fog on the land", () => {
     for (const island of board.islands) {
       expect(island.trees.length).toBeGreaterThan(0);
