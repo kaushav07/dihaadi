@@ -396,6 +396,35 @@ export const T = {
   chemistBooth: 270,
   /** Overlay: the medical store's glass counter, right half. */
   chemistBoothCounter: 271,
+  /** Mall floors: cream polish, granite, warm beige check, and a dead mall's dusty floor. */
+  mallFloorPearl: 272,
+  mallFloorGranite: 273,
+  mallFloorBeige: 274,
+  mallFloorDusty: 275,
+  /** A marble medallion in the atrium floor (walkable). */
+  atriumInlay: 276,
+  /** Solid: a lit shop window with mannequins. */
+  storefront: 277,
+  /** Solid: the dark sign band over a row of shops. */
+  fascia: 278,
+  /** Solid: a shutter with a red TO LET notice. */
+  shutterToLet: 279,
+  /** Overlay you walk through: the frisking gate (metal detector) at a mall's door. */
+  metalDetector: 280,
+  /** Overlay: the bag scanner beside the frisking gate. */
+  bagScanner: 281,
+  /** Overlay: a food court counter. */
+  foodStall: 282,
+  /** Overlay: a mannequin on a stand. */
+  mannequin: 283,
+  /** Overlay: a movie poster in a lit frame. */
+  moviePoster: 284,
+  /** Overlay you walk on: dust and cobwebs. */
+  cobweb: 285,
+  /** Overlay: a kiosk cart in the aisle. */
+  kiosk: 286,
+  /** Overlay: the cinema box office window. */
+  boxOffice: 287,
 } as const;
 
 /** Sheets in npcs.png, left to right. */
