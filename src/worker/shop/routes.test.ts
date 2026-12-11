@@ -103,6 +103,22 @@ describe("/api/shop", () => {
     expect(await balance(cookie)).toBe(12000);
   });
 
+  it("sells a movie at a mall whose gate is on the Player's street, watched there and then", async () => {
+    const cookie = await withLife();
+    now = gameToReal({ year: 2027, month: 3, day: 5, hour: 15, minute: 0 });
+    const res = await call(cookie, "POST", "/shop/buy", { shop: "mall:v3s-mall/PVR Box Office", itemId: "movie-show" });
+    expect(res.status).toBe(201);
+    const body = (await res.json()) as { ate: boolean; needs: { energy: number }; bankBalance: number };
+    expect(body.ate).toBe(true);
+    expect(body.bankBalance).toBeLessThan(12000);
+    expect((await state(cookie)).bag).toEqual([]);
+    const far = await call(cookie, "POST", "/shop/buy", {
+      shop: "mall:select-citywalk/PVR Box Office",
+      itemId: "movie-show",
+    });
+    expect(far.status).toBe(404);
+  });
+
   it("puts takeaway and goods in the bag, and eats from it later", async () => {
     const cookie = await withLife();
     const take = await call(cookie, "POST", "/shop/buy", {
