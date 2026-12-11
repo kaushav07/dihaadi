@@ -1,0 +1,113 @@
+[
+  {
+    "id": "laxmi-nagar-jam",
+    "title": "Laxmi Nagar ka chauraha",
+    "giver": { "name": "Constable Rawat", "sprite": "guard" },
+    "place": "station:laxmi-nagar",
+    "hours": { "from": 17, "to": 21 },
+    "hint": "Shaam ko Laxmi Nagar pe coaching waale aur auto waale phans jaate hain.",
+    "offer": [
+      "Coaching khatam, auto sab bahar, e-rickshaw sab andar. Poora chauraha bhar gaya hai!",
+      "Ek-ek ko nikaal. Jisko seedha raasta mile, pehle usko."
+    ],
+    "objective": { "kind": "minigame", "game": "traffic-jam", "pass": 60 },
+    "reward": { "money": 220, "line": "Chauraha khul gaya! Ab bacchon ko 'late hone ka bahana' nahi milega." }
+  },
+  {
+    "id": "laxmi-nagar-pamphlets",
+    "title": "Coaching ke pamphlet",
+    "giver": { "name": "Coaching Sir", "sprite": "officeGuy" },
+    "place": "station:laxmi-nagar",
+    "hours": { "from": 9, "to": 13 },
+    "hint": "Subah Laxmi Nagar ke coaching sir ko pamphlet baantne wala chahiye.",
+    "offer": [
+      "Beta, 'Result Guaranteed' ke pamphlet baantne hain. Guarantee kis cheez ki hai, ye mat poochna.",
+      "Nirman Vihar ke bacchon ko de aa. Bas 'IIT' bol dena, baaki khud ho jayega."
+    ],
+    "objective": {
+      "kind": "visit",
+      "place": "station:nirman-vihar",
+      "todo": "Nirman Vihar station tak jao aur pamphlet baanto."
+    },
+    "reward": { "money": 100, "line": "Admission full! Ab teacher ki gaadi mein petrol dalwa dunga." }
+  },
+  {
+    "id": "shahdara-kite-fight",
+    "title": "Chhat pe patang ka paincha",
+    "giver": { "name": "Pappu", "sprite": "kid" },
+    "place": "area:shahdara",
+    "hours": { "from": 14, "to": 18 },
+    "hint": "Dopahar baad Shahdara ki chhat pe patangbazi chal rahi hai.",
+    "offer": [
+      "Bhaiya, Sharma ji ke ladke ne meri patang kaat di! Badla lena hai!",
+      "Manjha tez hai. Bas sahi time pe kheench, wo cut jayega!"
+    ],
+    "objective": { "kind": "minigame", "game": "kite-patang", "pass": 60 },
+    "reward": { "money": 200, "line": "Wo kaata! Poori gali mein shor. Sharma ji ka ladka ro diya." }
+  },
+  {
+    "id": "mayur-vihar-holi",
+    "title": "Holi ke rang",
+    "giver": { "name": "Chintu", "sprite": "kid" },
+    "place": "area:mayur-vihar-phase-1",
+    "hours": { "from": 10, "to": 15 },
+    "hint": "Din mein Mayur Vihar mein bachche rang le ke ghoom rahe hain.",
+    "offer": ["Bhaiya, Holi hai! Gubbare bhare hain. Aap bachoge ya khelenge?", "Soch ke bolna. Kapde safed hain."],
+    "objective": {
+      "kind": "choice",
+      "prompt": "Chintu pichkari tum pe tan raha hai. Safed shirt pehna hai.",
+      "options": [
+        {
+          "text": "'Bura na mano, Holi hai!' aur rang laga do.",
+          "correct": true,
+          "reply": "Chintu hans pada. Poori gali rangeen. Shirt ab 'abstract art' hai."
+        },
+        {
+          "text": "Aadhe raste se bhaag jao.",
+          "correct": false,
+          "reply": "Peeche se 3 gubbare lage. Bhaagna bekaar tha. Phir try karo."
+        },
+        {
+          "text": "Chintu ko 'gulaal' ka packet de do.",
+          "correct": true,
+          "reply": "Chintu khush. Mummy ne pehle se sabko tika laga diya. Sab theek."
+        }
+      ]
+    },
+    "reward": { "money": 90, "line": "Rang laga, mood bana. Dhobi ko Holi ki bakshish dena mat bhoolna." }
+  },
+  {
+    "id": "kashmere-gate-dtc-bus",
+    "title": "Sahi DTC bus kaun si?",
+    "giver": { "name": "Ritu (student)", "sprite": "student" },
+    "place": "station:kashmere-gate",
+    "hours": { "from": 7, "to": 12 },
+    "hint": "Subah Kashmere Gate pe ek student ko sahi DTC bus nahi mil rahi.",
+    "offer": [
+      "Bhaiya, Burari jaana hai. Teen bus aayi hain aur teeno pe alag alag likha hai!",
+      "Ek pe 'Burari', ek pe 'Depot', ek pe 'Special'. Kaun si sahi hai?"
+    ],
+    "objective": {
+      "kind": "choice",
+      "prompt": "Teen bus khadi hain. Ritu ko Burari jaana hai.",
+      "options": [
+        {
+          "text": "Wo jis pe 'Burari' likha hai.",
+          "correct": true,
+          "reply": "Bus aayi, Ritu chadh gayi. Conductor ne bola 'aage badho'. Delhi ka pehla niyam."
+        },
+        {
+          "text": "Wo jis pe 'Depot' likha hai.",
+          "correct": false,
+          "reply": "Depot gayi bus. Ritu ab ek ghanta late. Phir try karo."
+        },
+        {
+          "text": "Wo jis pe 'Special' likha hai.",
+          "correct": false,
+          "reply": "Special bus sirf shaadi ke liye thi. Aur wahan band tha. Phir try karo."
+        }
+      ]
+    },
+    "reward": { "money": 80, "line": "Thank you bhaiya! Aap ho toh DTC ka RTI pata hai kya?" }
+  }
+]
