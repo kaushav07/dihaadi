@@ -2,7 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { companies } from "../../shared/companies";
 import { headlineSlots, headlineTemplates, templateSlots } from "../../shared/linkedout";
 import { apiFetch } from "../api";
-import { formatCtc, JobPostings, MyApplications } from "./Jobs";
+import { formatCtc, formatGameDateKey, JobPostings, MyApplications } from "./Jobs";
 import { Feed, ProfilePosts } from "./LinkedOutFeed";
 import { Messages, useUnreadCount } from "./Messages";
 import { OpenToWorkBadge, OpenToWorkToggle, type ProfileSkill, SkillList, Viewers } from "./Rituals";
@@ -145,7 +145,7 @@ function ProfilePage({ url, own, onOpen }: { url: string; own?: boolean; onOpen:
           </p>
           {profile.currentJob?.ctc !== undefined && (
             <p class="lo-muted">
-              CTC {formatCtc(profile.currentJob.ctc)} · joined {profile.currentJob.startedGameDate}
+              CTC {formatCtc(profile.currentJob.ctc)} · joined {formatGameDateKey(profile.currentJob.startedGameDate)}
             </p>
           )}
         </div>

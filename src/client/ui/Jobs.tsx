@@ -49,6 +49,13 @@ export function formatMonthKey(key: string): string {
   return name && year ? `${name} ${year}` : key;
 }
 
+/** A game date key as people say it: "2025-04-30" is "30 Apr 2025". */
+export function formatGameDateKey(key: string): string {
+  const [year, month, day] = key.split("-").map(Number);
+  const name = MONTHS[(month ?? 0) - 1];
+  return name && year && day ? `${day} ${name} ${year}` : key;
+}
+
 export function formatCtc(ctc: number): string {
   return ctc >= 100_000 ? `₹${(ctc / 100_000).toFixed(1)} LPA` : `₹${ctc.toLocaleString("en-IN")} a year`;
 }
