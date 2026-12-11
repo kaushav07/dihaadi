@@ -6,6 +6,7 @@ import {
   WORLD_EPOCH_GAME_YEAR,
   WORLD_EPOCH_REAL_MS,
 } from "./clock";
+import { ENERGY_DRAIN, seasonOf } from "./seasons/season";
 
 /**
  * Bhookh (how fed the Player is) and Energy, each 0 to 100. They are stored with the instant
@@ -33,18 +34,37 @@ const floorMod = (a: number, b: number) => ((a % b) + b) % b;
  * is always one real day, so game time runs `daysInMonth` times faster than real time.
  */
 export function gameMinutesBetween(from: number, to: number): number {
+  return weightedGameMinutes(from, to, () => 1);
+}
+
+/**
+ * World Clock minutes between two real instants, each game month's minutes counted `weight`
+ * times (the season's pull on Energy). Months are whole real days, so this steps month by month.
+ */
+function weightedGameMinutes(from: number, to: number, weight: (month: number, day: number) => number): number {
   let t = from;
   let gameMs = 0;
   while (t < to) {
     const monthIndex = floorDiv(t - WORLD_EPOCH_REAL_MS, REAL_DAY_MS);
     const year = WORLD_EPOCH_GAME_YEAR + floorDiv(monthIndex, MONTHS_PER_YEAR);
     const month = floorMod(monthIndex, MONTHS_PER_YEAR) + 1;
-    const monthEnd = WORLD_EPOCH_REAL_MS + (monthIndex + 1) * REAL_DAY_MS;
-    const until = Math.min(to, monthEnd);
-    gameMs += (until - t) * daysInMonth(year, month);
+    const monthStart = WORLD_EPOCH_REAL_MS + monthIndex * REAL_DAY_MS;
+    const monthEnd = monthStart + REAL_DAY_MS;
+    const dim = daysInMonth(year, month);
+    // February turns from winter to spring mid-month, so weigh by the game day inside the month.
+    const dayEnd =
+      monthStart + Math.ceil((REAL_DAY_MS / dim) * (Math.floor(((t - monthStart) * dim) / REAL_DAY_MS) + 1));
+    const until = Math.min(to, monthEnd, Math.max(dayEnd, t + 1));
+    const day = Math.floor(((t - monthStart) * dim) / REAL_DAY_MS) + 1;
+    gameMs += (until - t) * dim * weight(month, day);
     t = until;
   }
   return gameMs / MS_PER_GAME_MINUTE;
+}
+
+/** World Clock minutes of Energy drain between two instants: summer minutes count extra. */
+export function energyMinutesBetween(from: number, to: number): number {
+  return weightedGameMinutes(from, to, (month, day) => ENERGY_DRAIN[seasonOf({ month, day })]);
 }
 
 const clamp = (n: number) => Math.max(0, Math.min(NEEDS_MAX, Math.round(n)));
@@ -53,9 +73,11 @@ const clamp = (n: number) => Math.max(0, Math.min(NEEDS_MAX, Math.round(n)));
 export function needsAt(record: NeedsRecord | null, now: number): Needs {
   if (!record) return { ...NEEDS_START };
   const hours = gameMinutesBetween(record.at, now) / 60;
+  // Summer's heat tires you out faster (ENERGY_DRAIN); food keeps the same pace all year.
+  const energyHours = energyMinutesBetween(record.at, now) / 60;
   return {
     bhookh: clamp(record.bhookh - DECAY_PER_GAME_HOUR.bhookh * hours),
-    energy: clamp(record.energy - DECAY_PER_GAME_HOUR.energy * hours),
+    energy: clamp(record.energy - DECAY_PER_GAME_HOUR.energy * energyHours),
   };
 }
 
