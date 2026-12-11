@@ -47,7 +47,7 @@ export function economyView(input: {
       bills: lease ? monthBills(lease, month, { inverter: state.inverterAt !== null, ro: state.ro }) : null,
       tanker: tankerDue(state, month) ? tankerCost(lease?.kind ?? "1rk") : null,
     },
-    power: powerAt(homeCity, state.inverterAt, now),
+    power: { ...powerAt(homeCity, state.inverterAt, now), cityId: homeCity },
     appliances: { inverter: state.inverterAt !== null, ro: state.ro, gadgets: state.gadgets },
     purchases: PURCHASES,
     savings: {
