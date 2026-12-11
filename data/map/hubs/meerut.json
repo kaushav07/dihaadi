@@ -1,0 +1,10 @@
+[
+  {
+    "id": "partapur-industrial-area",
+    "name": "Partapur Industrial Area",
+    "cityId": "meerut",
+    "x": 938,
+    "y": 82,
+    "nearestStationIds": ["meerut-south"]
+  }
+]
