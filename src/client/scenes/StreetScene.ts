@@ -12,7 +12,7 @@ import { WEATHER_INFO } from "../../shared/seasons/weather";
 import { shopForNpc } from "../../shared/shop";
 import { friendsHere } from "../../shared/social/friends";
 import type { Place } from "../../shared/travel";
-import { type AnimalAct, actLine, animalOf, isCreature } from "../../shared/world/animals";
+import { type AnimalAct, actLine, animalOf, isCreature, namedFor } from "../../shared/world/animals";
 import { brandStyle } from "../../shared/world/brands";
 import { BUMP_LINES, clearDoorways, keepOutTiles, resolveBump, stepOff, stepToward } from "../../shared/world/crowd";
 import { companyEmblem, outletEmblem } from "../../shared/world/emblems";
@@ -1504,7 +1504,7 @@ export class StreetScene extends Phaser.Scene {
     }
     if (act === "photo") this.cameras.main.flash(180, 255, 255, 255);
     else this.bridge.emit("world:act", { act, animal });
-    const line = actLine(animal, act, Math.random() * 10);
+    const line = namedFor(actLine(animal, act, Math.random() * 10), linesOf(w.npc)?.name);
     // The menu closed into this line; the street moves again when it is read.
     this.talkingTo = w;
     this.petting = null;

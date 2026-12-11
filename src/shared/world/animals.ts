@@ -52,6 +52,14 @@ export const ACT_LABELS: Record<Animal, Partial<Record<AnimalAct, string>>> = {
   monkey: { feed: "Give a banana (risky)", shoo: "Shoo (riskier)", photo: "Photo for Instaglam" },
 };
 
+/**
+ * A menu label or line about this particular animal: the stock lines call every dog Sheru, so a
+ * dog with another name (an uncle's Bruno) gets its own.
+ */
+export function namedFor(text: string, name: string | undefined): string {
+  return name ? text.replace(/Sheru/g, name) : text;
+}
+
 /** What happens, in a line, by animal and act. `n` picks one of several. */
 export function actLine(animal: Animal, act: AnimalAct, n: number): string {
   const lines = ACT_LINES[animal][act] ?? ["..."];
