@@ -90,3 +90,39 @@ export async function orderFood(
   if (!res.ok) return { ok: false, error: errorOf(res, body) };
   return { ok: true, ...(body as FoodOrderView & { bankBalance: number }) };
 }
+
+export type SideQuestState = {
+  questId: string;
+  status: "accepted" | "done";
+  acceptedAt: number;
+  doneAt: number | null;
+  reward: number;
+};
+
+export type QuestsToday = { day: string; hour: number; now: number; quests: SideQuestState[] };
+
+/** Today's side quests: the ones the Player accepted or did on this game day. */
+export async function fetchQuests(): Promise<QuestsToday | null> {
+  const res = await apiFetch("/api/quests");
+  return res.ok ? ((await res.json()) as QuestsToday) : null;
+}
+
+/** Takes a side quest on; the server checks the Player is where the giver is, in their hours. */
+export async function acceptQuest(id: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { res, body } = await postJson(`/api/quests/${id}/accept`, {});
+  return res.ok ? { ok: true } : { ok: false, error: errorOf(res, body) };
+}
+
+export type QuestProof = { score?: number; count?: number; choice?: number };
+
+export type QuestCompleted = { ok: true; reward: number; line: string | null; bankBalance: number };
+
+/** Hands in what the Player did; the server checks it and pays the reward once. */
+export async function completeQuest(
+  id: string,
+  proof: QuestProof,
+): Promise<QuestCompleted | { ok: false; error: string }> {
+  const { res, body } = await postJson(`/api/quests/${id}/complete`, proof);
+  if (!res.ok) return { ok: false, error: errorOf(res, body) };
+  return { ok: true, ...(body as Omit<QuestCompleted, "ok">) };
+}

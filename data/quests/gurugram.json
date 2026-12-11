@@ -1,0 +1,55 @@
+[
+  {
+    "id": "cyber-city-cab-pool",
+    "title": "Cab pool ka jhagda",
+    "giver": { "name": "Ankit (SDE-2)", "sprite": "officeGuy" },
+    "place": "station:cyber-city",
+    "hours": { "from": 17, "to": 21 },
+    "hint": "Shaam ko Cyber City pe cab pool ka argument chal raha hai.",
+    "offer": [
+      "Teen log, ek cab, aur sabko alag drop chahiye. Priya bol rahi hai 'AC full kar do', Rahul bol raha hai 'band kar do'.",
+      "Tu hi bata, kya karein? Surge 2.4x chal raha hai."
+    ],
+    "objective": {
+      "kind": "choice",
+      "prompt": "Cab mein AC aur drop order ka jhagda. Surge 2.4x.",
+      "options": [
+        {
+          "text": "AC beech wala rakho, drop route ke hisaab se.",
+          "correct": true,
+          "reply": "Sabko seedha raasta mila. Sabne 'okay fine' bola. Peaceful pool."
+        },
+        {
+          "text": "Jo pehle baitha, uski marzi.",
+          "correct": false,
+          "reply": "Rahul ab 'power nap' le raha hai, Priya thandi mein kaanp rahi hai. Phir try karo."
+        },
+        {
+          "text": "Sab alag cab lo.",
+          "correct": false,
+          "reply": "Surge ki wajah se sabka bill 800 hua. HR ko complain bhi hui. Phir try karo."
+        },
+        {
+          "text": "Pehle drop wala AC decide karega, baaki maanenge.",
+          "correct": true,
+          "reply": "Fair rule bana. Sab ne 'theek hai' bola. Ankit ne screenshot liya."
+        }
+      ]
+    },
+    "reward": { "money": 200, "line": "Tum toh pool ke 'Product Manager' nikle. Sprint retro mein bhi aana." }
+  },
+  {
+    "id": "dlf-pg-wifi",
+    "title": "PG ka Wi-Fi kharab",
+    "giver": { "name": "Neha (PG wali)", "sprite": "officeWoman" },
+    "place": "area:gurugram-dlf-phase-3",
+    "hours": { "from": 18, "to": 24 },
+    "hint": "Raat ko DLF Phase 3 mein PG ka Wi-Fi gayab hai. Standup kal subah hai.",
+    "offer": [
+      "Router ki saari lights blink kar rahi hain. Kal subah standup hai aur Wi-Fi bol raha hai 'No Internet'.",
+      "Plug nikalke wapas lagana toh try kar liya. Kuch aur jaanta hai kya?"
+    ],
+    "objective": { "kind": "minigame", "game": "wifi-fix", "pass": 60 },
+    "reward": { "money": 180, "line": "Wi-Fi aa gaya! Standup mein camera on karne ki himmat nahi, par chalo." }
+  }
+]
