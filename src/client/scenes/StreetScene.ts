@@ -1133,7 +1133,12 @@ export class StreetScene extends Phaser.Scene {
       w.sprite.anims.stop();
       w.sprite.setFrame(npcFrame(w.npc.sprite, w.facing, 0));
     }
-    const line = character.lines[w.said % character.lines.length] ?? "";
+    // On a festival, every other word from a passer-by is about it.
+    const festive = w.npc.event || w.npc.name ? [] : (this.day?.festivals ?? []).flatMap((f) => f.festival.lines);
+    const line =
+      festive.length > 0 && w.said % 2 === 0
+        ? (festive[(w.said / 2) % festive.length] ?? "")
+        : (character.lines[w.said % character.lines.length] ?? "");
     w.said++;
     this.talkingTo = w;
     if (w.npc.event === "baraat") {
