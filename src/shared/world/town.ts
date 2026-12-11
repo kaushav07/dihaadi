@@ -83,10 +83,10 @@ const LOOKS: Record<Exclude<District, "south-delhi">, Look> = {
     plaza: T.sandstoneFloor,
   },
   "east-delhi": {
-    grass: [T.dryGrass, T.grass, T.dust],
+    grass: [T.grass, T.grassTufts, T.dryGrass],
     footpath: T.footpath,
     lane: T.road,
-    walls: [T.builderWall, T.wallPink, T.wallBlue, T.wallCream, T.builderWall],
+    walls: [T.wallPink, T.wallBlue, T.wallCream, T.wallPink],
     roofs: [T.roofTerrace],
     door: T.shopDoor,
     windows: [T.window, T.balcony, T.coachingBoard, T.window],
@@ -148,10 +148,10 @@ const LOOKS: Record<Exclude<District, "south-delhi">, Look> = {
     plaza: T.redPavers,
   },
   ghaziabad: {
-    grass: [T.dryGrass, T.dust, T.grass],
+    grass: [T.dust, T.dryGrass, T.dust],
     footpath: T.footpath,
     lane: T.road,
-    walls: [T.builderWall, T.builderWall, T.wallPink, T.wallCream],
+    walls: [T.builderWall, T.builderWall, T.builderWall, T.wallCream],
     roofs: [T.roofTerrace],
     door: T.houseDoor,
     windows: [T.balcony, T.balcony, T.window],
@@ -632,7 +632,7 @@ function society(ctx: Ctx, x: number, band: Band, w: number, home: boolean): Gri
   // The path just inside the wall, and apartment blocks facing it.
   for (let xx = x + 1; xx < right; xx++) b.ground[b.i(xx, bottom - 1)] = T.footpath;
   const inner: Band = { top: band.top + 1, bottom: bottom - 2 };
-  let homeDoor: GridTile | null = null;
+  const doors: number[] = [];
   let xx = x + 1 + rng.int(0, 1);
   while (right - xx >= 4) {
     const bw = Math.min(rng.int(4, 6), right - xx);
@@ -643,22 +643,19 @@ function society(ctx: Ctx, x: number, band: Band, w: number, home: boolean): Gri
       h: Math.min(6, inner.bottom - inner.top + 1),
       windows: [T.window, T.balcony, T.window],
     });
-    if (home && !homeDoor) {
-      b.doors.push({ tile: { x: doorX, y: inner.bottom }, target: "home", label: "Your flat" });
-      homeDoor = { x: doorX, y: inner.bottom };
-      b.sign(
-        doorX - 1,
-        inner.bottom,
-        `${sName}, Tower ${rng.pick(["A", "B", "C"])}. Lift kharaab. Aapka flat? 9th floor.`,
-      );
-    }
+    doors.push(doorX);
     xx += bw;
     const g = Math.min(rng.int(1, 2), right - xx);
     greenery(ctx, xx, inner.top, g, inner.bottom - inner.top + 1, 0.5);
     xx += g;
   }
   if (xx < right) greenery(ctx, xx, inner.top, right - xx, inner.bottom - inner.top + 1, 0.5);
-  return homeDoor;
+  // The Player's flat is in the block nearest the middle of the map.
+  const mine = [...doors].sort((p, q) => Math.abs(p - 20) - Math.abs(q - 20))[0];
+  if (!home || mine === undefined) return null;
+  b.doors.push({ tile: { x: mine, y: inner.bottom }, target: "home", label: "Your flat" });
+  b.sign(mine - 1, inner.bottom, `${sName}, Tower ${rng.pick(["A", "B", "C"])}. Lift kharaab. Aapka flat? 9th floor.`);
+  return { x: mine, y: inner.bottom };
 }
 
 /** A factory shed: corrugated walls, a sawtooth roof, a chimney and a sliding gate. */
@@ -964,11 +961,7 @@ const AUTO_STAND = [
 // ---- The three kinds of place ----
 
 /** A lot placed on purpose: `h` is the least band height it needs. */
-type Special = { w: number; h?: number; place: (x: number, band: Band) => void };
-
-function slotCentre(s: Slot): GridTile {
-  return { x: (s.from + s.to) / 2, y: (s.band.top + s.band.bottom) / 2 };
-}
+type Special = { w: number; h?: number; at?: number; place: (x: number, band: Band) => void };
 
 /** Is the street below this band the district's market street? */
 function marketBand(ctx: Ctx, band: Band): boolean {
@@ -993,7 +986,7 @@ function fillSlots(ctx: Ctx, slots: Slot[], taken: Map<Slot, Special>): void {
       continue;
     }
     // Try a few spots for the special; if none is clear, the slot fills as usual.
-    let at: number | null = null;
+    let at: number | null = sp.at ?? null;
     for (let tries = 0; tries < 8 && at === null; tries++) {
       const x = rng.int(slot.from, slot.to - sp.w + 1);
       if (fits(ctx, x, slot.band.top, sp.w, slot.band.bottom)) at = x;
@@ -1150,20 +1143,24 @@ export function districtResidential(b: Builder, d: Ctx["d"], name: string, isHom
   const home: { door: GridTile | null } = { door: null };
   const homeW = d === "lutyens" ? 9 : d === "dwarka" ? 12 : 5;
   if (isHome) {
-    const byCentre = [...slots]
-      .filter((s) => s.to - s.from + 1 >= homeW && s.band.bottom - s.band.top >= (d === "dwarka" ? 5 : 3))
-      .sort((p, q) => {
-        const cp = slotCentre(p);
-        const cq = slotCentre(q);
-        return Math.abs(cp.x - 20) + Math.abs(cp.y - 14) * 1.5 - (Math.abs(cq.x - 20) + Math.abs(cq.y - 14) * 1.5);
-      });
-    for (const slot of byCentre) {
+    // The spot nearest the middle of the map that has room, over every slot.
+    let best: { slot: Slot; x: number; w: number; score: number } | null = null;
+    for (const slot of slots) {
+      if (slot.band.bottom - slot.band.top < (d === "dwarka" ? 5 : 3)) continue;
       const w = d === "dwarka" ? slot.to - slot.from + 1 : homeW;
-      const mid = Math.round((slot.from + slot.to - w + 1) / 2);
-      const x = [mid, slot.from, slot.to - w + 1].find((xx) => fits(ctx, xx, slot.band.top, w, slot.band.bottom));
-      if (x === undefined) continue;
-      taken.set(slot, {
+      if (slot.to - slot.from + 1 < w || w < homeW) continue;
+      const cy = Math.abs((slot.band.top + slot.band.bottom) / 2 - 14) * 1.5;
+      for (let x = slot.from; x + w - 1 <= slot.to; x++) {
+        const score = Math.abs(x + w / 2 - 20) + cy;
+        if ((!best || score < best.score) && fits(ctx, x, slot.band.top, w, slot.band.bottom))
+          best = { slot, x, w, score };
+      }
+    }
+    if (best) {
+      const { w } = best;
+      taken.set(best.slot, {
         w,
+        at: best.x,
         place: (xx, band) => {
           home.door =
             d === "lutyens"
@@ -1173,7 +1170,6 @@ export function districtResidential(b: Builder, d: Ctx["d"], name: string, isHom
                 : homeBuilding(ctx, xx, band);
         },
       });
-      break;
     }
   }
   const free = rng.shuffle(slots.filter((s) => !taken.has(s) && s.to - s.from + 1 >= 4));
