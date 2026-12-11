@@ -124,8 +124,11 @@ function Playing(props: {
   const onTab = (tab: Tab) => {
     const app = PHONE_TABS[tab];
     if (app) openPhone(app);
-    else if (tab === "world") open(null);
-    else if (tab === "map") {
+    else if (tab === "world") {
+      open(null);
+      // On the map, Duniya means going back to where the Player is standing.
+      if (scene === "map") bridge.emit("nav:world", undefined);
+    } else if (tab === "map") {
       open(null);
       bridge.emit("nav:map", undefined);
     }
