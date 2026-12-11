@@ -36,6 +36,16 @@ describe("buildBoard", () => {
     }
   });
 
+  it("rims the fog along the coast with one lock label on the land", () => {
+    for (const island of board.islands) {
+      expect(insidePolygon(island.lock, island.outline), island.cityId).toBe(true);
+      for (const f of island.fog) {
+        const coast = Math.min(...island.outline.map((p) => Math.hypot(p.x - f.x, p.y - f.y)));
+        expect(coast, island.cityId).toBeLessThan(f.r);
+      }
+    }
+  });
+
   it("keeps a city's fog off its neighbours' stations", () => {
     const noida = board.islands.find((i) => i.cityId === "noida");
     const mayurVihar = board.stations.find((s) => s.id === "mayur-vihar-i");
