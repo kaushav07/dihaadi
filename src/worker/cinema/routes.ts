@@ -23,6 +23,7 @@ import { malls, zonesAt } from "../../shared/world/zones";
 import type { SessionDeps } from "../auth/require-player";
 import { requirePlayer } from "../auth/require-player";
 import type { CinemaTicketRow } from "../db/schema";
+import { cardRefused, PayVia, paymentFor } from "../economy/payment";
 import { lifeStore } from "../life/store";
 import { locationStore } from "../location/store";
 import { needsNow } from "../shop/needs-now";
@@ -33,6 +34,8 @@ const TicketBody = z.object({
   mallId: z.string().min(1).max(64),
   showId: z.string().min(1).max(20),
   seat: z.string().min(2).max(3),
+  /** UPI from the bank (default), or the Udhaar card. */
+  pay: PayVia,
 });
 
 const WatchBody = z.object({ ticketId: z.string().min(1).max(64) });
@@ -136,15 +139,25 @@ export function cinemaRoutes(deps: SessionDeps & { newId: () => string }) {
     if (!canBook(show, now)) return c.json({ error: "show_closed" }, 409);
     if (soldSeats(mall.id, show, mall.status).has(seat)) return c.json({ error: "seat_taken" }, 409);
     const price = ticketPrice(mall.multiplex, seat, realToGame(show.startsAt));
-    if (life.bankBalance < price) return c.json({ error: "insufficient_funds", price }, 402);
+    const via = body.data.pay;
+    if (via === "upi" && life.bankBalance < price) return c.json({ error: "insufficient_funds", price }, 402);
+    const pay = await paymentFor(db, playerId, via, price, `${mall.multiplex} ${show.movie.title}, seat ${seat}`, now);
+    if ("error" in pay) return cardRefused(pay.error);
     const id = deps.newId();
-    const result = await cinemaStore(db).buy(playerId, { id, mallId: mall.id, showId, seat, price, boughtAt: now });
+    const result = await cinemaStore(db).buy(
+      playerId,
+      { id, mallId: mall.id, showId, seat, price, boughtAt: now },
+      pay,
+    );
     if (result === "taken") return c.json({ error: "seat_taken" }, 409);
-    if (result === null) return c.json({ error: "insufficient_funds", price }, 402);
+    if (result === null) {
+      return via === "card" ? c.json({ error: "try_again" }, 409) : c.json({ error: "insufficient_funds", price }, 402);
+    }
     return c.json(
       {
         ticket: { id, showId, seat, price, watched: false } satisfies TicketView,
         bankBalance: result,
+        paidBy: via,
         hallOpen: hallOpen(show, now),
         now,
       },

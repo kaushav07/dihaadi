@@ -12,6 +12,7 @@ import { addGameMinutes, gameToReal } from "../../shared/clock";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
+import { jobs, lives } from "../db/schema";
 import { createTestDb } from "../db/test-db";
 
 const BASE = "https://dihaadi.test";
@@ -115,6 +116,36 @@ describe("cinema", () => {
     const again = await call(ravi, "POST", "/cinema/ticket", { mallId: "v3s-mall", showId: SHOW, seat });
     expect(again.status).toBe(409);
     expect(await balance(ravi)).toBe(12000);
+  });
+
+  it("sells a seat on the Udhaar card, leaving the bank balance alone", async () => {
+    const asha = await player("Asha");
+    expect(
+      (await call(asha, "POST", "/cinema/ticket", { mallId: "v3s-mall", showId: SHOW, seat: "E1", pay: "card" }))
+        .status,
+    ).toBe(409);
+    const [me] = await db.select().from(lives);
+    await db.insert(jobs).values({
+      playerId: me?.playerId ?? "",
+      companyId: "infosus",
+      roleId: "software-engineer",
+      level: "junior",
+      title: "Systems Engineer",
+      ctc: 400_000,
+      workSchedule: { kind: "office" } as never,
+      startedAt: new Date(now),
+      startedGameDate: "2027-03-04",
+    });
+    expect((await call(asha, "POST", "/economy/card/apply", {})).status).toBe(201);
+    const before = await balance(asha);
+    const seat = freeSeat((await listing(asha)).shows[0]);
+    const res = await call(asha, "POST", "/cinema/ticket", { mallId: "v3s-mall", showId: SHOW, seat, pay: "card" });
+    expect(res.status).toBe(201);
+    const body = (await res.json()) as { ticket: TicketView; bankBalance: number; paidBy: string };
+    expect(body).toMatchObject({ bankBalance: before, paidBy: "card" });
+    const economy = (await (await call(asha, "GET", "/economy")).json()) as { card: { unbilled: number } };
+    expect(economy.card.unbilled).toBe(body.ticket.price);
+    expect((await listing(asha)).tickets.map((t) => t.seat)).toEqual([seat]);
   });
 
   it("refuses seats sold to the public, made-up seats, shows long started and malls elsewhere", async () => {

@@ -2,12 +2,13 @@ import { and, asc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import type { Needs } from "../../shared/needs";
 import type { Db } from "../db";
 import { type CinemaTicketRow, cinemaTickets, lives } from "../db/schema";
+import { type Payment, runPaid } from "../economy/payment";
 import { needsWrite } from "../shop/store";
 
 export type NewTicket = { id: string; mallId: string; showId: string; seat: string; price: number; boughtAt: number };
 
 /**
- * All D1 access for cinema tickets. Buying is one batch: the charge, guarded on the balance,
+ * All D1 access for cinema tickets. Buying is one batch: the payment, guarded on the balance or card,
  * then the ticket only `where changes() > 0`. The seat's unique index makes a seat someone else
  * just bought fail the whole batch, so the charge rolls back with it.
  */
@@ -43,24 +44,18 @@ export function cinemaStore(db: Db) {
     },
 
     /**
-     * Pays and takes the seat. Returns the new balance, null if the balance was short, or
+     * Pays (bank or card) and takes the seat. Returns the new balance, null if the balance was short, or
      * "taken" if the seat went to someone else first (nothing is charged then).
      */
-    async buy(playerId: string, t: NewTicket): Promise<number | null | "taken"> {
+    async buy(playerId: string, t: NewTicket, pay: Payment): Promise<number | null | "taken"> {
       try {
-        const [paid] = (await db.batch([
-          db
-            .update(lives)
-            .set({ bankBalance: sql`${lives.bankBalance} - ${t.price}` })
-            .where(and(eq(lives.playerId, playerId), gte(lives.bankBalance, t.price)))
-            .returning({ bankBalance: lives.bankBalance }),
+        return await runPaid(db, pay, [
           db
             .insert(cinemaTickets)
             .select(
               sql`select ${t.id}, ${playerId}, ${t.mallId}, ${t.showId}, ${t.seat}, ${t.price}, ${t.boughtAt}, null where changes() > 0`,
             ),
-        ])) as [{ bankBalance: number }[], unknown];
-        return paid[0]?.bankBalance ?? null;
+        ]);
       } catch (e) {
         if (String(e).includes("UNIQUE") || String((e as { cause?: unknown }).cause).includes("UNIQUE")) return "taken";
         throw e;
