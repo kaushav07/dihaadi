@@ -2326,11 +2326,17 @@ function districtTiles(c, at) {
   });
   // 227 jharokha (overlay): a carved stone balcony with a little dome on brackets
   T(227, (x, y) => {
-    spans(c, x, y, [
-      [1, 6, 9],
-      [2, 4, 11],
-      [3, 3, 12],
-    ], 0xd99a4a);
+    spans(
+      c,
+      x,
+      y,
+      [
+        [1, 6, 9],
+        [2, 4, 11],
+        [3, 3, 12],
+      ],
+      0xd99a4a,
+    );
     c.rect(x + 3, y + 4, 10, 1, 0x8f5a2a);
     c.box(x + 3, y + 5, 10, 7, 0x3a2a30, OUTLINE);
     c.rect(x + 5, y + 6, 1, 5, 0xd99a4a);
@@ -2344,17 +2350,29 @@ function districtTiles(c, at) {
   });
   // 228 arched door (overlay): studded wooden doors under a pointed arch
   T(228, (x, y) => {
-    spans(c, x, y, [
-      [1, 6, 9],
-      [2, 4, 11],
-      [3, 3, 12],
-    ], 0xd99a4a);
+    spans(
+      c,
+      x,
+      y,
+      [
+        [1, 6, 9],
+        [2, 4, 11],
+        [3, 3, 12],
+      ],
+      0xd99a4a,
+    );
     c.rect(x + 2, y + 4, 12, 12, 0xd99a4a);
-    spans(c, x, y, [
-      [3, 7, 8],
-      [4, 5, 10],
-      [5, 4, 11],
-    ], 0x6e3820);
+    spans(
+      c,
+      x,
+      y,
+      [
+        [3, 7, 8],
+        [4, 5, 10],
+        [5, 4, 11],
+      ],
+      0x6e3820,
+    );
     c.rect(x + 4, y + 6, 8, 10, 0x6e3820);
     c.rect(x + 8, y + 4, 1, 12, 0x3e1f10);
     for (let j = 7; j < 15; j += 3) for (const i of [5, 7, 10]) c.set(x + i, y + j, 0xffd23f);
@@ -2450,7 +2468,8 @@ function districtTiles(c, at) {
   T(238, (x, y) => {
     c.rect(x, y, TILE, TILE, 0x1f3f6e);
     for (let j = 0; j < TILE; j++)
-      for (let i = 0; i < TILE; i++) if ((i + j) % 16 < 3) c.set(x + i, y + j, (i + j) % 16 === 1 ? 0x9fd8ff : 0x3f6fae);
+      for (let i = 0; i < TILE; i++)
+        if ((i + j) % 16 < 3) c.set(x + i, y + j, (i + j) % 16 === 1 ? 0x9fd8ff : 0x3f6fae);
     c.rect(x, y + 7, TILE, 1, 0x0f2240);
     c.rect(x + 7, y, 1, TILE, 0x0f2240);
     c.rect(x, y + 15, TILE, 1, OUTLINE);
