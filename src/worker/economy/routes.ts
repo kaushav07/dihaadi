@@ -229,7 +229,7 @@ export function economyRoutes(deps: SessionDeps) {
         { ...state, tankerMonth: month, mood: addMood(state.mood, 3, now) },
         { month, kind: "home", text: "Tanker came at 6 am. The whole building cheered. Buckets filled." },
       ),
-      moves: [{ amount: -cost, note: "Water tanker (summer)" }],
+      moves: [{ amount: -cost, note: "Water tanker (paani ki killat)" }],
     };
   });
 

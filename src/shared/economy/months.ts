@@ -20,14 +20,8 @@ export function addMonths(key: MonthKey, n: number): MonthKey {
   return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}`;
 }
 
-/** Delhi summer for bills and water: April to September (coolers on, tankers out). */
+/** Delhi summer for bills: April to September (coolers on). Tankers follow `isWaterShort` (bills). */
 export function isSummer(key: MonthKey): boolean {
   const { month } = parseMonth(key);
   return month >= 4 && month <= 9;
-}
-
-/** Peak summer, when taps run dry in the afternoons: May and June. */
-export function isPeakSummer(key: MonthKey): boolean {
-  const { month } = parseMonth(key);
-  return month === 5 || month === 6;
 }
