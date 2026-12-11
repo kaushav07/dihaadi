@@ -330,3 +330,17 @@ export function soldSeats(mallId: string, show: Show, status: "open" | "dying" |
   }
   return sold;
 }
+
+/** A show as the API returns it: times, the film, seats gone and what each class costs. */
+export type ShowView = {
+  id: string;
+  doorsAt: number;
+  startsAt: number;
+  endsAt: number;
+  audi: number;
+  movie: { id: string; title: string; genre: string; rating: string; tagline: string };
+  taken: string[];
+  prices: { classic: number; prime: number; recliner: number };
+};
+
+export type TicketView = { id: string; showId: string; seat: string; price: number; watched: boolean };

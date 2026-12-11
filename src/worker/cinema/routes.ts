@@ -7,8 +7,10 @@ import {
   hallOpen,
   isSeat,
   type Show,
+  type ShowView,
   showById,
   soldSeats,
+  type TicketView,
   ticketPrice,
   upcomingShows,
   WATCH_EFFECT,
@@ -33,20 +35,6 @@ const TicketBody = z.object({
 });
 
 const WatchBody = z.object({ ticketId: z.string().min(1).max(64) });
-
-/** A show as the API returns it: times, the film, seats gone and what each class costs. */
-export type ShowView = {
-  id: string;
-  doorsAt: number;
-  startsAt: number;
-  endsAt: number;
-  audi: number;
-  movie: { id: string; title: string; genre: string; rating: string; tagline: string };
-  taken: string[];
-  prices: { classic: number; prime: number; recliner: number };
-};
-
-export type TicketView = { id: string; showId: string; seat: string; price: number; watched: boolean };
 
 /** The mall with a working multiplex, or undefined (no such mall, no cinema, or a dead mall). */
 function cinemaMall(id: string): (Mall & { multiplex: string }) | undefined {

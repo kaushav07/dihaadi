@@ -1,11 +1,18 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { ALL_SEATS, PRICE_CAP, PRICE_FLOOR, showById, soldSeats } from "../../shared/cinema";
+import {
+  ALL_SEATS,
+  PRICE_CAP,
+  PRICE_FLOOR,
+  type ShowView,
+  showById,
+  soldSeats,
+  type TicketView,
+} from "../../shared/cinema";
 import { addGameMinutes, gameToReal } from "../../shared/clock";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
 import { createTestDb } from "../db/test-db";
-import type { ShowView, TicketView } from "./routes";
 
 const BASE = "https://dihaadi.test";
 const json = { "content-type": "application/json" };
