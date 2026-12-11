@@ -177,7 +177,7 @@ export function Gaadi({ bridge, areaId, close }: { bridge: Bridge; areaId: strin
             aria-pressed={parking === p}
             onClick={() => setParking(p)}
           >
-            {p === "lot" ? `Paid parking ${formatRupees(parkingFee(v.model, "lot"))}` : "Street (no-parking risk)"}
+            {p === "lot" ? "Paid parking (malls, markets, CP dearer)" : "Street (towing risk)"}
           </button>
         ))}
       </div>
@@ -195,7 +195,8 @@ export function Gaadi({ bridge, areaId, close }: { bridge: Bridge; areaId: strin
                 <span class="ub-row-text">
                   <strong>{spokenPlace(d.place, areaId)}</strong>
                   <small>
-                    {km} km · {driveMinutes(v.model, km)} min ·{" "}
+                    {km} km · {driveMinutes(v.model, km)} min
+                    {parking === "lot" ? ` · parking ${formatRupees(parkingFee(v.model, "lot", d.place))}` : ""} ·{" "}
                     {enough ? `${(fuelNeeded(v.model, km) / MILLI).toFixed(2)} ${unit}` : "not enough fuel"}
                   </small>
                 </span>
