@@ -88,10 +88,14 @@ export async function fetchFoodOrder(): Promise<FoodOrderView | null> {
 }
 
 /** Orders a dish; the server charges the menu price. */
+/** How a purchase is paid: UPI from the bank, or the Udhaar card. */
+export type PayVia = "upi" | "card";
+
 export async function orderFood(
   itemId: string,
+  pay: PayVia = "upi",
 ): Promise<({ ok: true; bankBalance: number } & FoodOrderView) | { ok: false; error: string }> {
-  const { res, body } = await postJson("/api/food/order", { itemId });
+  const { res, body } = await postJson("/api/food/order", { itemId, pay });
   if (!res.ok) return { ok: false, error: errorOf(res, body) };
   return { ok: true, ...(body as FoodOrderView & { bankBalance: number }) };
 }
@@ -121,8 +125,8 @@ export type BuyResult =
   | { ok: false; error: string };
 
 /** Buys at the counter of `shop`; eats it here unless `eat` is false (goods always go in the bag). */
-export async function buyItem(shop: string, itemId: string, eat: boolean): Promise<BuyResult> {
-  const { res, body } = await postJson("/api/shop/buy", { shop, itemId, eat });
+export async function buyItem(shop: string, itemId: string, eat: boolean, pay: PayVia = "upi"): Promise<BuyResult> {
+  const { res, body } = await postJson("/api/shop/buy", { shop, itemId, eat, pay });
   if (!res.ok) return { ok: false, error: errorOf(res, body) };
   return { ok: true, ...(body as Omit<Extract<BuyResult, { ok: true }>, "ok">) };
 }
@@ -141,8 +145,11 @@ export type ZeptohResult =
   | { ok: false; error: string };
 
 /** Orders groceries on Zeptoh; they land in the bag in about ten World Clock minutes. */
-export async function orderZeptoh(basket: { itemId: string; qty: number }[]): Promise<ZeptohResult> {
-  const { res, body } = await postJson("/api/shop/zeptoh", { basket });
+export async function orderZeptoh(
+  basket: { itemId: string; qty: number }[],
+  pay: PayVia = "upi",
+): Promise<ZeptohResult> {
+  const { res, body } = await postJson("/api/shop/zeptoh", { basket, pay });
   if (!res.ok) return { ok: false, error: errorOf(res, body) };
   return { ok: true, ...(body as Omit<Extract<ZeptohResult, { ok: true }>, "ok">) };
 }
@@ -230,8 +237,13 @@ export type TicketResult =
   | { ok: false; error: string };
 
 /** Buys one seat at a show; the server checks the Player is at the mall and the seat is free. */
-export async function buyTicket(mallId: string, showId: string, seat: string): Promise<TicketResult> {
-  const { res, body } = await postJson("/api/cinema/ticket", { mallId, showId, seat });
+export async function buyTicket(
+  mallId: string,
+  showId: string,
+  seat: string,
+  pay: PayVia = "upi",
+): Promise<TicketResult> {
+  const { res, body } = await postJson("/api/cinema/ticket", { mallId, showId, seat, pay });
   if (!res.ok) return { ok: false, error: errorOf(res, body) };
   return { ok: true, ...(body as Omit<Extract<TicketResult, { ok: true }>, "ok">) };
 }

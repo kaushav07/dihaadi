@@ -1,0 +1,23 @@
+.pay-choice {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.pay-choice button {
+  flex: 1;
+  padding: 4px 8px;
+  border: 3px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.pay-choice button[aria-pressed="true"] {
+  background: var(--gold);
+  color: #2a1400;
+}
