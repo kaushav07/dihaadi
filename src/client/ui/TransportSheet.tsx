@@ -5,13 +5,14 @@ import { ncrMap } from "../../shared/map";
 import { gameMoment } from "../../shared/metro-rules";
 import type { Destination } from "../../shared/ride";
 import { type Place, placeKey } from "../../shared/travel";
-import { fillUp, fuelPrice, MILLI, MODELS, tankMilli } from "../../shared/vehicle";
+import { fillUp, fuelPrice, MILLI, MODELS, tankMilli, type VehicleState } from "../../shared/vehicle";
 import type { Bridge, BridgeEvents } from "../bridge";
 import { bump } from "../juice";
 import { fetchLocation } from "../net/api";
 import {
   fetchVehicle,
   fuelUp,
+  garageOf,
   type Result,
   renewPapers,
   rideBus,
@@ -191,36 +192,43 @@ export function TransportSheet({ bridge, areaId }: { bridge: Bridge; areaId: str
             }
           />
         )}
-        {here && spot === "fuel-pump" && vehicle && (
-          <PumpChoices
-            view={vehicle}
-            busy={busy}
-            onFuel={(req, el) =>
-              void pay(
-                el,
-                () => fuelUp(req),
-                (r) => {
-                  toast(
-                    `₹${r.rupees} ka ${(r.milli / MILLI).toFixed(2)} daala. Meter zero se shuru tha (dekha?).`,
-                    "green",
-                    "⛽",
-                  );
-                  setVehicle({ ...vehicle, vehicle: r.vehicle, challans: r.challans });
-                },
-              )
-            }
-            onPuc={(el) =>
-              void pay(
-                el,
-                () => renewPapers("puc"),
-                (r) => {
-                  toast("PUC renewed. Dhuan wahi, certificate naya.", "green", "📄");
-                  setVehicle({ ...vehicle, vehicle: r.vehicle, challans: r.challans });
-                },
-              )
-            }
-          />
+        {here && spot === "fuel-pump" && vehicle && vehicle.vehicles.length === 0 && (
+          <p class="auto-ride-wait">Gaadi hi nahi hai? Hawa free hai, le lo. (OldX app pe second-hand milti hai.)</p>
         )}
+        {here &&
+          spot === "fuel-pump" &&
+          vehicle?.vehicles.map((v) => (
+            <PumpChoices
+              key={v.id}
+              vehicle={v}
+              view={vehicle}
+              busy={busy}
+              onFuel={(req, el) =>
+                void pay(
+                  el,
+                  () => fuelUp(v.id, req),
+                  (r) => {
+                    toast(
+                      `₹${r.rupees} ka ${(r.milli / MILLI).toFixed(2)} daala. Meter zero se shuru tha (dekha?).`,
+                      "green",
+                      "⛽",
+                    );
+                    setVehicle({ ...vehicle, ...garageOf(r) });
+                  },
+                )
+              }
+              onPuc={(el) =>
+                void pay(
+                  el,
+                  () => renewPapers(v.id, "puc"),
+                  (r) => {
+                    toast("PUC renewed. Dhuan wahi, certificate naya.", "green", "📄");
+                    setVehicle({ ...vehicle, ...garageOf(r) });
+                  },
+                )
+              }
+            />
+          ))}
         <button type="button" class="auto-choice auto-choice-no" disabled={busy} onClick={close}>
           <span>Rehne do</span>
         </button>
@@ -257,14 +265,15 @@ function ErickshawChoices(props: {
 }
 
 function PumpChoices(props: {
+  vehicle: VehicleState;
   view: VehicleView;
   busy: boolean;
   onFuel: (req: { full: true } | { rupees: number }, el: HTMLElement) => void;
   onPuc: (el: HTMLElement) => void;
 }) {
-  const v = props.view.vehicle;
-  if (!v)
-    return <p class="auto-ride-wait">Gaadi hi nahi hai? Hawa free hai, le lo. (OldX app pe second-hand milti hai.)</p>;
+  const v = props.vehicle;
+  if (v.impoundedAt !== null)
+    return <p class="auto-ride-wait">{MODELS[v.model].name}: crane le gayi. Pound se chhudao (Gaadi app).</p>;
   const spec = MODELS[v.model];
   const unit = spec.fuel === "cng" ? "kg" : "L";
   const price = fuelPrice(spec.fuel, props.view.cityId);
