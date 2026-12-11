@@ -1,0 +1,271 @@
+import type { MonthKey } from "../pay-day";
+import type { Company } from "../schema/companies";
+import { monthBills } from "./bills";
+import { type Appraisal, appraise, type ReviewInput } from "./career";
+import { type Card, cardOwed, statement } from "./credit-card";
+import { FAMILY_START, type FamilyState, type MoodRecord } from "./family";
+import { chargeRent, type Lease, moveOutRefund } from "./housing";
+import { type Fd, fdMaturityMonth, fdMaturityValue, fdValueAt, type Sip, sipBuy, sipValue } from "./invest";
+import { addMonths, monthsApart, parseMonth } from "./months";
+import { INVERTER_PRICE, RO_PRICE } from "./power";
+
+/**
+ * A Life's money-and-life state beyond the bank balance: the home, gadgets, savings, the card,
+ * the career and the family. Stored as one JSON document per Life and changed only by pure
+ * functions; the Worker saves it together with the balance moves in one atomic batch.
+ */
+
+export type Notice = { id: string; month: MonthKey; kind: NoticeKind; text: string };
+export type NoticeKind = "rent" | "bills" | "sip" | "card" | "fd" | "career" | "family" | "power" | "home";
+
+export type Offer = { companyId: string; level: string; title: string; ctc: number };
+
+export type Career = {
+  /** The month the current level started (for promotion tenure). */
+  levelSince: MonthKey | null;
+  /** Boss-event goodwill, -3 to +3, reset each appraisal. */
+  goodwill: number;
+  /** A boss event waiting for an answer. */
+  boss: { eventId: string; month: MonthKey } | null;
+  lastAppraisal: (Appraisal & { month: MonthKey }) | null;
+  /** Serving notice: the job ends at `endsAt` (real ms). */
+  notice: { endsAt: number; companyId: string } | null;
+  /** An accepted offer, joining when the notice ends. */
+  offer: Offer | null;
+  /** Openings already interviewed for (each opening once). */
+  interviewed: string[];
+};
+
+export type EconomyState = {
+  /** The last game month settled (bills, rent, SIP, card); null until the first. */
+  settledThrough: MonthKey | null;
+  lease: Lease | null;
+  /** When the inverter was bought (real ms), or null. */
+  inverterAt: number | null;
+  ro: boolean;
+  gadgets: string[];
+  fds: Fd[];
+  sip: Sip | null;
+  card: Card | null;
+  career: Career;
+  family: FamilyState;
+  mood: MoodRecord | null;
+  /** The month a summer tanker was last booked. */
+  tankerMonth: MonthKey | null;
+  inbox: Notice[];
+};
+
+export const INBOX_LIMIT = 30;
+
+export function newEconomy(): EconomyState {
+  return {
+    settledThrough: null,
+    lease: null,
+    inverterAt: null,
+    ro: false,
+    gadgets: [],
+    fds: [],
+    sip: null,
+    card: null,
+    career: {
+      levelSince: null,
+      goodwill: 0,
+      boss: null,
+      lastAppraisal: null,
+      notice: null,
+      offer: null,
+      interviewed: [],
+    },
+    family: { ...FAMILY_START },
+    mood: null,
+    tankerMonth: null,
+    inbox: [],
+  };
+}
+
+/** Old documents get any fields added since. */
+export function normalizeEconomy(raw: Partial<EconomyState> | null | undefined): EconomyState {
+  const base = newEconomy();
+  if (!raw) return base;
+  return { ...base, ...raw, career: { ...base.career, ...raw.career }, family: { ...base.family, ...raw.family } };
+}
+
+export function notify(state: EconomyState, notice: Omit<Notice, "id">): EconomyState {
+  const id = `${notice.month}:${notice.kind}:${state.inbox.length}:${notice.text.length}`;
+  return { ...state, inbox: [{ ...notice, id }, ...state.inbox].slice(0, INBOX_LIMIT) };
+}
+
+/** A money move: positive in, negative out, with the line the UPI history shows. */
+export type Move = { amount: number; note: string };
+
+export type SettleContext = {
+  playerId: string;
+  /** The month that just ended. */
+  month: MonthKey;
+  balance: number;
+  job: { companyId: string; level: string; ctc: number; title: string } | null;
+  company: Company | null;
+  /** Attendance and work for the review year, given only when `month` is March. */
+  review: ReviewInput | null;
+};
+
+export type Settled = {
+  state: EconomyState;
+  moves: Move[];
+  /** April's letter, to write into the Job. */
+  appraisal: Appraisal | null;
+  /** Thrown out: the Player is back in a basic single room. */
+  evicted: boolean;
+};
+
+const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+
+/**
+ * Settles one ended game month, in order: FDs maturing, next month's rent (with renewal and
+ * missed-rent warnings), this month's bills, the SIP, the card statement, and in March the
+ * appraisal. Balance checks run on a running balance so the moves can be applied as they are.
+ */
+export function settleMonth(input: EconomyState, ctx: SettleContext): Settled {
+  let state = input;
+  let balance = ctx.balance;
+  const moves: Move[] = [];
+  const next = addMonths(ctx.month, 1);
+  const move = (amount: number, note: string) => {
+    if (amount === 0) return;
+    moves.push({ amount, note });
+    balance += amount;
+  };
+  const say = (kind: NoticeKind, text: string) => {
+    state = notify(state, { month: ctx.month, kind, text });
+  };
+
+  // FDs that mature by the start of next month pay out.
+  const matured = state.fds.filter((fd) => fdMaturityMonth(fd) <= next);
+  for (const fd of matured) {
+    const value = fdMaturityValue(fd);
+    move(value, `Bharosa Bank FD matured (${fd.term} months)`);
+    say("fd", `FD of ${rupees(fd.principal)} matured: ${rupees(value)} credited.`);
+  }
+  if (matured.length > 0) state = { ...state, fds: state.fds.filter((fd) => !matured.includes(fd)) };
+
+  // This month's bills, for a flat.
+  let evicted = false;
+  if (state.lease) {
+    const bills = monthBills(state.lease, ctx.month, { inverter: state.inverterAt !== null, ro: state.ro });
+    if (bills.electricity) {
+      const e = bills.electricity;
+      if (e.share > 0) move(-e.share, `Bijli bill (${e.units} units)`);
+      say(
+        "bills",
+        e.freeScheme
+          ? `Bijli: ${e.units} units, ₹0 to pay. Delhi's 200 free units, thank you very much.`
+          : `Bijli: ${e.units} units, ${rupees(e.share)}${e.subsidy > 0 ? ` after ${rupees(e.subsidy)} subsidy` : ""}.`,
+      );
+    }
+    if (bills.water > 0) move(-bills.water, "Paani ke can (20 L x 15)");
+
+    // Next month's rent.
+    const rent = chargeRent(state.lease, next, balance);
+    if (rent.renewed) say("rent", `Agreement renewed for 11 months. New rent ${rupees(rent.lease.rent)} (+10%).`);
+    if (rent.paid > 0) move(-rent.paid, `Rent to landlord (${parseMonth(next).month}/${parseMonth(next).year})`);
+    if (rent.status === "warning") say("rent", "Landlord: 'Rent nahi aaya beta. Is baar chalo, agli baar time pe.'");
+    if (rent.status === "final-notice")
+      say("rent", `Final notice: ${rupees(rent.lease.arrears)} due. One more miss and the room goes.`);
+    if (rent.status === "evicted") {
+      const out = moveOutRefund(rent.lease, next);
+      if (out.refund > 0) move(out.refund, "Deposit back, after the landlord's cuts");
+      say("home", "Evicted. The deposit covered the dues; you are back in a basic single room.");
+      state = { ...state, lease: null };
+      evicted = true;
+    } else {
+      state = { ...state, lease: rent.lease };
+    }
+  }
+
+  // The SIP buys at this month's NAV, if there is money for it.
+  if (state.sip?.active) {
+    if (balance >= state.sip.monthly) {
+      move(-state.sip.monthly, "SIP: Chillar Nifty Index Fund");
+      state = { ...state, sip: sipBuy(state.sip, ctx.month) };
+    } else {
+      say("sip", "SIP bounced: not enough balance. The fund will try again next month.");
+    }
+  }
+
+  // The card's statement.
+  if (state.card) {
+    const s = statement(state.card);
+    state = { ...state, card: s.card };
+    if (s.total > 0)
+      say(
+        "card",
+        `Udhaar card bill: ${rupees(s.total)}, minimum ${rupees(s.minDue)}${s.interest > 0 ? `, incl. ${rupees(s.interest)} interest` : ""}${s.lateFee > 0 ? ` and a ${rupees(s.lateFee)} late fee` : ""}.`,
+      );
+  }
+
+  // March ends: April's appraisal letter.
+  let appraisal: Appraisal | null = null;
+  if (parseMonth(ctx.month).month === 3 && ctx.job && ctx.company && ctx.review) {
+    const since = state.career.levelSince ?? ctx.month;
+    const monthsAtLevel = Math.max(0, monthsApart(since, next));
+    appraisal = appraise(ctx.job, ctx.company, { ...ctx.review, goodwill: state.career.goodwill }, monthsAtLevel);
+    const a = appraisal;
+    say(
+      "career",
+      a.promotedTo
+        ? `Appraisal: rated ${a.rating}/5. Promoted to ${a.title}! New CTC ${rupees(a.newCtc)}.`
+        : `Appraisal: rated ${a.rating}/5. ${a.hike > 0 ? `Hike ${Math.round(a.hike * 100)}%, new CTC ${rupees(a.newCtc)}.` : "No hike this year. Chai pe charcha with HR?"}`,
+    );
+    state = {
+      ...state,
+      career: {
+        ...state.career,
+        goodwill: 0,
+        lastAppraisal: { ...a, month: next },
+        levelSince: a.promotedTo ? next : state.career.levelSince,
+      },
+    };
+  }
+
+  return { state: { ...state, settledThrough: ctx.month }, moves, appraisal, evicted };
+}
+
+export type NetWorth = {
+  bank: number;
+  fds: number;
+  sip: number;
+  deposit: number;
+  cardOwed: number;
+  rentArrears: number;
+  total: number;
+};
+
+export function netWorth(state: EconomyState, bank: number, month: MonthKey): NetWorth {
+  const fds = state.fds.reduce((n, fd) => n + fdValueAt(fd, month), 0);
+  const sip = state.sip ? sipValue(state.sip, month) : 0;
+  const deposit = state.lease?.deposit ?? 0;
+  const owed = state.card ? cardOwed(state.card) : 0;
+  const rentArrears = state.lease?.arrears ?? 0;
+  return {
+    bank,
+    fds,
+    sip,
+    deposit,
+    cardOwed: owed,
+    rentArrears,
+    total: bank + fds + sip + deposit - owed - rentArrears,
+  };
+}
+
+/** Big buys from the Bijli-Ghar store: pay by UPI or the card, or on EMI. */
+export type Purchase = { id: string; label: string; price: number; emiMonths: readonly number[] };
+
+export const PURCHASES: readonly Purchase[] = [
+  { id: "inverter", label: "Inverter + 150Ah battery (Roshni 900VA)", price: INVERTER_PRICE, emiMonths: [6] },
+  { id: "ro", label: "RO water purifier (Shuddh Jal Pro)", price: RO_PRICE, emiMonths: [6] },
+  { id: "phone", label: "Jhakaas 5G phone (battery finally > 14%)", price: 24_999, emiMonths: [6, 12] },
+];
+
+export function purchase(id: string): Purchase | undefined {
+  return PURCHASES.find((p) => p.id === id);
+}
