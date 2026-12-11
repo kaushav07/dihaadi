@@ -100,6 +100,7 @@ export function giversWithStatus(
   zone: string | null,
   hour: number,
   festivals: readonly string[] = [],
+  month: number | null = null,
 ) {
-  return questGiversAt(place, zone, hour, festivals).map((g) => ({ ...g, status: questStatus(g.questId) }));
+  return questGiversAt(place, zone, hour, festivals, month).map((g) => ({ ...g, status: questStatus(g.questId) }));
 }

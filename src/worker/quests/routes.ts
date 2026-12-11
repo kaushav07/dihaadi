@@ -54,7 +54,7 @@ export function questRoutes(deps: SessionDeps) {
     const t = realToGame(now);
     if (!inWindow(quest.hours, hourOf(t))) return c.json({ error: "wrong_hour" }, 409);
     const festivals = festivalsOn(t).map((f) => f.festival.id);
-    if (!inSeason(quest, festivals)) return c.json({ error: "not_today" }, 409);
+    if (!inSeason(quest, festivals, t.month)) return c.json({ error: "not_today" }, 409);
     const day = questDayKey(t);
     const store = questStore(db);
     if (!(await store.accept(playerId, quest.id, day, now))) {

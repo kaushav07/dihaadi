@@ -19,8 +19,9 @@ export function KaamChalu() {
   const active = activeQuests();
   const done = quests.filter((q) => questStatus(q.id) === "done");
   const hour = worldHour();
-  const festivals = dayHere(null).festivals.map((f) => f.festival.id);
-  const open = quests.filter((q) => questStatus(q.id) === "none" && inSeason(q, festivals));
+  const today = dayHere(null);
+  const festivals = today.festivals.map((f) => f.festival.id);
+  const open = quests.filter((q) => questStatus(q.id) === "none" && inSeason(q, festivals, today.day.month));
   // Festival quests first (they do not wait), then quests whose giver is around right now.
   const now = (q: (typeof open)[number]) => (q.festival ? 0 : 1) + (inWindow(q.hours, hour) ? 0 : 2);
   const hints = [...open].sort((a, b) => now(a) - now(b)).slice(0, 6);

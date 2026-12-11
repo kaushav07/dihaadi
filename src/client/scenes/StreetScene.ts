@@ -469,9 +469,14 @@ export class StreetScene extends Phaser.Scene {
     const door = arrival.door === undefined ? undefined : this.hood.doors[arrival.door];
     this.tile = door ? doorFront(door) : this.hood.spawn;
     const where = this.worldPlace();
-    const festivals = (this.day ?? dayHere(null)).festivals.map((f) => f.festival.id);
+    const today = this.day ?? dayHere(null);
+    const festivals = today.festivals.map((f) => f.festival.id);
     if (where)
-      this.hood = placeGivers(this.hood, questGiversAt(where.place, where.zone, this.hour, festivals), this.tile);
+      this.hood = placeGivers(
+        this.hood,
+        questGiversAt(where.place, where.zone, this.hour, festivals, today.day.month),
+        this.tile,
+      );
     if (where && where.zone === null) this.hood = placeFriends(this.hood, this.friendsNow(where.place), this.tile);
     this.facing = door?.facing === "up" ? "up" : "down";
     const start = tileCenter(this.tile);
