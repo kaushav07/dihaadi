@@ -29,6 +29,7 @@ import { monthSummary, statusOf } from "../../shared/work/summary";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
 import { economyStore } from "../economy/store";
 import { jobsStore } from "../jobs/store";
+import { needsNow } from "../shop/needs-now";
 import { shopStore } from "../shop/store";
 import { workStore } from "./store";
 
@@ -118,7 +119,7 @@ export function workRoutes(deps: SessionDeps) {
     const t = template(ctx, item);
     const levels = c.get("skills");
     // Hungry or tired, the work goes a little worse (never more than a nudge).
-    const needsPenalty = workPenalty(needsAt(await shopStore(deps.db(c.env)).needs(ctx.playerId), now));
+    const needsPenalty = workPenalty(await needsNow(deps.db(c.env), ctx.playerId, now));
     // A great mood lifts the work 5%, a low one drags it 5% (one mood: the economy's).
     const mood = await economyStore(deps.db(c.env)).mood(ctx.playerId, now);
     const quality = withMood(
