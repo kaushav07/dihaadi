@@ -1,10 +1,13 @@
 import Phaser from "phaser";
+import { padFor } from "../../shared/world/room-fit";
 import type { Bridge } from "../bridge";
 import { ASSETS, LAYERS } from "../game/assets";
 import { UI_BOTTOM, UI_TOP, WALK_SPEED } from "../game/constants";
 import { type Direction, directionFromVelocity } from "../game/direction";
-import { integerZoom, isAdjacent, pixelToTile, type Tile, tileCenter } from "../game/grid";
+import { isAdjacent, pixelToTile, type Tile, tileCenter } from "../game/grid";
 import { findPath } from "../game/pathfinding";
+import { padTiledMap, type TiledMap } from "../game/tiled-pad";
+import { coverZoom, roomFit } from "../game/zoom";
 import { goTo } from "./transition";
 
 type MapLayer = NonNullable<ReturnType<Phaser.Tilemaps.Tilemap["createLayer"]>>;
@@ -66,7 +69,7 @@ export abstract class RoomScene extends Phaser.Scene {
     this.panelOpen = false;
     this.path = [];
     this.interactables = [];
-    this.map = this.make.tilemap({ key: this.mapKey() });
+    this.map = this.make.tilemap({ key: this.fittedMapKey() });
     const tileset = this.map.addTilesetImage(ASSETS.tileset, ASSETS.tileset);
     if (!tileset) throw new Error(`Tileset "${ASSETS.tileset}" missing from map ${this.mapKey()}`);
     this.map.createLayer(LAYERS.floor, tileset);
@@ -170,6 +173,23 @@ export abstract class RoomScene extends Phaser.Scene {
     this.animate();
   }
 
+  /**
+   * The room's map made the screen's shape (extra floor either side, or at the bottom on a
+   * phone), cached under its own key, so the room fills the view with no dark margin.
+   */
+  private fittedMapKey(): string {
+    const key = this.mapKey();
+    const raw = this.cache.tilemap.get(key) as { format: number; data: TiledMap } | undefined;
+    if (!raw?.data?.layers) return key;
+    const free = this.scale.height - UI_TOP - UI_BOTTOM;
+    const { padW, padH } = roomFit(this.scale.width, free, raw.data.width, raw.data.height);
+    if (padW === 0 && padH === 0) return key;
+    const fitted = `${key}@${padW}x${padH}`;
+    if (!this.cache.tilemap.exists(fitted))
+      this.cache.tilemap.add(fitted, { format: raw.format, data: padTiledMap(raw.data, padFor(padW, padH)) });
+    return fitted;
+  }
+
   /** A named object on the map's `objects` layer. */
   protected findObject(name: string): Phaser.Types.Tilemaps.TiledObject | null {
     return this.map.findObject(LAYERS.objects, (o) => o.name === name);
@@ -260,15 +280,18 @@ export abstract class RoomScene extends Phaser.Scene {
   }
 
   /**
-   * Centre the room in the space between the top bar and the tab bar, zoomed to the largest
-   * whole number that fits, so the bars never hide a door.
+   * The room covers the whole space between the top bar and the tab bar (it was padded to the
+   * screen's shape); if any of it is cropped the camera follows the Player. The strips under
+   * the bars may show past the room, so the bars never hide a door.
    */
   private fitCamera(): void {
     const cam = this.cameras.main;
     const free = this.scale.height - UI_TOP - UI_BOTTOM;
-    const zoom = integerZoom(this.scale.width, free, this.map.widthInPixels, this.map.heightInPixels);
+    const w = this.map.widthInPixels;
+    const h = this.map.heightInPixels;
+    const zoom = coverZoom(this.scale.width, free, this.map.width, this.map.height);
     cam.setZoom(zoom);
-    // Shift the view so the room's centre lands in the middle of the free band.
-    cam.centerOn(this.map.widthInPixels / 2, this.map.heightInPixels / 2 + (UI_BOTTOM - UI_TOP) / 2 / zoom);
+    cam.setBounds(0, -UI_TOP / zoom, w, h + (UI_TOP + UI_BOTTOM) / zoom);
+    cam.startFollow(this.avatar, true);
   }
 }
