@@ -932,6 +932,17 @@ function StaticBoard({ board, reduce }: { board: BoardModel; reduce: boolean }) 
           ))}
         </g>
       )}
+      <g class="mb-malls">
+        {board.malls.map((m) => (
+          <g key={m.id} transform={`translate(${m.x} ${m.y})`} class={`mb-mall mb-mall-${m.status}`}>
+            <title>{m.status === "open" ? m.name : `${m.name} (${m.status})`}</title>
+            <g class="mb-mall-scale">
+              <path d="M-1.5 -4.5v-1a1.5 1.5 0 0 1 3 0v1" fill="none" stroke="#3b2a20" stroke-width={0.7} />
+              <rect x={-2.5} y={-4.5} width={5} height={4.5} rx={0.6} stroke="#3b2a20" stroke-width={0.6} />
+            </g>
+          </g>
+        ))}
+      </g>
       <g class="mb-landmarks">
         {board.landmarks.map((l) => (
           <g key={l.id} data-lm={l.id} transform={`translate(${l.x} ${l.y})`} class="mb-lm">
