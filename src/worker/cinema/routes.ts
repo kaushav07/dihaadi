@@ -25,6 +25,7 @@ import { requirePlayer } from "../auth/require-player";
 import type { CinemaTicketRow } from "../db/schema";
 import { lifeStore } from "../life/store";
 import { locationStore } from "../location/store";
+import { needsNow } from "../shop/needs-now";
 import { shopStore } from "../shop/store";
 import { cinemaStore } from "./store";
 
@@ -164,7 +165,7 @@ export function cinemaRoutes(deps: SessionDeps & { newId: () => string }) {
     if (!show) return c.json({ error: "no_such_show" }, 404);
     const now = deps.now();
     if (!canFinish(show, now)) return c.json({ error: now < show.endsAt ? "still_running" : "too_late" }, 409);
-    const needs = eat(needsAt(await shopStore(db).needs(playerId), now), WATCH_EFFECT);
+    const needs = eat(await needsNow(db, playerId, now), WATCH_EFFECT);
     if (!(await store.watch(playerId, ticket.id, needs, now))) return c.json({ error: "already_watched" }, 409);
     return c.json({ needs, movie: show.movie.title, now });
   });

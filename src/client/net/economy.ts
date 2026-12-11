@@ -2,10 +2,23 @@ import type { EconomyView } from "../../worker/economy/view";
 import { apiFetch } from "../api";
 import { noteMood } from "../mood";
 
-/** Every economy answer carries the mood: keep the HUD's copy current. */
+/** Told the bank balance each economy answer carries (rent, bills, the family's send-off). */
+const balanceListeners = new Set<(balance: number) => void>();
+let lastBalance: number | null = null;
+/** Listens for the balance; told the last one seen at once, in case it came before the listener. */
+export function onEconomyBalance(listener: (balance: number) => void): () => void {
+  balanceListeners.add(listener);
+  if (lastBalance !== null) listener(lastBalance);
+  return () => balanceListeners.delete(listener);
+}
+
+/** Every economy answer carries the mood and the balance: keep the HUD's copies current. */
 function seeMood(json: unknown): void {
-  const mood = (json as { mood?: { value?: unknown } } | null)?.mood;
+  const { mood, balance } = (json ?? {}) as { mood?: { value?: unknown }; balance?: unknown };
   if (typeof mood?.value === "number") noteMood(mood.value);
+  if (typeof balance !== "number") return;
+  lastBalance = balance;
+  for (const l of balanceListeners) l(balance);
 }
 
 export type { EconomyView };

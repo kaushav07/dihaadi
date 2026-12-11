@@ -16,6 +16,7 @@ import { collectionStore } from "../collections/store";
 import type { PlayerItemRow } from "../db/schema";
 import { lifeStore } from "../life/store";
 import { locationStore } from "../location/store";
+import { needsNow } from "./needs-now";
 import { type NewBagItem, shopStore } from "./store";
 
 const BuyBody = z.object({
@@ -80,10 +81,10 @@ export function shopRoutes(deps: SessionDeps & { newId: () => string }) {
 
   app.get("/", async (c) => {
     const playerId = c.get("playerId");
-    const store = shopStore(deps.db(c.env));
+    const db = deps.db(c.env);
     const now = deps.now();
-    const [record, rows] = await Promise.all([store.needs(playerId), store.bag(playerId)]);
-    return c.json({ needs: needsAt(record, now), bag: bagView(rows), now });
+    const [needs, rows] = await Promise.all([needsNow(db, playerId, now), shopStore(db).bag(playerId)]);
+    return c.json({ needs, bag: bagView(rows), now });
   });
 
   app.post("/buy", async (c) => {
@@ -114,7 +115,7 @@ export function shopRoutes(deps: SessionDeps & { newId: () => string }) {
     const store = shopStore(db);
     // A show (a movie, a game card) is had there and then; it never goes in the bag.
     if ((body.data.eat || item.kind === "show") && isEdible(item)) {
-      const needs = eat(needsAt(await store.needs(playerId), now), item);
+      const needs = eat(await needsNow(db, playerId, now), item);
       const bankBalance = await store.buyAndEat(playerId, item.price, needs, now);
       if (bankBalance === null) return c.json({ error: "insufficient_funds", price: item.price }, 402);
       // Eating a famous dish at its famous place ticks it on the "Dilli ka Khana" checklist.
@@ -124,7 +125,7 @@ export function shopRoutes(deps: SessionDeps & { newId: () => string }) {
     }
     // Something new to wear lifts the mood a little: a few points of Energy, there and then.
     const lift = buyLift(item);
-    const needs = lift > 0 ? eat(needsAt(await store.needs(playerId), now), { bhookh: 0, energy: lift }) : undefined;
+    const needs = lift > 0 ? eat(await needsNow(db, playerId, now), { bhookh: 0, energy: lift }) : undefined;
     const bankBalance = await store.buyToBag(
       playerId,
       item.price,
@@ -147,7 +148,7 @@ export function shopRoutes(deps: SessionDeps & { newId: () => string }) {
     const now = deps.now();
     const row = await store.usable(playerId, body.data.itemId, now);
     if (!row) return c.json({ error: "not_in_bag" }, 404);
-    const needs: Needs = eat(needsAt(await store.needs(playerId), now), thing);
+    const needs: Needs = eat(await needsNow(deps.db(c.env), playerId, now), thing);
     if (!(await store.eatFromBag(playerId, row.id, needs, now))) return c.json({ error: "not_in_bag" }, 404);
     return c.json({ item: { id: body.data.itemId, ...thing }, needs, now });
   });

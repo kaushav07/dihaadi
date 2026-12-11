@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { indoorFrames } from "../../shared/seasons/dressing";
 import { padFor } from "../../shared/world/room-fit";
 import type { Bridge } from "../bridge";
 import { ASSETS, LAYERS } from "../game/assets";
@@ -7,6 +8,7 @@ import { type Direction, directionFromVelocity } from "../game/direction";
 import { isAdjacent, pixelToTile, type Tile, tileCenter } from "../game/grid";
 import { findPath } from "../game/pathfinding";
 import { padTiledMap, type TiledMap } from "../game/tiled-pad";
+import { dayHere } from "../game/world-day";
 import { coverZoom, roomFit } from "../game/zoom";
 import { goTo } from "./transition";
 
@@ -65,6 +67,21 @@ export abstract class RoomScene extends Phaser.Scene {
   /** Called at the end of `create`, once the map and avatar exist. */
   protected abstract setupRoom(): void;
 
+  /** During a festival, lights or garlands on every other wall tile that faces open floor. */
+  private hangFestiveLights(tileset: Phaser.Tilemaps.Tileset, walls: MapLayer): void {
+    const frames = indoorFrames(dayHere(null));
+    if (frames.length === 0) return;
+    const lights = this.map.createBlankLayer("festive", tileset);
+    if (!lights) return;
+    lights.setDepth(walls.depth + 1);
+    for (let y = 0; y < this.map.height - 1; y++)
+      for (let x = 0; x < this.map.width; x++) {
+        if ((x + y) % 2 !== 0 || !walls.hasTileAt(x, y) || walls.hasTileAt(x, y + 1)) continue;
+        // Tiled counts tiles from firstgid (1), the tileset from 0.
+        lights.putTileAt((frames[Math.floor(x / 2) % frames.length] as number) + tileset.firstgid, x, y);
+      }
+  }
+
   create(): void {
     this.panelOpen = false;
     this.path = [];
@@ -86,6 +103,7 @@ export abstract class RoomScene extends Phaser.Scene {
     if (!walls || !furniture) throw new Error(`Map ${this.mapKey()} needs walls and furniture layers`);
     this.walls = walls;
     this.furniture = furniture;
+    this.hangFestiveLights(tileset, walls);
     for (const layer of [walls, furniture]) {
       layer.setCollisionByExclusion([-1]);
       this.physics.add.collider(this.avatar, layer);

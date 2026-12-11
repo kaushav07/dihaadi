@@ -20,6 +20,17 @@ describe("needs", () => {
     expect(needsAt({ bhookh: 10, energy: 10, at: T0 }, addGameMinutes(T0, 60 * 48))).toEqual({ bhookh: 0, energy: 0 });
   });
 
+  it("drains Energy by a mood factor, food at the same pace", () => {
+    const record = { bhookh: 80, energy: 80, at: T0 };
+    const later = addGameMinutes(T0, 600);
+    const plain = needsAt(record, later);
+    const happy = needsAt(record, later, 0.9);
+    const low = needsAt(record, later, 1.1);
+    expect(happy.bhookh).toBe(plain.bhookh);
+    expect(happy.energy).toBeGreaterThan(plain.energy);
+    expect(low.energy).toBeLessThan(plain.energy);
+  });
+
   it("fills up when eating, within 0-100", () => {
     expect(eat({ bhookh: 90, energy: 5 }, { bhookh: 30, energy: -10 })).toEqual({ bhookh: 100, energy: 0 });
   });

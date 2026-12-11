@@ -35,6 +35,7 @@ import { requirePlayer, type SessionDeps } from "../auth/require-player";
 import type { Db } from "../db";
 import { lifeStore } from "../life/store";
 import { locationStore } from "../location/store";
+import { needsNow } from "../shop/needs-now";
 import { shopStore } from "../shop/store";
 import { type FriendshipState, friendStore } from "./store";
 
@@ -154,7 +155,7 @@ export function friendRoutes(deps: SessionDeps) {
     if ("error" in where) return c.json({ error: where.error }, where.error === "no_life" ? 404 : 409);
     const failed = checkPlanAttendance(plan, { ...where.t, hour: hourOf(where.t) }, where.at);
     if (failed) return c.json({ error: failed }, 409);
-    const needs = eat(needsAt(await shopStore(db).needs(playerId), now), { bhookh: 0, energy: plan.energy });
+    const needs = eat(await needsNow(db, playerId, now), { bhookh: 0, energy: plan.energy });
     const kept = await friendStore(db).keepPlan(playerId, plan.planId, plan.friend, ACTION_POINTS.plan, needs, now);
     if (!kept) return c.json({ error: "not_accepted" }, 409);
     return c.json({ planId: plan.planId, status: "done", line: plan.arrive, points: ACTION_POINTS.plan, needs });
@@ -219,7 +220,7 @@ export function friendRoutes(deps: SessionDeps) {
     const price = friend.price[a] ?? 0;
     if (where.life.bankBalance < price) return c.json({ error: "insufficient_funds", price }, 402);
     const food = ACTION_NEEDS[a];
-    const needs = food ? eat(needsAt(await shopStore(db).needs(playerId), now), food) : null;
+    const needs = food ? eat(await needsNow(db, playerId, now), food) : null;
     const bankBalance = await store.act(
       playerId,
       friend.id,
