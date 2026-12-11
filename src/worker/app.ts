@@ -17,6 +17,7 @@ import { questRoutes } from "./quests/routes";
 import { rideRoutes } from "./ride/routes";
 import { shopRoutes } from "./shop/routes";
 import { transitRoutes } from "./transit/routes";
+import { vehicleRoutes } from "./vehicle/routes";
 import { workRoutes } from "./work/routes";
 
 /** The part of a Presence Durable Object stub the API uses. */
@@ -76,6 +77,7 @@ export function createApp(deps: Deps) {
   app.route("/pay", payRoutes(deps));
   app.route("/ride", rideRoutes(deps));
   app.route("/transit", transitRoutes(deps));
+  app.route("/vehicle", vehicleRoutes(deps));
   app.route("/food", foodRoutes(deps));
   app.route("/metro", metroRoutes(deps));
   app.route("/shop", shopRoutes(deps));
