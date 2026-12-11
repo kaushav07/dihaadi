@@ -77,6 +77,13 @@ export type BridgeEvents = {
   "metro:changed": MetroState;
   /** Game to UI: on a quick (Smart Card) journey the Player reached a station; carry on. */
   "metro:quick": { stationId: string };
+  /**
+   * Game to UI: the Player walked up to someone who sells things (a counter, a booth, a hawker).
+   * The street holds still until the UI sends `dialogue:closed`.
+   */
+  "shop:open": { shop: string; name: string; greeting: string };
+  /** UI to game: the Player is eating or drinking; show it on the avatar for a moment. */
+  "eat:start": { emoji: string; minutes: number };
 };
 
 type Handler<T> = (payload: T) => void;

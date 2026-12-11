@@ -1,9 +1,11 @@
 import { useEffect, useState } from "preact/hooks";
 import type { ZwiggyItem } from "../../../shared/schema/phone";
+import { ZWIGGY_PREFIX } from "../../../shared/shop";
 import { isDelivered, zwiggyItem, zwiggyMenu } from "../../../shared/zwiggy";
 import type { Bridge } from "../../bridge";
 import { burst, formatRupees } from "../../juice";
-import { type FoodOrderView, fetchFoodOrder, orderFood } from "../../net/api";
+import { eatFromBag, type FoodOrderView, fetchFoodOrder, orderFood } from "../../net/api";
+import { refreshShop, setNeeds, useShop } from "../../shop-state";
 import { toast } from "../../toasts";
 import { phoneTime } from "./Phone";
 import "./Zwiggy.css";
@@ -18,7 +20,7 @@ export function deliveryProgress(order: { orderedAt: number; deliversAt: number 
   return Math.min(1, Math.max(0, (now - order.orderedAt) / Math.max(1, order.deliversAt - order.orderedAt)));
 }
 
-function Tracking({ view, now }: { view: FoodOrderView; now: number }) {
+function Tracking({ view, now, onEat }: { view: FoodOrderView; now: number; onEat: (() => void) | null }) {
   const order = view.order;
   if (!order) return null;
   const item = zwiggyItem(order.itemId);
@@ -48,6 +50,11 @@ function Tracking({ view, now }: { view: FoodOrderView; now: number }) {
         </div>
       )}
       <p class="zw-line">{line}</p>
+      {done && onEat && (
+        <button type="button" class="zw-pay zw-eat" onClick={onEat}>
+          Khao abhi (eat now)
+        </button>
+      )}
     </section>
   );
 }
@@ -71,6 +78,23 @@ export function Zwiggy({ bridge }: { bridge: Bridge }) {
 
   const order = view?.order ?? null;
   const onTheWay = order !== null && !isDelivered(order, now);
+  const shop = useShop();
+  const inBag = order
+    ? shop?.bag.find((i) => i.itemId === ZWIGGY_PREFIX + order.itemId && i.availableAt <= Math.max(shop.now, now))
+    : undefined;
+
+  async function eatIt() {
+    if (!inBag) return;
+    const result = await eatFromBag(inBag.itemId);
+    if (!result.ok) {
+      toast("Not here yet. The rider is 'just 2 minutes away'.", "pink", "🛵");
+      return;
+    }
+    setNeeds(result.needs);
+    bridge.emit("eat:start", { emoji: result.item.emoji, minutes: result.item.minutes });
+    toast(`Ate ${result.item.name}. Bhookh +${result.item.bhookh}.`, "green", result.item.emoji);
+    void refreshShop();
+  }
 
   // Tell the Player when it arrives while the app is open.
   const [wasOnTheWay, setWasOnTheWay] = useState(false);
@@ -91,6 +115,7 @@ export function Zwiggy({ bridge }: { bridge: Bridge }) {
       burst(el, 14);
       setView(result);
       setPicked(null);
+      void refreshShop();
       bridge.emit("life:changed", undefined);
       toast(`Order placed: ${item.name}`, "gold", "🍽️");
     } finally {
@@ -104,7 +129,7 @@ export function Zwiggy({ bridge }: { bridge: Bridge }) {
         <strong>Delivering to: wherever you are, eventually</strong>
         <small>Free delivery on orders above ₹9,999</small>
       </div>
-      {view && <Tracking view={view} now={now} />}
+      {view && <Tracking view={view} now={now} onEat={inBag ? () => void eatIt() : null} />}
       {picked ? (
         <section class="zw-checkout">
           <span class="zw-dish-emoji" aria-hidden="true">

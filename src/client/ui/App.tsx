@@ -1,6 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { apiFetch } from "../api";
 import type { Bridge } from "../bridge";
+import { useShop } from "../shop-state";
 import { AccountActions, type Auth, SignInSplash, useAuth } from "./AuthPanel";
 import { AutoRide } from "./AutoRide";
 import { CheckIn } from "./CheckIn";
@@ -17,6 +18,7 @@ import type { PhoneApp } from "./phone/apps";
 import { Phone } from "./phone/Phone";
 import { type PhoneDeps, PhoneScreen } from "./phone/PhoneScreens";
 import { usePhoneLife } from "./phone/usePhoneLife";
+import { ShopCounter } from "./ShopCounter";
 import { type Tab, TabBar } from "./TabBar";
 import { Toasts } from "./Toasts";
 import { TravelPanel } from "./TravelPanel";
@@ -91,6 +93,7 @@ function Playing(props: {
   const [phone, setPhone] = useState<PhoneApp | "home" | null>(null);
   const [unread] = useUnreadCount();
   const phoneLife = usePhoneLife(bridge, life, name);
+  const shop = useShop();
 
   // The laptop at Home opens LinkedOut on the laptop, not the phone.
   useEffect(
@@ -150,7 +153,13 @@ function Playing(props: {
   return (
     <>
       <CheckIn bridge={bridge} />
-      <Hud name={name} balance={life.bankBalance} onProfile={() => open("profile")} />
+      <Hud
+        name={name}
+        balance={life.bankBalance}
+        onProfile={() => open("profile")}
+        needs={shop?.needs ?? null}
+        onNeeds={() => openPhone("jhola")}
+      />
       {(overlay || phone) && (
         <button type="button" class="scrim" aria-label="Close" onClick={() => (phone ? openPhone(null) : open(null))} />
       )}
@@ -188,6 +197,7 @@ function Playing(props: {
       <AutoRide bridge={bridge} areaId={life.areaId} />
       <MetroPanels bridge={bridge} />
       <MetroQuick bridge={bridge} />
+      <ShopCounter bridge={bridge} balance={life.bankBalance} />
     </>
   );
 }
