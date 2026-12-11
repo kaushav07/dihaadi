@@ -422,6 +422,7 @@ export class StreetScene extends Phaser.Scene {
     });
 
     this.spawnWalkers();
+    this.drawAdda();
     this.drawNight();
     startShouts(this, this.peopleNow());
 
@@ -1223,6 +1224,36 @@ export class StreetScene extends Phaser.Scene {
   }
 
   // ---- Friends ----
+
+  /**
+   * A plastic chair and a stool of chai beside each friend in the street (tiles 416-417), on open
+   * tiles nobody stands on. Just for looks: the Player can step over them.
+   */
+  private drawAdda(): void {
+    const tex = this.textures.get(ASSETS.tileset);
+    const frameOf = (id: number) => {
+      const name = `tile-${id}`;
+      if (!tex.has(name)) tex.add(name, 0, (id % 4) * TILE_SIZE, Math.floor(id / 4) * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+      return name;
+    };
+    const n = this.hood;
+    const taken = new Set(n.npcs.map((p) => p.tile.y * n.width + p.tile.x));
+    const free = (x: number, y: number) =>
+      x > 0 && x < n.width - 1 && !n.collide[y * n.width + x] && !taken.has(y * n.width + x);
+    for (const npc of n.npcs) {
+      if (!npc.friend) continue;
+      const { x, y } = npc.tile;
+      for (const [dx, id] of [
+        [-1, T.addaChair],
+        [1, T.addaStool],
+      ] as const) {
+        if (!free(x + dx, y)) continue;
+        taken.add(y * n.width + x + dx);
+        const at = tileCenter({ x: x + dx, y });
+        this.add.image(at.x, at.y, ASSETS.tileset, frameOf(id)).setDepth(4);
+      }
+    }
+  }
 
   /** The recurring friends who are in this street at this hour. */
   private friendsNow(place: { kind: "area" | "hub" | "station"; id: string }) {
