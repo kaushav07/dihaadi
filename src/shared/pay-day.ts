@@ -76,6 +76,8 @@ export function settleMonths(input: {
   job: PayDayJob | null;
   /** Unpaid workdays per game month. */
   unpaidDays: ReadonlyMap<MonthKey, number>;
+  /** The month a rented home's agreement started: from then the landlord, not the single room, charges rent. */
+  leaseFrom?: MonthKey | null;
 }): SettledMonth[] {
   const { job } = input;
   const structure = job ? salaryStructure(job.ctc, job.variablePayPercent, job.level === "intern") : null;
@@ -85,7 +87,8 @@ export function settleMonths(input: {
     const { year, month: m } = parse(month);
     const dim = daysInMonth(year, m);
     const lived = daysFrom(month, input.lifeStartedGameDate);
-    const rentDue = Math.round((rent * lived) / dim);
+    const leased = input.leaseFrom != null && month >= input.leaseFrom;
+    const rentDue = leased ? 0 : Math.round((rent * lived) / dim);
     const employedDays = job ? daysFrom(month, job.startedGameDate) : 0;
     const payslip =
       job && structure && employedDays > 0
