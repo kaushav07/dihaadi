@@ -354,3 +354,25 @@ export function showClock(realMs: number): string {
   const t = realToGame(realMs);
   return `${String(t.hour).padStart(2, "0")}:${String(t.minute).padStart(2, "0")}`;
 }
+
+/**
+ * Of the Player's tickets, the one the usher lets in now (its hall open), or else the next one
+ * still to come (to say when its doors open). Watched tickets and finished shows are ignored.
+ */
+export function ticketToUse(
+  tickets: readonly TicketView[],
+  shows: readonly ShowView[],
+  now: number,
+): { ticket: TicketView; show: ShowView; open: boolean } | null {
+  const held = tickets
+    .filter((t) => !t.watched)
+    .flatMap((ticket) => {
+      const show = shows.find((s) => s.id === ticket.showId);
+      return show && show.endsAt > now ? [{ ticket, show }] : [];
+    })
+    .sort((a, b) => a.show.startsAt - b.show.startsAt);
+  const inside = held.find((x) => now >= x.show.doorsAt);
+  if (inside) return { ...inside, open: true };
+  const next = held[0];
+  return next ? { ...next, open: false } : null;
+}

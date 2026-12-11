@@ -15,6 +15,7 @@ import {
   showClock,
   soldSeats,
   ticketPrice,
+  ticketToUse,
   upcomingShows,
 } from "./cinema";
 import { addGameMinutes, gameToReal } from "./clock";
@@ -123,5 +124,27 @@ describe("cinema seats and prices", () => {
     const ids = new Set(MOVIES.map((m) => m.id));
     expect(ids.size).toBe(MOVIES.length);
     for (const m of MOVIES) expect(m.acts).toHaveLength(4);
+  });
+});
+
+describe("the usher", () => {
+  const view = (id: string, doorsAt: number, startsAt: number, endsAt: number) => ({
+    id,
+    doorsAt,
+    startsAt,
+    endsAt,
+    audi: 1,
+    movie: { id: "m", title: "M", genre: "", rating: "", tagline: "" },
+    taken: [],
+    prices: { classic: 200, prime: 300, recliner: 400 },
+  });
+  const shows = [view("a", 100, 130, 280), view("b", 300, 330, 480)];
+  const ticket = (showId: string, watched = false) => ({ id: showId, showId, seat: "E1", price: 300, watched });
+
+  it("lets in the ticket whose hall is open, else names the next, never a watched or finished one", () => {
+    expect(ticketToUse([ticket("b"), ticket("a")], shows, 120)).toMatchObject({ ticket: { showId: "a" }, open: true });
+    expect(ticketToUse([ticket("b")], shows, 120)).toMatchObject({ ticket: { showId: "b" }, open: false });
+    expect(ticketToUse([ticket("a", true)], shows, 120)).toBeNull();
+    expect(ticketToUse([ticket("a")], shows, 300)).toBeNull();
   });
 });
