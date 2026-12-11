@@ -11,7 +11,8 @@ export const shopItemKindSchema = z.enum(["food", "drink", "goods", "show"]);
 /**
  * One thing a shop sells. Prices are whole rupees at Delhi rates (research:
  * .claude/notes/world-research/food-prices.md). `bhookh` and `energy` are what eating it
- * restores (energy can dip: beer); `minutes` is how long eating it takes on the World Clock.
+ * restores (energy can dip: beer); for goods, `energy` is the lift of buying something new
+ * (clothes, shoes, a lipstick). `minutes` is how long eating it takes on the World Clock.
  */
 export const shopItemSchema = z.object({
   id: idSchema,
