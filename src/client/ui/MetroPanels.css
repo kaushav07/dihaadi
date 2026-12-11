@@ -27,7 +27,12 @@
   border: 2px solid #000;
   border-radius: 10px;
   background: #fff;
+  color: #22170b;
   font: inherit;
+}
+#ui .metro-row select option {
+  color: #22170b;
+  background: #fff;
 }
 #ui .metro-chips {
   display: flex;
