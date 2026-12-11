@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { gameToReal, REAL_DAY_MS } from "../../shared/clock";
 import { companies } from "../../shared/companies";
 import { interviewQuestions } from "../../shared/economy/career";
-import { callOn } from "../../shared/economy/family";
+import { callOn, SEND_OFF } from "../../shared/economy/family";
+import { HOUSING_OPTIONS, moveInCost } from "../../shared/economy/housing";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
@@ -54,6 +55,8 @@ async function withLife(money = 100_000): Promise<string> {
   const cookie = header.split(";")[0] ?? "";
   const life = { degreeId: "btech-cse", collegeTierId: "tier-1", cityId: "delhi", areaId: "laxmi-nagar" };
   expect((await call(cookie, "POST", "/life", life)).status).toBe(201);
+  // The first look at the economy brings the family's send-off; tests start from a set balance after it.
+  await call(cookie, "GET", "/economy");
   await setBalance(money);
   return cookie;
 }
@@ -276,6 +279,21 @@ describe("/api/economy", () => {
     expect(r.status).toBe(201);
     expect(r.body.career.boss).toBeNull();
     expect(r.body.mood.value).toBeGreaterThan(60);
+  });
+
+  it("family: sends ₹15,000 once on the first day, enough to move into the cheapest PG", async () => {
+    const res = await call(null, "POST", "/auth/dev-login", { name: "Asha" });
+    const cookie =
+      (res.headers.getSetCookie().find((h) => h.startsWith(`${SESSION_COOKIE}=`)) ?? "").split(";")[0] ?? "";
+    const life = { degreeId: "bca", collegeTierId: "tier-3", cityId: "delhi", areaId: "laxmi-nagar" };
+    expect((await call(cookie, "POST", "/life", life)).status).toBe(201);
+    const start = await balance();
+    await view(cookie);
+    expect(await balance()).toBe(start + SEND_OFF);
+    await view(cookie);
+    expect(await balance()).toBe(start + SEND_OFF);
+    const cheapest = Math.min(...HOUSING_OPTIONS.filter((o) => o.kind === "pg").map((o) => moveInCost(o).total));
+    expect(start + SEND_OFF).toBeGreaterThanOrEqual(cheapest);
   });
 
   it("family: picks up a ringing call, sends money home", async () => {
