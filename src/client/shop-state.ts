@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { type Needs, type NeedsMood, moodOf } from "../shared/needs";
+import { moodOf, type Needs, type NeedsMood } from "../shared/needs";
 import { type BagItem, fetchLocation, fetchShop, type ShopState } from "./net/api";
 import { toast } from "./toasts";
 
