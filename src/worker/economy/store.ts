@@ -1,0 +1,179 @@
+import { and, desc, eq, gte, inArray, lt, lte, type SQL, sql } from "drizzle-orm";
+import type { BatchItem } from "drizzle-orm/batch";
+import { type EconomyState, type Move, newEconomy, normalizeEconomy } from "../../shared/economy/state";
+import type { Db } from "../db";
+import { runBatch } from "../db/batch";
+import {
+  attendanceMonths,
+  type JobRow,
+  jobHistory,
+  jobs,
+  lives,
+  playerEconomy,
+  type UpiTxnRow,
+  upiTxns,
+  workCompletions,
+} from "../db/schema";
+
+export type Loaded = { state: EconomyState; rev: string };
+/** The condition "this commit's save happened", for statements batched with it. */
+export type Guard = SQL;
+/** Extra statements for a commit, made with its guard. */
+export type Extra = (guard: Guard) => BatchItem<"sqlite">[];
+
+/**
+ * All D1 access for the economy. Every change is one batch: the document is saved only if it is
+ * still at the revision that was read (and, when money leaves, only if the balance covers it);
+ * every other statement in the batch runs only if that save happened, checked by the new
+ * revision, so a lost race changes nothing at all.
+ */
+export function economyStore(db: Db) {
+  const saved = (playerId: string, rev: string): Guard =>
+    sql`exists (select 1 from ${playerEconomy} where ${playerEconomy.playerId} = ${playerId} and ${playerEconomy.rev} = ${rev})`;
+
+  return {
+    /** The document, made on first use. */
+    async load(playerId: string, fresh: () => EconomyState = newEconomy): Promise<Loaded> {
+      const row = await db.select().from(playerEconomy).where(eq(playerEconomy.playerId, playerId)).get();
+      if (row) return { state: normalizeEconomy(row.state), rev: row.rev };
+      const state = fresh();
+      const rev = crypto.randomUUID();
+      await db.insert(playerEconomy).values({ playerId, state, rev }).onConflictDoNothing();
+      const again = await db.select().from(playerEconomy).where(eq(playerEconomy.playerId, playerId)).get();
+      return again ? { state: normalizeEconomy(again.state), rev: again.rev } : { state, rev };
+    },
+
+    async balance(playerId: string): Promise<number | null> {
+      const row = await db.select({ b: lives.bankBalance }).from(lives).where(eq(lives.playerId, playerId)).get();
+      return row?.b ?? null;
+    },
+
+    /**
+     * Saves `state` over revision `rev` and applies `moves` to the balance, plus any `extra`
+     * statements made with the guard it hands them. `need`: the balance must be at least this.
+     * Returns the new balance, or null if the save lost a race or the balance fell short.
+     */
+    async commit(
+      playerId: string,
+      rev: string,
+      state: EconomyState,
+      moves: readonly Move[],
+      opts: { need?: number; extra?: Extra } = {},
+    ): Promise<number | null> {
+      const next = crypto.randomUUID();
+      const need = opts.need ?? 0;
+      const save = db
+        .update(playerEconomy)
+        .set({ state, rev: next })
+        .where(
+          and(
+            eq(playerEconomy.playerId, playerId),
+            eq(playerEconomy.rev, rev),
+            need > 0
+              ? sql`(select ${lives.bankBalance} from ${lives} where ${lives.playerId} = ${playerId}) >= ${need}`
+              : undefined,
+          ),
+        );
+      const guard = saved(playerId, next);
+      const writes: BatchItem<"sqlite">[] = [save];
+      for (const m of moves) {
+        writes.push(
+          db
+            .update(lives)
+            .set({ bankBalance: sql`${lives.bankBalance} + ${m.amount}`, txnNote: m.note })
+            .where(and(eq(lives.playerId, playerId), guard)),
+        );
+      }
+      writes.push(...(opts.extra?.(guard) ?? []));
+      await runBatch(db, writes);
+      const after = await db
+        .select({ rev: playerEconomy.rev })
+        .from(playerEconomy)
+        .where(eq(playerEconomy.playerId, playerId))
+        .get();
+      if (after?.rev !== next) return null;
+      return this.balance(playerId);
+    },
+
+    /** Statements for `extra`: change the Job, end it, start one, move home. */
+    updateJob(playerId: string, guard: Guard, set: Partial<Pick<JobRow, "ctc" | "level" | "title">>) {
+      return db
+        .update(jobs)
+        .set(set)
+        .where(and(eq(jobs.playerId, playerId), guard));
+    },
+    endJob(playerId: string, guard: Guard, job: JobRow, endedAt: Date): BatchItem<"sqlite">[] {
+      return [
+        db.run(sql`insert into ${jobHistory} (player_id, company_id, role_id, level, started_at, ended_at)
+          select ${playerId}, ${job.companyId}, ${job.roleId}, ${job.level}, ${job.startedAt.getTime()}, ${endedAt.getTime()}
+          where ${guard}`) as unknown as BatchItem<"sqlite">,
+        db.delete(jobs).where(and(eq(jobs.playerId, playerId), eq(jobs.startedAt, job.startedAt), guard)),
+      ];
+    },
+    startJob(guard: Guard, job: JobRow): BatchItem<"sqlite"> {
+      return db.run(sql`insert into ${jobs} (player_id, company_id, role_id, level, title, ctc, work_schedule, started_at, started_game_date)
+        select ${job.playerId}, ${job.companyId}, ${job.roleId}, ${job.level}, ${job.title}, ${job.ctc},
+          ${JSON.stringify(job.workSchedule)}, ${job.startedAt.getTime()}, ${job.startedGameDate}
+        where ${guard} on conflict do nothing`) as unknown as BatchItem<"sqlite">;
+    },
+    moveHome(playerId: string, guard: Guard, place: { cityId: string; areaId: string }) {
+      return db
+        .update(lives)
+        .set(place)
+        .where(and(eq(lives.playerId, playerId), guard));
+    },
+
+    async job(playerId: string): Promise<JobRow | null> {
+      return (await db.select().from(jobs).where(eq(jobs.playerId, playerId)).get()) ?? null;
+    },
+
+    /** Attendance and Work Item quality for an appraisal year (game months, inclusive). */
+    async review(playerId: string, from: string, to: string) {
+      const [att, work] = await Promise.all([
+        db
+          .select()
+          .from(attendanceMonths)
+          .where(
+            and(
+              eq(attendanceMonths.playerId, playerId),
+              gte(attendanceMonths.month, from),
+              lte(attendanceMonths.month, to),
+            ),
+          ),
+        db
+          .select({ quality: workCompletions.quality })
+          .from(workCompletions)
+          .where(
+            and(
+              eq(workCompletions.playerId, playerId),
+              gte(workCompletions.gameMonth, from),
+              lte(workCompletions.gameMonth, to),
+            ),
+          ),
+      ]);
+      const paidDays = att.reduce((n, m) => n + m.present + m.casual + m.sick + m.earned, 0);
+      const unpaidDays = att.reduce((n, m) => n + m.unpaid, 0);
+      return { paidDays, unpaidDays, qualities: work.map((w) => w.quality), goodwill: 0 };
+    },
+
+    async txns(playerId: string, before: number | null, limit = 30): Promise<UpiTxnRow[]> {
+      return db
+        .select()
+        .from(upiTxns)
+        .where(and(eq(upiTxns.playerId, playerId), before === null ? undefined : lt(upiTxns.id, before)))
+        .orderBy(desc(upiTxns.id))
+        .limit(limit);
+    },
+
+    /** Leases by Player, for the check-in's rent (the single room is not charged under a lease). */
+    async leaseStarts(playerIds: string[]): Promise<Map<string, string>> {
+      if (playerIds.length === 0) return new Map();
+      const rows = await db.select().from(playerEconomy).where(inArray(playerEconomy.playerId, playerIds));
+      return new Map(
+        rows.flatMap((r) => (r.state.lease ? [[r.playerId, r.state.lease.startMonth] as [string, string]] : [])),
+      );
+    },
+  };
+}
+
+export type EconomyStore = ReturnType<typeof economyStore>;

@@ -45,7 +45,7 @@ export function metroStore(db: Db) {
       const price = deposit + value;
       const charge = db
         .update(lives)
-        .set({ bankBalance: sql`${lives.bankBalance} - ${price}` })
+        .set({ bankBalance: sql`${lives.bankBalance} - ${price}`, txnNote: "Metro smart card (deposit + value)" })
         .where(and(eq(lives.playerId, playerId), gte(lives.bankBalance, price), sql`not ${hasCard(playerId)}`))
         .returning({ bankBalance: lives.bankBalance });
       const record = db
@@ -61,7 +61,7 @@ export function metroStore(db: Db) {
         and ${metroCards.balance} + ${amount} <= ${max})`;
       const charge = db
         .update(lives)
-        .set({ bankBalance: sql`${lives.bankBalance} - ${amount}` })
+        .set({ bankBalance: sql`${lives.bankBalance} - ${amount}`, txnNote: "Metro card recharge" })
         .where(and(eq(lives.playerId, playerId), gte(lives.bankBalance, amount), fits))
         .returning({ bankBalance: lives.bankBalance });
       const topUp = db
@@ -93,7 +93,7 @@ export function metroStore(db: Db) {
         and ${metroPasses.tokenStationId} is not null and ${metroPasses.tokenBoughtAt} > ${liveSince})`;
       const charge = db
         .update(lives)
-        .set({ bankBalance: sql`${lives.bankBalance} - ${fare}` })
+        .set({ bankBalance: sql`${lives.bankBalance} - ${fare}`, txnNote: "Metro token" })
         .where(
           and(
             eq(lives.playerId, playerId),
@@ -274,7 +274,7 @@ export function metroStore(db: Db) {
         and ${metroPasses.entryStationId} is not null and ${metroPasses.entryMedia} = 'token')`;
       const pay = db
         .update(lives)
-        .set({ bankBalance: sql`${lives.bankBalance} - ${excess}` })
+        .set({ bankBalance: sql`${lives.bankBalance} - ${excess}`, txnNote: "Metro excess fare" })
         .where(and(eq(lives.playerId, playerId), excess > 0 ? gte(lives.bankBalance, excess) : undefined, byToken))
         .returning({ bankBalance: lives.bankBalance });
       const out = db

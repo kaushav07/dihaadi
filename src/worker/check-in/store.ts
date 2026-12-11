@@ -54,7 +54,10 @@ export function checkInStore(db: Db) {
     creditUnlessSettled(playerId: string, firstMonth: string, delta: number): BatchItem<"sqlite"> {
       return db
         .update(lives)
-        .set({ bankBalance: sql`${lives.bankBalance} + ${delta}` })
+        .set({
+          bankBalance: sql`${lives.bankBalance} + ${delta}`,
+          txnNote: delta >= 0 ? "Salary credited (less rent)" : "Room rent",
+        })
         .where(
           and(
             eq(lives.playerId, playerId),

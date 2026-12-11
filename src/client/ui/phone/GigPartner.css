@@ -17,7 +17,7 @@
 }
 .gp-stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   gap: 4px;
   padding: 8px;
   border-radius: 12px;
@@ -158,4 +158,7 @@
   background: #ffe1e1;
   color: #b3261e;
   font-weight: 700;
+}
+.gp-stats strong.gp-low {
+  color: #d62828;
 }

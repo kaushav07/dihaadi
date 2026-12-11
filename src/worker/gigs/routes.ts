@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { rosterSeed } from "../../shared/attendance";
 import { addGameMinutes, realToGame } from "../../shared/clock";
+import { countOrder, DAILY_TARGET, nextStars, STARS_START, starvedOfOrders } from "../../shared/gig-rating";
 import {
   type ActiveGig,
   averageRating,
@@ -14,6 +15,7 @@ import {
   makeOffer,
   settleGig,
 } from "../../shared/gigs";
+import { gameDateKey } from "../../shared/jobs/game-time";
 import { rideMinutes } from "../../shared/ride";
 import { arrivalTime, type Place, placeKey } from "../../shared/travel";
 import { isWithinWorkingHours } from "../../shared/work/schedule";
@@ -29,12 +31,16 @@ import { gigStore } from "./store";
 const OnlineBody = z.object({ app: GigAppSchema });
 const AcceptBody = z.object({ offerId: z.string().min(1).max(120) });
 
-function statsOf(row: GigPartnerRow | null): GigStats {
+function statsOf(row: GigPartnerRow | null, now: number): GigStats {
+  const app = row?.onlineApp ? GigAppSchema.safeParse(row.onlineApp) : null;
   return {
     completed: row?.completed ?? 0,
     earned: row?.earned ?? 0,
     rating: averageRating(row?.ratingSum ?? 0, row?.ratingCount ?? 0),
     ratings: row?.ratingCount ?? 0,
+    stars: row?.stars ?? STARS_START,
+    today: row?.dayKey === gameDateKey(now) ? row.dayOrders : 0,
+    target: app?.success ? DAILY_TARGET[app.data] : null,
   };
 }
 
@@ -44,7 +50,17 @@ async function onShift(db: Db, playerId: string, now: number): Promise<boolean> 
   return job ? isWithinWorkingHours(job.workSchedule, now, rosterSeed(playerId)) : false;
 }
 
-function offerFor(playerId: string, app: GigApp, from: Place, homeAreaId: string, count: number, now: number) {
+function offerFor(
+  playerId: string,
+  app: GigApp,
+  from: Place,
+  homeAreaId: string,
+  count: number,
+  now: number,
+  stars: number = STARS_START,
+) {
+  // A low rating and the algorithm sends the order to someone else.
+  if (starvedOfOrders(stars, `${playerId}:${app}:${count}`)) return null;
   const t = realToGame(now);
   return makeOffer({
     seed: `${playerId}:${app}:${count}`,
@@ -75,7 +91,7 @@ export function gigRoutes(deps: SessionDeps) {
       online: row?.onlineApp ?? null,
       offer: row?.offer ?? null,
       gig: row?.gig ?? null,
-      stats: statsOf(row),
+      stats: statsOf(row, now),
       onShift: shift,
       rainy: isRainyDay(realToGame(now)),
       now,
@@ -97,9 +113,9 @@ export function gigRoutes(deps: SessionDeps) {
     const here = await locationStore(db).get(playerId, now);
     if (here.trip) return c.json({ error: "in_transit" }, 409);
     const count = (row?.offers ?? 0) + 1;
-    const offer = offerFor(playerId, body.data.app, here.place, life.areaId, count, now);
+    const offer = offerFor(playerId, body.data.app, here.place, life.areaId, count, now, row?.stars);
     await store.goOnline(playerId, body.data.app, offer, count);
-    return c.json({ online: body.data.app, offer, stats: statsOf(row), now });
+    return c.json({ online: body.data.app, offer, stats: statsOf(row, now), now });
   });
 
   app.post("/offline", async (c) => {
@@ -126,7 +142,7 @@ export function gigRoutes(deps: SessionDeps) {
     const here = await locationStore(db).get(playerId, now);
     if (here.trip) return c.json({ error: "in_transit" }, 409);
     const count = row.offers + 1;
-    const offer = offerFor(playerId, online.data, here.place, life.areaId, count, now);
+    const offer = offerFor(playerId, online.data, here.place, life.areaId, count, now, row.stars);
     await store.goOnline(playerId, online.data, offer, count);
     return c.json({ online: online.data, offer, now });
   });
@@ -203,17 +219,26 @@ export function gigRoutes(deps: SessionDeps) {
     if (here.trip) return c.json({ error: "in_transit" }, 409);
     if (placeKey(here.place) !== placeKey(gig.drop)) return c.json({ error: "not_at_drop", drop: gig.drop }, 409);
 
-    const pay = settleGig(gig, now);
+    const settled = settleGig(gig, now);
+    const stars = nextStars(row.stars, settled.rating);
+    const day = countOrder(gig.app, row.dayKey ? { day: row.dayKey, orders: row.dayOrders } : null, gameDateKey(now));
+    const pay = { ...settled, bonus: day.bonus, total: settled.total + day.bonus };
     const online = row.onlineApp ? GigAppSchema.safeParse(row.onlineApp) : null;
     const count = row.offers + 1;
     const offer =
       online?.success && !(await onShift(db, playerId, now))
-        ? offerFor(playerId, online.data, here.place, life.areaId, count, now)
+        ? offerFor(playerId, online.data, here.place, life.areaId, count, now, stars)
         : null;
-    const bankBalance = await store.deliverPaid(playerId, gig.id, pay, { offer, offers: count });
+    const bankBalance = await store.deliverPaid(playerId, gig.id, pay, {
+      offer,
+      offers: count,
+      stars,
+      dayKey: day.count.day,
+      dayOrders: day.count.orders,
+    });
     if (bankBalance === null) return c.json({ error: "nothing_to_deliver" }, 409);
     const after = await store.get(playerId);
-    return c.json({ gig, pay, bankBalance, offer, stats: statsOf(after), now });
+    return c.json({ gig, pay, bankBalance, offer, stats: statsOf(after, now), now });
   });
 
   return app;

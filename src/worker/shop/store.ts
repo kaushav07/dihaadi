@@ -30,7 +30,7 @@ export function shopStore(db: Db) {
   const charge = (playerId: string, price: number, extra?: SQL) =>
     db
       .update(lives)
-      .set({ bankBalance: sql`${lives.bankBalance} - ${price}` })
+      .set({ bankBalance: sql`${lives.bankBalance} - ${price}`, txnNote: "Shop purchase" })
       .where(and(eq(lives.playerId, playerId), gte(lives.bankBalance, price), extra))
       .returning({ bankBalance: lives.bankBalance });
 

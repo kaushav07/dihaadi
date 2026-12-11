@@ -6,6 +6,7 @@ import { checkInRoutes } from "./check-in/routes";
 import { cinemaRoutes } from "./cinema/routes";
 import { collectionRoutes } from "./collections/routes";
 import { D1_WARN_ROWS_READ, D1_WARN_ROWS_WRITTEN, meterD1, newUsage } from "./db/meter";
+import { economyRoutes } from "./economy/routes";
 import { foodRoutes } from "./food/routes";
 import { friendRoutes } from "./friends/routes";
 import { gigRoutes } from "./gigs/routes";
@@ -92,6 +93,7 @@ export function createApp(deps: Deps) {
   app.route("/story", storyRoutes(deps));
   app.route("/collections", collectionRoutes(deps));
   app.route("/work", workRoutes(deps));
+  app.route("/economy", economyRoutes(deps));
 
   // Live Players at a location (office or metro station) over a WebSocket.
   app.get("/presence/:locationId", async (c) => {

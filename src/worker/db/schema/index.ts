@@ -2,6 +2,7 @@
 export * from "./attendance";
 export * from "./auth";
 export * from "./cinema";
+export * from "./economy";
 export * from "./food";
 export * from "./gigs";
 export * from "./jobs";

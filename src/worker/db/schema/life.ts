@@ -22,6 +22,11 @@ export const lives = sqliteTable("lives", {
   bankBalance: integer("bank_balance").notNull(),
   skills: text("skills", { mode: "json" }).$type<Record<string, number>>().notNull(),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  /**
+   * The line for the next UPI history row: whoever changes `bank_balance` sets it in the same
+   * update, and the `lives_upi_log` trigger records it and clears it (migration 0020).
+   */
+  txnNote: text("txn_note"),
 });
 
 export type LifeRow = typeof lives.$inferSelect;

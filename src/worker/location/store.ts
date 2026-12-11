@@ -41,7 +41,7 @@ export function locationStore(db: Db) {
         and ${playerLocations.arrivesAt} > ${trip.departsAt})`;
       const charge = db
         .update(lives)
-        .set({ bankBalance: sql`${lives.bankBalance} - ${trip.fare}` })
+        .set({ bankBalance: sql`${lives.bankBalance} - ${trip.fare}`, txnNote: "Travel fare" })
         .where(and(eq(lives.playerId, playerId), gte(lives.bankBalance, trip.fare), sql`not ${inTransit}`))
         .returning({ bankBalance: lives.bankBalance });
       const record = db

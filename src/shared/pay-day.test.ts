@@ -54,3 +54,18 @@ describe("settleMonths", () => {
     expect(rows[1]?.balanceAfter).toBe(-15_000);
   });
 });
+
+describe("settleMonths under a lease", () => {
+  it("charges no single-room rent from the month the lease started", () => {
+    const out = settleMonths({
+      months: ["2027-02", "2027-03"],
+      balance: 0,
+      cityId: "delhi",
+      lifeStartedGameDate: "2027-01-01",
+      job: null,
+      unpaidDays: new Map(),
+      leaseFrom: "2027-03",
+    });
+    expect(out.map((m) => m.rent)).toEqual([9_000, 0]);
+  });
+});

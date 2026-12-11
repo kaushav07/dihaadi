@@ -1,0 +1,250 @@
+/* Shared look for PhonePaisa, Ghar, KaamDhanda and the family call. */
+.ec {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+}
+.ec-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 2px solid var(--line, #3b2a20);
+  border-radius: 12px;
+  background: var(--bg3, #fffaf0);
+}
+.ec-card h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.ec-card p {
+  margin: 0;
+}
+.ec-paisa {
+  background: linear-gradient(160deg, #7b4fe0, #3d1a99);
+  color: #fff;
+}
+.ec-kd {
+  background: linear-gradient(160deg, #1d9b8a, #0c5a52);
+  color: #fff;
+}
+.ec-big {
+  font-size: 26px;
+  font-weight: 800;
+}
+.ec-muted {
+  opacity: 0.7;
+  font-size: 12px;
+}
+.ec-warn {
+  color: #b3261e;
+  font-weight: 700;
+}
+.ec-result {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #fff3c4;
+}
+.ec-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+}
+.ec-tabs button {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  opacity: 0.6;
+}
+.ec-tabs button.on {
+  opacity: 1;
+}
+.ec-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ec-txn,
+.ec-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ec-grow {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ec-grow small {
+  opacity: 0.7;
+}
+.ec-dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 800;
+}
+.ec-dot.in {
+  background: #2e9e5b;
+}
+.ec-dot.out {
+  background: #c2410c;
+}
+.ec-in {
+  color: #1d7a43;
+  font-weight: 700;
+}
+.ec-out {
+  color: #9a3412;
+  font-weight: 700;
+}
+.ec-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.ec-form input {
+  width: 110px;
+}
+.ec-ghost {
+  background: transparent;
+}
+.ec-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.ec-creditcard {
+  background: linear-gradient(160deg, #2b2b3a, #555872);
+  color: #f4f1de;
+}
+.ec-worth {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ec-worth li {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 0;
+}
+.ec-worth li.neg span {
+  color: #9a3412;
+}
+.ec-worth li.total {
+  border-top: 2px solid currentColor;
+  font-weight: 800;
+}
+.ec-option {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 0;
+  border-top: 1px dashed rgba(0, 0, 0, 0.2);
+}
+.ec-option header {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.ec-tag {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #ffd34d;
+  font-size: 11px;
+}
+.ec-ladder {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11px;
+}
+.ec-ladder li {
+  flex: 1;
+  padding: 2px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.08);
+  text-align: center;
+}
+.ec-ladder li.on {
+  background: #1d9b8a;
+  color: #fff;
+}
+.ec-boss {
+  border-color: #b3261e;
+}
+.ec-quiz {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ec-notice small {
+  opacity: 0.6;
+  margin-right: 4px;
+}
+.ec-call {
+  position: fixed;
+  top: 64px;
+  right: 12px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(300px, calc(100vw - 24px));
+  padding: 12px;
+  border: 3px solid #3b2a20;
+  border-radius: 16px;
+  background: #fffaf0;
+  box-shadow: 0 6px 0 #3b2a20;
+  animation: ec-ring 1.2s ease-in-out infinite;
+}
+.ec-call-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ec-call-who {
+  display: flex;
+  flex-direction: column;
+}
+.ec-call-avatar {
+  font-size: 30px;
+}
+.ec-call-line {
+  margin: 0;
+  font-style: italic;
+}
+.ec-pick {
+  background: #2e9e5b;
+  color: #fff;
+}
+.ec-decline {
+  background: #c62828;
+  color: #fff;
+}
+@keyframes ec-ring {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  10%,
+  30% {
+    transform: rotate(-2deg);
+  }
+  20%,
+  40% {
+    transform: rotate(2deg);
+  }
+}
