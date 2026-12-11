@@ -10,6 +10,7 @@ import { APP_TITLES, Laptop, type LaptopApp } from "./Laptop";
 import { type Life, LifeSummary, StartLifeCard, useLife } from "./LifePanel";
 import { MapBoard } from "./MapBoard";
 import { useUnreadCount } from "./Messages";
+import { MetroPanels } from "./MetroPanels";
 import { Panel } from "./Panel";
 import type { PhoneApp } from "./phone/apps";
 import { Phone } from "./phone/Phone";
@@ -184,6 +185,7 @@ function Playing(props: {
         </Phone>
       )}
       <AutoRide bridge={bridge} areaId={life.areaId} />
+      <MetroPanels bridge={bridge} />
     </>
   );
 }
