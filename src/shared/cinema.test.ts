@@ -1,0 +1,119 @@
+import { describe, expect, it } from "vitest";
+import {
+  ALL_SEATS,
+  canBook,
+  canFinish,
+  hallOpen,
+  isSeat,
+  MOVIES,
+  PRICE_CAP,
+  PRICE_FLOOR,
+  RUNTIME_MINUTES,
+  screenAt,
+  seatClass,
+  showById,
+  soldSeats,
+  ticketPrice,
+  upcomingShows,
+} from "./cinema";
+import { addGameMinutes, gameToReal } from "./clock";
+import { gameMinutesBetween } from "./needs";
+
+type At = { year: number; month: number; day: number; hour: number; minute: number };
+const addMinutes = (t: At, m: number) => addGameMinutes(gameToReal(t), m);
+const at = (day: number, hour: number, minute = 0) => ({ year: 2027, month: 3, day, hour, minute });
+
+describe("cinema shows", () => {
+  it("lists the rest of today's shows, then tomorrow's, each about 2.5 game hours", () => {
+    const now = addMinutes(at(4, 14), 0);
+    const shows = upcomingShows("v3s-mall", now);
+    expect(shows.length).toBe(5);
+    // 13:15 started 45 minutes ago, too late; 16:30 is next.
+    expect(shows[0]?.id).toBe("2027-3-4-2");
+    expect(shows.at(-1)?.id).toBe("2027-3-5-1");
+    for (const show of shows) {
+      expect(Math.round(gameMinutesBetween(show.startsAt, show.endsAt))).toBe(RUNTIME_MINUTES);
+      expect(MOVIES).toContain(show.movie);
+    }
+  });
+
+  it("finds a show by id, the same film every time, and rejects made-up ids", () => {
+    const show = showById("v3s-mall", "2027-3-4-3");
+    expect(show?.startsAt).toBe(addMinutes(at(4, 19, 45), 0));
+    expect(showById("v3s-mall", "2027-3-4-3")?.movie.id).toBe(show?.movie.id);
+    expect(showById("v3s-mall", "2027-2-31-0")).toBeUndefined();
+    expect(showById("v3s-mall", "2027-3-4-9")).toBeUndefined();
+    expect(showById("v3s-mall", "tomorrow")).toBeUndefined();
+  });
+
+  it("books until 20 minutes in, opens the hall half an hour early, and counts it watched at the end", () => {
+    const show = showById("v3s-mall", "2027-3-4-2");
+    if (!show) throw new Error("no show");
+    expect(canBook(show, addMinutes(at(4, 16, 40), 0))).toBe(true);
+    expect(canBook(show, addMinutes(at(4, 16, 55), 0))).toBe(false);
+    expect(canBook(show, addMinutes(at(3, 10), 0))).toBe(false);
+    expect(hallOpen(show, addMinutes(at(4, 16, 5), 0))).toBe(true);
+    expect(hallOpen(show, addMinutes(at(4, 15, 50), 0))).toBe(false);
+    expect(canFinish(show, addMinutes(at(4, 17), 0))).toBe(false);
+    expect(canFinish(show, show.endsAt)).toBe(true);
+  });
+
+  it("plays ads, four acts with an interval, then credits", () => {
+    const show = showById("v3s-mall", "2027-3-4-2");
+    if (!show) throw new Error("no show");
+    const kinds = new Set<string>();
+    const acts = new Set<number>();
+    for (let m = 0; m <= RUNTIME_MINUTES + 15; m += 2) {
+      const phase = screenAt(show, addMinutes(at(4, 16, 20), m));
+      kinds.add(phase.kind);
+      if (phase.kind === "act") acts.add(phase.act);
+    }
+    expect([...kinds].sort()).toEqual(["act", "ads", "credits", "interval", "waiting"]);
+    expect([...acts].sort()).toEqual([0, 1, 2, 3]);
+  });
+});
+
+describe("cinema seats and prices", () => {
+  it("has 96 seats in classes, front Classic, back Recliner", () => {
+    expect(ALL_SEATS).toHaveLength(96);
+    expect(seatClass("A1")).toBe("classic");
+    expect(seatClass("E5")).toBe("prime");
+    expect(seatClass("H12")).toBe("recliner");
+    expect(isSeat("H12")).toBe(true);
+    expect(isSeat("I1")).toBe(false);
+  });
+
+  it("prices every ticket at ₹200-₹500, dearer for PVR, evenings, weekends and recliners", () => {
+    for (const chain of ["PVR", "INOX", "Cinepolis", "Miraj Cinemas"])
+      for (const seat of ["A1", "E5", "H1"])
+        for (const hour of [10, 13, 16, 19, 22])
+          for (const weekday of [2, 6]) {
+            const p = ticketPrice(chain, seat, { hour, weekday });
+            expect(p).toBeGreaterThanOrEqual(PRICE_FLOOR);
+            expect(p).toBeLessThanOrEqual(PRICE_CAP);
+            expect(p % 10).toBe(0);
+          }
+    const tue = { hour: 13, weekday: 2 };
+    expect(ticketPrice("PVR", "E5", tue)).toBeGreaterThan(ticketPrice("Miraj Cinemas", "E5", tue));
+    expect(ticketPrice("PVR", "E5", { hour: 19, weekday: 2 })).toBeGreaterThan(ticketPrice("PVR", "E5", tue));
+    expect(ticketPrice("PVR", "E5", { hour: 13, weekday: 6 })).toBeGreaterThan(ticketPrice("PVR", "E5", tue));
+    expect(ticketPrice("PVR", "H1", tue)).toBeGreaterThan(ticketPrice("PVR", "E5", tue));
+  });
+
+  it("sells evenings fuller than mornings, and a dying mall emptier, the same seats every time", () => {
+    const evening = showById("v3s-mall", "2027-3-4-3");
+    const morning = showById("v3s-mall", "2027-3-4-0");
+    if (!evening || !morning) throw new Error("no show");
+    const full = soldSeats("v3s-mall", evening, "open");
+    expect(full.size).toBeGreaterThan(soldSeats("v3s-mall", morning, "open").size);
+    expect(soldSeats("v3s-mall", evening, "dying").size).toBeLessThan(full.size);
+    expect([...soldSeats("v3s-mall", evening, "open")]).toEqual([...full]);
+    expect(full.size).toBeLessThan(ALL_SEATS.length);
+  });
+
+  it("titles no film after a real one", () => {
+    const ids = new Set(MOVIES.map((m) => m.id));
+    expect(ids.size).toBe(MOVIES.length);
+    for (const m of MOVIES) expect(m.acts).toHaveLength(4);
+  });
+});
