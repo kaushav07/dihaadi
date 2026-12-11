@@ -118,6 +118,13 @@ describe("district layouts", () => {
     }
   });
 
+  it("never squash a building into a single row", () => {
+    for (const p of places) {
+      const n = generateNeighbourhood(p, { outlets: [] });
+      for (const b of n.buildings) expect(b.h, `${p.kind}:${p.id} at ${b.x},${b.y}`).toBeGreaterThanOrEqual(2);
+    }
+  });
+
   it("put the street furniture's signs where the furniture is", () => {
     const n = generateNeighbourhood({ kind: "area", id: "laxmi-nagar" });
     const signAt = (k: number) => n.signs.find((sg) => sg.tile.y * n.width + sg.tile.x === k);
