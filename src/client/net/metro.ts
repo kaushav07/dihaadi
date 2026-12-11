@@ -1,4 +1,5 @@
 import type { MetroState } from "../../shared/metro-trip";
+import type { GateSystem } from "../../shared/rrts";
 import type { LocationView } from "../../shared/travel";
 import { apiFetch } from "../api";
 
@@ -17,8 +18,12 @@ async function send<T>(method: string, path: string, body?: unknown): Promise<Me
     const error = typeof json.error === "string" ? json.error : `http_${res.status}`;
     return { ok: false, error, status: res.status, body: json };
   }
-  const { card, token, inside, ...rest } = json as MetroState & Record<string, unknown>;
-  return { ok: true, state: { card: card ?? null, token: token ?? null, inside: inside ?? null }, ...(rest as T) };
+  const { card, token, qr, inside, ...rest } = json as MetroState & Record<string, unknown>;
+  return {
+    ok: true,
+    state: { card: card ?? null, token: token ?? null, qr: qr ?? null, inside: inside ?? null },
+    ...(rest as T),
+  };
 }
 
 /** The Player's card, token and whether they are past the gates; null when signed out. */
@@ -30,8 +35,13 @@ export async function fetchMetro(): Promise<MetroState | null> {
 export const buyCard = (value: number) => send<{ price: number }>("POST", "/card", { value });
 export const rechargeCard = (amount: number) => send("POST", "/card/recharge", { amount });
 export const buyToken = (toStationId: string) => send<{ price: number }>("POST", "/token", { toStationId });
-export const tapIn = (media: "card" | "token") => send("POST", "/tap-in", { media });
-export const tapOut = () => send<{ fare: number; charged: number }>("POST", "/tap-out");
+export const tapIn = (media: "card" | "token" | "qr", system?: GateSystem) =>
+  send("POST", "/tap-in", { media, ...(system ? { system } : {}) });
+export const tapOut = (system?: GateSystem) =>
+  send<{ fare: number; charged: number }>("POST", "/tap-out", system ? { system } : {});
+/** A Namo Bharat QR ticket: from this station at its machine, or from `fromStationId` on the phone. */
+export const buyQr = (toStationId: string, premium: boolean, fromStationId?: string) =>
+  send<{ price: number }>("POST", "/qr", { toStationId, premium, ...(fromStationId ? { fromStationId } : {}) });
 
 /** Boards a train; the answer is the trip as /api/location shows it. */
 export async function rideTrain(
@@ -68,6 +78,15 @@ export const METRO_ERRORS: Record<string, string> = {
   invalid_amount: "Itna recharge nahi hota. ₹100 se upar, ₹50 ke multiple mein.",
   same_station: "Wahi station? Bahar hi ghoom lo.",
   no_route: "Metro wahan nahi jaati.",
+  no_gates: "Is station pe woh gate nahi hain.",
+  token_not_rrts: "Namo Bharat ke gate token nahi lete. QR ticket lo ya card (NCMC) tap karo.",
+  qr_not_metro: "QR ticket Namo Bharat ka hai. Metro ke gate pe token ya card.",
+  no_qr: "QR ticket nahi hai. TVM ya phone se lo.",
+  qr_expired: "QR ticket expire ho gaya (ek ghante se purana). Naya lo.",
+  qr_wrong_station: "Yeh QR ticket doosre station ka hai.",
+  has_qr: "Ek QR ticket pehle se hai. Pehle usse safar karo.",
+  not_rrts: "QR ticket sirf Namo Bharat ke stations ke beech.",
+  wrong_gates: "Galat gate. Metro aur Namo Bharat ke gate alag hain: bahar niklo, doosre gate se ghuso.",
 };
 
 export const metroError = (error: string) => METRO_ERRORS[error] ?? `Kuch gadbad hui (${error}).`;
