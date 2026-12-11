@@ -1,16 +1,21 @@
 import { useState } from "preact/hooks";
 import { catalog, shopItem, ZEPTOH, zeptohTotal } from "../../../shared/shop";
 import type { Bridge } from "../../bridge";
+import { refreshEconomy } from "../../economy-state";
 import { burst, formatRupees } from "../../juice";
-import { orderZeptoh } from "../../net/api";
+import { orderZeptoh, type PayVia } from "../../net/api";
 import { refreshShop, useShop } from "../../shop-state";
 import { toast } from "../../toasts";
+import { PayChoice, useCardAvailable } from "../PayChoice";
 import { phoneTime } from "./Phone";
 import "./Zeptoh.css";
 
 const ERRORS: Record<string, string> = {
   insufficient_funds: "Payment failed. Try 'Pay Later'. (There is no Pay Later.)",
   bag_full: "Your jhola is full. Eat something first.",
+  no_card: "No Udhaar card yet. Apply in PhonePaisa.",
+  over_limit: "Card limit khatam. Try UPI.",
+  try_again: "Payment stuck at 'processing'. Try again.",
   basket_too_big: `Max ${ZEPTOH.maxItems} items. The rider has one bag and a dream.`,
 };
 
@@ -22,6 +27,8 @@ export function Zeptoh({ bridge }: { bridge: Bridge }) {
   const [basket, setBasket] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [via, setVia] = useState<PayVia>("upi");
+  const cardAvailable = useCardAvailable();
   const shop = useShop();
   const lines = Object.entries(basket)
     .filter(([, qty]) => qty > 0)
@@ -38,11 +45,12 @@ export function Zeptoh({ bridge }: { bridge: Bridge }) {
     setBusy(true);
     setError(null);
     try {
-      const result = await orderZeptoh(lines);
+      const result = await orderZeptoh(lines, via);
       if (!result.ok) {
         setError(ERRORS[result.error] ?? `Order failed (${result.error}).`);
         return;
       }
+      if (via === "card") void refreshEconomy();
       burst(el, 14);
       setBasket({});
       bridge.emit("life:changed", undefined);
@@ -112,6 +120,7 @@ export function Zeptoh({ bridge }: { bridge: Bridge }) {
               <small>Add {formatRupees(ZEPTOH.freeDeliveryOver - itemsTotal)} more for free delivery!</small>
             )}
           </div>
+          <PayChoice via={via} onChange={setVia} cardAvailable={cardAvailable} />
           {error && <p class="zp-error">{error}</p>}
           <button type="button" class="zp-pay" disabled={busy} onClick={(e) => void order(e.currentTarget)}>
             {busy ? "Placing…" : `Pay ${formatRupees(total)}`}

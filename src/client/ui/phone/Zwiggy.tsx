@@ -3,15 +3,20 @@ import type { ZwiggyItem } from "../../../shared/schema/phone";
 import { ZWIGGY_PREFIX } from "../../../shared/shop";
 import { isDelivered, zwiggyItem, zwiggyMenu } from "../../../shared/zwiggy";
 import type { Bridge } from "../../bridge";
+import { refreshEconomy } from "../../economy-state";
 import { burst, formatRupees } from "../../juice";
-import { eatFromBag, type FoodOrderView, fetchFoodOrder, orderFood } from "../../net/api";
+import { eatFromBag, type FoodOrderView, fetchFoodOrder, orderFood, type PayVia } from "../../net/api";
 import { refreshShop, setNeeds, useShop } from "../../shop-state";
 import { toast } from "../../toasts";
+import { PayChoice, useCardAvailable } from "../PayChoice";
 import { phoneTime } from "./Phone";
 import "./Zwiggy.css";
 
 const ERRORS: Record<string, string> = {
   insufficient_funds: "Payment failed. Bank balance said 'lol'.",
+  no_card: "No Udhaar card yet. Apply in PhonePaisa.",
+  over_limit: "Card limit khatam. Try UPI.",
+  try_again: "Payment gateway is buffering. Try again.",
   order_on_the_way: "One order at a time. The rider has only two hands (one is on the phone).",
 };
 
@@ -103,15 +108,19 @@ export function Zwiggy({ bridge }: { bridge: Bridge }) {
     setWasOnTheWay(onTheWay);
   }, [onTheWay]);
 
+  const [via, setVia] = useState<PayVia>("upi");
+  const cardAvailable = useCardAvailable();
+
   async function pay(item: ZwiggyItem, el: HTMLElement) {
     setBusy(true);
     setError(null);
     try {
-      const result = await orderFood(item.id);
+      const result = await orderFood(item.id, via);
       if (!result.ok) {
         setError(ERRORS[result.error] ?? `Order failed (${result.error}).`);
         return;
       }
+      if (via === "card") void refreshEconomy();
       burst(el, 14);
       setView(result);
       setPicked(null);
@@ -161,6 +170,7 @@ export function Zwiggy({ bridge }: { bridge: Bridge }) {
               </tr>
             </tbody>
           </table>
+          <PayChoice via={via} onChange={setVia} cardAvailable={cardAvailable} />
           {error && <p class="zw-error">{error}</p>}
           <div class="zw-checkout-actions">
             <button type="button" class="zw-back" onClick={() => setPicked(null)}>
