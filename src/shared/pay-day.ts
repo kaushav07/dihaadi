@@ -107,3 +107,29 @@ export function settleMonths(input: {
     };
   });
 }
+
+const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "Mar 2027" for "2027-03". */
+export function monthLabel(key: MonthKey): string {
+  const { year, month } = parse(key);
+  return `${MONTH_NAMES[month - 1]} ${year}`;
+}
+
+/** One line in the UPI history: money in (positive) or out, and what it says. */
+export type PayDayMove = { amount: number; note: string };
+
+/**
+ * Pay day as the UPI history shows it: per settled month, the salary credited and the rent
+ * debited as separate rows (never one net line), skipping zeros.
+ */
+export function payDayMoves(settled: readonly SettledMonth[]): PayDayMove[] {
+  return settled.flatMap((s) => {
+    const moves: PayDayMove[] = [];
+    const label = monthLabel(s.month);
+    if (s.inHand > 0)
+      moves.push({ amount: s.inHand, note: `Salary credited: ${label}${s.title ? ` (${s.title})` : ""}` });
+    if (s.rent > 0) moves.push({ amount: -s.rent, note: `Room rent: ${label}` });
+    return moves;
+  });
+}
