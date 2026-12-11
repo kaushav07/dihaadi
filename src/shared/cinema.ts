@@ -344,3 +344,9 @@ export type ShowView = {
 };
 
 export type TicketView = { id: string; showId: string; seat: string; price: number; watched: boolean };
+
+/** A World Clock time for a ticket or a board: "19:45". */
+export function showClock(realMs: number): string {
+  const t = realToGame(realMs);
+  return `${String(t.hour).padStart(2, "0")}:${String(t.minute).padStart(2, "0")}`;
+}

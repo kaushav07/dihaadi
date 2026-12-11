@@ -12,6 +12,7 @@ import {
   screenAt,
   seatClass,
   showById,
+  showClock,
   soldSeats,
   ticketPrice,
   upcomingShows,
@@ -44,6 +45,8 @@ describe("cinema shows", () => {
     expect(showById("v3s-mall", "2027-2-31-0")).toBeUndefined();
     expect(showById("v3s-mall", "2027-3-4-9")).toBeUndefined();
     expect(showById("v3s-mall", "tomorrow")).toBeUndefined();
+    expect(show && showClock(show.startsAt)).toBe("19:45");
+    expect(show && showClock(show.doorsAt)).toBe("19:15");
   });
 
   it("books until 20 minutes in, opens the hall half an hour early, and counts it watched at the end", () => {
