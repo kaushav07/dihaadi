@@ -150,6 +150,27 @@ Mall tiles (ids 272-287), tileset 288 tiles / 1152px tall:
 | 278 | shop fascia band    | 286 | kiosk cart \*         |
 | 279 | shutter, TO LET     | 287 | box office \*         |
 
+Mall shop and cinema tiles (ids 288-319), tileset 320 tiles / 1280px tall:
+
+| id  | tile                | id  | tile                  |
+| --- | ------------------- | --- | --------------------- |
+| 288 | clothes rack \*     | 304 | aisle step            |
+| 289 | shoe wall \*        | 305 | popcorn machine \*    |
+| 290 | gadget table \*     | 306 | candy counter \*      |
+| 291 | beauty counter \*   | 307 | showtime board \*     |
+| 292 | bookshelf \*        | 308 | mirror \*             |
+| 293 | trial room \*       | 309 | SALE standee \*       |
+| 294 | till \*             | 310 | shopping bags \*      |
+| 295 | shop floor, wood    | 311 | toy shelf \*          |
+| 296 | shop floor, white   | 312 | TV wall \*            |
+| 297 | cinema carpet       | 313 | perfume shelf \*      |
+| 298 | cinema seat         | 314 | hall door             |
+| 299 | seat, taken         | 315 | empty rack \*         |
+| 300 | recliner            | 316 | dust sheet \*         |
+| 301 | screen \*           | 317 | projector beam        |
+| 302 | hall wall \*        | 318 | aisle runner          |
+| 303 | EXIT sign \*        | 319 | hall floor            |
+
 \* Overlay tiles: transparent around the object, painted on top of a ground or wall tile.
 
 Avatar sheet rows are down, left, right, up. In each row, frame 0 is the idle pose and frames 1 and 2 are the walk steps. `npcs.png` holds twenty sheets in the same layout side by side, so it is 60 frames wide. The order is in `NPC_SPRITES` (`src/shared/world/tiles.ts`): 0 aunty, 1 uncle, 2 office guy, 3 security guard, 4 student, 5 office woman, 6-7 blank (reserved), 8 hawker, 9 tourist, 10 jogger, 11 priest, 12 peacock, 13 monkey, 14 nilgai, 15 deer, 16 duck, 17 dog, 18 cow, 19 kid. The animal sheets use the same rows and frames, drawn four-legged (or winged) inside 16x16.
