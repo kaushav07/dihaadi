@@ -13,15 +13,32 @@ export function streetZoom(viewW: number, freeH: number): number {
 }
 
 /**
- * Zoom that fits a whole room (`roomW` x `roomH` tiles, plus half a tile of breathing room
- * round it) into the play area. Whole numbers keep pixels crisp, so the largest whole zoom
- * is used unless it would waste more than a fifth of the space. A room too big to fit at
- * the street's zoom is walked at the street's zoom instead, with the camera following.
+ * Zoom that covers the whole play area with the room: no margins, ever. A room smaller than the
+ * screen's shape is cropped on one side (the camera follows the Player); never further out than the street.
  */
-export function roomZoom(viewW: number, freeH: number, roomW: number, roomH: number): number {
-  const street = streetZoom(viewW, freeH);
-  const fit = Math.min(viewW / ((roomW + 1) * TILE_SIZE), freeH / ((roomH + 1) * TILE_SIZE));
-  if (fit <= street) return street;
-  const whole = Math.floor(fit);
-  return whole / fit >= 0.8 ? whole : fit;
+export function coverZoom(viewW: number, freeH: number, roomW: number, roomH: number): number {
+  const cover = Math.max(viewW / (roomW * TILE_SIZE), freeH / (roomH * TILE_SIZE));
+  return Math.max(streetZoom(viewW, freeH), cover);
+}
+
+/**
+ * How to fill the screen with a room: the zoom that shows all of it (never less than the street's),
+ * and how many columns and rows of extra floor make it the screen's shape, so it covers the
+ * play area edge to edge without cropping. A room already bigger than the screen gets none
+ * and scrolls. Padding stops at half the room again (a room of mostly empty floor looks wrong);
+ * past that the room covers the screen cropped and the camera follows the Player.
+ */
+/** At most this much of a room's size is added as extra floor. */
+const MAX_PAD = 0.5;
+
+export function roomFit(
+  viewW: number,
+  freeH: number,
+  roomW: number,
+  roomH: number,
+): { zoom: number; padW: number; padH: number } {
+  const zoom = Math.max(streetZoom(viewW, freeH), Math.min(viewW / (roomW * TILE_SIZE), freeH / (roomH * TILE_SIZE)));
+  const padW = Math.min(Math.ceil(roomW * MAX_PAD), Math.max(0, Math.ceil(viewW / (zoom * TILE_SIZE) - roomW - 1e-9)));
+  const padH = Math.min(Math.ceil(roomH * MAX_PAD), Math.max(0, Math.ceil(freeH / (zoom * TILE_SIZE) - roomH - 1e-9)));
+  return { zoom: coverZoom(viewW, freeH, roomW + padW, roomH + padH), padW, padH };
 }
