@@ -16,4 +16,5 @@ export * from "./posts";
 export * from "./quests";
 export * from "./rituals";
 export * from "./scripted";
+export * from "./social";
 export * from "./work";
