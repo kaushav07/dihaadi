@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { addGameMinutes, gameToReal } from "./clock";
-import { eat, energyMinutesBetween, gameMinutesBetween, moodOf, NEEDS_START, needsAt, workPenalty } from "./needs";
+import {
+  DECAY_PER_GAME_HOUR,
+  eat,
+  energyMinutesBetween,
+  gameMinutesBetween,
+  moodOf,
+  NEEDS_START,
+  needsAt,
+  OFFLINE_AFTER_MS,
+  OFFLINE_DECAY_GAME_MINUTES,
+  resumeAfterOffline,
+  workPenalty,
+} from "./needs";
 
 const T0 = Date.UTC(2027, 2, 4, 6);
 
@@ -59,5 +71,46 @@ describe("needs", () => {
   it("switches from winter to spring pace mid-February", () => {
     const feb14 = gameToReal({ year: 2027, month: 2, day: 14, hour: 22, minute: 0 });
     expect(energyMinutesBetween(feb14, addGameMinutes(feb14, 240))).toBeCloseTo(240, 0);
+  });
+});
+
+describe("needs while away", () => {
+  const record = { bhookh: 80, energy: 80, at: T0 };
+
+  it("keeps running down while the Player keeps being seen", () => {
+    const now = T0 + 2 * 60_000;
+    expect(resumeAfterOffline(record, T0 + 60_000, now)).toBe(record);
+    expect(resumeAfterOffline(record, null, T0 + OFFLINE_AFTER_MS)).toBe(record);
+  });
+
+  it("counts only a nap's worth of time away", () => {
+    const seen = addGameMinutes(T0, 60);
+    const back = seen + 6 * 60 * 60_000; // six real hours later: days of World Clock time
+    const resumed = resumeAfterOffline(record, seen, back);
+    expect(resumed.at).toBe(back);
+    expect(resumed).toMatchObject(needsAt(record, addGameMinutes(seen, OFFLINE_DECAY_GAME_MINUTES)));
+    // Three game hours in all: one played, two away.
+    expect(needsAt(resumed, back)).toEqual({ bhookh: 65, energy: 68 });
+    expect(needsAt(record, back)).toEqual({ bhookh: 0, energy: 0 });
+  });
+
+  it("uses the record's own time when the Player was never seen after it", () => {
+    const back = T0 + 60 * 60_000;
+    const resumed = resumeAfterOffline(record, null, back);
+    expect(resumed).toEqual({ ...needsAt(record, addGameMinutes(T0, OFFLINE_DECAY_GAME_MINUTES)), at: back });
+  });
+
+  it("counts a short absence in full, never more than the time away", () => {
+    const seen = T0;
+    const back = T0 + OFFLINE_AFTER_MS + 1; // just over three real minutes: under two game hours
+    const resumed = resumeAfterOffline(record, seen, back);
+    expect(resumed).toEqual({ ...needsAt(record, back), at: back });
+  });
+
+  it("goes on running down after coming back", () => {
+    const back = T0 + 10 * 60 * 60_000;
+    const resumed = resumeAfterOffline(record, T0, back);
+    const later = needsAt(resumed, addGameMinutes(back, 60));
+    expect(later.bhookh).toBe(resumed.bhookh - DECAY_PER_GAME_HOUR.bhookh);
   });
 });

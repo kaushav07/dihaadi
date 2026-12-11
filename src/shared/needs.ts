@@ -1,4 +1,5 @@
 import {
+  addGameMinutes,
   daysInMonth,
   MONTHS_PER_YEAR,
   MS_PER_GAME_MINUTE,
@@ -82,6 +83,33 @@ export function needsAt(record: NeedsRecord | null, now: number, energyFactor = 
     bhookh: clamp(record.bhookh - DECAY_PER_GAME_HOUR.bhookh * hours),
     energy: clamp(record.energy - DECAY_PER_GAME_HOUR.energy * energyHours * energyFactor),
   };
+}
+
+/**
+ * A gap this long (real ms) between two times the Player was seen means they were away. While
+ * playing, the HUD re-reads needs every 20 s (and a background tab at least once a minute).
+ */
+export const OFFLINE_AFTER_MS = 3 * 60_000;
+/** Time away still costs this many World Clock minutes of needs: coming back feels like after a nap. */
+export const OFFLINE_DECAY_GAME_MINUTES = 120;
+
+/**
+ * Needs only run down while the Player is playing, plus a little for time away. `seenAt` is the
+ * last time they were seen (null: not since the record was set). If they have been away longer
+ * than {@link OFFLINE_AFTER_MS}, the needs are run down to {@link OFFLINE_DECAY_GAME_MINUTES}
+ * after they left (or to `now`, if sooner) and restamped at `now`, so the time away is skipped;
+ * otherwise the same record object is returned. Feed the result to {@link needsAt}.
+ */
+export function resumeAfterOffline(
+  record: NeedsRecord,
+  seenAt: number | null,
+  now: number,
+  energyFactor = 1,
+): NeedsRecord {
+  const left = Math.max(record.at, seenAt ?? record.at);
+  if (now - left <= OFFLINE_AFTER_MS) return record;
+  const until = Math.min(now, addGameMinutes(left, OFFLINE_DECAY_GAME_MINUTES));
+  return { ...needsAt(record, until, energyFactor), at: now };
 }
 
 /** The needs after eating or drinking something, kept within 0-100. */
