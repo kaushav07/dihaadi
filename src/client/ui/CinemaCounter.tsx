@@ -32,6 +32,16 @@ export function seatPrice(show: ShowView, seat: string): number {
   return show.prices[seatClass(seat)];
 }
 
+/** How often the open box office asks again which seats are sold, so the map stays live. */
+export const SEAT_POLL_MS = 4_000;
+
+/** The picked seat, or null if someone else has bought it (or its show is gone) since. */
+export function keepPick(listing: Pick<CinemaListing, "shows">, showId: string | null, seat: string | null) {
+  if (!showId || !seat) return seat;
+  const show = listing.shows.find((s) => s.id === showId);
+  return show && !show.taken.includes(seat) ? seat : null;
+}
+
 /**
  * The box office: today's shows on the World Clock with the film (original parodies only),
  * then a seat map (taken seats greyed, Classic at the front, Recliners at the back) and the
@@ -64,6 +74,29 @@ export function CinemaCounter({ bridge, balance }: { bridge: Bridge; balance: nu
       }),
     [bridge],
   );
+
+  // While the counter is open, the seat map follows other Players' bookings every few seconds.
+  const live = { showId, seat };
+  useEffect(() => {
+    if (!mallId) return;
+    let stopped = false;
+    const id = setInterval(() => {
+      if (document.hidden) return;
+      void fetchCinema(mallId).then((l) => {
+        if (stopped || !l) return;
+        setListing(l);
+        const kept = keepPick(l, live.showId, live.seat);
+        if (kept !== live.seat) {
+          setSeat(kept);
+          setError(ERRORS.seat_taken ?? null);
+        }
+      });
+    }, SEAT_POLL_MS);
+    return () => {
+      stopped = true;
+      clearInterval(id);
+    };
+  }, [mallId, showId, seat]);
 
   if (!mallId) return null;
 

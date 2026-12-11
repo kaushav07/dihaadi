@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ShowView } from "../../shared/cinema";
 import { cinemaShopId } from "../../shared/world/mall-shops";
-import { CINEMA_PREFIX, seatPrice } from "./CinemaCounter";
+import { CINEMA_PREFIX, keepPick, SEAT_POLL_MS, seatPrice } from "./CinemaCounter";
 
 const show: ShowView = {
   id: "2027-3-4-3",
@@ -23,5 +23,19 @@ describe("cinema counter", () => {
 
   it("answers the box office's shop id", () => {
     expect(cinemaShopId("v3s-mall").startsWith(CINEMA_PREFIX)).toBe(true);
+  });
+});
+
+describe("live seat map", () => {
+  it("polls every few seconds", () => {
+    expect(SEAT_POLL_MS).toBeGreaterThanOrEqual(2_000);
+    expect(SEAT_POLL_MS).toBeLessThanOrEqual(10_000);
+  });
+
+  it("keeps the picked seat while free and drops it once someone else buys it", () => {
+    expect(keepPick({ shows: [show] }, show.id, "A3")).toBe("A3");
+    expect(keepPick({ shows: [{ ...show, taken: ["A3"] }] }, show.id, "A3")).toBeNull();
+    expect(keepPick({ shows: [] }, show.id, "A3")).toBeNull();
+    expect(keepPick({ shows: [show] }, null, null)).toBeNull();
   });
 });
