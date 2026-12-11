@@ -585,6 +585,12 @@ export class StreetScene extends Phaser.Scene {
 
   // ---- Map ----
 
+  /** Swaps a tile on the overlay (furniture) layer once the map is drawn, keeping it solid. */
+  protected setDecoTile(x: number, y: number, id: number): void {
+    this.decoLayer?.putTileAt(id, x, y);
+    this.hood.collide[y * this.hood.width + x] = true;
+  }
+
   private drawMap(): void {
     const n = this.hood;
     const map = this.make.tilemap({ tileWidth: TILE_SIZE, tileHeight: TILE_SIZE, width: n.width, height: n.height });
