@@ -10,6 +10,7 @@ import {
   screenToWorld,
   settled,
   sizes,
+  tierWithHysteresis,
   worldToScreen,
   zoomAt,
 } from "./camera";
@@ -94,5 +95,15 @@ describe("sizes", () => {
       expect(px).toBeGreaterThanOrEqual(2.5);
       expect(px).toBeLessThanOrEqual(9.1);
     }
+  });
+});
+
+describe("tierWithHysteresis", () => {
+  it("does not flip tiers for a scale hovering on a threshold", () => {
+    expect(tierWithHysteresis(2.62, 1)).toBe(1);
+    expect(tierWithHysteresis(2.8, 1)).toBe(2);
+    expect(tierWithHysteresis(2.58, 2)).toBe(2);
+    expect(tierWithHysteresis(2.4, 2)).toBe(1);
+    expect(tierWithHysteresis(0.5, 2)).toBe(0);
   });
 });
