@@ -512,7 +512,7 @@ export class StationScene extends StreetScene {
     this.bridge.emit("metro:alight", { stationId: this.sd.stationId, lineId: this.sd.lineId ?? "", heading });
   }
 
-  private async onBoardChoice(choice: { toStationId: string } | null): Promise<void> {
+  private async onBoardChoice(choice: { toStationId: string; premium?: boolean } | null): Promise<void> {
     const heading = this.aboard;
     const line = this.line;
     if (!heading || !line) return;
@@ -522,7 +522,7 @@ export class StationScene extends StreetScene {
       return;
     }
     this.busy = true;
-    const r = await rideTrain(line.id, choice.toStationId);
+    const r = await rideTrain(line.id, choice.toStationId, choice.premium === true);
     this.busy = false;
     if (!r.ok) {
       this.aboard = null;
@@ -531,7 +531,13 @@ export class StationScene extends StreetScene {
       return;
     }
     rememberRide({ lineId: line.id, heading, toStationId: choice.toStationId });
-    toast(`Agla station… ${stationName(choice.toStationId)} tak`, "blue", "🚇");
+    toast(
+      choice.premium
+        ? `Premium coach: recliner, vending machine, panoramic window. ${stationName(choice.toStationId)} tak`
+        : `Agla station… ${stationName(choice.toStationId)} tak`,
+      "blue",
+      "🚇",
+    );
     // Doors close and the train pulls out with the Player, then the map shows the ride.
     const train = this.trains.find((t) => t.heading === heading);
     if (train) {

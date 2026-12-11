@@ -73,7 +73,7 @@ export type BridgeEvents = {
   /** Game to UI: the Player stepped aboard a train; ask where to get off. */
   "metro:alight": { stationId: string; lineId: string; heading: Heading };
   /** UI to game: the stop picked to ride to, or null to step back off the train. */
-  "metro:board": { toStationId: string } | null;
+  "metro:board": { toStationId: string; premium?: boolean } | null;
   /** UI to game: a card or token was bought or recharged. */
   "metro:changed": MetroState;
   /** Game to UI: on a quick (Smart Card) journey the Player reached a station; carry on. */

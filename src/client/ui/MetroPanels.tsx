@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { ncrMap } from "../../shared/map";
+import { hasPremium, premiumFare, tableFare } from "../../shared/metro-fares";
 import { CARD, cardFare, gameMoment, type Heading, isPeak, stopsAhead, validRecharge } from "../../shared/metro-rules";
 import { journeyFare, type MetroState } from "../../shared/metro-trip";
 import type { Bridge } from "../bridge";
@@ -58,10 +59,10 @@ export function MetroPanels({ bridge }: { bridge: Bridge }) {
       {alight && (
         <AlightSheet
           alight={alight}
-          onPick={(toStationId) => {
+          onPick={(toStationId, premium) => {
             setAlight(null);
             bridge.emit("panel:closed", undefined);
-            bridge.emit("metro:board", toStationId ? { toStationId } : null);
+            bridge.emit("metro:board", toStationId ? { toStationId, premium } : null);
           }}
         />
       )}
@@ -212,25 +213,41 @@ function CounterSheet({ bridge, counter, onClose }: { bridge: Bridge; counter: C
   );
 }
 
-function AlightSheet({ alight, onPick }: { alight: Alight; onPick: (toStationId: string | null) => void }) {
+function AlightSheet({
+  alight,
+  onPick,
+}: {
+  alight: Alight;
+  onPick: (toStationId: string | null, premium: boolean) => void;
+}) {
   const line = lineOf(alight.lineId);
   const stops = line ? stopsAhead(line, alight.stationId, alight.heading) : [];
   const target = currentJourney()?.finalStationId;
+  const [premium, setPremium] = useState(false);
+  const extra = (to: string) =>
+    (premiumFare(alight.lineId, alight.stationId, to) ?? 0) - (tableFare(alight.lineId, alight.stationId, to) ?? 0);
   return (
     <div class="travel-panel metro-sheet" role="dialog" aria-label="Kahan utarna hai?">
       <h2>Kahan utarna hai?</h2>
       <p class="travel-note">
         {line?.name ?? ""} · towards {stationName(stops.at(-1) ?? alight.stationId)}
       </p>
+      {hasPremium(alight.lineId) && (
+        <label class="travel-note metro-premium">
+          <input type="checkbox" checked={premium} onChange={(e) => setPremium(e.currentTarget.checked)} /> Premium
+          coach (recliner seats, vending machine). Fare ka aadha aur, bank se, abhi.
+        </label>
+      )}
       <div class="metro-stops">
         {stops.map((id, i) => (
-          <button type="button" key={id} data-goal={id === target} onClick={() => onPick(id)}>
+          <button type="button" key={id} data-goal={id === target} onClick={() => onPick(id, premium)}>
             <span>{i + 1}</span>
             {stationName(id)}
+            {premium && <small> +₹{extra(id)}</small>}
           </button>
         ))}
       </div>
-      <button type="button" class="travel-go travel-go-gold" onClick={() => onPick(null)}>
+      <button type="button" class="travel-go travel-go-gold" onClick={() => onPick(null, false)}>
         Utar jao (platform pe raho)
       </button>
     </div>
