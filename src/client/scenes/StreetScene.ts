@@ -11,6 +11,7 @@ import type { WorldDay } from "../../shared/seasons/today";
 import { WEATHER_INFO } from "../../shared/seasons/weather";
 import { shopForNpc } from "../../shared/shop";
 import { friendsHere } from "../../shared/social/friends";
+import { streetFriends } from "../../shared/social/office";
 import type { Place } from "../../shared/travel";
 import { type AnimalAct, actLine, animalOf, isCreature } from "../../shared/world/animals";
 import { brandStyle } from "../../shared/world/brands";
@@ -144,7 +145,8 @@ export function streetName(place: StreetPlace): string {
   return ncrMap.stations.find((s) => s.id === place.id)?.name ?? place.id;
 }
 
-function npcFrame(sheet: number, dir: Direction, frame: number): number {
+/** A frame of an NPC sheet: which person, facing which way, which step. */
+export function npcFrame(sheet: number, dir: Direction, frame: number): number {
   return AVATAR_ROWS.indexOf(dir) * NPC_SHEET_COLUMNS + sheet * 3 + frame;
 }
 
@@ -1411,12 +1413,12 @@ export class StreetScene extends Phaser.Scene {
   /** The recurring friends who are in this street at this hour. */
   private friendsNow(place: { kind: "area" | "hub" | "station"; id: string }) {
     const t = realToGame(Date.now());
-    return friendsHere({
-      place: `${place.kind}:${place.id}`,
-      homeAreaId: this.data_.areaId ?? "",
-      hour: this.hour,
-      weekday: t.weekday,
-    }).map((f) => ({ friendId: f.id, name: f.name, sprite: f.sprite }));
+    const key = `${place.kind}:${place.id}`;
+    // The office buddy is inside at the office's chai point, not out here.
+    return streetFriends(
+      friendsHere({ place: key, homeAreaId: this.data_.areaId ?? "", hour: this.hour, weekday: t.weekday }),
+      key,
+    ).map((f) => ({ friendId: f.id, name: f.name, sprite: f.sprite }));
   }
 
   /** A friend turns to the Player and the UI opens what they can do together; the street waits. */
