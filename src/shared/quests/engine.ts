@@ -30,6 +30,14 @@ export function inSeason(quest: Pick<Quest, "festival">, festivals: readonly str
 }
 
 /**
+ * Whether a Player living in `homeAreaId` can ever meet this quest's giver: an Area's street is
+ * only the street outside the Player's own Home, so Area quests are for the people who live there.
+ */
+export function reachableFrom(quest: Pick<Quest, "place">, homeAreaId: string): boolean {
+  return !quest.place.startsWith("area:") || quest.place === `area:${homeAreaId}`;
+}
+
+/**
  * Quests whose giver stands at this place (and Zone, or null for the street) at this hour.
  * Festival quests only turn up while their festival (one of `festivals`) is on.
  */

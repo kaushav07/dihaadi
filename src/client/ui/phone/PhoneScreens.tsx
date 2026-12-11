@@ -45,7 +45,7 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
     case "work":
       return <Laptop bridge={deps.bridge} app="work" />;
     case "kaamchalu":
-      return <KaamChalu />;
+      return <KaamChalu areaId={deps.life.areaId} />;
     case "yaar":
       return <Yaar bridge={deps.bridge} />;
     case "kahaani":
