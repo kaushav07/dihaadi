@@ -90,11 +90,15 @@ describe("mallPlan", () => {
         if (shop.name === "Big Bazaar") expect(shop.open, mall.id).toBe(false);
   });
 
-  it("sells real catalog items at every open counter", async () => {
+  it("sells real catalog items at every open counter (the box office sells seats instead)", async () => {
     const { mallMenuIds } = await import("../shop");
     for (const mall of malls)
       for (const shop of openMallShops(mall)) {
         const ids = mallMenuIds(shop);
+        if (shop.category === "multiplex") {
+          expect(ids).toEqual([]);
+          continue;
+        }
         expect(ids.length, `${mall.id} ${shop.name}`).toBeGreaterThan(0);
         for (const id of ids) expect(shopItem(id), id).toBeDefined();
       }
