@@ -7,8 +7,10 @@ import {
   frame,
   MAX_ZOOM,
   MIN_ZOOM,
+  SIZE_STEP,
   screenToWorld,
   settled,
+  sizeStep,
   sizes,
   tierWithHysteresis,
   worldToScreen,
@@ -105,5 +107,15 @@ describe("tierWithHysteresis", () => {
     expect(tierWithHysteresis(2.58, 2)).toBe(2);
     expect(tierWithHysteresis(2.4, 2)).toBe(1);
     expect(tierWithHysteresis(0.5, 2)).toBe(0);
+  });
+});
+
+describe("sizeStep", () => {
+  it("rounds a scale to within half a step and holds steady between steps", () => {
+    for (const s of [0.3, 0.97, 1, 1.4, 2.6, 7.9]) {
+      const q = sizeStep(s);
+      expect(Math.abs(Math.log(q / s))).toBeLessThanOrEqual(Math.log(SIZE_STEP) / 2 + 1e-9);
+    }
+    expect(sizeStep(1.001)).toBe(sizeStep(1.002));
   });
 });

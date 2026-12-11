@@ -107,6 +107,18 @@ export function sizes(s: number): {
   };
 }
 
+/** How far apart (as a ratio) the zoom steps are that pin and label sizes are worked out for. */
+export const SIZE_STEP = 1.05;
+
+/**
+ * The scale `s` rounded to the nearest size step. Changing the size variables restyles every
+ * pin and label on the board (tens of milliseconds), so they follow the zoom in small steps
+ * rather than every frame; a 5% step is too small to see.
+ */
+export function sizeStep(s: number): number {
+  return SIZE_STEP ** Math.round(Math.log(s) / Math.log(SIZE_STEP));
+}
+
 /**
  * The label tier for scale `s`, sticking with `prev` until the scale is clearly past a
  * threshold (5% either way), so a camera settling right on a threshold does not flicker
