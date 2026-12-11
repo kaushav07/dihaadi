@@ -79,7 +79,8 @@
 }
 
 /* ---- Islands ---- */
-.mb-board {
+/* The gentle bob is for the zoomed-out diorama; zoomed in it read as the map jittering under a drag. */
+.tier0 .mb-board {
   animation: mb-bob 5s ease-in-out infinite;
 }
 @keyframes mb-bob {
@@ -152,12 +153,22 @@
 }
 
 /* ---- Pins ---- */
+/*
+ * Pins follow the zoom through --pin every frame, so they must not transition: a springy
+ * transition restarted on each zoom step made every pin wobble while zooming. Only picking
+ * a place pops its pin.
+ */
 .mb-pin {
   transform: scale(var(--pin, 1));
-  transition: transform 0.25s cubic-bezier(0.34, 1.8, 0.64, 1);
 }
 .mb-sel .mb-pin {
   transform: scale(calc(var(--pin, 1) * 1.8));
+  animation: mb-pin-pop 0.3s cubic-bezier(0.34, 1.8, 0.64, 1);
+}
+@keyframes mb-pin-pop {
+  from {
+    transform: scale(var(--pin, 1));
+  }
 }
 .mb-dot {
   fill: #fff;
@@ -477,6 +488,6 @@
     animation: none;
   }
   .mb-pin {
-    transition: none;
+    animation: none;
   }
 }
