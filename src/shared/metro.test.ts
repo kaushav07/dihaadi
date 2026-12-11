@@ -120,8 +120,8 @@ describe("routes on the real NCR Map", () => {
     expect(route).not.toBeNull();
     expect(route?.interchanges).toBeGreaterThanOrEqual(1);
     expect(route?.legs.some((l) => l.kind === "walk")).toBe(true);
-    // ₹35 on the Airport Express to Dhaula Kuan, then ₹64 by DMRC bands for the rest.
-    expect(route?.fare).toBe(99);
+    // ₹14 on the Airport Express to Dhaula Kuan (₹68 - ₹54 from New Delhi), then ₹64 by DMRC bands.
+    expect(route?.fare).toBe(78);
   });
 
   it("charges Namo Bharat by its own table on top of the metro fare", () => {
