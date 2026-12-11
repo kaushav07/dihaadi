@@ -201,4 +201,39 @@ describe("/api/shop", () => {
     expect(await db.select().from(playerItems)).toHaveLength(0);
     expect(await db.select().from(playerNeeds)).toHaveLength(0);
   });
+
+  it("pauses needs while the Player is away, counting only a nap's worth", async () => {
+    const cookie = await withLife();
+    // Playing for two game hours, the HUD re-reading needs every 20 s.
+    const played = addGameMinutes(START, 120);
+    for (now = START; now < played; now += 20_000) await state(cookie);
+    now = played;
+    const before = (await state(cookie)).needs;
+    expect(before).toEqual({ bhookh: NEEDS_START.bhookh - 10, energy: NEEDS_START.energy - 8 });
+    // Away for eight real hours (ten game days), then back: two more game hours, no more. ("Seen"
+    // is written once a real minute, so up to half a game hour of the last stretch may go uncounted.)
+    now = played + 8 * 60 * 60_000;
+    const back = (await state(cookie)).needs;
+    expect(back.bhookh).toBeGreaterThanOrEqual(before.bhookh - 10);
+    expect(back.bhookh).toBeLessThanOrEqual(before.bhookh - 7);
+    expect(back.energy).toBeGreaterThanOrEqual(before.energy - 8);
+    expect(back.energy).toBeLessThanOrEqual(before.energy - 6);
+    // And from there they run down with the clock again.
+    const later = addGameMinutes(now, 60);
+    for (; now < later; now += 20_000) await state(cookie);
+    now = later;
+    expect((await state(cookie)).needs).toEqual({ bhookh: back.bhookh - 5, energy: back.energy - 4 });
+  });
+
+  it("restamps needs once after time away, and notes being seen only now and then", async () => {
+    const cookie = await withLife();
+    await state(cookie);
+    const first = await db.select().from(playerNeeds).get();
+    now += 30_000;
+    await state(cookie);
+    expect(await db.select().from(playerNeeds).get()).toEqual(first);
+    now += 60_000;
+    await state(cookie);
+    expect((await db.select().from(playerNeeds).get())?.seenAt?.getTime()).toBe(now);
+  });
 });
