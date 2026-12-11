@@ -225,6 +225,11 @@ export abstract class RoomScene extends Phaser.Scene {
     return this.map.findObject(LAYERS.objects, (o) => o.name === name);
   }
 
+  /** Makes a tile usable (from beside it, or by tapping it). */
+  protected addInteractableAt(tile: Tile, use: () => void): void {
+    this.interactables.push({ tile, use });
+  }
+
   /** Makes the tile under a named map object usable. */
   protected addInteractable(objectName: string, use: () => void): void {
     const object = this.findObject(objectName);
