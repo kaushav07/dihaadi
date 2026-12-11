@@ -3,6 +3,7 @@ import { z } from "zod";
 import { startOfGameDay } from "../../shared/clock";
 import { gameMonthKey, gameMonthOf } from "../../shared/jobs/game-time";
 import { achievements } from "../../shared/linkedout";
+import { needsAt, workPenalty } from "../../shared/needs";
 import { roles } from "../../shared/roles";
 import type { WorkItemTemplate } from "../../shared/schema/roles";
 import { skills as allSkills } from "../../shared/skills";
@@ -26,6 +27,7 @@ import { dateOf, shiftDate } from "../../shared/work/schedule";
 import { monthSummary, statusOf } from "../../shared/work/summary";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
 import { jobsStore } from "../jobs/store";
+import { shopStore } from "../shop/store";
 import { workStore } from "./store";
 
 const CompleteBody = z.object({ approachId: z.string().min(1).max(40) });
@@ -113,7 +115,12 @@ export function workRoutes(deps: SessionDeps) {
 
     const t = template(ctx, item);
     const levels = c.get("skills");
-    const quality = workQuality({ approach, template: t, levels, seed: `${ctx.playerId}:${item.id}` });
+    // Hungry or tired, the work goes a little worse (never more than a nudge).
+    const needsPenalty = workPenalty(needsAt(await shopStore(deps.db(c.env)).needs(ctx.playerId), now));
+    const quality = Math.max(
+      0,
+      workQuality({ approach, template: t, levels, seed: `${ctx.playerId}:${item.id}` }) - needsPenalty,
+    );
     const outcome = outcomeOf(quality);
     const grown = applySkillGains(levels, skillsUsed(approach, t), quality, item.urgency);
     const saved = await store.complete({
@@ -140,6 +147,7 @@ export function workRoutes(deps: SessionDeps) {
       outcome,
       line: outcomeLine(approach, outcome, `${ctx.playerId}:${item.id}`),
       completedAt: now,
+      needsPenalty,
       gains: grown.gains.map((g) => ({ ...skillView(g.skillId, g.level), gain: g.gain })),
       achievements: achievements.filter((a) => saved.newAchievements.includes(a.id)),
     });
