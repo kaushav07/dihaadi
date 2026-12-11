@@ -5,13 +5,17 @@ import { type AuthDeps, authRoutes } from "./auth/routes";
 import { checkInRoutes } from "./check-in/routes";
 import { D1_WARN_ROWS_READ, D1_WARN_ROWS_WRITTEN, meterD1, newUsage } from "./db/meter";
 import { foodRoutes } from "./food/routes";
+import { gigRoutes } from "./gigs/routes";
 import { jobsRoutes } from "./jobs/routes";
 import { lifeRoutes } from "./life/routes";
 import { handleError } from "./limits";
 import { linkedoutRoutes } from "./linkedout/routes";
 import { locationRoutes } from "./location/routes";
+import { metroRoutes } from "./metro/routes";
 import { payRoutes } from "./pay/routes";
+import { questRoutes } from "./quests/routes";
 import { rideRoutes } from "./ride/routes";
+import { shopRoutes } from "./shop/routes";
 import { workRoutes } from "./work/routes";
 
 /** The part of a Presence Durable Object stub the API uses. */
@@ -71,6 +75,10 @@ export function createApp(deps: Deps) {
   app.route("/pay", payRoutes(deps));
   app.route("/ride", rideRoutes(deps));
   app.route("/food", foodRoutes(deps));
+  app.route("/metro", metroRoutes(deps));
+  app.route("/shop", shopRoutes(deps));
+  app.route("/gigs", gigRoutes(deps));
+  app.route("/quests", questRoutes(deps));
   app.route("/work", workRoutes(deps));
 
   // Live Players at a location (office or metro station) over a WebSocket.

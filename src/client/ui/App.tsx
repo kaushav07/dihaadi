@@ -1,6 +1,8 @@
 import { useEffect, useState } from "preact/hooks";
 import { apiFetch } from "../api";
 import type { Bridge } from "../bridge";
+import { useShop } from "../shop-state";
+import { AnimalMenu } from "./AnimalMenu";
 import { AccountActions, type Auth, SignInSplash, useAuth } from "./AuthPanel";
 import { AutoRide } from "./AutoRide";
 import { CheckIn } from "./CheckIn";
@@ -10,11 +12,16 @@ import { APP_TITLES, Laptop, type LaptopApp } from "./Laptop";
 import { type Life, LifeSummary, StartLifeCard, useLife } from "./LifePanel";
 import { MapBoard } from "./MapBoard";
 import { useUnreadCount } from "./Messages";
+import { MetroPanels } from "./MetroPanels";
+import { MetroQuick } from "./MetroQuick";
 import { Panel } from "./Panel";
 import type { PhoneApp } from "./phone/apps";
 import { Phone } from "./phone/Phone";
 import { type PhoneDeps, PhoneScreen } from "./phone/PhoneScreens";
 import { usePhoneLife } from "./phone/usePhoneLife";
+import { Quests } from "./quests/Quests";
+import { activeQuests, useQuestState } from "./quests/store";
+import { ShopCounter } from "./ShopCounter";
 import { type Tab, TabBar } from "./TabBar";
 import { Toasts } from "./Toasts";
 import { TravelPanel } from "./TravelPanel";
@@ -49,6 +56,7 @@ export function App({ bridge }: { bridge: Bridge }) {
       )}
       <TravelPanel bridge={bridge} />
       <Dialogue bridge={bridge} />
+      <AnimalMenu bridge={bridge} />
       <Toasts />
       <div class="health-badge">
         {health
@@ -89,6 +97,8 @@ function Playing(props: {
   const [phone, setPhone] = useState<PhoneApp | "home" | null>(null);
   const [unread] = useUnreadCount();
   const phoneLife = usePhoneLife(bridge, life, name);
+  const shop = useShop();
+  useQuestState();
 
   // The laptop at Home opens LinkedOut on the laptop, not the phone.
   useEffect(
@@ -124,8 +134,11 @@ function Playing(props: {
   const onTab = (tab: Tab) => {
     const app = PHONE_TABS[tab];
     if (app) openPhone(app);
-    else if (tab === "world") open(null);
-    else if (tab === "map") {
+    else if (tab === "world") {
+      open(null);
+      // On the map, Duniya means going back to where the Player is standing.
+      if (scene === "map") bridge.emit("nav:world", undefined);
+    } else if (tab === "map") {
       open(null);
       bridge.emit("nav:map", undefined);
     }
@@ -133,7 +146,7 @@ function Playing(props: {
 
   const phoneTab = (Object.keys(PHONE_TABS) as Tab[]).find((t) => PHONE_TABS[t] === phone);
   const current: Tab = phoneTab ?? (overlay && overlay !== "profile" ? overlay : scene === "map" ? "map" : "world");
-  const badges = { whatsupp: phoneLife.unread.size, linkedout: unread };
+  const badges = { whatsupp: phoneLife.unread.size, linkedout: unread, kaamchalu: activeQuests().length };
   const deps: PhoneDeps = {
     bridge,
     auth,
@@ -145,7 +158,13 @@ function Playing(props: {
   return (
     <>
       <CheckIn bridge={bridge} />
-      <Hud name={name} balance={life.bankBalance} onProfile={() => open("profile")} />
+      <Hud
+        name={name}
+        balance={life.bankBalance}
+        onProfile={() => open("profile")}
+        needs={shop?.needs ?? null}
+        onNeeds={() => openPhone("jhola")}
+      />
       {(overlay || phone) && (
         <button type="button" class="scrim" aria-label="Close" onClick={() => (phone ? openPhone(null) : open(null))} />
       )}
@@ -181,6 +200,10 @@ function Playing(props: {
         </Phone>
       )}
       <AutoRide bridge={bridge} areaId={life.areaId} />
+      <MetroPanels bridge={bridge} />
+      <MetroQuick bridge={bridge} />
+      <ShopCounter bridge={bridge} balance={life.bankBalance} />
+      <Quests bridge={bridge} />
     </>
   );
 }

@@ -3,10 +3,12 @@ import { companies } from "../../shared/companies";
 import { brandStyle } from "../../shared/world/brands";
 import { companyEmblem, outletEmblem } from "../../shared/world/emblems";
 import type { StreetDoor, StreetNpc } from "../../shared/world/neighbourhood";
+import { padFor, padRoom } from "../../shared/world/room-fit";
 import { T } from "../../shared/world/tiles";
 import { generateVenue, type Venue } from "../../shared/world/venue";
 import { ASSETS } from "../game/assets";
-import { TILE_SIZE } from "../game/constants";
+import { TILE_SIZE, UI_BOTTOM, UI_TOP } from "../game/constants";
+import { roomFit } from "../game/zoom";
 import {
   type Arrival,
   addEmblem,
@@ -28,6 +30,20 @@ const EXTERIOR: Record<string, number> = {
   cinema: T.cinemaWall,
 };
 
+/** The people who take orders in an Outlet (not ushers, guests or customers). */
+const COUNTER_STAFF = new Set([
+  "venue.cashier",
+  "venue.barista",
+  "venue.waiter",
+  "venue.bartender",
+  "venue.receptionist",
+  "venue.concierge",
+  "venue.bookseller",
+  "venue.halwai",
+  "venue.shopkeeper",
+  "venue.dhaba-owner",
+]);
+
 /** Room names on glass: dark text on frosted white. */
 const GLASS_SIGN = { bg: "#eef7fb", fg: "#1f2a44" };
 
@@ -46,6 +62,8 @@ export class VenueScene extends StreetScene {
   private exterior: number = T.wallCream;
   /** The emblem frame on the wall: the brand's, the Company's, or none for a plain tower. */
   private emblem: number | undefined;
+  /** The Outlet this room is, so its staff can sell its menu; none in offices. */
+  private outletName: string | null = null;
 
   constructor() {
     super("venue");
@@ -71,6 +89,7 @@ export class VenueScene extends StreetScene {
       this.plaqueStyle = brandStyle(outlet.name, outlet.kind);
       this.exterior = EXTERIOR[outlet.kind] ?? T.wallCream;
       this.emblem = outletEmblem(outlet.name, outlet.kind);
+      this.outletName = outlet.name;
     } else {
       const company = companies.find((c) => c.name === door.label && c.officeHubId === place.id);
       this.venue = generateVenue({ kind: "office", label: door.label, ...(company ? { company: company.id } : {}) });
@@ -78,13 +97,37 @@ export class VenueScene extends StreetScene {
       this.exterior = EXTERIOR.office as number;
       this.emblem = companyEmblem(company?.id);
     }
+    this.venue = this.fillScreen(this.venue);
     this.hood = this.venue;
     return { banner: this.venue.title };
+  }
+
+  /** Staff behind the counter sell the Outlet's menu; the canteen and booths sell their own. */
+  protected shopOf(npc: StreetNpc): string | null {
+    if (this.outletName && !npc.wander && COUNTER_STAFF.has(npc.lineSetId)) return `outlet:${this.outletName}`;
+    return super.shopOf(npc);
+  }
+
+  /**
+   * The room made the screen's shape: extra floor either side (or at the bottom on a phone) so
+   * it fills the whole view with no dark margin round it.
+   */
+  private fillScreen(venue: Venue): Venue {
+    const free = this.scale.height - UI_TOP - UI_BOTTOM;
+    const { padW, padH } = roomFit(this.scale.width, free, venue.width, venue.height);
+    const { map, shift } = padRoom(venue, padFor(padW, padH));
+    const move = <L extends { x: number; y: number }>(l: L): L => ({ ...l, ...shift(l) });
+    return { ...map, plaque: move(venue.plaque), labels: venue.labels.map(move) };
   }
 
   /** Indoors, everyone who works or eats here is here (a room is only open when it is open). */
   protected peopleNow(): StreetNpc[] {
     return this.hood.npcs;
+  }
+
+  /** Indoors: no side quest givers, and walking in is not arriving anywhere new. */
+  protected worldPlace(): null {
+    return null;
   }
 
   /** Indoors the lights are on. */

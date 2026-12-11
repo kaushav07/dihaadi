@@ -1,7 +1,8 @@
 import { and, eq, gte, sql } from "drizzle-orm";
+import { ZWIGGY_PREFIX } from "../../shared/shop";
 import type { FoodOrder } from "../../shared/zwiggy";
 import type { Db } from "../db";
-import { foodOrders, lives } from "../db/schema";
+import { foodOrders, lives, playerItems } from "../db/schema";
 
 /** All D1 access for Zwiggy orders. */
 export function foodStore(db: Db) {
@@ -21,10 +22,10 @@ export function foodStore(db: Db) {
     /**
      * Pays for an order and records it as one atomic D1 batch, or does neither: the charge
      * happens only if the balance covers it and no earlier order is still on its way at
-     * `orderedAt`; the order is written only if the charge changed a row (`changes()`).
+     * `orderedAt`; the order (and the dish in the bag) is written only if the charge changed a row (`changes()`).
      * Returns the new balance, or null if nothing happened (the caller works out why).
      */
-    async placePaid(playerId: string, order: FoodOrder): Promise<number | null> {
+    async placePaid(playerId: string, order: FoodOrder, bagId: string): Promise<number | null> {
       const onTheWay = sql`exists (select 1 from ${foodOrders}
         where ${foodOrders.playerId} = ${playerId}
         and ${foodOrders.deliversAt} > ${order.orderedAt})`;
@@ -48,7 +49,12 @@ export function foodStore(db: Db) {
             deliversAt: sql`excluded.delivers_at`,
           },
         });
-      const [paid] = (await db.batch([charge, record])) as [{ bankBalance: number }[], unknown];
+      // The dish goes in the bag, usable once it is delivered.
+      const bag = db.insert(playerItems).select(
+        sql`select ${bagId}, ${playerId}, ${ZWIGGY_PREFIX + order.itemId}, ${"zwiggy"}, ${order.deliversAt}
+            where changes() > 0`,
+      );
+      const [paid] = (await db.batch([charge, record, bag])) as [{ bankBalance: number }[], unknown, unknown];
       return paid[0]?.bankBalance ?? null;
     },
   };

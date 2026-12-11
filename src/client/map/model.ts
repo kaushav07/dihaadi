@@ -26,7 +26,10 @@ export type Island = {
   centre: Point;
   label: Point;
   trees: { x: number; y: number; r: number }[];
+  /** Puffs along the coast, drawn over the island's own shape for a cloud bank. */
   fog: { x: number; y: number; r: number }[];
+  /** Where the "Abhi nahi gaye" lock label sits, on the island's land. */
+  lock: Point;
 };
 
 export type StationPin = {
@@ -53,6 +56,10 @@ export type BoardModel = {
 
 /** Map units of land round each place, so pins never sit on the coast. */
 export const ISLAND_MARGIN = 20;
+/** Map units of coast between two fog puffs on an unvisited island's rim. */
+export const FOG_STEP = 13;
+/** Map units of sea kept between two cities' islands. */
+export const ISLAND_GAP = 12;
 
 /**
  * The Yamuna, in map units, north to south: between Kashmere Gate and Shastri Park,
@@ -110,7 +117,12 @@ export function buildBoard(map: Pick<NcrMap, "cities" | "stations" | "areas" | "
       ...map.hubs.filter((h) => h.cityId === city.id),
     ];
     if (pts.length === 0) pts.push(city);
-    const outline = islandOutline(pts, ISLAND_MARGIN);
+    const others: Point[] = [
+      ...map.stations.filter((s) => stationCity.get(s.id) !== city.id),
+      ...map.hubs.filter((h) => h.cityId !== city.id),
+    ];
+    // Neighbouring cities' stations can be a few units apart: keep a strait of sea between.
+    const outline = islandOutline(pts, ISLAND_MARGIN, 72, 2, { points: others, gap: ISLAND_GAP });
     const b = bounds(outline);
     const rnd = seeded(97 + ci * 131);
     const trees: Island["trees"] = [];
@@ -127,26 +139,41 @@ export function buildBoard(map: Pick<NcrMap, "cities" | "stations" | "areas" | "
       if (pts.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 7)) continue;
       trees.push({ x: p.x, y: p.y, r: Math.round((2.2 + rnd() * 2.6) * 10) / 10 });
     }
-    // Fog puffs sit on the city's own places and stop short of a neighbour's, so the fog over
-    // Noida never hides Mayur Vihar.
+    // The fog is a cloud bank: the island itself, under a scalloped rim of even puffs along
+    // the coast. Rim puffs sit a little inland and stop short of a neighbour's places, so the
+    // fog over Noida never hides Mayur Vihar.
     const foreign: Point[] = [
       ...map.stations.filter((s) => stationCity.get(s.id) !== city.id),
       ...map.hubs.filter((h) => h.cityId !== city.id),
     ];
-    const stride = Math.max(1, Math.ceil(pts.length / 60));
-    for (let k = 0; k < pts.length; k += stride) {
-      const q = pts[k] as Point;
-      const p = { x: Math.round(q.x + (rnd() - 0.5) * 16), y: Math.round(q.y + (rnd() - 0.5) * 16) };
+    const centre = centroid(pts);
+    let walked = FOG_STEP;
+    for (let k = 0; k < outline.length; k++) {
+      const a = outline[k] as Point;
+      const n = outline[(k + 1) % outline.length] as Point;
+      walked += Math.hypot(n.x - a.x, n.y - a.y);
+      if (walked < FOG_STEP) continue;
+      walked = 0;
+      const r0 = 9 + rnd() * 4;
+      const d = Math.hypot(a.x - centre.x, a.y - centre.y) || 1;
+      const p = { x: a.x - ((a.x - centre.x) / d) * r0 * 0.55, y: a.y - ((a.y - centre.y) / d) * r0 * 0.55 };
       const clear = Math.min(...foreign.map((f) => Math.hypot(f.x - p.x, f.y - p.y)), 99);
-      const r = Math.round(Math.min(16 + rnd() * 14, clear - 4));
-      if (r >= 8) fog.push({ x: p.x, y: p.y, r });
+      const r = Math.min(r0, clear - 3);
+      if (r >= 5) fog.push({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10, r: Math.round(r * 10) / 10 });
     }
+    // One lock label per city, on its land: the centre, or its most central place if the centre is at sea.
+    const lock = insidePolygon(centre, outline)
+      ? centre
+      : pts.reduce((best, q) =>
+          Math.hypot(q.x - centre.x, q.y - centre.y) < Math.hypot(best.x - centre.x, best.y - centre.y) ? q : best,
+        );
     return {
       cityId: city.id,
       name: city.name,
       path: closedCurve(outline),
       outline,
-      centre: centroid(pts),
+      centre,
+      lock: { x: lock.x, y: lock.y },
       label: labelSpot(b, foreign, city.name.length * 8),
       trees,
       fog,

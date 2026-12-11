@@ -1,0 +1,54 @@
+import type { TrainCall } from "../../shared/metro-rules";
+
+/**
+ * How a train at the platform looks at a moment, in game minutes. The World Clock runs 30 times
+ * faster than real time, so a real 30-second dwell would be one real second; the game keeps the
+ * doors open for DWELL game minutes (about six real seconds) so a Player can make it.
+ */
+export const APPROACH = 1;
+export const DWELL = 3;
+export const LEAVE = 1;
+/** Doors open a little after the train stops and close a little before it leaves. */
+const DOORS_OPEN_AT = 0.3;
+const DOORS_CLOSE_AT = DWELL - 0.5;
+
+export type TrainPhase =
+  | { phase: "away" }
+  | { phase: "arriving"; t: number }
+  | { phase: "stopped"; doors: "opening" | "open" | "closing"; t: number }
+  | { phase: "leaving"; t: number };
+
+/** Where the next train is, from its call (`at`, minutes after midnight) and the minute now. */
+export function trainPhase(call: Pick<TrainCall, "at"> | undefined, minuteNow: number): TrainPhase {
+  if (!call) return { phase: "away" };
+  const since = minuteNow - call.at;
+  if (since < -APPROACH) return { phase: "away" };
+  if (since < 0) return { phase: "arriving", t: 1 + since / APPROACH };
+  if (since < DWELL) {
+    const doors = since < DOORS_OPEN_AT ? "opening" : since < DOORS_CLOSE_AT ? "open" : "closing";
+    const t =
+      doors === "opening"
+        ? since / DOORS_OPEN_AT
+        : doors === "open"
+          ? 1
+          : 1 - (since - DOORS_CLOSE_AT) / (DWELL - DOORS_CLOSE_AT);
+    return { phase: "stopped", doors, t };
+  }
+  if (since < DWELL + LEAVE) return { phase: "leaving", t: (since - DWELL) / LEAVE };
+  return { phase: "away" };
+}
+
+/** True while a Player can step aboard. */
+export function canBoard(p: TrainPhase): boolean {
+  return p.phase === "stopped" && p.doors === "open";
+}
+
+/** The board's line for one direction: "Arriving", "Now boarding", "3 min", or the night's message. */
+export function boardText(call: Pick<TrainCall, "inMinutes" | "at"> | undefined, minuteNow: number): string {
+  if (!call) return "No more trains today";
+  const p = trainPhase(call, minuteNow);
+  if (p.phase === "stopped") return p.doors === "closing" ? "Doors closing" : "Now boarding";
+  if (p.phase === "arriving") return "Arriving";
+  const mins = Math.ceil(call.inMinutes);
+  return mins <= 1 ? "1 min" : `${mins} min`;
+}

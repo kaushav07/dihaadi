@@ -349,6 +349,24 @@
         "Wedding mein aaye hain. 400 log, 3 din, 9 functions. Main thak gaya, function nahi.",
         "Suitcase mein 4 kurte, 2 laptop, aur mummy ke laddoo. Priorities."
       ]
+    },
+    "mother-dairy": {
+      "name": "Mother Dairy Bhaiya",
+      "lines": [
+        "Toned ya full cream? Full cream lo, Delhi ki sardi mein toned se kuch nahi hota.",
+        "Chocobar nau rupaye. GST kam hua, khushiyan nahi.",
+        "Dahi subah jaldi khatam ho jaata hai. Aunty log 6 baje line lagati hain.",
+        "Kulfi lo, garmi ho ya sardi. Kulfi ka koi season nahi hota."
+      ]
+    },
+    "chemist": {
+      "name": "Chemist Bhaiya",
+      "lines": [
+        "Dolo 650? Aaj kal sab Dolo hi maangte hain. Sir dard ho ya Monday.",
+        "ORS lo, Delhi ki garmi mein yahi asli energy drink hai.",
+        "Parchi hai? Nahi? Chalo koi baat nahi... (it is a baat).",
+        "Band-aid ke saath ek free advice: helmet pehno."
+      ]
     }
   },
   "zone": {
@@ -583,6 +601,46 @@
         "Golgappe! Paani teekha, meetha, ya Delhi wala, matlab dono.",
         "Papdi chaat, aloo tikki, dahi bhalla! Diet kal se.",
         "Ek aur? Last wala free. Matlab, itne khaaye ki ek toh free banta hai."
+      ]
+    },
+    "cat": {
+      "name": "Billi",
+      "lines": [
+        "Billi ne aapko dekha, phir deewar ko dekha. Deewar zyada interesting hai.",
+        "Meow. (Doodh hai? Nahi? Phir kyun aaye ho?)",
+        "Billi raasta kaat gayi. Ab aap teen kadam peeche jaoge ya science pe bharosa karoge?"
+      ]
+    },
+    "pigeon": {
+      "name": "Kabootar",
+      "lines": [
+        "Guturgoo. Guturgoo. (Dana kab milega?)",
+        "Kabootar ne aapki taraf dekha. Phir aapke sir ke upar wali taar pe baith gaya. Saavdhaan.",
+        "Pigeon ne aapko pehchaana: kal yahin se bhutta khaya tha aapne."
+      ]
+    },
+    "dog-walker": {
+      "name": "Morning-walk Uncle",
+      "lines": [
+        "Bruno ko 'sit' bola tha, ab wo hi mujhe ghuma raha hai.",
+        "Golden retriever hai, beta. Pedigree khata hai, Parle-G pe jeeta hai.",
+        "Bhaiya, kaatega nahi. Bas pyaar se chaatega. Thoda zyada."
+      ]
+    },
+    "pet-dog": {
+      "name": "Bruno",
+      "lines": [
+        "Bruno ne aapke joote soonghe. Approved.",
+        "Woof! (Mera uncle slow chalta hai. Aap race karoge?)",
+        "Bruno ki leash ek taraf, Bruno doosri taraf. Uncle beech mein."
+      ]
+    },
+    "quest-giver": {
+      "name": "Koi Zaroorat-mand",
+      "lines": [
+        "Arre suniye! Ek chhota sa kaam tha... bas paanch minute ka. Delhi wala paanch minute.",
+        "Bhaiya/didi, madad kar do na. Dua milegi, aur thoda paisa bhi.",
+        "Aap local lagte ho. Nahi? Koi baat nahi, aap kaam ke lagte ho."
       ]
     }
   }

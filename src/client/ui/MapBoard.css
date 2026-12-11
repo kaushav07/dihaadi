@@ -79,7 +79,8 @@
 }
 
 /* ---- Islands ---- */
-.mb-board {
+/* The gentle bob is for the zoomed-out diorama; zoomed in it read as the map jittering under a drag. */
+.tier0 .mb-board {
   animation: mb-bob 5s ease-in-out infinite;
 }
 @keyframes mb-bob {
@@ -152,12 +153,22 @@
 }
 
 /* ---- Pins ---- */
+/*
+ * Pins follow the zoom through --pin every frame, so they must not transition: a springy
+ * transition restarted on each zoom step made every pin wobble while zooming. Only picking
+ * a place pops its pin.
+ */
 .mb-pin {
   transform: scale(var(--pin, 1));
-  transition: transform 0.25s cubic-bezier(0.34, 1.8, 0.64, 1);
 }
 .mb-sel .mb-pin {
   transform: scale(calc(var(--pin, 1) * 1.8));
+  animation: mb-pin-pop 0.3s cubic-bezier(0.34, 1.8, 0.64, 1);
+}
+@keyframes mb-pin-pop {
+  from {
+    transform: scale(var(--pin, 1));
+  }
 }
 .mb-dot {
   fill: #fff;
@@ -262,9 +273,8 @@
   fill: #5a3300;
   font-size: 13px;
 }
-.tier0 .mb-lab.t1,
-.tier0 .mb-lab.t2,
-.tier1 .mb-lab.t2 {
+/* Zoomed right out only city names show; past that, layoutLabels picks the names that fit. */
+.tier0 .mb-lab-st {
   display: none;
 }
 
@@ -350,24 +360,41 @@
 }
 
 /* ---- Fog of war ---- */
-.mb-fog-city circle {
+/* A cloud bank over each unvisited island: its own shape plus a scalloped rim, in one layer. */
+.mb-fog-bank {
+  opacity: 0.9;
+}
+.mb-fog-bank path,
+.mb-fog-bank circle {
   fill: color-mix(in srgb, #eef0ff, #2a2f5a calc(var(--n) * 50%));
-  opacity: 0.86;
+}
+.mb-fog-bank circle {
   transform-box: fill-box;
   transform-origin: center;
 }
-.mb-fog-text {
+/* The lock label keeps one readable size on screen at any zoom. */
+.mb-lock {
+  transform: scale(var(--ls, 1));
+}
+.mb-lock rect {
+  fill: #fff8ea;
+  stroke: #6a6f9a;
+  stroke-width: 2;
+}
+.mb-lock text {
   font:
-    400 15px var(--font-display, "Lilita One"),
+    400 13px var(--font-display, "Lilita One"),
     sans-serif;
-  fill: #6a6f9a;
-  transform: scale(var(--cl, 1));
+  fill: #4a4f7a;
+}
+.mb-blow .mb-fog-bank {
+  animation: mb-fade 0.9s ease-out 0.3s forwards;
 }
 .mb-blow circle {
   animation: mb-blow 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
   animation-delay: calc(var(--i) * 30ms);
 }
-.mb-blow text {
+.mb-blow .mb-lock {
   animation: mb-fade 0.4s ease-out forwards;
 }
 @keyframes mb-blow {
@@ -478,6 +505,6 @@
     animation: none;
   }
   .mb-pin {
-    transition: none;
+    animation: none;
   }
 }

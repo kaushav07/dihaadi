@@ -1,5 +1,9 @@
 import { clockOffset } from "../../shared/clock";
+import type { ActiveGig, GigApp, GigOffer, GigStats } from "../../shared/gigs";
+import type { Needs } from "../../shared/needs";
 import type { RideMode, RideQuote } from "../../shared/ride";
+import type { ShopItem } from "../../shared/schema/shop";
+import type { BagThing } from "../../shared/shop";
 import type { LocationView, Place, Trip } from "../../shared/travel";
 import type { FoodOrder } from "../../shared/zwiggy";
 import { apiFetch } from "../api";
@@ -89,4 +93,120 @@ export async function orderFood(
   const { res, body } = await postJson("/api/food/order", { itemId });
   if (!res.ok) return { ok: false, error: errorOf(res, body) };
   return { ok: true, ...(body as FoodOrderView & { bankBalance: number }) };
+}
+
+// ---- Shop, needs and the bag ----
+
+export type BagItem = {
+  id: string;
+  itemId: string;
+  name: string;
+  emoji: string;
+  kind: string;
+  source: string;
+  availableAt: number;
+};
+
+export type ShopState = { needs: Needs; bag: BagItem[]; now: number };
+
+/** The Player's Bhookh, Energy and bag. */
+export async function fetchShop(): Promise<ShopState | null> {
+  const res = await apiFetch("/api/shop");
+  return res.ok ? ((await res.json()) as ShopState) : null;
+}
+
+export type BuyResult =
+  | { ok: true; item: ShopItem; ate: boolean; needs?: Needs; bankBalance: number }
+  | { ok: false; error: string };
+
+/** Buys at the counter of `shop`; eats it here unless `eat` is false (goods always go in the bag). */
+export async function buyItem(shop: string, itemId: string, eat: boolean): Promise<BuyResult> {
+  const { res, body } = await postJson("/api/shop/buy", { shop, itemId, eat });
+  if (!res.ok) return { ok: false, error: errorOf(res, body) };
+  return { ok: true, ...(body as Omit<Extract<BuyResult, { ok: true }>, "ok">) };
+}
+
+export type EatResult = { ok: true; item: BagThing & { id: string }; needs: Needs } | { ok: false; error: string };
+
+/** Eats or drinks one of something from the bag. */
+export async function eatFromBag(itemId: string): Promise<EatResult> {
+  const { res, body } = await postJson("/api/shop/eat", { itemId });
+  if (!res.ok) return { ok: false, error: errorOf(res, body) };
+  return { ok: true, ...(body as Omit<Extract<EatResult, { ok: true }>, "ok">) };
+}
+
+export type ZeptohResult =
+  | { ok: true; total: number; arrivesAt: number; minutes: number; bankBalance: number }
+  | { ok: false; error: string };
+
+/** Orders groceries on Zeptoh; they land in the bag in about ten World Clock minutes. */
+export async function orderZeptoh(basket: { itemId: string; qty: number }[]): Promise<ZeptohResult> {
+  const { res, body } = await postJson("/api/shop/zeptoh", { basket });
+  if (!res.ok) return { ok: false, error: errorOf(res, body) };
+  return { ok: true, ...(body as Omit<Extract<ZeptohResult, { ok: true }>, "ok">) };
+}
+
+// ---- Gigs ----
+
+export type GigView = {
+  online: GigApp | null;
+  offer: GigOffer | null;
+  gig: ActiveGig | null;
+  stats: GigStats;
+  onShift: boolean;
+  rainy: boolean;
+  now: number;
+};
+
+export async function fetchGigs(): Promise<GigView | null> {
+  const res = await apiFetch("/api/gigs");
+  return res.ok ? ((await res.json()) as GigView) : null;
+}
+
+export type GigCall<T> = ({ ok: true } & T) | { ok: false; error: string };
+
+/** One step of a gig (`online`, `skip`, `accept`, `pickup`, `drive`, `deliver`, `offline`). */
+export async function gigStep<T extends Record<string, unknown>>(
+  step: string,
+  body: unknown = {},
+): Promise<GigCall<T>> {
+  const res = await postJson(`/api/gigs/${step}`, body);
+  if (!res.res.ok) return { ok: false, error: errorOf(res.res, res.body) };
+  return { ok: true, ...(res.body as T) };
+}
+
+export type SideQuestState = {
+  questId: string;
+  status: "accepted" | "done";
+  acceptedAt: number;
+  doneAt: number | null;
+  reward: number;
+};
+
+export type QuestsToday = { day: string; hour: number; now: number; quests: SideQuestState[] };
+
+/** Today's side quests: the ones the Player accepted or did on this game day. */
+export async function fetchQuests(): Promise<QuestsToday | null> {
+  const res = await apiFetch("/api/quests");
+  return res.ok ? ((await res.json()) as QuestsToday) : null;
+}
+
+/** Takes a side quest on; the server checks the Player is where the giver is, in their hours. */
+export async function acceptQuest(id: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { res, body } = await postJson(`/api/quests/${id}/accept`, {});
+  return res.ok ? { ok: true } : { ok: false, error: errorOf(res, body) };
+}
+
+export type QuestProof = { score?: number; count?: number; choice?: number };
+
+export type QuestCompleted = { ok: true; reward: number; line: string | null; bankBalance: number };
+
+/** Hands in what the Player did; the server checks it and pays the reward once. */
+export async function completeQuest(
+  id: string,
+  proof: QuestProof,
+): Promise<QuestCompleted | { ok: false; error: string }> {
+  const { res, body } = await postJson(`/api/quests/${id}/complete`, proof);
+  if (!res.ok) return { ok: false, error: errorOf(res, body) };
+  return { ok: true, ...(body as Omit<QuestCompleted, "ok">) };
 }

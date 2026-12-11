@@ -1,5 +1,8 @@
+import type { Heading } from "../shared/metro-rules";
+import type { MetroState } from "../shared/metro-trip";
 import type { RideMode } from "../shared/ride";
 import type { LocationView, Place } from "../shared/travel";
+import type { Animal, AnimalAct } from "../shared/world/animals";
 
 /** A place picked on the NCR Map, with the trip there as the client plans it. */
 export type TravelChoice = {
@@ -8,7 +11,18 @@ export type TravelChoice = {
   /** The Player is already here (and not travelling): offer to go in instead. */
   here: boolean;
   /** Null when no trip can be planned (signed out, no Life, or travelling). */
-  plan: { fare: number; minutes: number; interchanges: number; hops: number; lineNames: string[] } | null;
+  plan: {
+    fare: number;
+    minutes: number;
+    interchanges: number;
+    hops: number;
+    lineNames: string[];
+    /** Where the Player gets on the metro and off it (the same station for a walk). */
+    fromStationId?: string;
+    toStationId?: string;
+    /** Where the Player is now. */
+    from?: Place;
+  } | null;
   /** The metro lines at the place, for coloured chips. */
   lines?: { name: string; colour: string }[];
   /** Names of a few Outlets in the place's neighbourhood. */
@@ -41,6 +55,8 @@ export type BridgeEvents = {
   "scene:changed": string;
   /** UI to game: show the NCR Map (the Map tab). */
   "nav:map": undefined;
+  /** UI to game: leave the map for wherever the Player is (the Duniya tab). */
+  "nav:world": undefined;
   /** Game to UI: someone (or a signboard) in the street says something; `lines` are shown one page at a time. */
   "dialogue:open": { name: string; lines: string[] };
   /** UI to game: the Player read the last page, so the street can move again. */
@@ -52,6 +68,41 @@ export type BridgeEvents = {
   "auto:hail": { driver: number };
   /** UI to game: the server took the fare; drive off and arrive in `to`'s street. */
   "ride:started": { to: Place; mode: RideMode; areaId: string };
+  /** Game to UI: the Player walked up to a station's ticket counter or a ticket vending machine. */
+  "metro:counter": { stationId: string; machine: "counter" | "tvm" };
+  /** Game to UI: the Player stepped aboard a train; ask where to get off. */
+  "metro:alight": { stationId: string; lineId: string; heading: Heading };
+  /** UI to game: the stop picked to ride to, or null to step back off the train. */
+  "metro:board": { toStationId: string } | null;
+  /** UI to game: a card or token was bought or recharged. */
+  "metro:changed": MetroState;
+  /** Game to UI: on a quick (Smart Card) journey the Player reached a station; carry on. */
+  "metro:quick": { stationId: string };
+  /**
+   * Game to UI: the Player walked up to someone who sells things (a counter, a booth, a hawker).
+   * The street holds still until the UI sends `dialogue:closed`.
+   */
+  "shop:open": { shop: string; name: string; greeting: string };
+  /** UI to game: the Player is eating or drinking; show it on the avatar for a moment. */
+  "eat:start": { emoji: string; minutes: number };
+  /**
+   * Game to UI: the Player walked up to an animal; offer what to do with it. The street holds
+   * still until the UI sends `animal:chose` or (left alone) `dialogue:closed`.
+   */
+  "animal:menu": { animal: Animal; name: string };
+  /** UI to game: what the Player does with the animal. The game answers with a dialogue line. */
+  "animal:chose": { act: AnimalAct };
+  /**
+   * Game to UI: the Player talked to a side quest giver (`questId` from `questGiversAt`). The UI opens the
+   * offer; the street holds still until it sends `dialogue:closed`.
+   */
+  "quest:talk": { questId: string };
+  /** Game to UI: a street or Zone scene started. The quest client completes visit objectives from it. */
+  "world:entered": { place: { kind: "area" | "hub" | "station"; id: string }; zone: string | null };
+  /** Game to UI: the Player did an action to an animal; counts toward act objectives. */
+  "world:act": { act: "pet" | "feed" | "shoo"; animal: string };
+  /** UI to game: the day's quest state changed (accepted or done), so "!" markers should be refreshed. */
+  "quests:changed": undefined;
 };
 
 type Handler<T> = (payload: T) => void;

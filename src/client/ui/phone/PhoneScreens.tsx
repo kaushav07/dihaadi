@@ -5,10 +5,14 @@ import { Laptop } from "../Laptop";
 import { type Life, LifeSummary } from "../LifePanel";
 import { BATTERY, CARRIER, type PhoneApp } from "./apps";
 import { CalendarApp } from "./CalendarApp";
+import { GigPartner } from "./GigPartner";
 import { Instaglam } from "./Instaglam";
+import { Jhola } from "./Jhola";
+import { KaamChalu } from "./KaamChalu";
 import { Ubar } from "./Ubar";
 import type { PhoneLife } from "./usePhoneLife";
 import { WhatsUpp } from "./WhatsUpp";
+import { Zeptoh } from "./Zeptoh";
 import { Zwiggy } from "./Zwiggy";
 
 export type PhoneDeps = {
@@ -32,6 +36,8 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
       return <Laptop bridge={deps.bridge} app="linkedout" />;
     case "work":
       return <Laptop bridge={deps.bridge} app="work" />;
+    case "kaamchalu":
+      return <KaamChalu />;
     case "paisa":
       return (
         <>
@@ -46,6 +52,15 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
       return <Zwiggy bridge={deps.bridge} />;
     case "ubar":
       return <Ubar bridge={deps.bridge} areaId={deps.life.areaId} close={deps.close} />;
+    case "zeptoh":
+      return <Zeptoh bridge={deps.bridge} />;
+    case "jhola":
+      return <Jhola bridge={deps.bridge} />;
+    case "zwiggy-partner":
+    case "zeptoh-rider":
+    case "rapidoo":
+    case "ubar-driver":
+      return <GigPartner key={app} bridge={deps.bridge} app={app} areaId={deps.life.areaId} close={deps.close} />;
     case "calendar":
       return <CalendarApp />;
     case "settings":
