@@ -52,6 +52,17 @@ export type BridgeEvents = {
   "auto:hail": { driver: number };
   /** UI to game: the server took the fare; drive off and arrive in `to`'s street. */
   "ride:started": { to: Place; mode: RideMode; areaId: string };
+  /**
+   * Game to UI: the Player talked to a side quest giver (`questId` from `questGiversAt`). The UI opens the
+   * offer; the street holds still until it sends `dialogue:closed`.
+   */
+  "quest:talk": { questId: string };
+  /** Game to UI: a street or Zone scene started. The quest client completes visit objectives from it. */
+  "world:entered": { place: { kind: "area" | "hub" | "station"; id: string }; zone: string | null };
+  /** Game to UI: the Player did an action to an animal; counts toward act objectives. */
+  "world:act": { act: "pet" | "feed" | "shoo"; animal: string };
+  /** UI to game: the day's quest state changed (accepted or done), so "!" markers should be refreshed. */
+  "quests:changed": undefined;
 };
 
 type Handler<T> = (payload: T) => void;
