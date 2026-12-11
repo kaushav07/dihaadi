@@ -2400,7 +2400,8 @@ function seasonTiles(c, at) {
   {
     const [x, y] = at(325);
     handCart(c, x, y, 0x6b4f3a);
-    for (let i = 0; i < 16; i++) c.rect(x + i, y + 1 + Math.round(Math.abs(i - 8) / 3), 1, 2, i % 4 < 2 ? 0x264653 : 0xe9c46a);
+    for (let i = 0; i < 16; i++)
+      c.rect(x + i, y + 1 + Math.round(Math.abs(i - 8) / 3), 1, 2, i % 4 < 2 ? 0x264653 : 0xe9c46a);
     c.rect(x + 8, y + 3, 1, 5, OUTLINE);
     c.rect(x + 2, y + 7, 12, 1, 0xd62828);
     for (let i = 0; i < 3; i++) c.box(x + 3 + i * 4, y + 6, 3, 2, 0xf4d35e, OUTLINE);
