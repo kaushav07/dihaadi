@@ -5,27 +5,14 @@
     "city": "Delhi",
     "locality": "Saket District Centre",
     "placeId": null,
-    "nearestStationIds": [
-      "saket"
-    ],
+    "nearestStationIds": ["saket"],
     "x": 460,
     "y": 453,
     "size": "mega",
     "multiplex": "PVR",
     "foodCourt": true,
-    "anchors": [
-      "Shoppers Stop",
-      "Marks & Spencer",
-      "H&M",
-      "Zara"
-    ],
-    "brands": [
-      "Uniqlo",
-      "Sephora",
-      "Nykaa Luxe",
-      "Hamleys",
-      "Starbucks"
-    ],
+    "anchors": ["Shoppers Stop", "Marks & Spencer", "H&M", "Zara"],
+    "brands": ["Uniqlo", "Sephora", "Nykaa Luxe", "Hamleys", "Starbucks"],
     "status": "open",
     "opened": 2007,
     "quip": "Saket ka Sunday plan: parking queue 40 min, shopping 10 min."
@@ -36,23 +23,14 @@
     "city": "Delhi",
     "locality": "Saket District Centre",
     "placeId": null,
-    "nearestStationIds": [
-      "saket"
-    ],
+    "nearestStationIds": ["saket"],
     "x": 457,
     "y": 450,
     "size": "large",
     "multiplex": "PVR",
     "foodCourt": true,
-    "anchors": [
-      "Lifestyle",
-      "Zara"
-    ],
-    "brands": [
-      "Starbucks",
-      "Social",
-      "Blue Tokai"
-    ],
+    "anchors": ["Lifestyle", "Zara"],
+    "brands": ["Starbucks", "Social", "Blue Tokai"],
     "status": "open",
     "opened": 2008,
     "quip": "Rebranded from DLF Place. Ab art installations bhi hain."
@@ -63,23 +41,14 @@
     "city": "Delhi",
     "locality": "Saket District Centre",
     "placeId": null,
-    "nearestStationIds": [
-      "saket"
-    ],
+    "nearestStationIds": ["saket"],
     "x": 457,
     "y": 452,
     "size": "large",
     "multiplex": null,
     "foodCourt": true,
-    "anchors": [
-      "Pantaloons",
-      "Max"
-    ],
-    "brands": [
-      "Croma",
-      "Bata",
-      "Haldiram's"
-    ],
+    "anchors": ["Pantaloons", "Max"],
+    "brands": ["Croma", "Bata", "Haldiram's"],
     "status": "open",
     "opened": 2007,
     "quip": "Select Citywalk ka padosi. Thoda shaant, thoda sasta."
@@ -90,24 +59,14 @@
     "city": "Delhi",
     "locality": "Vasant Kunj",
     "placeId": "vasant-kunj",
-    "nearestStationIds": [
-      "chhatarpur"
-    ],
+    "nearestStationIds": ["chhatarpur"],
     "x": 417,
     "y": 475,
     "size": "large",
     "multiplex": "PVR",
     "foodCourt": true,
-    "anchors": [
-      "H&M",
-      "Marks & Spencer"
-    ],
-    "brands": [
-      "Zara",
-      "Mango",
-      "Starbucks",
-      "Hamleys"
-    ],
+    "anchors": ["H&M", "Marks & Spencer"],
+    "brands": ["Zara", "Mango", "Starbucks", "Hamleys"],
     "status": "open",
     "opened": 2008,
     "quip": "Vasant Kunj ki aunty ka favourite."
@@ -118,23 +77,14 @@
     "city": "Delhi",
     "locality": "Vasant Kunj",
     "placeId": "vasant-kunj",
-    "nearestStationIds": [
-      "chhatarpur"
-    ],
+    "nearestStationIds": ["chhatarpur"],
     "x": 422,
     "y": 473,
     "size": "large",
     "multiplex": null,
     "foodCourt": true,
-    "anchors": [
-      "Louis Vuitton",
-      "Gucci"
-    ],
-    "brands": [
-      "Burberry",
-      "Armani",
-      "Starbucks"
-    ],
+    "anchors": ["Louis Vuitton", "Gucci"],
+    "brands": ["Burberry", "Armani", "Starbucks"],
     "status": "open",
     "opened": 2008,
     "quip": "Yahan sirf dekhna free hai. Saans lena bhi premium hai."
@@ -145,23 +95,14 @@
     "city": "Delhi",
     "locality": "Vasant Kunj",
     "placeId": "vasant-kunj",
-    "nearestStationIds": [
-      "chhatarpur"
-    ],
+    "nearestStationIds": ["chhatarpur"],
     "x": 425,
     "y": 474,
     "size": "large",
     "multiplex": "PVR",
     "foodCourt": true,
-    "anchors": [
-      "Lifestyle",
-      "Pantaloons"
-    ],
-    "brands": [
-      "Big Bazaar",
-      "Haldiram's",
-      "KFC"
-    ],
+    "anchors": ["Lifestyle", "Pantaloons"],
+    "brands": ["Big Bazaar", "Haldiram's", "KFC"],
     "status": "open",
     "opened": 2009,
     "quip": "PVR Director's Cut wala mall."
@@ -172,17 +113,13 @@
     "city": "Delhi",
     "locality": "Mehrauli",
     "placeId": null,
-    "nearestStationIds": [
-      "qutab-minar"
-    ],
+    "nearestStationIds": ["qutab-minar"],
     "x": 440,
     "y": 465,
     "size": "neighbourhood",
     "multiplex": null,
     "foodCourt": true,
-    "anchors": [
-      "Boutiques"
-    ],
+    "anchors": ["Boutiques"],
     "brands": [],
     "status": "open",
     "opened": 2012,
@@ -194,17 +131,13 @@
     "city": "Delhi",
     "locality": "Andrews Ganj, Khel Gaon Marg",
     "placeId": null,
-    "nearestStationIds": [
-      "south-extension"
-    ],
+    "nearestStationIds": ["south-extension"],
     "x": 486,
     "y": 372,
     "size": "large",
     "multiplex": null,
     "foodCourt": true,
-    "anchors": [
-      "Shoppers Stop"
-    ],
+    "anchors": ["Shoppers Stop"],
     "brands": [],
     "status": "dying",
     "opened": 1999,
@@ -216,26 +149,14 @@
     "city": "Delhi",
     "locality": "Najafgarh Road, Subhash Nagar",
     "placeId": null,
-    "nearestStationIds": [
-      "subhash-nagar",
-      "tagore-garden"
-    ],
+    "nearestStationIds": ["subhash-nagar", "tagore-garden"],
     "x": 326,
     "y": 262,
     "size": "large",
     "multiplex": "PVR",
     "foodCourt": true,
-    "anchors": [
-      "Lifestyle",
-      "Shoppers Stop",
-      "Pantaloons"
-    ],
-    "brands": [
-      "Zara",
-      "H&M",
-      "Haldiram's",
-      "McDonald's"
-    ],
+    "anchors": ["Lifestyle", "Shoppers Stop", "Pantaloons"],
+    "brands": ["Zara", "H&M", "Haldiram's", "McDonald's"],
     "status": "open",
     "opened": 2011,
     "quip": "Address Subhash Nagar, naam Tagore Garden, crowd poori West Delhi."
@@ -246,23 +167,14 @@
     "city": "Delhi",
     "locality": "Netaji Subhash Place, Pitampura",
     "placeId": null,
-    "nearestStationIds": [
-      "netaji-subhash-place"
-    ],
+    "nearestStationIds": ["netaji-subhash-place"],
     "x": 386,
     "y": 166,
     "size": "large",
     "multiplex": "Cinepolis",
     "foodCourt": true,
-    "anchors": [
-      "Lifestyle",
-      "Max"
-    ],
-    "brands": [
-      "H&M",
-      "Bata",
-      "KFC"
-    ],
+    "anchors": ["Lifestyle", "Max"],
+    "brands": ["H&M", "Bata", "KFC"],
     "status": "open",
     "opened": 2021,
     "quip": "Metro se seedha andar. Pink aur Red dono khush."
@@ -273,23 +185,14 @@
     "city": "Delhi",
     "locality": "Jasola District Centre",
     "placeId": null,
-    "nearestStationIds": [
-      "jasola-apollo"
-    ],
+    "nearestStationIds": ["jasola-apollo"],
     "x": 580,
     "y": 427,
     "size": "large",
     "multiplex": null,
     "foodCourt": true,
-    "anchors": [
-      "Factory outlets"
-    ],
-    "brands": [
-      "Puma",
-      "Adidas",
-      "Levi's",
-      "Nike"
-    ],
+    "anchors": ["Factory outlets"],
+    "brands": ["Puma", "Adidas", "Levi's", "Nike"],
     "status": "open",
     "opened": 2018,
     "quip": "Outlet mall: last season ka maal, is season ka bill."
@@ -300,23 +203,14 @@
     "city": "Delhi",
     "locality": "Dwarka Sector 21",
     "placeId": null,
-    "nearestStationIds": [
-      "dwarka-sector-21"
-    ],
+    "nearestStationIds": ["dwarka-sector-21"],
     "x": 254,
     "y": 406,
     "size": "large",
     "multiplex": "PVR",
     "foodCourt": true,
-    "anchors": [
-      "Lifestyle",
-      "Max"
-    ],
-    "brands": [
-      "Bata",
-      "McDonald's",
-      "Lenskart"
-    ],
+    "anchors": ["Lifestyle", "Max"],
+    "brands": ["Bata", "McDonald's", "Lenskart"],
     "status": "open",
     "opened": 2019,
     "quip": "Airport Express se utro, sale mein ghuso."
@@ -327,22 +221,14 @@
     "city": "Delhi",
     "locality": "Netaji Subhash Place",
     "placeId": null,
-    "nearestStationIds": [
-      "netaji-subhash-place"
-    ],
+    "nearestStationIds": ["netaji-subhash-place"],
     "x": 389,
     "y": 167,
     "size": "large",
     "multiplex": null,
     "foodCourt": true,
-    "anchors": [
-      "Manyavar",
-      "Westside"
-    ],
-    "brands": [
-      "Starbucks",
-      "Nykaa"
-    ],
+    "anchors": ["Manyavar", "Westside"],
+    "brands": ["Starbucks", "Nykaa"],
     "status": "open",
     "opened": 2025,
     "quip": "Chhat pe projection. Gardan dard free."
@@ -353,9 +239,7 @@
     "city": "Delhi",
     "locality": "Netaji Subhash Place",
     "placeId": null,
-    "nearestStationIds": [
-      "netaji-subhash-place"
-    ],
+    "nearestStationIds": ["netaji-subhash-place"],
     "x": 393,
     "y": 170,
     "size": "neighbourhood",
@@ -373,21 +257,14 @@
     "city": "Delhi",
     "locality": "Rohini Sector 10",
     "placeId": null,
-    "nearestStationIds": [
-      "rohini-west"
-    ],
+    "nearestStationIds": ["rohini-west"],
     "x": 340,
     "y": 136,
     "size": "neighbourhood",
     "multiplex": null,
     "foodCourt": true,
-    "anchors": [
-      "Max"
-    ],
-    "brands": [
-      "Domino's",
-      "Bata"
-    ],
+    "anchors": ["Max"],
+    "brands": ["Domino's", "Bata"],
     "status": "open",
     "opened": 2016,
     "quip": "Metro ke upar mall. Metro ki tarah bheed."
@@ -398,21 +275,14 @@
     "city": "Delhi",
     "locality": "Rohini Sector 10",
     "placeId": null,
-    "nearestStationIds": [
-      "rohini-west"
-    ],
+    "nearestStationIds": ["rohini-west"],
     "x": 340,
     "y": 140,
     "size": "large",
     "multiplex": "PVR",
     "foodCourt": true,
-    "anchors": [
-      "Big Bazaar"
-    ],
-    "brands": [
-      "McDonald's",
-      "Bikanervala"
-    ],
+    "anchors": ["Big Bazaar"],
+    "brands": ["McDonald's", "Bikanervala"],
     "status": "open",
     "opened": 2006,
     "quip": "Rohini ka original hangout."
@@ -423,18 +293,14 @@
     "city": "Delhi",
     "locality": "Rohini Sector 3",
     "placeId": null,
-    "nearestStationIds": [
-      "rohini-east"
-    ],
+    "nearestStationIds": ["rohini-east"],
     "x": 348,
     "y": 149,
     "size": "neighbourhood",
     "multiplex": "M2K Cinemas",
     "foodCourt": true,
     "anchors": [],
-    "brands": [
-      "Domino's"
-    ],
+    "brands": ["Domino's"],
     "status": "open",
     "opened": 2006,
     "quip": "M2K mein movie, phir Sector 7 mein momos."
@@ -445,9 +311,7 @@
     "city": "Delhi",
     "locality": "Rohini Sector 10",
     "placeId": null,
-    "nearestStationIds": [
-      "rohini-west"
-    ],
+    "nearestStationIds": ["rohini-west"],
     "x": 334,
     "y": 138,
     "size": "neighbourhood",
@@ -465,21 +329,14 @@
     "city": "Delhi",
     "locality": "Rohini Sector 10",
     "placeId": null,
-    "nearestStationIds": [
-      "rithala"
-    ],
+    "nearestStationIds": ["rithala"],
     "x": 325,
     "y": 127,
     "size": "large",
     "multiplex": null,
     "foodCourt": true,
-    "anchors": [
-      "Adventure Island"
-    ],
-    "brands": [
-      "Bikanervala",
-      "Pizza Hut"
-    ],
+    "anchors": ["Adventure Island"],
+    "brands": ["Bikanervala", "Pizza Hut"],
     "status": "open",
     "opened": 2010,
     "quip": "Bagal mein Adventure Island. Chillane ki awaaz free."
@@ -490,9 +347,7 @@
     "city": "Delhi",
     "locality": "Rohini Sector 10",
     "placeId": null,
-    "nearestStationIds": [
-      "rithala"
-    ],
+    "nearestStationIds": ["rithala"],
     "x": 326,
     "y": 125,
     "size": "neighbourhood",
@@ -510,21 +365,14 @@
     "city": "Delhi",
     "locality": "Rajouri Garden",
     "placeId": null,
-    "nearestStationIds": [
-      "rajouri-garden"
-    ],
+    "nearestStationIds": ["rajouri-garden"],
     "x": 349,
     "y": 244,
     "size": "large",
     "multiplex": "Cinepolis",
     "foodCourt": true,
-    "anchors": [
-      "Pantaloons"
-    ],
-    "brands": [
-      "McDonald's",
-      "Haldiram's"
-    ],
+    "anchors": ["Pantaloons"],
+    "brands": ["McDonald's", "Haldiram's"],
     "status": "open",
     "opened": 2008,
     "quip": "Rajouri ka 'mall mile'. Teesra mall, chautha mall..."
@@ -535,21 +383,14 @@
     "city": "Delhi",
     "locality": "Rajouri Garden",
     "placeId": null,
-    "nearestStationIds": [
-      "rajouri-garden"
-    ],
+    "nearestStationIds": ["rajouri-garden"],
     "x": 346,
     "y": 241,
     "size": "large",
     "multiplex": "Fun Cinemas",
     "foodCourt": true,
-    "anchors": [
-      "Big Bazaar"
-    ],
-    "brands": [
-      "KFC",
-      "Bata"
-    ],
+    "anchors": ["Big Bazaar"],
+    "brands": ["KFC", "Bata"],
     "status": "open",
     "opened": 2008,
     "quip": "Bhoot nahi, bas khaali corridor."
@@ -560,9 +401,7 @@
     "city": "Delhi",
     "locality": "Rajouri Garden",
     "placeId": null,
-    "nearestStationIds": [
-      "rajouri-garden"
-    ],
+    "nearestStationIds": ["rajouri-garden"],
     "x": 346,
     "y": 249,
     "size": "neighbourhood",
@@ -580,17 +419,13 @@
     "city": "Delhi",
     "locality": "Kirti Nagar",
     "placeId": null,
-    "nearestStationIds": [
-      "kirti-nagar"
-    ],
+    "nearestStationIds": ["kirti-nagar"],
     "x": 391,
     "y": 233,
     "size": "large",
     "multiplex": "Fun Cinemas",
     "foodCourt": true,
-    "anchors": [
-      "Big Bazaar"
-    ],
+    "anchors": ["Big Bazaar"],
     "brands": [],
     "status": "dying",
     "opened": 2008,
@@ -602,17 +437,13 @@
     "city": "Delhi",
     "locality": "Janakpuri District Centre",
     "placeId": null,
-    "nearestStationIds": [
-      "janakpuri-west"
-    ],
+    "nearestStationIds": ["janakpuri-west"],
     "x": 283,
     "y": 276,
     "size": "neighbourhood",
     "multiplex": null,
     "foodCourt": false,
-    "anchors": [
-      "Coaching centres"
-    ],
+    "anchors": ["Coaching centres"],
     "brands": [],
     "status": "dying",
     "opened": 2004,
@@ -624,24 +455,14 @@
     "city": "Delhi",
     "locality": "Dwarka Sector 14",
     "placeId": null,
-    "nearestStationIds": [
-      "dwarka-sector-14"
-    ],
+    "nearestStationIds": ["dwarka-sector-14"],
     "x": 206,
     "y": 318,
     "size": "mega",
     "multiplex": "PVR",
     "foodCourt": true,
-    "anchors": [
-      "Shoppers Stop",
-      "Lifestyle"
-    ],
-    "brands": [
-      "H&M",
-      "Zara",
-      "Starbucks",
-      "Haldiram's"
-    ],
+    "anchors": ["Shoppers Stop", "Lifestyle"],
+    "brands": ["H&M", "Zara", "Starbucks", "Haldiram's"],
     "status": "open",
     "opened": 2019,
     "quip": "Dwarka walon ko ab Saket nahi jaana padta."
@@ -652,22 +473,14 @@
     "city": "Delhi",
     "locality": "Aerocity",
     "placeId": null,
-    "nearestStationIds": [
-      "delhi-aerocity"
-    ],
+    "nearestStationIds": ["delhi-aerocity"],
     "x": 340,
     "y": 408,
     "size": "large",
     "multiplex": null,
     "foodCourt": true,
-    "anchors": [
-      "Food hall"
-    ],
-    "brands": [
-      "Starbucks",
-      "Haldiram's",
-      "Chaayos"
-    ],
+    "anchors": ["Food hall"],
+    "brands": ["Starbucks", "Haldiram's", "Chaayos"],
     "status": "open",
     "opened": 2018,
     "quip": "Flight miss? Biryani mat miss karna."
@@ -678,23 +491,14 @@
     "city": "Delhi",
     "locality": "Laxmi Nagar District Centre",
     "placeId": "laxmi-nagar",
-    "nearestStationIds": [
-      "nirman-vihar"
-    ],
+    "nearestStationIds": ["nirman-vihar"],
     "x": 582,
     "y": 269,
     "size": "large",
     "multiplex": "PVR",
     "foodCourt": true,
-    "anchors": [
-      "Big Bazaar",
-      "Max"
-    ],
-    "brands": [
-      "McDonald's",
-      "KFC",
-      "Bata"
-    ],
+    "anchors": ["Big Bazaar", "Max"],
+    "brands": ["McDonald's", "KFC", "Bata"],
     "status": "open",
     "opened": 2006,
     "quip": "East Delhi ka Select Citywalk. Seriously, poochh lo kisi se."
@@ -705,9 +509,7 @@
     "city": "Delhi",
     "locality": "Patparganj",
     "placeId": "patparganj",
-    "nearestStationIds": [
-      "ip-extension"
-    ],
+    "nearestStationIds": ["ip-extension"],
     "x": 614,
     "y": 277,
     "size": "neighbourhood",
@@ -725,21 +527,14 @@
     "city": "Delhi",
     "locality": "CBD Shahdara, Karkardooma",
     "placeId": null,
-    "nearestStationIds": [
-      "karkarduma"
-    ],
+    "nearestStationIds": ["karkarduma"],
     "x": 609,
     "y": 250,
     "size": "large",
     "multiplex": "Cinepolis",
     "foodCourt": true,
-    "anchors": [
-      "Big Bazaar"
-    ],
-    "brands": [
-      "McDonald's",
-      "Haldiram's"
-    ],
+    "anchors": ["Big Bazaar"],
+    "brands": ["McDonald's", "Haldiram's"],
     "status": "open",
     "opened": 2014,
     "quip": "Yamuna paar ka bada mall."
@@ -750,20 +545,14 @@
     "city": "Delhi",
     "locality": "CBD Shahdara, Karkardooma",
     "placeId": null,
-    "nearestStationIds": [
-      "karkarduma-court"
-    ],
+    "nearestStationIds": ["karkarduma-court"],
     "x": 592,
     "y": 242,
     "size": "large",
     "multiplex": "PVR",
     "foodCourt": true,
-    "anchors": [
-      "Spencer's"
-    ],
-    "brands": [
-      "Domino's"
-    ],
+    "anchors": ["Spencer's"],
+    "brands": ["Domino's"],
     "status": "dying",
     "opened": 2012,
     "quip": "Mega naam, mini crowd."
@@ -774,17 +563,13 @@
     "city": "Delhi",
     "locality": "Mayur Vihar Phase 1",
     "placeId": "mayur-vihar-phase-1",
-    "nearestStationIds": [
-      "mayur-vihar-i"
-    ],
+    "nearestStationIds": ["mayur-vihar-i"],
     "x": 583,
     "y": 314,
     "size": "neighbourhood",
     "multiplex": "Carnival Cinemas",
     "foodCourt": false,
-    "anchors": [
-      "Big Bazaar"
-    ],
+    "anchors": ["Big Bazaar"],
     "brands": [],
     "status": "dying",
     "opened": 2007,
@@ -796,9 +581,7 @@
     "city": "Delhi",
     "locality": "Akshardham metro",
     "placeId": null,
-    "nearestStationIds": [
-      "akshardham"
-    ],
+    "nearestStationIds": ["akshardham"],
     "x": 573,
     "y": 298,
     "size": "neighbourhood",
@@ -816,9 +599,7 @@
     "city": "Delhi",
     "locality": "Inderlok metro",
     "placeId": null,
-    "nearestStationIds": [
-      "inderlok"
-    ],
+    "nearestStationIds": ["inderlok"],
     "x": 416,
     "y": 201,
     "size": "neighbourhood",
@@ -836,9 +617,7 @@
     "city": "Delhi",
     "locality": "Azadpur metro",
     "placeId": null,
-    "nearestStationIds": [
-      "azadpur"
-    ],
+    "nearestStationIds": ["azadpur"],
     "x": 426,
     "y": 154,
     "size": "neighbourhood",
@@ -856,9 +635,7 @@
     "city": "Delhi",
     "locality": "Seelampur metro",
     "placeId": null,
-    "nearestStationIds": [
-      "seelampur"
-    ],
+    "nearestStationIds": ["seelampur"],
     "x": 551,
     "y": 207,
     "size": "neighbourhood",
@@ -876,25 +653,14 @@
     "city": "Gurugram",
     "locality": "NH-48, DLF Phase 3",
     "placeId": "gurugram-nathupur",
-    "nearestStationIds": [
-      "dlf-phase-3"
-    ],
+    "nearestStationIds": ["dlf-phase-3"],
     "x": 308,
     "y": 499,
     "size": "mega",
     "multiplex": "PVR",
     "foodCourt": true,
-    "anchors": [
-      "Lifestyle",
-      "Shoppers Stop",
-      "Marks & Spencer"
-    ],
-    "brands": [
-      "Zara",
-      "H&M",
-      "Uniqlo",
-      "Starbucks"
-    ],
+    "anchors": ["Lifestyle", "Shoppers Stop", "Marks & Spencer"],
+    "brands": ["Zara", "H&M", "Uniqlo", "Starbucks"],
     "status": "open",
     "opened": 2007,
     "quip": "Itna bada ki andar hi Uber book karna padta hai."
@@ -905,23 +671,14 @@
     "city": "Gurugram",
     "locality": "DLF Cyber City",
     "placeId": null,
-    "nearestStationIds": [
-      "cyber-city"
-    ],
+    "nearestStationIds": ["cyber-city"],
     "x": 301,
     "y": 489,
     "size": "large",
     "multiplex": null,
     "foodCourt": true,
-    "anchors": [
-      "Food hall"
-    ],
-    "brands": [
-      "Starbucks",
-      "Social",
-      "Burma Burma",
-      "Chaayos"
-    ],
+    "anchors": ["Food hall"],
+    "brands": ["Starbucks", "Social", "Burma Burma", "Chaayos"],
     "status": "open",
     "opened": 2013,
     "quip": "Office ke neeche party, party ke upar office."
@@ -932,21 +689,14 @@
     "city": "Gurugram",
     "locality": "MG Road",
     "placeId": null,
-    "nearestStationIds": [
-      "mg-road"
-    ],
+    "nearestStationIds": ["mg-road"],
     "x": 285,
     "y": 522,
     "size": "large",
     "multiplex": "PVR",
     "foodCourt": true,
-    "anchors": [
-      "Lifestyle"
-    ],
-    "brands": [
-      "McDonald's",
-      "Bata"
-    ],
+    "anchors": ["Lifestyle"],
+    "brands": ["McDonald's", "Bata"],
     "status": "open",
     "opened": 2004,
     "quip": "MG Road ka OG mall."
@@ -957,17 +707,13 @@
     "city": "Gurugram",
     "locality": "MG Road",
     "placeId": null,
-    "nearestStationIds": [
-      "mg-road"
-    ],
+    "nearestStationIds": ["mg-road"],
     "x": 282,
     "y": 517,
     "size": "neighbourhood",
     "multiplex": null,
     "foodCourt": false,
-    "anchors": [
-      "Pubs"
-    ],
+    "anchors": ["Pubs"],
     "brands": [],
     "status": "dying",
     "opened": 2004,
@@ -979,20 +725,14 @@
     "city": "Gurugram",
     "locality": "MG Road",
     "placeId": null,
-    "nearestStationIds": [
-      "mg-road"
-    ],
+    "nearestStationIds": ["mg-road"],
     "x": 288,
     "y": 517,
     "size": "large",
     "multiplex": "DT Cinemas",
     "foodCourt": true,
-    "anchors": [
-      "Big Bazaar"
-    ],
-    "brands": [
-      "KFC"
-    ],
+    "anchors": ["Big Bazaar"],
+    "brands": ["KFC"],
     "status": "dying",
     "opened": 2003,
     "quip": "DT Cinemas ka ghar tha. Ab yaadon ka ghar."
@@ -1003,9 +743,7 @@
     "city": "Gurugram",
     "locality": "MG Road",
     "placeId": null,
-    "nearestStationIds": [
-      "mg-road"
-    ],
+    "nearestStationIds": ["mg-road"],
     "x": 288,
     "y": 525,
     "size": "neighbourhood",
@@ -1023,9 +761,7 @@
     "city": "Gurugram",
     "locality": "MG Road",
     "placeId": null,
-    "nearestStationIds": [
-      "guru-dronacharya"
-    ],
+    "nearestStationIds": ["guru-dronacharya"],
     "x": 314,
     "y": 517,
     "size": "neighbourhood",
@@ -1043,17 +779,13 @@
     "city": "Gurugram",
     "locality": "MG Road",
     "placeId": null,
-    "nearestStationIds": [
-      "guru-dronacharya"
-    ],
+    "nearestStationIds": ["guru-dronacharya"],
     "x": 317,
     "y": 516,
     "size": "large",
     "multiplex": "PVR",
     "foodCourt": true,
-    "anchors": [
-      "Food Bazaar"
-    ],
+    "anchors": ["Food Bazaar"],
     "brands": [],
     "status": "dying",
     "opened": 2002,
@@ -1065,9 +797,7 @@
     "city": "Gurugram",
     "locality": "DLF Phase 1",
     "placeId": "gurugram-dlf-phase-1",
-    "nearestStationIds": [
-      "sikanderpur"
-    ],
+    "nearestStationIds": ["sikanderpur"],
     "x": 308,
     "y": 522,
     "size": "neighbourhood",
@@ -1085,9 +815,7 @@
     "city": "Gurugram",
     "locality": "NH-48, Sector 30",
     "placeId": null,
-    "nearestStationIds": [
-      "iffco-chowk"
-    ],
+    "nearestStationIds": ["iffco-chowk"],
     "x": 274,
     "y": 532,
     "size": "neighbourhood",
@@ -1105,21 +833,14 @@
     "city": "Gurugram",
     "locality": "Sector 15, NH-48",
     "placeId": "gurugram-sector-14",
-    "nearestStationIds": [
-      "iffco-chowk"
-    ],
+    "nearestStationIds": ["iffco-chowk"],
     "x": 277,
     "y": 532,
     "size": "neighbourhood",
     "multiplex": null,
     "foodCourt": true,
-    "anchors": [
-      "Food hall"
-    ],
-    "brands": [
-      "Starbucks",
-      "Chaayos"
-    ],
+    "anchors": ["Food hall"],
+    "brands": ["Starbucks", "Chaayos"],
     "status": "open",
     "opened": 2019,
     "quip": "Open-air cafes, closed-air traffic."
@@ -1130,9 +851,7 @@
     "city": "Gurugram",
     "locality": "Sector 43, Golf Course Road",
     "placeId": "gurugram-sushant-lok",
-    "nearestStationIds": [
-      "sector-42-43"
-    ],
+    "nearestStationIds": ["sector-42-43"],
     "x": 308,
     "y": 560,
     "size": "large",
@@ -1150,9 +869,7 @@
     "city": "Gurugram",
     "locality": "Golf Course Road",
     "placeId": null,
-    "nearestStationIds": [
-      "sector-42-43"
-    ],
+    "nearestStationIds": ["sector-42-43"],
     "x": 308,
     "y": 560,
     "size": "neighbourhood",
@@ -1170,20 +887,14 @@
     "city": "Gurugram",
     "locality": "Golf Course Road, DLF Phase 5",
     "placeId": null,
-    "nearestStationIds": [
-      "sector-53-54"
-    ],
+    "nearestStationIds": ["sector-53-54"],
     "x": 311,
     "y": 574,
     "size": "neighbourhood",
     "multiplex": null,
     "foodCourt": true,
-    "anchors": [
-      "Spencer's"
-    ],
-    "brands": [
-      "Starbucks"
-    ],
+    "anchors": ["Spencer's"],
+    "brands": ["Starbucks"],
     "status": "open",
     "opened": 2007,
     "quip": "Golf Course Road ka kirana mall."
@@ -1194,21 +905,14 @@
     "city": "Gurugram",
     "locality": "Sector 65, Golf Course Extension",
     "placeId": "gurugram-sector-56",
-    "nearestStationIds": [
-      "sector-55-56"
-    ],
+    "nearestStationIds": ["sector-55-56"],
     "x": 325,
     "y": 612,
     "size": "large",
     "multiplex": null,
     "foodCourt": true,
-    "anchors": [
-      "Food hall"
-    ],
-    "brands": [
-      "Starbucks",
-      "Social"
-    ],
+    "anchors": ["Food hall"],
+    "brands": ["Starbucks", "Social"],
     "status": "open",
     "opened": 2021,
     "quip": "Paani ke kinare mall. Paani asli hai."
@@ -1219,19 +923,14 @@
     "city": "Gurugram",
     "locality": "Sector 67",
     "placeId": null,
-    "nearestStationIds": [
-      "sector-55-56"
-    ],
+    "nearestStationIds": ["sector-55-56"],
     "x": 321,
     "y": 616,
     "size": "large",
     "multiplex": null,
     "foodCourt": true,
     "anchors": [],
-    "brands": [
-      "Starbucks",
-      "Haldiram's"
-    ],
+    "brands": ["Starbucks", "Haldiram's"],
     "status": "open",
     "opened": 2019,
     "quip": "High street, high rent."
@@ -1242,18 +941,14 @@
     "city": "Gurugram",
     "locality": "Sector 65",
     "placeId": null,
-    "nearestStationIds": [
-      "sector-55-56"
-    ],
+    "nearestStationIds": ["sector-55-56"],
     "x": 319,
     "y": 609,
     "size": "large",
     "multiplex": null,
     "foodCourt": true,
     "anchors": [],
-    "brands": [
-      "Starbucks"
-    ],
+    "brands": ["Starbucks"],
     "status": "open",
     "opened": 2023,
     "quip": "Naya mall. Aadha ready, poora Instagram ready."
@@ -1264,20 +959,14 @@
     "city": "Gurugram",
     "locality": "Sector 66",
     "placeId": null,
-    "nearestStationIds": [
-      "sector-55-56"
-    ],
+    "nearestStationIds": ["sector-55-56"],
     "x": 324,
     "y": 612,
     "size": "large",
     "multiplex": null,
     "foodCourt": true,
-    "anchors": [
-      "Food hall"
-    ],
-    "brands": [
-      "Burger King"
-    ],
+    "anchors": ["Food hall"],
+    "brands": ["Burger King"],
     "status": "open",
     "opened": 2022,
     "quip": "Joy Street: joy limited, street unlimited."
@@ -1288,18 +977,14 @@
     "city": "Gurugram",
     "locality": "Sector 70",
     "placeId": null,
-    "nearestStationIds": [
-      "sector-55-56"
-    ],
+    "nearestStationIds": ["sector-55-56"],
     "x": 322,
     "y": 612,
     "size": "large",
     "multiplex": null,
     "foodCourt": true,
     "anchors": [],
-    "brands": [
-      "Starbucks"
-    ],
+    "brands": ["Starbucks"],
     "status": "open",
     "opened": 2023,
     "quip": "Epic naam, epic parking hunt."
@@ -1310,18 +995,14 @@
     "city": "Gurugram",
     "locality": "Sector 67, Sohna Road",
     "placeId": "gurugram-sohna-road",
-    "nearestStationIds": [
-      "millennium-city-centre-gurugram"
-    ],
+    "nearestStationIds": ["millennium-city-centre-gurugram"],
     "x": 278,
     "y": 550,
     "size": "large",
     "multiplex": null,
     "foodCourt": true,
     "anchors": [],
-    "brands": [
-      "Social"
-    ],
+    "brands": ["Social"],
     "status": "open",
     "opened": 2019,
     "quip": "Sohna Road ka naya adda."
@@ -1332,21 +1013,14 @@
     "city": "Gurugram",
     "locality": "Sector 68, Sohna Road",
     "placeId": "gurugram-sohna-road",
-    "nearestStationIds": [
-      "millennium-city-centre-gurugram"
-    ],
+    "nearestStationIds": ["millennium-city-centre-gurugram"],
     "x": 275,
     "y": 554,
     "size": "large",
     "multiplex": "PVR",
     "foodCourt": true,
-    "anchors": [
-      "Lifestyle"
-    ],
-    "brands": [
-      "Smaaash",
-      "Haldiram's"
-    ],
+    "anchors": ["Lifestyle"],
+    "brands": ["Smaaash", "Haldiram's"],
     "status": "open",
     "opened": 2019,
     "quip": "Gol Gol galleries. Ghoomte raho."
@@ -1357,9 +1031,7 @@
     "city": "Gurugram",
     "locality": "Sector 49, Sohna Road",
     "placeId": "gurugram-sohna-road",
-    "nearestStationIds": [
-      "millennium-city-centre-gurugram"
-    ],
+    "nearestStationIds": ["millennium-city-centre-gurugram"],
     "x": 274,
     "y": 557,
     "size": "large",
@@ -1377,9 +1049,7 @@
     "city": "Gurugram",
     "locality": "Sector 48, Sohna Road",
     "placeId": null,
-    "nearestStationIds": [
-      "millennium-city-centre-gurugram"
-    ],
+    "nearestStationIds": ["millennium-city-centre-gurugram"],
     "x": 279,
     "y": 555,
     "size": "neighbourhood",
@@ -1397,9 +1067,7 @@
     "city": "Gurugram",
     "locality": "Sector 49",
     "placeId": null,
-    "nearestStationIds": [
-      "millennium-city-centre-gurugram"
-    ],
+    "nearestStationIds": ["millennium-city-centre-gurugram"],
     "x": 277,
     "y": 557,
     "size": "neighbourhood",
@@ -1417,17 +1085,13 @@
     "city": "Gurugram",
     "locality": "Sector 47, Sohna Road",
     "placeId": null,
-    "nearestStationIds": [
-      "millennium-city-centre-gurugram"
-    ],
+    "nearestStationIds": ["millennium-city-centre-gurugram"],
     "x": 272,
     "y": 551,
     "size": "neighbourhood",
     "multiplex": null,
     "foodCourt": true,
-    "anchors": [
-      "Spencer's"
-    ],
+    "anchors": ["Spencer's"],
     "brands": [],
     "status": "open",
     "opened": 2008,
@@ -1439,18 +1103,14 @@
     "city": "Gurugram",
     "locality": "Sector 50, Nirvana Country",
     "placeId": null,
-    "nearestStationIds": [
-      "millennium-city-centre-gurugram"
-    ],
+    "nearestStationIds": ["millennium-city-centre-gurugram"],
     "x": 273,
     "y": 557,
     "size": "neighbourhood",
     "multiplex": null,
     "foodCourt": true,
     "anchors": [],
-    "brands": [
-      "Domino's"
-    ],
+    "brands": ["Domino's"],
     "status": "open",
     "opened": 2010,
     "quip": "Nirvana ke paas, nirvana jaisa shaant."
@@ -1461,18 +1121,14 @@
     "city": "Gurugram",
     "locality": "South City 2",
     "placeId": "gurugram-south-city",
-    "nearestStationIds": [
-      "millennium-city-centre-gurugram"
-    ],
+    "nearestStationIds": ["millennium-city-centre-gurugram"],
     "x": 277,
     "y": 558,
     "size": "neighbourhood",
     "multiplex": null,
     "foodCourt": true,
     "anchors": [],
-    "brands": [
-      "Chaayos"
-    ],
+    "brands": ["Chaayos"],
     "status": "open",
     "opened": 2010,
     "quip": "Arcade wali galiyan, shoe repair se cafe tak."
@@ -1483,9 +1139,7 @@
     "city": "Gurugram",
     "locality": "Palam Vihar",
     "placeId": "gurugram-palam-vihar",
-    "nearestStationIds": [
-      "dwarka-sector-21"
-    ],
+    "nearestStationIds": ["dwarka-sector-21"],
     "x": 256,
     "y": 400,
     "size": "neighbourhood",
@@ -1503,18 +1157,14 @@
     "city": "Gurugram",
     "locality": "Sector 90, Dwarka Expressway",
     "placeId": null,
-    "nearestStationIds": [
-      "dwarka-sector-21"
-    ],
+    "nearestStationIds": ["dwarka-sector-21"],
     "x": 258,
     "y": 401,
     "size": "neighbourhood",
     "multiplex": null,
     "foodCourt": true,
     "anchors": [],
-    "brands": [
-      "Domino's"
-    ],
+    "brands": ["Domino's"],
     "status": "open",
     "opened": 2021,
     "quip": "Expressway pe mall, mall tak expressway nahi."
@@ -1525,18 +1175,14 @@
     "city": "Gurugram",
     "locality": "Sector 84",
     "placeId": null,
-    "nearestStationIds": [
-      "dwarka-sector-21"
-    ],
+    "nearestStationIds": ["dwarka-sector-21"],
     "x": 251,
     "y": 406,
     "size": "large",
     "multiplex": null,
     "foodCourt": true,
     "anchors": [],
-    "brands": [
-      "Haldiram's"
-    ],
+    "brands": ["Haldiram's"],
     "status": "open",
     "opened": 2022,
     "quip": "Yahan tak pahunchna hi miracle hai."
@@ -1547,26 +1193,14 @@
     "city": "Noida",
     "locality": "Sector 18",
     "placeId": null,
-    "nearestStationIds": [
-      "noida-sector-18"
-    ],
+    "nearestStationIds": ["noida-sector-18"],
     "x": 637,
     "y": 368,
     "size": "mega",
     "multiplex": "PVR",
     "foodCourt": true,
-    "anchors": [
-      "Marks & Spencer",
-      "Lifestyle",
-      "Shoppers Stop"
-    ],
-    "brands": [
-      "Zara",
-      "H&M",
-      "Uniqlo",
-      "Decathlon",
-      "Starbucks"
-    ],
+    "anchors": ["Marks & Spencer", "Lifestyle", "Shoppers Stop"],
+    "brands": ["Zara", "H&M", "Uniqlo", "Decathlon", "Starbucks"],
     "status": "open",
     "opened": 2016,
     "quip": "Itna bada ki do din mein bhi ghoom nahi sakte. Ski India bhi andar hai."
@@ -1577,24 +1211,14 @@
     "city": "Noida",
     "locality": "Sector 38A",
     "placeId": "noida-sector-37",
-    "nearestStationIds": [
-      "botanical-garden"
-    ],
+    "nearestStationIds": ["botanical-garden"],
     "x": 646,
     "y": 385,
     "size": "mega",
     "multiplex": "PVR",
     "foodCourt": true,
-    "anchors": [
-      "Lifestyle",
-      "Shoppers Stop",
-      "Big Bazaar"
-    ],
-    "brands": [
-      "Bata",
-      "McDonald's",
-      "KFC"
-    ],
+    "anchors": ["Lifestyle", "Shoppers Stop", "Big Bazaar"],
+    "brands": ["Bata", "McDonald's", "KFC"],
     "status": "open",
     "opened": 2007,
     "quip": "GIP: Noida ka pehla pyaar. Worlds of Wonder bagal mein."
@@ -1605,19 +1229,14 @@
     "city": "Noida",
     "locality": "Sector 38A",
     "placeId": "noida-sector-37",
-    "nearestStationIds": [
-      "botanical-garden"
-    ],
+    "nearestStationIds": ["botanical-garden"],
     "x": 646,
     "y": 387,
     "size": "large",
     "multiplex": "INOX",
     "foodCourt": true,
     "anchors": [],
-    "brands": [
-      "Social",
-      "Hard Rock Cafe"
-    ],
+    "brands": ["Social", "Hard Rock Cafe"],
     "status": "open",
     "opened": 2012,
     "quip": "Noida ki pub capital. Raat ko jaagta hai."
@@ -1628,23 +1247,14 @@
     "city": "Noida",
     "locality": "Sector 32",
     "placeId": null,
-    "nearestStationIds": [
-      "noida-city-centre"
-    ],
+    "nearestStationIds": ["noida-city-centre"],
     "x": 684,
     "y": 366,
     "size": "large",
     "multiplex": "PVR",
     "foodCourt": true,
-    "anchors": [
-      "Lifestyle",
-      "Big Bazaar"
-    ],
-    "brands": [
-      "Croma",
-      "Bata",
-      "Haldiram's"
-    ],
+    "anchors": ["Lifestyle", "Big Bazaar"],
+    "brands": ["Croma", "Bata", "Haldiram's"],
     "status": "open",
     "opened": 2010,
     "quip": "IMAX wala mall. Metro se do kadam."
@@ -1655,20 +1265,14 @@
     "city": "Noida",
     "locality": "Sector 18",
     "placeId": null,
-    "nearestStationIds": [
-      "noida-sector-18"
-    ],
+    "nearestStationIds": ["noida-sector-18"],
     "x": 638,
     "y": 375,
     "size": "large",
     "multiplex": "Wave Cinemas",
     "foodCourt": true,
-    "anchors": [
-      "Shoppers Stop"
-    ],
-    "brands": [
-      "McDonald's"
-    ],
+    "anchors": ["Shoppers Stop"],
+    "brands": ["McDonald's"],
     "status": "dying",
     "opened": 2005,
     "quip": "Sector 18 ka purana mall. Centre mein hai, stage pe nahi."
@@ -1679,18 +1283,14 @@
     "city": "Noida",
     "locality": "Sector 18",
     "placeId": null,
-    "nearestStationIds": [
-      "noida-sector-18"
-    ],
+    "nearestStationIds": ["noida-sector-18"],
     "x": 633,
     "y": 370,
     "size": "neighbourhood",
     "multiplex": "Wave Cinemas",
     "foodCourt": true,
     "anchors": [],
-    "brands": [
-      "Domino's"
-    ],
+    "brands": ["Domino's"],
     "status": "open",
     "opened": 2006,
     "quip": "365 din khula. 300 din khali."
@@ -1701,9 +1301,7 @@
     "city": "Noida",
     "locality": "Sector 18",
     "placeId": null,
-    "nearestStationIds": [
-      "noida-sector-18"
-    ],
+    "nearestStationIds": ["noida-sector-18"],
     "x": 633,
     "y": 372,
     "size": "neighbourhood",
@@ -1721,20 +1319,14 @@
     "city": "Noida",
     "locality": "Sector 25A",
     "placeId": null,
-    "nearestStationIds": [
-      "noida-sector-16"
-    ],
+    "nearestStationIds": ["noida-sector-16"],
     "x": 628,
     "y": 363,
     "size": "large",
     "multiplex": "Spice Cinemas",
     "foodCourt": true,
-    "anchors": [
-      "Max"
-    ],
-    "brands": [
-      "Pizza Hut"
-    ],
+    "anchors": ["Max"],
+    "brands": ["Pizza Hut"],
     "status": "dying",
     "opened": 2007,
     "quip": "Spice Mall. Spice ab sirf food court mein."
@@ -1745,17 +1337,13 @@
     "city": "Noida",
     "locality": "Sector 27",
     "placeId": "noida-sector-27",
-    "nearestStationIds": [
-      "noida-sector-18"
-    ],
+    "nearestStationIds": ["noida-sector-18"],
     "x": 634,
     "y": 375,
     "size": "neighbourhood",
     "multiplex": null,
     "foodCourt": false,
-    "anchors": [
-      "Big Bazaar"
-    ],
+    "anchors": ["Big Bazaar"],
     "brands": [],
     "status": "dead",
     "opened": 2007,
@@ -1767,18 +1355,14 @@
     "city": "Noida",
     "locality": "Sector 61",
     "placeId": null,
-    "nearestStationIds": [
-      "noida-sector-61"
-    ],
+    "nearestStationIds": ["noida-sector-61"],
     "x": 703,
     "y": 325,
     "size": "neighbourhood",
     "multiplex": null,
     "foodCourt": false,
     "anchors": [],
-    "brands": [
-      "Domino's"
-    ],
+    "brands": ["Domino's"],
     "status": "dying",
     "opened": 2008,
     "quip": "Sector 62 ke engineers ka lunch break mall."
@@ -1789,19 +1373,14 @@
     "city": "Noida",
     "locality": "Sector 75",
     "placeId": "noida-sector-76",
-    "nearestStationIds": [
-      "noida-sector-76"
-    ],
+    "nearestStationIds": ["noida-sector-76"],
     "x": 716,
     "y": 378,
     "size": "large",
     "multiplex": null,
     "foodCourt": true,
     "anchors": [],
-    "brands": [
-      "Starbucks",
-      "Haldiram's"
-    ],
+    "brands": ["Starbucks", "Haldiram's"],
     "status": "open",
     "opened": 2019,
     "quip": "Society walon ka weekend."
@@ -1812,21 +1391,14 @@
     "city": "Noida",
     "locality": "Sector 129, Expressway",
     "placeId": null,
-    "nearestStationIds": [
-      "noida-sector-137"
-    ],
+    "nearestStationIds": ["noida-sector-137"],
     "x": 744,
     "y": 470,
     "size": "mega",
     "multiplex": "PVR",
     "foodCourt": true,
-    "anchors": [
-      "Lifestyle"
-    ],
-    "brands": [
-      "Zara",
-      "Starbucks"
-    ],
+    "anchors": ["Lifestyle"],
+    "brands": ["Zara", "Starbucks"],
     "status": "open",
     "opened": 2024,
     "quip": "Expressway ka naya mega mall."
@@ -1837,23 +1409,14 @@
     "city": "Greater Noida",
     "locality": "Greater Noida West",
     "placeId": "greater-noida-west",
-    "nearestStationIds": [
-      "noida-electronic-city"
-    ],
+    "nearestStationIds": ["noida-electronic-city"],
     "x": 707,
     "y": 275,
     "size": "large",
     "multiplex": "PVR",
     "foodCourt": true,
-    "anchors": [
-      "Shoppers Stop",
-      "Max",
-      "Pantaloons"
-    ],
-    "brands": [
-      "Croma",
-      "McDonald's"
-    ],
+    "anchors": ["Shoppers Stop", "Max", "Pantaloons"],
+    "brands": ["Croma", "McDonald's"],
     "status": "open",
     "opened": 2017,
     "quip": "Greater Noida West ka ek hi mall. Isliye sab yahin."
@@ -1864,18 +1427,14 @@
     "city": "Greater Noida",
     "locality": "Greater Noida West",
     "placeId": "greater-noida-west",
-    "nearestStationIds": [
-      "noida-electronic-city"
-    ],
+    "nearestStationIds": ["noida-electronic-city"],
     "x": 708,
     "y": 277,
     "size": "neighbourhood",
     "multiplex": null,
     "foodCourt": false,
     "anchors": [],
-    "brands": [
-      "Domino's"
-    ],
+    "brands": ["Domino's"],
     "status": "dying",
     "opened": 2019,
     "quip": "Neela, khaali, aur dhoop mein."
@@ -1886,21 +1445,14 @@
     "city": "Greater Noida",
     "locality": "Pari Chowk, Kasna Road",
     "placeId": "greater-noida-beta-1",
-    "nearestStationIds": [
-      "pari-chowk"
-    ],
+    "nearestStationIds": ["pari-chowk"],
     "x": 899,
     "y": 548,
     "size": "mega",
     "multiplex": "PVR",
     "foodCourt": true,
-    "anchors": [
-      "Big Bazaar"
-    ],
-    "brands": [
-      "Haldiram's",
-      "McDonald's"
-    ],
+    "anchors": ["Big Bazaar"],
+    "brands": ["Haldiram's", "McDonald's"],
     "status": "open",
     "opened": 2015,
     "quip": "Gondola, nakli Venice, asli bheed."
@@ -1911,20 +1463,14 @@
     "city": "Greater Noida",
     "locality": "Pari Chowk",
     "placeId": null,
-    "nearestStationIds": [
-      "pari-chowk"
-    ],
+    "nearestStationIds": ["pari-chowk"],
     "x": 894,
     "y": 543,
     "size": "large",
     "multiplex": "Wave Cinemas",
     "foodCourt": true,
-    "anchors": [
-      "Big Bazaar"
-    ],
-    "brands": [
-      "KFC"
-    ],
+    "anchors": ["Big Bazaar"],
+    "brands": ["KFC"],
     "status": "dying",
     "opened": 2009,
     "quip": "Greater Noida ka pehla mall. Students ka adda."
@@ -1935,9 +1481,7 @@
     "city": "Greater Noida",
     "locality": "Beta 2",
     "placeId": null,
-    "nearestStationIds": [
-      "pari-chowk"
-    ],
+    "nearestStationIds": ["pari-chowk"],
     "x": 897,
     "y": 551,
     "size": "large",
@@ -1955,9 +1499,7 @@
     "city": "Greater Noida",
     "locality": "Alpha 1",
     "placeId": "greater-noida-alpha-1",
-    "nearestStationIds": [
-      "alpha-1"
-    ],
+    "nearestStationIds": ["alpha-1"],
     "x": 903,
     "y": 531,
     "size": "neighbourhood",
@@ -1975,22 +1517,14 @@
     "city": "Ghaziabad",
     "locality": "Indirapuram",
     "placeId": "ghaziabad-indirapuram",
-    "nearestStationIds": [
-      "vaishali"
-    ],
+    "nearestStationIds": ["vaishali"],
     "x": 658,
     "y": 247,
     "size": "large",
     "multiplex": "INOX",
     "foodCourt": true,
-    "anchors": [
-      "Lifestyle",
-      "Max"
-    ],
-    "brands": [
-      "McDonald's",
-      "Haldiram's"
-    ],
+    "anchors": ["Lifestyle", "Max"],
+    "brands": ["McDonald's", "Haldiram's"],
     "status": "open",
     "opened": 2008,
     "quip": "Indirapuram ka centre. Saare raaste yahin aate hain."
@@ -2001,9 +1535,7 @@
     "city": "Ghaziabad",
     "locality": "Vaibhav Khand, Indirapuram",
     "placeId": "ghaziabad-indirapuram",
-    "nearestStationIds": [
-      "vaishali"
-    ],
+    "nearestStationIds": ["vaishali"],
     "x": 657,
     "y": 241,
     "size": "neighbourhood",
@@ -2021,9 +1553,7 @@
     "city": "Ghaziabad",
     "locality": "Indirapuram",
     "placeId": "ghaziabad-indirapuram",
-    "nearestStationIds": [
-      "kaushambi"
-    ],
+    "nearestStationIds": ["kaushambi"],
     "x": 639,
     "y": 249,
     "size": "neighbourhood",
@@ -2041,18 +1571,14 @@
     "city": "Ghaziabad",
     "locality": "Ahinsa Khand, Indirapuram",
     "placeId": "ghaziabad-indirapuram",
-    "nearestStationIds": [
-      "vaishali"
-    ],
+    "nearestStationIds": ["vaishali"],
     "x": 656,
     "y": 247,
     "size": "neighbourhood",
     "multiplex": null,
     "foodCourt": true,
     "anchors": [],
-    "brands": [
-      "Domino's"
-    ],
+    "brands": ["Domino's"],
     "status": "open",
     "opened": 2014,
     "quip": "Habitat hai, habit nahi."
@@ -2063,20 +1589,14 @@
     "city": "Ghaziabad",
     "locality": "Vaishali Sector 3",
     "placeId": "ghaziabad-vaishali",
-    "nearestStationIds": [
-      "vaishali"
-    ],
+    "nearestStationIds": ["vaishali"],
     "x": 657,
     "y": 248,
     "size": "large",
     "multiplex": "PVR",
     "foodCourt": true,
-    "anchors": [
-      "Pantaloons"
-    ],
-    "brands": [
-      "Haldiram's"
-    ],
+    "anchors": ["Pantaloons"],
+    "brands": ["Haldiram's"],
     "status": "open",
     "opened": 2010,
     "quip": "Metro station ke saamne. Seedha escalator se popcorn."
@@ -2087,9 +1607,7 @@
     "city": "Ghaziabad",
     "locality": "Vaishali Sector 1",
     "placeId": "ghaziabad-vaishali",
-    "nearestStationIds": [
-      "vaishali"
-    ],
+    "nearestStationIds": ["vaishali"],
     "x": 654,
     "y": 243,
     "size": "neighbourhood",
@@ -2107,9 +1625,7 @@
     "city": "Ghaziabad",
     "locality": "Vaishali, Dabur Chowk",
     "placeId": null,
-    "nearestStationIds": [
-      "vaishali"
-    ],
+    "nearestStationIds": ["vaishali"],
     "x": 657,
     "y": 246,
     "size": "neighbourhood",
@@ -2127,20 +1643,14 @@
     "city": "Ghaziabad",
     "locality": "Kaushambi, beside Anand Vihar ISBT",
     "placeId": "ghaziabad-kaushambi",
-    "nearestStationIds": [
-      "kaushambi"
-    ],
+    "nearestStationIds": ["kaushambi"],
     "x": 638,
     "y": 250,
     "size": "large",
     "multiplex": "Fun Cinemas",
     "foodCourt": true,
-    "anchors": [
-      "Big Bazaar"
-    ],
-    "brands": [
-      "Domino's"
-    ],
+    "anchors": ["Big Bazaar"],
+    "brands": ["Domino's"],
     "status": "dying",
     "opened": 2005,
     "quip": "ISBT ki bheed bahar, AC andar. Bus ka wait yahin karte hain."
@@ -2151,25 +1661,14 @@
     "city": "Ghaziabad",
     "locality": "Sahibabad",
     "placeId": "ghaziabad-kaushambi",
-    "nearestStationIds": [
-      "kaushambi"
-    ],
+    "nearestStationIds": ["kaushambi"],
     "x": 631,
     "y": 248,
     "size": "mega",
     "multiplex": "PVR",
     "foodCourt": true,
-    "anchors": [
-      "Lifestyle",
-      "Shoppers Stop",
-      "Big Bazaar"
-    ],
-    "brands": [
-      "Zara",
-      "H&M",
-      "McDonald's",
-      "Starbucks"
-    ],
+    "anchors": ["Lifestyle", "Shoppers Stop", "Big Bazaar"],
+    "brands": ["Zara", "H&M", "McDonald's", "Starbucks"],
     "status": "open",
     "opened": 2008,
     "quip": "NCR ka sabse bada mall (Mall of India ke baad, dil se pehle)."
@@ -2180,18 +1679,14 @@
     "city": "Ghaziabad",
     "locality": "Nehru Nagar",
     "placeId": null,
-    "nearestStationIds": [
-      "shaheed-sthal"
-    ],
+    "nearestStationIds": ["shaheed-sthal"],
     "x": 761,
     "y": 209,
     "size": "neighbourhood",
     "multiplex": "PVR",
     "foodCourt": true,
     "anchors": [],
-    "brands": [
-      "Domino's"
-    ],
+    "brands": ["Domino's"],
     "status": "open",
     "opened": 2010,
     "quip": "Purane Ghaziabad ka naya mall."
@@ -2202,21 +1697,14 @@
     "city": "Ghaziabad",
     "locality": "RDC Raj Nagar",
     "placeId": "ghaziabad-raj-nagar-extension",
-    "nearestStationIds": [
-      "shaheed-sthal"
-    ],
+    "nearestStationIds": ["shaheed-sthal"],
     "x": 764,
     "y": 206,
     "size": "large",
     "multiplex": "PVR",
     "foodCourt": true,
-    "anchors": [
-      "Max",
-      "Pantaloons"
-    ],
-    "brands": [
-      "McDonald's"
-    ],
+    "anchors": ["Max", "Pantaloons"],
+    "brands": ["McDonald's"],
     "status": "open",
     "opened": 2009,
     "quip": "RDC ki shaam yahin guzarti hai."
@@ -2227,9 +1715,7 @@
     "city": "Ghaziabad",
     "locality": "Mohan Nagar",
     "placeId": "ghaziabad-mohan-nagar",
-    "nearestStationIds": [
-      "mohan-nagar"
-    ],
+    "nearestStationIds": ["mohan-nagar"],
     "x": 716,
     "y": 201,
     "size": "neighbourhood",
@@ -2247,22 +1733,14 @@
     "city": "Faridabad",
     "locality": "Sector 35, Mathura Road",
     "placeId": null,
-    "nearestStationIds": [
-      "sarai"
-    ],
+    "nearestStationIds": ["sarai"],
     "x": 607,
     "y": 524,
     "size": "large",
     "multiplex": "INOX",
     "foodCourt": true,
-    "anchors": [
-      "Croma",
-      "Big Bazaar"
-    ],
-    "brands": [
-      "McDonald's",
-      "KFC"
-    ],
+    "anchors": ["Croma", "Big Bazaar"],
+    "brands": ["McDonald's", "KFC"],
     "status": "open",
     "opened": 2008,
     "quip": "Faridabad ka sabse bada. Mathura Road pe jam free."
@@ -2273,9 +1751,7 @@
     "city": "Faridabad",
     "locality": "Sector 15A, Mathura Road",
     "placeId": "faridabad-sector-15",
-    "nearestStationIds": [
-      "badhkal-mor"
-    ],
+    "nearestStationIds": ["badhkal-mor"],
     "x": 611,
     "y": 614,
     "size": "neighbourhood",
@@ -2293,9 +1769,7 @@
     "city": "Faridabad",
     "locality": "Sector 12",
     "placeId": null,
-    "nearestStationIds": [
-      "badhkal-mor"
-    ],
+    "nearestStationIds": ["badhkal-mor"],
     "x": 612,
     "y": 615,
     "size": "neighbourhood",
@@ -2313,18 +1787,14 @@
     "city": "Faridabad",
     "locality": "Sector 12, NH-2",
     "placeId": null,
-    "nearestStationIds": [
-      "badhkal-mor"
-    ],
+    "nearestStationIds": ["badhkal-mor"],
     "x": 618,
     "y": 610,
     "size": "large",
     "multiplex": "SRS Cinemas",
     "foodCourt": true,
     "anchors": [],
-    "brands": [
-      "Haldiram's"
-    ],
+    "brands": ["Haldiram's"],
     "status": "dying",
     "opened": 2009,
     "quip": "Train-theme mall. Train late, mall bhi late."
@@ -2335,9 +1805,7 @@
     "city": "Faridabad",
     "locality": "Sector 31, Mathura Road",
     "placeId": "faridabad-sector-37",
-    "nearestStationIds": [
-      "mewala-maharajpur"
-    ],
+    "nearestStationIds": ["mewala-maharajpur"],
     "x": 610,
     "y": 567,
     "size": "neighbourhood",
@@ -2355,9 +1823,7 @@
     "city": "Faridabad",
     "locality": "Sector 12",
     "placeId": "faridabad-old-faridabad",
-    "nearestStationIds": [
-      "old-faridabad"
-    ],
+    "nearestStationIds": ["old-faridabad"],
     "x": 618,
     "y": 634,
     "size": "neighbourhood",
@@ -2375,17 +1841,13 @@
     "city": "Faridabad",
     "locality": "Sector 20B",
     "placeId": "faridabad-sector-28",
-    "nearestStationIds": [
-      "sector-28"
-    ],
+    "nearestStationIds": ["sector-28"],
     "x": 612,
     "y": 591,
     "size": "neighbourhood",
     "multiplex": null,
     "foodCourt": false,
-    "anchors": [
-      "Timezone"
-    ],
+    "anchors": ["Timezone"],
     "brands": [],
     "status": "dying",
     "opened": 2009,
@@ -2397,18 +1859,14 @@
     "city": "Faridabad",
     "locality": "Sector 79, Greater Faridabad",
     "placeId": "faridabad-greater-faridabad",
-    "nearestStationIds": [
-      "sant-surdas-sihi"
-    ],
+    "nearestStationIds": ["sant-surdas-sihi"],
     "x": 621,
     "y": 723,
     "size": "large",
     "multiplex": null,
     "foodCourt": true,
     "anchors": [],
-    "brands": [
-      "Haldiram's"
-    ],
+    "brands": ["Haldiram's"],
     "status": "open",
     "opened": 2018,
     "quip": "Duniya ki galiyan, Faridabad mein."
