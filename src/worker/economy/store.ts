@@ -124,6 +124,16 @@ export function economyStore(db: Db) {
         .where(and(eq(lives.playerId, playerId), guard));
     },
 
+    /**
+     * A card spend's line in the UPI history, written only `where guard`: the amount the card was
+     * charged, flagged `card`, with the bank balance as it stands (a card spend does not move it).
+     */
+    cardTxn(playerId: string, guard: Guard, amount: number, note: string, at: number): BatchItem<"sqlite"> {
+      return db.run(sql`insert into ${upiTxns} (player_id, amount, balance_after, note, at, card)
+        select ${playerId}, ${-amount}, ${lives.bankBalance}, ${note}, ${at}, 1 from ${lives}
+        where ${lives.playerId} = ${playerId} and ${guard}`) as unknown as BatchItem<"sqlite">;
+    },
+
     /** The Player's mood now (resting mood when there is no document yet); reads, never creates. */
     async mood(playerId: string, now: number): Promise<number> {
       const row = await db
