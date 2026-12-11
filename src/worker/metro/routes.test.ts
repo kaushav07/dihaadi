@@ -173,6 +173,8 @@ describe("metro token", () => {
     const res = await call(cookie, "POST", "/metro/tap-in", { media: "token" });
     expect(res.status).toBe(409);
     expect(await res.json()).toMatchObject({ error: "token_expired" });
+    // The counter no longer shows it as held, so its "buy a token" button is live again.
+    expect(await (await call(cookie, "GET", "/metro")).json()).toMatchObject({ token: null });
     // An expired token does not stop buying a fresh one.
     expect((await call(cookie, "POST", "/metro/token", { toStationId: "vaishali" })).status).toBe(201);
   });
