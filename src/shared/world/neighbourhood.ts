@@ -6,6 +6,7 @@ import { outletsFor } from "./outlets";
 import { type Rng, seededRng } from "./random";
 import { NPC_SPRITES, T } from "./tiles";
 import { districtLayout, restyleMarket } from "./town";
+import { addTransportSpots } from "./transport-spots";
 
 /**
  * The outdoor neighbourhood around a place (ADR 0007), generated from the place's id so
@@ -1076,6 +1077,7 @@ export function generateNeighbourhood(place: StreetPlace, opts: NeighbourhoodOpt
     bands = plan.bands;
   }
   addBooths(b, spawn, seededRng(`${place.kind}:${place.id}:booths`), { minY: 2, maxY: NEIGHBOURHOOD_HEIGHT - 2 });
+  addTransportSpots(b, place, spawn, seededRng(`${place.kind}:${place.id}:transport`));
   moreLife(b, theme, spawn, bands, seededRng(`${place.kind}:${place.id}:people`));
   return {
     theme,
