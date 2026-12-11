@@ -56,7 +56,11 @@ export function metroRoutes(deps: SessionDeps) {
 
   app.get("/", async (c) => {
     const db = deps.db(c.env);
-    return c.json({ ...(await metroStore(db).get(c.get("playerId"))), now: deps.now() });
+    const now = deps.now();
+    const state = await metroStore(db).get(c.get("playerId"));
+    // An expired token is waste paper: the counter should sell a fresh one, not say "you have one".
+    const token = state.token && state.token.boughtAt > tokenLiveSince(now) ? state.token : null;
+    return c.json({ ...state, token, now });
   });
 
   app.post("/card", async (c) => {
