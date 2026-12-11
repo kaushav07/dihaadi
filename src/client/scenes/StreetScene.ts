@@ -269,6 +269,8 @@ export class StreetScene extends Phaser.Scene {
   private taggedAlong = false;
   /** The animal whose menu is open. */
   private petting: Walker | null = null;
+  /** A tap that only turned the Player toward someone does not push them; holding on does, after this. */
+  private pushAfter = 0;
   /** The "!" over each side quest giver. */
   private questMarks = new Map<Walker, Phaser.GameObjects.Text>();
   private breath: Phaser.Tweens.Tween | null = null;
@@ -598,8 +600,9 @@ export class StreetScene extends Phaser.Scene {
       return "blocked";
     }
     const inWay = this.walkerAt(target);
-    // Turning toward someone only faces them (to talk); pressing on into them makes them move.
-    if (inWay && (turning || !this.makeWay(inWay, d))) {
+    // Turning toward someone only faces them (to talk); holding on into them makes them move.
+    if (inWay && turning) this.pushAfter = this.time.now + 220;
+    if (inWay && (this.time.now < this.pushAfter || !this.makeWay(inWay, d))) {
       this.idle();
       return "wait";
     }
