@@ -1,6 +1,7 @@
 import { useEffect } from "preact/hooks";
-import { inWindow, nextStep, windowText } from "../../../shared/quests/engine";
+import { inSeason, inWindow, nextStep, windowText } from "../../../shared/quests/engine";
 import { quests } from "../../../shared/quests/quests";
+import { dayHere } from "../../game/world-day";
 import { worldHour } from "../../game/world-hour";
 import { activeQuests, questState, questStatus, refreshQuests, useQuestState } from "../quests/store";
 import "./KaamChalu.css";
@@ -14,12 +15,11 @@ export function KaamChalu() {
   const active = activeQuests();
   const done = quests.filter((q) => questStatus(q.id) === "done");
   const hour = worldHour();
-  const open = quests.filter((q) => questStatus(q.id) === "none");
-  // Quests whose giver is around right now come first.
-  const hints = [...open.filter((q) => inWindow(q.hours, hour)), ...open.filter((q) => !inWindow(q.hours, hour))].slice(
-    0,
-    6,
-  );
+  const festivals = dayHere(null).festivals.map((f) => f.festival.id);
+  const open = quests.filter((q) => questStatus(q.id) === "none" && inSeason(q, festivals));
+  // Festival quests first (they do not wait), then quests whose giver is around right now.
+  const now = (q: (typeof open)[number]) => (q.festival ? 0 : 1) + (inWindow(q.hours, hour) ? 0 : 2);
+  const hints = [...open].sort((a, b) => now(a) - now(b)).slice(0, 6);
 
   return (
     <div class="kc">
