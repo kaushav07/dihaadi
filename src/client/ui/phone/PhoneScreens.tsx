@@ -8,6 +8,7 @@ import { CalendarApp } from "./CalendarApp";
 import { GigPartner } from "./GigPartner";
 import { Instaglam } from "./Instaglam";
 import { Jhola } from "./Jhola";
+import { KaamChalu } from "./KaamChalu";
 import { Ubar } from "./Ubar";
 import type { PhoneLife } from "./usePhoneLife";
 import { WhatsUpp } from "./WhatsUpp";
@@ -35,6 +36,8 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
       return <Laptop bridge={deps.bridge} app="linkedout" />;
     case "work":
       return <Laptop bridge={deps.bridge} app="work" />;
+    case "kaamchalu":
+      return <KaamChalu />;
     case "paisa":
       return (
         <>

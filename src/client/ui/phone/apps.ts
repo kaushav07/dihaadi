@@ -4,6 +4,7 @@ export const PHONE_APPS = [
   "instaglam",
   "linkedout",
   "work",
+  "kaamchalu",
   "paisa",
   "maaps",
   "zwiggy",
@@ -54,6 +55,12 @@ export const APP_LOOKS: Record<PhoneApp, AppLook> = {
     colours: ["#ffd34d", "#e07b00"],
     path: "M4 8h16v11H4zM9 8V5h6v3M4 13h16",
     header: "#c76a00",
+  },
+  kaamchalu: {
+    label: "Kaam Chalu",
+    colours: ["#ff9ec7", "#c2185b"],
+    path: "M6 4h12v16H6zM9 9l1.5 1.5L13 8M9 15h6M9 12.5h3",
+    header: "#b0155a",
   },
   paisa: {
     label: "PhonePaisa",

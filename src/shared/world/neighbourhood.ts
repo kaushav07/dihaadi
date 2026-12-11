@@ -49,6 +49,12 @@ export type StreetNpc = {
   seated?: boolean;
   name?: string;
   lines?: string[];
+  /** An animal lying down: a cow sitting in the road ("sit") or a dog asleep ("sleep"). */
+  pose?: "sit" | "sleep";
+  /** A pet on a walk: the index in `npcs` of the person walking it, whom it follows. */
+  owner?: number;
+  /** A side quest giver: the quest's id (data/quests). Talking opens the quest. */
+  quest?: string;
 };
 /** Text the Player reads by facing the tile (a signboard or a shop front). */
 export type StreetSign = { tile: GridTile; text: string };

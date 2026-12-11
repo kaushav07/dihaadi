@@ -2,6 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { apiFetch } from "../api";
 import type { Bridge } from "../bridge";
 import { useShop } from "../shop-state";
+import { AnimalMenu } from "./AnimalMenu";
 import { AccountActions, type Auth, SignInSplash, useAuth } from "./AuthPanel";
 import { AutoRide } from "./AutoRide";
 import { CheckIn } from "./CheckIn";
@@ -19,6 +20,8 @@ import { Phone } from "./phone/Phone";
 import { type PhoneDeps, PhoneScreen } from "./phone/PhoneScreens";
 import { usePhoneLife } from "./phone/usePhoneLife";
 import { ShopCounter } from "./ShopCounter";
+import { Quests } from "./quests/Quests";
+import { activeQuests, useQuestState } from "./quests/store";
 import { type Tab, TabBar } from "./TabBar";
 import { Toasts } from "./Toasts";
 import { TravelPanel } from "./TravelPanel";
@@ -53,6 +56,7 @@ export function App({ bridge }: { bridge: Bridge }) {
       )}
       <TravelPanel bridge={bridge} />
       <Dialogue bridge={bridge} />
+      <AnimalMenu bridge={bridge} />
       <Toasts />
       <div class="health-badge">
         {health
@@ -94,6 +98,7 @@ function Playing(props: {
   const [unread] = useUnreadCount();
   const phoneLife = usePhoneLife(bridge, life, name);
   const shop = useShop();
+  useQuestState();
 
   // The laptop at Home opens LinkedOut on the laptop, not the phone.
   useEffect(
@@ -141,7 +146,7 @@ function Playing(props: {
 
   const phoneTab = (Object.keys(PHONE_TABS) as Tab[]).find((t) => PHONE_TABS[t] === phone);
   const current: Tab = phoneTab ?? (overlay && overlay !== "profile" ? overlay : scene === "map" ? "map" : "world");
-  const badges = { whatsupp: phoneLife.unread.size, linkedout: unread };
+  const badges = { whatsupp: phoneLife.unread.size, linkedout: unread, kaamchalu: activeQuests().length };
   const deps: PhoneDeps = {
     bridge,
     auth,
@@ -198,6 +203,7 @@ function Playing(props: {
       <MetroPanels bridge={bridge} />
       <MetroQuick bridge={bridge} />
       <ShopCounter bridge={bridge} balance={life.bankBalance} />
+      <Quests bridge={bridge} />
     </>
   );
 }
