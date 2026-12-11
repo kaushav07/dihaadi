@@ -190,6 +190,18 @@ export abstract class RoomScene extends Phaser.Scene {
     return fitted;
   }
 
+  /**
+   * Puts a piece of furniture (a tileset id) on the furniture layer at a tile, solid like the
+   * rest. Returns false if the tile is taken.
+   */
+  protected placeFurniture(id: number, x: number, y: number): boolean {
+    if (this.isBlocked(x, y)) return false;
+    // Tiled maps number tiles from 1 (firstgid), so tileset id n is index n + 1.
+    const tile = this.furniture.putTileAt(id + 1, x, y);
+    tile?.setCollision(true, true, true, true);
+    return tile !== null;
+  }
+
   /** A named object on the map's `objects` layer. */
   protected findObject(name: string): Phaser.Types.Tilemaps.TiledObject | null {
     return this.map.findObject(LAYERS.objects, (o) => o.name === name);
