@@ -11,6 +11,7 @@ import { type Life, LifeSummary, StartLifeCard, useLife } from "./LifePanel";
 import { MapBoard } from "./MapBoard";
 import { useUnreadCount } from "./Messages";
 import { MetroPanels } from "./MetroPanels";
+import { MetroQuick } from "./MetroQuick";
 import { Panel } from "./Panel";
 import type { PhoneApp } from "./phone/apps";
 import { Phone } from "./phone/Phone";
@@ -186,6 +187,7 @@ function Playing(props: {
       )}
       <AutoRide bridge={bridge} areaId={life.areaId} />
       <MetroPanels bridge={bridge} />
+      <MetroQuick bridge={bridge} />
     </>
   );
 }
