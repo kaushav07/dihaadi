@@ -1,0 +1,217 @@
+[
+  {
+    "id": "ito-evening-jam",
+    "title": "ITO ka shaam wala jam",
+    "giver": { "name": "Hawaldar Yadav", "sprite": "guard" },
+    "place": "station:ito",
+    "hours": { "from": 17, "to": 21 },
+    "hint": "Shaam ko ITO pe jam lagta hai. Hawaldar ji ko haath chahiye.",
+    "offer": [
+      "Arre beta, dekh ye ITO ka chauraha! Auto, car, bike, sab ek doosre ki taraf muh karke khade hain.",
+      "Seeti bajane se kuch nahi hota. Tu ek-ek gaadi ko sahi order mein nikaal, jam khul jayega."
+    ],
+    "objective": { "kind": "minigame", "game": "traffic-jam", "pass": 55 },
+    "reward": { "money": 250, "line": "Shabaash! Aaj ka jam sirf 40 minute chala. Ye ITO ke liye record hai." }
+  },
+  {
+    "id": "tourist-india-gate",
+    "title": "Tourist ko India Gate pahunchao",
+    "giver": { "name": "Lost Tourist Kevin", "sprite": "tourist" },
+    "place": "station:rajiv-chowk",
+    "hours": { "from": 9, "to": 18 },
+    "hint": "Rajiv Chowk pe ek tourist raasta bhool gaya hai. India Gate ka rasta batao.",
+    "offer": [
+      "Excuse me, brother? Google Maps says 'turn left' but there is only a cow there.",
+      "Please take me to India Gate. I will give you money. And a selfie. Mostly the selfie."
+    ],
+    "objective": {
+      "kind": "visit",
+      "place": "station:central-secretariat",
+      "zone": "india-gate",
+      "todo": "Central Secretariat ke paas India Gate tak jao."
+    },
+    "reward": { "money": 200, "line": "Wow! So big! Thank you, bhaiya. Ye lo, tip. Aur ek 'namaste' bhi." }
+  },
+  {
+    "id": "cp-chai-rush",
+    "title": "CP pe chai ki bheed",
+    "giver": { "name": "Raju Chaiwala", "sprite": "hawker" },
+    "place": "hub:connaught-place",
+    "hours": { "from": 8, "to": 11 },
+    "hint": "Subah CP pe chaiwale ke yahan office walon ki line lagti hai.",
+    "offer": [
+      "Bhaiya, aaj toh ghanta bheed hai! Mere haath chhote pad rahe hain.",
+      "Cutting, adrak, elaichi, jo bole woh bana de. Late hue toh sab bhaag jayenge!"
+    ],
+    "objective": { "kind": "minigame", "game": "chai-rush", "pass": 60 },
+    "reward": { "money": 150, "line": "Wah! Tu toh born chaiwala hai. Ek cutting free, par udhaar nahi." }
+  },
+  {
+    "id": "sunder-nursery-sapling",
+    "title": "Sunder Nursery mein paudha",
+    "giver": { "name": "Mali Kaka", "sprite": "uncle" },
+    "place": "station:khan-market",
+    "hours": { "from": 7, "to": 12 },
+    "hint": "Subah Khan Market ke mali kaka ek paudha lagwana chahte hain.",
+    "offer": [
+      "Beta, ye neem ka paudha hai. Sunder Nursery mein lagana hai, mere ghutne jawab de gaye.",
+      "Jangpura wale gate se andar jaana. Mitti nam hai, bas haath gande karne padenge."
+    ],
+    "objective": {
+      "kind": "visit",
+      "place": "station:jangpura",
+      "zone": "sunder-nursery",
+      "todo": "Jangpura jao aur Sunder Nursery mein paudha lagao."
+    },
+    "reward": { "money": 120, "line": "Ek paudha lagaya, ek aashirwaad paya. Aur ek chai ka paisa." }
+  },
+  {
+    "id": "metro-charger-uncle",
+    "title": "Uncle ji ka charger",
+    "giver": { "name": "Verma Uncle", "sprite": "uncle" },
+    "place": "station:janpath",
+    "hours": { "from": 9, "to": 20 },
+    "hint": "Janpath metro pe ek uncle ka phone 1% pe hai. Charger dhoondho.",
+    "offer": [
+      "Beta, phone 1% pe hai. Bahu ko bolna hai ki main metro mein hoon, chinta mat kar.",
+      "Charger Palika Bazaar mein milega, Type-C. Pichhli baar 'C' bola toh 'Sea' wala laya tha."
+    ],
+    "objective": {
+      "kind": "visit",
+      "place": "station:rajiv-chowk",
+      "zone": "palika-bazaar",
+      "todo": "Rajiv Chowk ke Palika Bazaar mein charger dhoondho."
+    },
+    "reward": {
+      "money": 100,
+      "line": "Charger mil gaya! Ab bahu ko 'main theek hoon' ka message bhejta hoon, 14 baar."
+    }
+  },
+  {
+    "id": "lajpat-parking-dispute",
+    "title": "Parking ka jhagda",
+    "giver": { "name": "Gupta ji", "sprite": "uncle" },
+    "place": "station:lajpat-nagar",
+    "hours": { "from": 18, "to": 22 },
+    "hint": "Shaam ko Lajpat Nagar mein do uncle parking pe lad rahe hain.",
+    "offer": [
+      "Ye Khanna meri gaadi ke aage apni Swift lagata hai! Teen saal se!",
+      "Tu bata, kisko hataana chahiye? Ya phir kuch aur?"
+    ],
+    "objective": {
+      "kind": "choice",
+      "prompt": "Gupta ji aur Khanna ji ek doosre ko ghoor rahe hain. Kya karoge?",
+      "options": [
+        {
+          "text": "Dono ko chai pe bulao, baat karo.",
+          "correct": true,
+          "reply": "Chai ke saath dono ne maana: kal Khanna ji left, Gupta ji right. Jhagda khatam."
+        },
+        {
+          "text": "Police ko phone kar do.",
+          "correct": false,
+          "reply": "Police aayi, chalaan kata, aur ab dono tumse naraz hain. Phir try karo."
+        },
+        {
+          "text": "Dono ki gaadi hata do.",
+          "correct": false,
+          "reply": "Tum ek gaadi bhi hila nahi paye. Handbrake laga tha. Phir try karo."
+        },
+        {
+          "text": "Pehle aao pehle paao, system laga do.",
+          "correct": true,
+          "reply": "Parking ki parchi banayi. Dono ko pasand aayi. Bas jhagda ab parchi pe hai."
+        }
+      ]
+    },
+    "reward": { "money": 180, "line": "Tune toh United Nations ko bhi peeche chhod diya, beta!" }
+  },
+  {
+    "id": "nehru-place-meter",
+    "title": "Auto wale ka meter",
+    "giver": { "name": "Sunita Madam", "sprite": "officeWoman" },
+    "place": "station:nehru-place",
+    "hours": { "from": 10, "to": 19 },
+    "hint": "Nehru Place pe ek madam auto wale se meter pe argue kar rahi hain.",
+    "offer": [
+      "Auto wala bol raha hai meter kharab hai, par display pe 'Welcome' chal raha hai!",
+      "Mujhe ek line bata do jo main bol sakun. Bina jhagde ke."
+    ],
+    "objective": {
+      "kind": "choice",
+      "prompt": "Auto wala kehta hai 'meter kharab hai, 200 lagenge'. Tum kya bologe?",
+      "options": [
+        {
+          "text": "Bhaiya, Ubar pe 90 dikha raha hai. 100 de dungi.",
+          "correct": true,
+          "reply": "Auto wala bola 'Ubar pe toh surge hai' phir bhi maan gaya. Sunita Madam khush."
+        },
+        {
+          "text": "Theek hai, 200 le lo.",
+          "correct": false,
+          "reply": "Sunita Madam ne aapko aisa ghoora ki aap khud 50 wapas de aaye. Phir try karo."
+        },
+        {
+          "text": "Meter chalu karo, nahi toh doosra auto.",
+          "correct": true,
+          "reply": "Meter achanak chalu ho gaya. 'Kharab' nahi tha, bas sharmila tha."
+        }
+      ]
+    },
+    "reward": { "money": 150, "line": "Chalo, Nehru Place ke auto wale bhi insaan hain. Kabhi kabhi." }
+  },
+  {
+    "id": "jama-masjid-bank-queue",
+    "title": "Dadi ka bank queue",
+    "giver": { "name": "Dadi Amma", "sprite": "aunty" },
+    "place": "station:chawri-bazaar",
+    "hours": { "from": 10, "to": 15 },
+    "hint": "Din mein Chawri Bazaar ki dadi ko bank ki line mein khada hona hai.",
+    "offer": [
+      "Beta, meri pension ki line mein mere pair dard karte hain. Tu khada ho ja, main bench pe baithti hoon.",
+      "Bas ek baat: line mein koi aage ghuse toh kya karna hai, bata?"
+    ],
+    "objective": {
+      "kind": "choice",
+      "prompt": "Line mein ek banda 'bas ek chhota sa kaam hai' bolke aage ghus raha hai.",
+      "options": [
+        {
+          "text": "Bhaiya, line peeche hai. Sabka kaam chhota hota hai.",
+          "correct": true,
+          "reply": "Poori line ne taali bajayi. Banda peeche chala gaya, sharminda."
+        },
+        {
+          "text": "Chalo ji, aap hi aage aa jao.",
+          "correct": false,
+          "reply": "Ab line mein aap 15 aadmi peeche ho. Dadi ne dekh liya. Phir try karo."
+        },
+        {
+          "text": "Dadi ko bulao, woh sambhal legi.",
+          "correct": true,
+          "reply": "Dadi aayi, ek ghoorni, aur banda line se hi gayab ho gaya."
+        }
+      ]
+    },
+    "reward": { "money": 130, "line": "Pension mil gayi! Tujhe ladoo doongi. Nahi, ladoo toh pota khaa gaya." }
+  },
+  {
+    "id": "jama-masjid-dana",
+    "title": "Kabootar ko dana",
+    "giver": { "name": "Dana Wala Chacha", "sprite": "priest" },
+    "place": "station:jama-masjid",
+    "hours": { "from": 6, "to": 10 },
+    "hint": "Subah Jama Masjid ke paas kabootar bhookhe hain.",
+    "offer": [
+      "Beta, subah subah kabootar ko dana daalna punya hota hai.",
+      "Paanch kabootar ko khila de. Gin ke. Wo gin rakhte hain."
+    ],
+    "objective": {
+      "kind": "act",
+      "act": "feed",
+      "animal": "pigeon",
+      "count": 5,
+      "todo": "5 kabootar ko dana khilao."
+    },
+    "reward": { "money": 70, "line": "Punya mil gaya. Aur thoda paisa bhi. Dono kaam ke hain." }
+  }
+]

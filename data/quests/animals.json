@@ -1,0 +1,81 @@
+[
+  {
+    "id": "gk-stray-dogs-feed",
+    "title": "Awaara kutte ko roti",
+    "giver": { "name": "Dog Lover Aunty", "sprite": "aunty" },
+    "place": "area:greater-kailash",
+    "hours": { "from": 6, "to": 11 },
+    "hint": "Subah Greater Kailash ki aunty awaara kutton ko khilane ke liye madad maang rahi hain.",
+    "offer": [
+      "Beta, galli ke kutte bhookhe hain. Meri kamar mein dard hai.",
+      "Teen kutte ko biscuit khila de. Unko mat daraana, woh darte hain."
+    ],
+    "objective": {
+      "kind": "act",
+      "act": "feed",
+      "animal": "dog",
+      "count": 3,
+      "todo": "3 kutte ko biscuit khilao."
+    },
+    "reward": { "money": 100, "line": "Kutton ne poonchh hilayi. Mere liye wahi 5-star review hai." }
+  },
+  {
+    "id": "kalkaji-lost-dog",
+    "title": "Tommy kho gaya",
+    "giver": { "name": "Pinky", "sprite": "kid" },
+    "place": "station:kalkaji-mandir",
+    "hours": { "from": 9, "to": 19 },
+    "hint": "Kalkaji Mandir ke paas ek bachchi ka kutta kho gaya hai.",
+    "offer": [
+      "Bhaiya! Mera Tommy kho gaya! Wo bhura hai aur poonchh mein ek daag hai.",
+      "Mujhe laga wo Deer Park ki taraf bhaaga. Dhoondh do na please!"
+    ],
+    "objective": {
+      "kind": "visit",
+      "place": "station:hauz-khas",
+      "zone": "deer-park-hauz-khas",
+      "todo": "Hauz Khas ke Deer Park mein Tommy ko dhoondho."
+    },
+    "reward": { "money": 140, "line": "Tommy mil gaya! Pinky ne ek tight hug diya aur ek chocolate bhi." }
+  },
+  {
+    "id": "ridge-monkey-sandwich",
+    "title": "Bandar ne sandwich uthaya",
+    "giver": { "name": "Sneha (office)", "sprite": "officeWoman" },
+    "place": "station:dhaula-kuan",
+    "hours": { "from": 12, "to": 16 },
+    "hint": "Dopahar ko Dhaula Kuan ke ridge pe bandar khaane ka saaman utha le jaate hain.",
+    "offer": [
+      "Mera sandwich bandar le gaya! Seedha haath se!",
+      "Do bandar hain wahan. Dono ko bhagao, warna doosra bhi lunch le jayega."
+    ],
+    "objective": {
+      "kind": "act",
+      "act": "shoo",
+      "animal": "monkey",
+      "count": 2,
+      "todo": "2 bandar ko Shoo karo."
+    },
+    "reward": { "money": 110, "line": "Bandar bhaag gaye. Sandwich toh gaya, par ego bach gayi." }
+  },
+  {
+    "id": "saket-cat-pet",
+    "title": "Billi ko pyaar",
+    "giver": { "name": "Mrs. Kapoor", "sprite": "aunty" },
+    "place": "station:saket",
+    "hours": { "from": 15, "to": 19 },
+    "hint": "Shaam ko Saket mein ek billi udaas baithi hai.",
+    "offer": [
+      "Meri society ki billi aaj udaas hai. Koi uske paas jaata hi nahi.",
+      "Do baar sehlaa de. Wo thodi nakhre wali hai, par dil ki achhi."
+    ],
+    "objective": {
+      "kind": "act",
+      "act": "pet",
+      "animal": "cat",
+      "count": 2,
+      "todo": "Billi ko 2 baar pet karo."
+    },
+    "reward": { "money": 60, "line": "Billi ne purr kiya. Ye mere liye Padma Shri se kam nahi." }
+  }
+]
