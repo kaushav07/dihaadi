@@ -1,4 +1,5 @@
 import type { LandmarkCategory } from "../schema/world";
+import { addAnimals, animalsFor } from "./animals";
 import { generateMarket } from "./bazaar";
 import {
   doorFront,
@@ -116,7 +117,8 @@ export function generateStreet(place: StreetPlace, opts: NeighbourhoodOptions = 
   let street: Street = { ...generateNeighbourhood(place, opts), labels: [] };
   const strip = stripMarketFor(place.id);
   if (strip) street = pointTo(stackBelow(street, generateMarket(strip, { openTop: true })), strip.name);
-  return addGates(street, zonesAt(place));
+  street = addGates(street, zonesAt(place));
+  return addAnimals(street, animalsFor(place), `${place.kind}:${place.id}`);
 }
 
 /**
