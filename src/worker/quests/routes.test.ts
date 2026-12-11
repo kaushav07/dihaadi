@@ -101,6 +101,18 @@ describe("/api/quests", () => {
       expect((await accept(cookie, "ito-evening-jam")).status).toBe(201);
     });
 
+    it("the Indirapuram tanker only while water is short, like the Ghar tanker", async () => {
+      const cookie = await withLife();
+      await db.update(lives).set({ areaId: "ghaziabad-indirapuram" });
+      const month = (m: number) => gameToReal({ year: 2027, month: m, day: 8, hour: 7, minute: 0 });
+      now = month(3);
+      expect(await (await accept(cookie, "indirapuram-tanker")).json()).toMatchObject({ error: "not_today" });
+      now = month(8);
+      expect((await accept(cookie, "indirapuram-tanker")).status).toBe(409);
+      now = month(7);
+      expect((await accept(cookie, "indirapuram-tanker")).status).toBe(201);
+    });
+
     it("not while travelling", async () => {
       const cookie = await withLife();
       const life = await db.select().from(lives).get();

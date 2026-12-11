@@ -104,6 +104,20 @@ describe("matching the world", () => {
   });
 });
 
+describe("water quests", () => {
+  it("only turn up while water is short, April to July", () => {
+    const place = { kind: "area", id: "ghaziabad-indirapuram" } as const;
+    const ids = (month: number | null) => questGiversAt(place, null, 7, [], month).map((g) => g.questId);
+    expect(ids(3)).not.toContain("indirapuram-tanker");
+    expect(ids(4)).toContain("indirapuram-tanker");
+    expect(ids(7)).toContain("indirapuram-tanker");
+    expect(ids(8)).not.toContain("indirapuram-tanker");
+    expect(ids(null)).not.toContain("indirapuram-tanker");
+    expect(inSeason({ waterShort: true }, [], 5)).toBe(true);
+    expect(inSeason({ waterShort: true }, [], 12)).toBe(false);
+  });
+});
+
 describe("festival quests", () => {
   it("only turn up while their festival is on", () => {
     const place = { kind: "hub", id: "connaught-place" } as const;
