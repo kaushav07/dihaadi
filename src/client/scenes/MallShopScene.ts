@@ -11,7 +11,15 @@ import { malls } from "../../shared/world/zones";
 import { ASSETS } from "../game/assets";
 import { TILE_SIZE, UI_BOTTOM, UI_TOP } from "../game/constants";
 import { roomFit } from "../game/zoom";
-import { type Arrival, addEmblem, addLabel, type StreetData, StreetScene, type ZoneData } from "./StreetScene";
+import {
+  type Arrival,
+  addEmblem,
+  addLabel,
+  type Dressing,
+  type StreetData,
+  StreetScene,
+  type ZoneData,
+} from "./StreetScene";
 
 /** What a room inside a mall needs: the mall Zone to go back to, and the door used in it. */
 export type MallRoomData = { zone: ZoneData; door: number };
@@ -51,6 +59,11 @@ export abstract class MallRoomScene extends StreetScene {
 
   protected worldPlace(): null {
     return null;
+  }
+
+  /** Inside a mall shop or the cinema: festival lights only. */
+  protected dressing(): Dressing {
+    return "indoors";
   }
 
   protected drawNight(): void {}

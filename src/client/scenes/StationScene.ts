@@ -27,7 +27,7 @@ import { boardText, canBoard, DWELL, LEAVE, type TrainPhase, trainPhase } from "
 import { travelTo } from "../net/api";
 import { fetchMetro, metroError, rideTrain, tapIn, tapOut } from "../net/metro";
 import { toast } from "../toasts";
-import { type Arrival, addLabel, neighbourhoodFor, type StreetData, StreetScene } from "./StreetScene";
+import { type Arrival, addLabel, type Dressing, neighbourhoodFor, type StreetData, StreetScene } from "./StreetScene";
 
 /** How a station scene starts: which level, and where on it. */
 export type StationData = {
@@ -122,9 +122,9 @@ export class StationScene extends StreetScene {
 
   protected drawNight(): void {}
 
-  /** Indoors: no weather, and the festival stays out in the street. */
-  protected outdoors(): boolean {
-    return false;
+  /** Indoors: no weather; festival lights along the walls. */
+  protected dressing(): Dressing {
+    return "indoors";
   }
 
   protected fitsWholeMap(): boolean {

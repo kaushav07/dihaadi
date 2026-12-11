@@ -4,7 +4,7 @@ import { realToGame } from "../../shared/clock";
 import { companies } from "../../shared/companies";
 import { ncrMap } from "../../shared/map";
 import { questGiversAt } from "../../shared/quests/engine";
-import { dressStreet, isPuddle } from "../../shared/seasons/dressing";
+import { dressIndoors, dressStreet, dressZone, isPuddle } from "../../shared/seasons/dressing";
 import { BARAAT_DANCE } from "../../shared/seasons/events";
 import { SEASON_INFO } from "../../shared/seasons/season";
 import type { WorldDay } from "../../shared/seasons/today";
@@ -130,6 +130,9 @@ const DELTAS: Record<Direction, GridTile> = {
 };
 
 /** The neighbourhood a place stands in, or null when Home's Area is unknown. */
+/** How much of the season a scene shows (see `StreetScene.dressing`). */
+export type Dressing = "street" | "zone" | "indoors";
+
 export function streetPlaceOf(place: Place, areaId: string | null | undefined): StreetPlace | null {
   if (place.kind === "home") return areaId ? { kind: "area", id: areaId } : null;
   return { kind: place.kind, id: place.id };
@@ -414,9 +417,13 @@ export class StreetScene extends Phaser.Scene {
   /** Whatever shows round the map when the screen is bigger than it. Streets show the plain void. */
   protected drawBackdrop(): void {}
 
-  /** Whether this is out in the open, where the season shows and festivals dress the street. */
-  protected outdoors(): boolean {
-    return true;
+  /**
+   * How the season shows here: a street gets everything (hawkers, the event, decorations,
+   * weather); a market or landmark Zone gets the weather overlay and lighter decorations;
+   * indoors gets festival lights along the walls and no weather.
+   */
+  protected dressing(): Dressing {
+    return "street";
   }
 
   /** Rooms zoom in to fill the screen; streets keep a GBA-sized view and scroll. */
@@ -429,10 +436,17 @@ export class StreetScene extends Phaser.Scene {
     const arrival = this.buildMap();
     if (!arrival) return;
     this.joinBaraat = false;
-    const outside = this.outdoors() ? streetPlaceOf(this.data_.place, this.data_.areaId) : null;
+    const dressing = this.dressing();
+    const outside = dressing === "indoors" ? null : streetPlaceOf(this.data_.place, this.data_.areaId);
     const placeKey = outside ? `${outside.kind}:${outside.id}` : null;
     this.day = placeKey ? dayHere(placeKey) : null;
-    if (this.day && placeKey) this.hood = dressStreet(this.hood, this.day, placeKey);
+    if (this.day && placeKey && dressing === "street") this.hood = dressStreet(this.hood, this.day, placeKey);
+    if (this.day && placeKey && dressing === "zone") {
+      // The street's event stays in the street.
+      this.day = { ...this.day, event: null };
+      this.hood = dressZone(this.hood, this.day, placeKey);
+    }
+    if (dressing === "indoors") this.hood = dressIndoors(this.hood, dayHere(null));
     this.panelOpen = false;
     this.dialogueOpen = false;
     this.talkingTo = null;
@@ -534,7 +548,7 @@ export class StreetScene extends Phaser.Scene {
     );
 
     if (arrival.banner) toast(arrival.banner, "blue", "⌖");
-    if (arrival.banner && this.day) this.announceDay(this.day);
+    if (arrival.banner && this.day && dressing === "street") this.announceDay(this.day);
   }
 
   /** Arriving in a street: a festival greeting, the event going on, and the weather if it matters. */
