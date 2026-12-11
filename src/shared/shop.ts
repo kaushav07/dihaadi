@@ -2,6 +2,8 @@ import data from "../../data/shop/catalog.json";
 import { type ShopItem, shopCatalogSchema } from "./schema/shop";
 import type { Outlet, OutletKind } from "./schema/world";
 import { matchBrandKey } from "./world/brands";
+import { type MallShop, type MallShopCategory, openMallShops } from "./world/mall-shops";
+import { malls } from "./world/zones";
 import { zwiggyItem } from "./zwiggy";
 
 /** Every item and menu, validated. Throws at load if the data is invalid. */
@@ -14,7 +16,7 @@ export function shopItem(id: string): ShopItem | undefined {
   return byId.get(id);
 }
 
-/** Things to eat or drink; goods only go in the bag. */
+/** Things to eat or drink, or a show to watch, all had on the spot; goods only go in the bag. */
 export function isEdible(item: Pick<ShopItem, "kind">): boolean {
   return item.kind !== "goods";
 }
@@ -38,8 +40,51 @@ export function outletMenuIds(outlet: Outlet): readonly string[] {
   return (brand ? catalog.brands[brand] : undefined) ?? catalog.kinds[outlet.kind] ?? [];
 }
 
+/** What each kind of mall shop sells when its brand has no menu of its own. */
+const MALL_MENUS: Record<MallShopCategory, readonly string[]> = {
+  department: ["brand-shirt", "brand-dress", "jeans", "perfume", "watch"],
+  fashion: ["brand-shirt", "brand-dress", "jeans"],
+  ethnic: ["kurta", "brand-dress"],
+  footwear: ["sneakers", "chappal"],
+  sports: ["sneakers", "brand-shirt", "cricket-ball"],
+  electronics: ["earphones", "tws", "power-bank", "phone-cover"],
+  eyewear: ["sunglasses"],
+  watches: ["watch"],
+  beauty: ["lipstick", "perfume"],
+  toys: ["soft-toy"],
+  gifts: ["greeting-card", "soft-toy"],
+  books: ["paperback", "notebook"],
+  hypermarket: ["maggi", "parle-g", "lays", "thums-up", "atta"],
+  luxury: ["luxury-tote", "perfume"],
+  gaming: ["arcade-card"],
+  coaching: ["demo-class", "notebook"],
+  bar: catalog.kinds.bar ?? [],
+  food: catalog.kinds.qsr ?? [],
+  cafe: catalog.kinds.cafe ?? [],
+  multiplex: ["movie-show", "popcorn", "cinema-coke"],
+  snacks: ["popcorn", "mall-nachos", "cinema-coke"],
+};
+
+/** The hours a mall shop keeps: the cinema's, a bar's, or the mall's. */
+const MALL_HOURS: Partial<Record<MallShopCategory, OutletKind>> = { multiplex: "cinema", snacks: "cinema", bar: "bar" };
+
+/** The item ids a mall shop sells: its brand's menu for food and cafes, else its category's. */
+export function mallMenuIds(shop: Pick<MallShop, "name" | "category">): readonly string[] {
+  if (shop.category === "food" || shop.category === "cafe" || shop.category === "footwear") {
+    const brand = matchBrandKey(shop.name, brandKeys);
+    const menu = brand ? catalog.brands[brand] : undefined;
+    if (menu) return menu;
+  }
+  return MALL_MENUS[shop.category];
+}
+
 /** Where the Player is, as far as shops care: the Outlets around them, and whether it is an office hub. */
-export type ShopContext = { outlets: readonly Outlet[]; atHub: boolean };
+export type ShopContext = {
+  outlets: readonly Outlet[];
+  atHub: boolean;
+  /** The ids of the malls with a gate on the Player's street. */
+  malls?: readonly string[];
+};
 
 /**
  * The menu of a shop the Player is at, or null when there is no such shop here. The server calls
@@ -59,6 +104,20 @@ export function menuAt(shop: ShopId, here: ShopContext): Menu | null {
     const menu = catalog.street[key];
     if (!menu || (key === "canteen" && !here.atHub)) return null;
     return { shop, title: menu.title, items: items(menu.items) };
+  }
+  if (kind === "mall") {
+    const slash = key.indexOf("/");
+    const mallId = key.slice(0, slash);
+    const mall = malls.find((m) => m.id === mallId);
+    if (slash < 0 || !mall || (here.malls && !here.malls.includes(mallId))) return null;
+    const counter = openMallShops(mall).find((s) => s.name === key.slice(slash + 1));
+    if (!counter) return null;
+    return {
+      shop,
+      title: counter.name,
+      items: items(mallMenuIds(counter)),
+      kind: MALL_HOURS[counter.category] ?? "mall",
+    };
   }
   if (kind === "vendor") {
     const ids = catalog.vendors[key];
@@ -91,8 +150,9 @@ const STREET_KEEPERS: Record<string, string> = {
 };
 
 /** The shop a person in the street keeps, or null if they sell nothing. */
-export function shopForNpc(npc: { lineSetId: string; name?: string; wander: boolean }): ShopId | null {
+export function shopForNpc(npc: { lineSetId: string; name?: string; wander: boolean; shop?: string }): ShopId | null {
   if (npc.wander) return null;
+  if (npc.shop) return npc.shop;
   if (npc.name && catalog.vendors[npc.name]) return `vendor:${npc.name}`;
   return STREET_KEEPERS[npc.lineSetId] ?? null;
 }
