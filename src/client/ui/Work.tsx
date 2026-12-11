@@ -93,6 +93,14 @@ export function Work({ bridge }: { bridge: Bridge }) {
   const now = clock + offset;
   const item = inbox?.items.find((i) => i.id === openId) ?? null;
 
+  // Not having a Job yet is where every Life starts, not an error: no red, nothing to retry.
+  if (error === ERRORS.no_job) {
+    return (
+      <div class="work">
+        <p class="work-muted">{error}</p>
+      </div>
+    );
+  }
   if (error) {
     return (
       <div class="work">
