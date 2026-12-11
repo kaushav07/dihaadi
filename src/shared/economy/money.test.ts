@@ -3,6 +3,7 @@ import {
   addEmi,
   availableLimit,
   CARD_INTEREST_MONTHLY,
+  CARD_LINES_KEPT,
   canSpend,
   cardLimit,
   EMI_PROCESSING_FEE,
@@ -12,6 +13,7 @@ import {
   pay,
   payableNow,
   spend,
+  spendOn,
   statement,
 } from "./credit-card";
 import { type Fd, fdBreakValue, fdMaturityMonth, fdMaturityValue, fdValueAt, navOf, sipBuy, sipValue } from "./invest";
@@ -110,5 +112,34 @@ describe("credit card", () => {
     const next = statement(spend(pay(s.card, 3_000), 500));
     expect(next.total).toBe(0);
     expect(next.card.paid).toBe(1_500);
+  });
+});
+
+describe("card spends at counters", () => {
+  it("adds a statement line within the limit, refuses beyond it", () => {
+    const card = newCard(600_000);
+    const after = spendOn(card, { label: "Zwiggy: Chole bhature", amount: 220, month: "2027-03" });
+    expect(after?.unbilled).toBe(220);
+    expect(after?.spends).toEqual([{ label: "Zwiggy: Chole bhature", amount: 220, month: "2027-03" }]);
+    expect(spendOn(card, { label: "Too much", amount: card.limit + 1, month: "2027-03" })).toBeNull();
+    expect(spendOn(card, { label: "Nothing", amount: 0, month: "2027-03" })).toBeNull();
+  });
+
+  it("keeps only the latest lines, but the totals stay exact", () => {
+    let card = newCard(600_000);
+    for (let i = 0; i < CARD_LINES_KEPT + 5; i++) {
+      card = spendOn(card, { label: `Chai ${i}`, amount: 10, month: "2027-03" }) ?? card;
+    }
+    expect(card.spends).toHaveLength(CARD_LINES_KEPT);
+    expect(card.spends?.at(-1)?.label).toBe(`Chai ${CARD_LINES_KEPT + 4}`);
+    expect(card.unbilled).toBe(10 * (CARD_LINES_KEPT + 5));
+  });
+
+  it("moves the month's lines onto the statement", () => {
+    const card = spendOn(newCard(600_000), { label: "PVR ticket", amount: 350, month: "2027-03" });
+    const s = statement(card ?? newCard(600_000));
+    expect(s.total).toBe(350);
+    expect(s.card.spends).toEqual([]);
+    expect(s.card.lastSpends).toEqual([{ label: "PVR ticket", amount: 350, month: "2027-03" }]);
   });
 });

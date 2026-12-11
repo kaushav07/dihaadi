@@ -13,6 +13,12 @@ export const EMI_PROCESSING_FEE = 199;
 
 export type Emi = { id: string; label: string; monthly: number; left: number };
 
+/** One line on the card's statement: what was bought, for how much, in which game month. */
+export type CardSpend = { label: string; amount: number; month: string };
+
+/** Statement lines kept per statement (the oldest drop off; the totals stay exact). */
+export const CARD_LINES_KEPT = 30;
+
 export type Card = {
   limit: number;
   /** The last statement's total. */
@@ -23,6 +29,10 @@ export type Card = {
   /** Spent since the last statement. */
   unbilled: number;
   emis: Emi[];
+  /** Spends since the last statement, newest last (absent on older cards). */
+  spends?: CardSpend[];
+  /** The spends the last statement billed. */
+  lastSpends?: CardSpend[];
 };
 
 /** The limit: one and a half months of CTC, in thousands, at least ₹20,000. */
@@ -62,6 +72,15 @@ export function spend(card: Card, amount: number): Card {
   return { ...card, unbilled: card.unbilled + amount };
 }
 
+/**
+ * A spend with its statement line, or null if the limit does not cover it. Shops, the multiplex
+ * and Zwiggy all pay through this.
+ */
+export function spendOn(card: Card, line: CardSpend): Card | null {
+  if (!canSpend(card, line.amount)) return null;
+  return { ...spend(card, line.amount), spends: [...(card.spends ?? []), line].slice(-CARD_LINES_KEPT) };
+}
+
 /** Converts a buy to EMIs: the processing fee goes on the next bill, the instalments after. */
 export function addEmi(card: Card, emi: { id: string; label: string; price: number; months: number }): Card {
   const monthly = emiMonthly(emi.price, emi.months);
@@ -98,7 +117,16 @@ export function statement(card: Card): Statement {
     total <= MIN_DUE_FLOOR ? total : Math.min(total, Math.max(MIN_DUE_FLOOR, Math.round(total * MIN_DUE_RATE)) + emi);
   const emis = card.emis.map((e) => ({ ...e, left: e.left - 1 })).filter((e) => e.left > 0);
   return {
-    card: { ...card, billed: total, minDue, paid: -credit, unbilled: 0, emis },
+    card: {
+      ...card,
+      billed: total,
+      minDue,
+      paid: -credit,
+      unbilled: 0,
+      emis,
+      spends: [],
+      lastSpends: card.spends ?? [],
+    },
     interest,
     lateFee,
     emi,
