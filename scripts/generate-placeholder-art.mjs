@@ -2391,21 +2391,29 @@ function districtTiles(c, at) {
       }
     speckle(c, x, y, 0x5e5349, 0.05, 229);
   });
-  // 230 wires (overlay): a sagging tangle of cables
+  // 230 wires (overlay): cables strung edge to edge, slightly slack, with a loop and a cut-off end
   T(230, (x, y) => {
-    for (const [y0, sag, col] of [
+    for (const [y0, y1, col] of [
       [2, 3, 0x1e1e24],
-      [4, 2, 0x2b2b30],
-      [3, 5, 0x1e1e24],
-      [6, 3, 0x3a3a44],
+      [4, 4, 0x2b2b30],
+      [5, 7, 0x1e1e24],
+      [8, 7, 0x3a3a44],
+      [3, 9, 0x2b2b30],
     ])
       for (let i = 0; i < TILE; i++) {
         const t = i / 15;
-        c.set(x + i, y + y0 + Math.round(sag * 4 * t * (1 - t)), col);
+        c.set(x + i, y + Math.round(y0 + (y1 - y0) * t + 2 * t * (1 - t)), col);
       }
-    c.rect(x + 9, y + 5, 3, 3, 0x2b2b30);
-    c.set(x + 10, y + 8, 0x2b2b30);
-    c.set(x + 11, y + 9, 0x2b2b30);
+    for (const [i, j] of [
+      [10, 9],
+      [10, 10],
+      [11, 11],
+      [12, 11],
+      [13, 10],
+    ])
+      c.set(x + i, y + j, 0x1e1e24);
+    c.set(x + 5, y + 10, 0x1e1e24);
+    c.set(x + 5, y + 11, 0x1e1e24);
   });
   // 231 electric pole (overlay): concrete pole, transformer and a bird's nest of wire
   T(231, (x, y) => {
