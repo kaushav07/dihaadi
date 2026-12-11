@@ -111,11 +111,11 @@ Ids 128-143 are reserved and left blank. Ids 144-204 are for markets, landmarks 
 
 Street booths (ids 240-243; 205-239 are left for other work and stay transparent). Original designs, no real logos:
 
-| Id  | Tile                          |
-| --- | ----------------------------- |
-| 240 | milk booth, badge half \*     |
-| 241 | milk booth, counter half \*   |
-| 242 | medical store, cross half \*  |
+| Id  | Tile                           |
+| --- | ------------------------------ |
+| 240 | milk booth, badge half \*      |
+| 241 | milk booth, counter half \*    |
+| 242 | medical store, cross half \*   |
 | 243 | medical store, counter half \* |
 
 \* Overlay tiles: transparent around the object, painted on top of a ground or wall tile.
