@@ -5,10 +5,13 @@ import { Laptop } from "../Laptop";
 import { type Life, LifeSummary } from "../LifePanel";
 import { BATTERY, CARRIER, type PhoneApp } from "./apps";
 import { CalendarApp } from "./CalendarApp";
+import { Ghar } from "./Ghar";
 import { GigPartner } from "./GigPartner";
 import { Instaglam } from "./Instaglam";
 import { Jhola } from "./Jhola";
 import { KaamChalu } from "./KaamChalu";
+import { KaamDhanda } from "./KaamDhanda";
+import { PhonePaisa } from "./PhonePaisa";
 import { Ubar } from "./Ubar";
 import type { PhoneLife } from "./usePhoneLife";
 import { WhatsUpp } from "./WhatsUpp";
@@ -40,14 +43,12 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
       return <KaamChalu />;
     case "paisa":
       return (
-        <>
-          <div class="phone-card phone-card-paisa">
-            <strong>UPI ID: {deps.auth.player?.name.toLowerCase().replace(/\s+/g, ".") ?? "you"}@paisa</strong>
-            <small>Scratch card won: ₹0. Better luck next time!</small>
-          </div>
-          <Laptop bridge={deps.bridge} app="payslips" />
-        </>
+        <PhonePaisa bridge={deps.bridge} upiId={deps.auth.player?.name.toLowerCase().replace(/\s+/g, ".") ?? "you"} />
       );
+    case "ghar":
+      return <Ghar bridge={deps.bridge} />;
+    case "kaamdhanda":
+      return <KaamDhanda bridge={deps.bridge} />;
     case "zwiggy":
       return <Zwiggy bridge={deps.bridge} />;
     case "ubar":

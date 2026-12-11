@@ -6,6 +6,8 @@ export const PHONE_APPS = [
   "work",
   "kaamchalu",
   "paisa",
+  "ghar",
+  "kaamdhanda",
   "maaps",
   "zwiggy",
   "zeptoh",
@@ -67,6 +69,18 @@ export const APP_LOOKS: Record<PhoneApp, AppLook> = {
     colours: ["#b28cff", "#5b2fc2"],
     path: "M7 5h10M7 9h10M8 5c5 0 5 8 0 8h-1l7 7",
     header: "#5b2fc2",
+  },
+  ghar: {
+    label: "Ghar",
+    colours: ["#ffb4a2", "#c0392b"],
+    path: "M4 11l8-7 8 7M6 10v10h12V10M10 20v-5h4v5",
+    header: "#a8322a",
+  },
+  kaamdhanda: {
+    label: "KaamDhanda",
+    colours: ["#5fe0c8", "#0c6b60"],
+    path: "M5 7h14v12H5zM9 7V5h6v2M8 12l3 3 5-5",
+    header: "#0c5a52",
   },
   maaps: {
     label: "Maaps",
