@@ -38,6 +38,11 @@ describe("cinema shows", () => {
     }
   });
 
+  it("runs a different film in every slot of a day", () => {
+    const films = [0, 1, 2, 3, 4].map((slot) => showById("v3s-mall", `2027-3-4-${slot}`)?.movie.id);
+    expect(new Set(films).size).toBe(5);
+  });
+
   it("finds a show by id, the same film every time, and rejects made-up ids", () => {
     const show = showById("v3s-mall", "2027-3-4-3");
     expect(show?.startsAt).toBe(addMinutes(at(4, 19, 45), 0));

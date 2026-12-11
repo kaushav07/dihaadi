@@ -223,7 +223,11 @@ function showOn(mallId: string, day: Day, slot: number): Show {
     doorsAt,
     startsAt,
     endsAt: addGameMinutes(startsAt, RUNTIME_MINUTES),
-    movie: rng.pick(MOVIES),
+    // A different film in every slot of a day: the day picks where the list starts.
+    movie: MOVIES[
+      (seededRng(`films:${mallId}:${day.year}-${day.month}-${day.day}`).int(0, MOVIES.length - 1) + slot * 3) %
+        MOVIES.length
+    ] as Movie,
     audi: rng.int(1, 6),
   };
 }
