@@ -1277,7 +1277,9 @@ export class StreetScene extends Phaser.Scene {
     const y = this.avatar.y;
     this.tweens.add({ targets: this.avatar, y: y - 4, duration: 160, yoyo: true, repeat: 5, ease: "Sine.easeOut" });
     const order: Direction[] = ["left", "down", "right", "up", "down"];
-    order.forEach((dir, i) => this.time.delayedCall(i * 330, () => this.avatar.setFrame(AVATAR_ROWS.indexOf(dir) * 3)));
+    order.forEach((dir, i) => {
+      this.time.delayedCall(i * 330, () => this.avatar.setFrame(AVATAR_ROWS.indexOf(dir) * 3));
+    });
     for (let i = 0; i < 4; i++)
       this.time.delayedCall(i * 400, () => {
         const note = this.add

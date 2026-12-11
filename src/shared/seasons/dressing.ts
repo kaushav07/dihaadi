@@ -250,7 +250,7 @@ export function dressStreet<M extends WalkMap>(map: M, day: WorldDay, placeKey: 
       // Republic Day near Kartavya Path: the road beyond is closed.
       const row = d.row(spawn, 4);
       if (row) {
-        row.slice(1).forEach((t) => d.place(t, T.barricade));
+        for (const t of row.slice(1)) d.place(t, T.barricade);
         d.stand(row[0] as GridTile, {
           sprite: NPC_SPRITES.guard,
           lineSetId: "festival.road-closed",
