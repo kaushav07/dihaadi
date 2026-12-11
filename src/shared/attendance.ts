@@ -1,6 +1,7 @@
 import { gameToReal, realToGame, weekdayOf } from "./clock";
 import { hashSeed } from "./jobs/random";
 import { type WorkSchedule, weekdays } from "./schema/companies";
+import { officeDayOn } from "./seasons/festivals";
 
 /**
  * Attendance: which of a Job's workdays the Player was present for (ADR 0003).
@@ -96,10 +97,28 @@ export function shiftOn(
     const offset = (weekdayIndex - first + 7) % 7;
     if (offset < weekOff.offDaysPerWeek) return null;
   }
+  // Festivals: a holiday is a day off for everyone; on a half-day the office shuts at half time.
+  const festive = officeDayOn(date);
+  if (festive === "holiday") return null;
   const shifts = schedule.shifts;
   const index = schedule.shiftRotation === "weekly" ? (week + seed) % shifts.length : 0;
   const shift = shifts[index] ?? shifts[0];
-  return shift ? { name: shift.name, start: shift.start, end: shift.end } : null;
+  if (!shift) return null;
+  if (festive === "half-day") return { name: shift.name, start: shift.start, end: halfDayEnd(shift.start, shift.end) };
+  return { name: shift.name, start: shift.start, end: shift.end };
+}
+
+/** When a shift ends on a festival half-day: halfway through it (a night shift wraps past midnight). */
+export function halfDayEnd(start: string, end: string): string {
+  const mins = (hhmm: string) => {
+    const [h = 0, m = 0] = hhmm.split(":").map(Number);
+    return h * 60 + m;
+  };
+  const from = mins(start);
+  let to = mins(end);
+  if (to <= from) to += 1440;
+  const half = (from + Math.floor((to - from) / 2)) % 1440;
+  return `${pad(Math.floor(half / 60))}:${pad(half % 60)}`;
 }
 
 /** Every workday whose shift starts in [fromMs, toMs), in order. */
