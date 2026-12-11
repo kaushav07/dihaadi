@@ -26,16 +26,16 @@ const BOOTHS: Record<BoothKind, { left: number; right: number; lineSetId: string
   },
 };
 
-const ROAD = new Set<number>([T.road, T.roadDashH, T.roadDashV, T.zebra]);
+export const ROAD = new Set<number>([T.road, T.roadDashH, T.roadDashV, T.zebra]);
 
-function lostFrom(before: ReadonlySet<number>, after: ReadonlySet<number>): number {
+export function lostFrom(before: ReadonlySet<number>, after: ReadonlySet<number>): number {
   let lost = 0;
   for (const k of before) if (!after.has(k)) lost++;
   return lost;
 }
 
 /** Tiles reachable on foot from `from`, treating `blocked` as walls too. */
-function reach(b: Builder, from: GridTile, blocked: ReadonlySet<number>): Set<number> {
+export function reach(b: Builder, from: GridTile, blocked: ReadonlySet<number>): Set<number> {
   const seen = new Set<number>();
   const start = b.i(from.x, from.y);
   if (b.collide[start] || blocked.has(start)) return seen;
