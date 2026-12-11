@@ -3324,7 +3324,129 @@ function mallTiles(c, at) {
 }
 
 // Tileset: 4 columns; ids 0-11 are indoor, 12-63 outdoor, 64 onward furniture for generated interiors. Tile ids (0-based) are listed in docs/art-pipeline.md.
-const TILE_COUNT = 352;
+// Transport tiles (ids 352-383): a petrol pump, a parking sign, buses in four liveries, a scooter,
+// a small car and the back of an e-rickshaw. Ids 288-351 belong to other branches and stay blank
+// here; 368-383 are reserved for transport. Every vehicle faces left, front tile first.
+function bus(c, x, y, body, stripe, front) {
+  // Box body on two wheels, a row of windows, a destination board on the front tile.
+  c.rect(x, y + 2, TILE, 11, body);
+  c.rect(x, y + 4, TILE, 4, 0x2f4058);
+  for (let i = front ? 5 : 1; i < TILE - 1; i += 4) c.rect(x + i, y + 4, 1, 4, body);
+  c.rect(x, y + 9, TILE, 2, stripe);
+  c.rect(x, y + 12, TILE, 1, 0x3a3a44);
+  if (front) {
+    c.rect(x, y + 2, 1, 11, 0x3a3a44);
+    c.rect(x + 1, y + 3, 4, 1, 0xf6c445);
+    c.rect(x + 1, y + 10, 2, 1, 0xfff4c4);
+    wheel(c, x, y, 5, 13, 2);
+  } else {
+    c.rect(x + TILE - 1, y + 2, 1, 11, 0x3a3a44);
+    c.rect(x + TILE - 2, y + 10, 1, 1, 0xd8343a);
+    wheel(c, x, y, 10, 13, 2);
+  }
+  autoOutline(c, x, y);
+}
+function transportTiles(c, at) {
+  // 352 petrol pump: a dispenser with a price window and a hose (overlay, collides).
+  {
+    const [x, y] = at(352);
+    c.rect(x + 4, y + 2, 8, 13, 0xf0f0f0);
+    c.rect(x + 4, y + 2, 8, 3, 0x1f6fd1);
+    c.rect(x + 5, y + 6, 6, 3, 0x1b1d24);
+    c.rect(x + 6, y + 7, 4, 1, 0x7cf08a);
+    c.rect(x + 5, y + 10, 6, 1, 0xd8343a);
+    c.rect(x + 12, y + 6, 2, 1, 0x2b2d36);
+    c.rect(x + 13, y + 7, 1, 5, 0x2b2d36);
+    c.rect(x + 3, y + 14, 10, 1, 0x8d99ae);
+    autoOutline(c, x, y);
+  }
+  // 353 fuel price board on a pole: petrol, CNG (overlay, collides).
+  {
+    const [x, y] = at(353);
+    c.rect(x + 7, y + 9, 2, 6, 0x8d99ae);
+    c.rect(x + 2, y + 1, 12, 9, 0x1f6fd1);
+    c.rect(x + 3, y + 2, 10, 3, 0xf0f0f0);
+    c.rect(x + 4, y + 3, 3, 1, 0xd8343a);
+    c.rect(x + 9, y + 3, 3, 1, 0xd8343a);
+    c.rect(x + 3, y + 6, 10, 3, 0xf0f0f0);
+    c.rect(x + 4, y + 7, 3, 1, 0x2e8b57);
+    c.rect(x + 9, y + 7, 3, 1, 0x2e8b57);
+    autoOutline(c, x, y);
+  }
+  // 354 parking sign: a blue square with a white P (overlay, collides).
+  {
+    const [x, y] = at(354);
+    c.rect(x + 7, y + 9, 2, 6, 0x8d99ae);
+    c.rect(x + 3, y + 1, 10, 9, 0x1f5fbf);
+    c.rect(x + 6, y + 3, 1, 5, 0xffffff);
+    c.rect(x + 7, y + 3, 3, 1, 0xffffff);
+    c.rect(x + 9, y + 4, 1, 1, 0xffffff);
+    c.rect(x + 7, y + 5, 3, 1, 0xffffff);
+    autoOutline(c, x, y);
+  }
+  // 355-362 buses, front then back: DTC red AC, cluster orange AC, DTC green CNG, cluster red CNG.
+  const liveries = [
+    [0xc8102e, 0xf2f2f2],
+    [0xf28c28, 0xfff1d6],
+    [0x2e8b57, 0xf6d32d],
+    [0xb22222, 0x5bc0de],
+  ];
+  liveries.forEach(([body, stripe], i) => {
+    const [fx, fy] = at(355 + i * 2);
+    bus(c, fx, fy, body, stripe, true);
+    const [bx, by] = at(356 + i * 2);
+    bus(c, bx, by, body, stripe, false);
+  });
+  // 363-364 scooter with its rider in a helmet, front then back.
+  {
+    const [x, y] = at(363);
+    wheel(c, x, y, 5, 12, 3);
+    c.rect(x + 3, y + 5, 2, 5, 0x8d99ae);
+    c.rect(x + 2, y + 4, 4, 1, 0x2b2d36);
+    c.rect(x + 5, y + 9, 11, 3, 0xd8343a);
+    c.rect(x + 9, y + 2, 5, 7, 0x3c6fd1);
+    c.rect(x + 9, y + 0, 5, 3, 0x2b2d36);
+    c.rect(x + 9, y + 1, 1, 1, 0x9ad1ff);
+    autoOutline(c, x, y);
+    const [bx, by] = at(364);
+    wheel(c, bx, by, 9, 12, 3);
+    c.rect(bx, by + 8, 11, 4, 0xd8343a);
+    c.rect(bx, by + 6, 8, 2, 0x2b2d36);
+    c.rect(bx + 12, by + 10, 2, 1, 0x8d99ae);
+    autoOutline(c, bx, by);
+  }
+  // 365-366 small hatchback, front then back.
+  {
+    const [x, y] = at(365);
+    c.rect(x + 1, y + 7, 15, 5, 0xe8e8ee);
+    c.rect(x + 6, y + 3, 10, 4, 0xe8e8ee);
+    c.rect(x + 7, y + 4, 4, 3, 0x2f4058);
+    c.rect(x + 12, y + 4, 4, 3, 0x2f4058);
+    c.rect(x + 1, y + 8, 2, 1, 0xfff4c4);
+    wheel(c, x, y, 6, 12, 2);
+    autoOutline(c, x, y);
+    const [bx, by] = at(366);
+    c.rect(bx, by + 7, 13, 5, 0xe8e8ee);
+    c.rect(bx, by + 3, 9, 4, 0xe8e8ee);
+    c.rect(bx + 1, by + 4, 4, 3, 0x2f4058);
+    c.rect(bx + 12, by + 8, 1, 1, 0xd8343a);
+    wheel(c, bx, by, 9, 12, 2);
+    autoOutline(c, bx, by);
+  }
+  // 367 back of an e-rickshaw: the bench with passengers' knees and a green canopy.
+  {
+    const [x, y] = at(367);
+    c.rect(x, y + 2, 12, 2, 0x2e8b57);
+    c.rect(x + 11, y + 4, 1, 6, 0x8d99ae);
+    c.rect(x, y + 8, 12, 3, 0x3a8fd1);
+    c.rect(x + 2, y + 5, 3, 3, 0xe0a070);
+    c.rect(x + 6, y + 5, 3, 3, 0xc98a5a);
+    wheel(c, x, y, 7, 12, 3);
+    autoOutline(c, x, y);
+  }
+}
+
+const TILE_COUNT = 384;
 function tileset() {
   const c = new Canvas(TILE * 4, TILE * Math.ceil(TILE_COUNT / 4));
   const at = (i) => [(i % 4) * TILE, Math.floor(i / 4) * TILE];
@@ -3416,6 +3538,7 @@ function tileset() {
   districtTiles(c, at);
   mallTiles(c, at);
   seasonTiles(c, at);
+  transportTiles(c, at);
   return c;
 }
 

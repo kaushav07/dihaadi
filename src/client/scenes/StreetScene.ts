@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import type { Livery } from "../../shared/bus";
 import { companies } from "../../shared/companies";
 import { ncrMap } from "../../shared/map";
 import { questGiversAt } from "../../shared/quests/engine";
@@ -28,6 +29,7 @@ import {
 import { npcCharacter, npcLines } from "../../shared/world/npc-lines";
 import { generateStreet, type Street } from "../../shared/world/street";
 import { NPC_SPRITE_COUNT, T } from "../../shared/world/tiles";
+import { isSpotTile, type TransportSpot, transportSpotsFor } from "../../shared/world/transport-spots";
 import type { ZoneLabel } from "../../shared/world/zone-map";
 import type { Bridge, BridgeEvents } from "../bridge";
 import { ASSETS } from "../game/assets";
@@ -52,6 +54,30 @@ import { goTo } from "./transition";
  * What the street scene needs: the place, the Player's Home Area when the place is Home,
  * and the door the Player just came out of, if any (an index into the neighbourhood's doors).
  */
+/** What the street shouts as each kind of ride pulls away. */
+const RIDE_TOASTS: Record<BridgeEvents["ride:started"]["mode"], string> = {
+  auto: "Peeeee! Peep-peep!",
+  ubar: "Your Ubar is here. Driver: 4.9★ (self-rated)",
+  bus: "Conductor: 'Aage badho, aage! Peeche jagah hai!'",
+  erickshaw: "Chaar sawari poori. Chalo! (Paanchvi bhi baith gayi.)",
+  drive: "Kick! Vroom. Helmet? Dekha jayega.",
+};
+
+const BUS_TILES: Record<Livery, [number, number]> = {
+  "red-ac": [T.busRedAcFront, T.busRedAcBack],
+  "orange-ac": [T.busOrangeAcFront, T.busOrangeAcBack],
+  "green-cng": [T.busGreenCngFront, T.busGreenCngBack],
+  "red-cng": [T.busRedCngFront, T.busRedCngBack],
+};
+
+/** The two tiles (front, back) of what the Player rides off in. */
+function rideTiles(ride: BridgeEvents["ride:started"]): [number, number] {
+  if (ride.mode === "bus") return BUS_TILES[ride.livery ?? "red-ac"];
+  if (ride.mode === "erickshaw") return [T.eRickshaw, T.eRickshawBack];
+  if (ride.mode === "drive") return ride.vehicle === "car" ? [T.carFront, T.carBack] : [T.scooterFront, T.scooterBack];
+  return [T.autoFront, T.autoBack];
+}
+
 export type StreetData = { place: Place; areaId?: string | null; door?: number };
 /** What the venue scene needs: the street outside, with `door` the street door that was used. */
 export type VenueData = { street: StreetData & { door: number } };
@@ -765,6 +791,11 @@ export class StreetScene extends Phaser.Scene {
       this.hail(auto);
       return;
     }
+    const spot = this.spotAt(ahead);
+    if (spot) {
+      this.useSpot(spot);
+      return;
+    }
     const sign = this.hood.signs.find((s) => sameTile(s.tile, ahead));
     if (sign) {
       this.say("", [sign.text]);
@@ -1435,6 +1466,24 @@ export class StreetScene extends Phaser.Scene {
     return this.day?.event?.holdsTraffic === true || this.hood.npcs.some((n) => n.event === "road-closed");
   }
 
+  /** The transport spot on this tile that works here: a bus stop with routes, a station's e-rickshaws, a pump. */
+  private spotAt(t: GridTile): TransportSpot | null {
+    const tile = this.hood.deco[this.key(t)];
+    if (tile === undefined) return null;
+    const place = streetPlaceOf(this.data_.place, this.data_.areaId);
+    if (!place) return null;
+    for (const spot of transportSpotsFor(place)) if (isSpotTile(spot, tile)) return spot;
+    return null;
+  }
+
+  /** The UI sells the ticket or the fuel; the street holds still meanwhile. */
+  private useSpot(spot: TransportSpot): void {
+    this.hailed = null;
+    this.dialogueOpen = true;
+    this.idle();
+    this.bridge.emit("transport:spot", { spot });
+  }
+
   /** "Bhaiya, chaloge?" The UI does the talking and the haggling. */
   private hail(driver: number): void {
     if (this.trafficHeld()) {
@@ -1459,17 +1508,18 @@ export class StreetScene extends Phaser.Scene {
     this.cancelRoute();
     this.idle();
     const arrive = () => goTo(this, "street", { place: ride.to, areaId: ride.areaId } satisfies StreetData);
-    toast(ride.mode === "ubar" ? "Your Ubar is here. Driver: 4.9★ (self-rated)" : "Peeeee! Peep-peep!", "gold", "📯");
-    const parked = this.hailed === null ? undefined : this.autos[this.hailed];
+    toast(RIDE_TOASTS[ride.mode], "gold", "📯");
+    const parked = ride.mode !== "auto" || this.hailed === null ? undefined : this.autos[this.hailed];
     if (reducedMotion() || this.fitsWholeMap()) {
       arrive();
       return;
     }
     const at = parked ? tileCenter(parked) : { x: this.avatar.x - TILE_SIZE / 2, y: this.avatar.y };
     const auto = this.add.container(at.x, at.y).setDepth(30);
+    const [front, back] = rideTiles(ride);
     auto.add([
-      this.add.image(0, 0, ASSETS.tileset, tileFrame(this, T.autoFront)),
-      this.add.image(TILE_SIZE, 0, ASSETS.tileset, tileFrame(this, T.autoBack)),
+      this.add.image(0, 0, ASSETS.tileset, tileFrame(this, front)),
+      this.add.image(TILE_SIZE, 0, ASSETS.tileset, tileFrame(this, back)),
     ]);
     if (parked) {
       this.decoLayer?.removeTileAt(parked.x, parked.y);

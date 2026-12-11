@@ -37,11 +37,12 @@ export const tapOut = () => send<{ fare: number; charged: number }>("POST", "/ta
 export async function rideTrain(
   lineId: string,
   toStationId: string,
+  premium = false,
 ): Promise<{ ok: true; view: LocationView } | { ok: false; error: string }> {
   const res = await apiFetch("/api/metro/ride", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ lineId, toStationId }),
+    body: JSON.stringify({ lineId, toStationId, premium }),
   });
   const json = (await res.json().catch(() => ({}))) as LocationView & { error?: string };
   if (!res.ok) return { ok: false, error: json.error ?? `http_${res.status}` };
@@ -51,6 +52,7 @@ export async function rideTrain(
 /** What a failed metro call means, in the station's voice. */
 export const METRO_ERRORS: Record<string, string> = {
   insufficient_funds: "Bank mein itne paise nahi hain.",
+  no_premium: "Is train mein premium coach nahi hai.",
   card_low: "Card mein balance kam hai. Counter pe recharge karo.",
   no_card: "Smart Card nahi hai. Counter ya TVM se lo.",
   no_token: "Token nahi hai. Counter ya TVM se lo.",

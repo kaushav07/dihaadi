@@ -3,6 +3,7 @@ import { z } from "zod";
 import { addGameMinutes } from "../../shared/clock";
 import { ncrMap } from "../../shared/map";
 import { metroNetwork } from "../../shared/metro";
+import { hopMinutes, premiumFare, tableFare } from "../../shared/metro-fares";
 import {
   CARD,
   cardFare,
@@ -28,7 +29,12 @@ const CardBody = z.object({ value: z.number().int() });
 const RechargeBody = z.object({ amount: z.number().int() });
 const TokenBody = z.object({ toStationId: MapId });
 const TapInBody = z.object({ media: z.enum(["card", "token"]) });
-const RideBody = z.object({ lineId: MapId, toStationId: MapId });
+const RideBody = z.object({
+  lineId: MapId,
+  toStationId: MapId,
+  /** Namo Bharat only: ride in the premium coach, paying the difference at boarding. */
+  premium: z.boolean().default(false),
+});
 
 /** Real ms before `now` a token must have been bought after to still open a gate. */
 function tokenLiveSince(now: number): number {
@@ -157,15 +163,29 @@ export function metroRoutes(deps: SessionDeps) {
     const hops = line ? hopsBetween(line, at.stationId, body.data.toStationId) : null;
     if (!line || !hops) return c.json({ error: "not_on_line" }, 400);
     if (!inService(line, at.stationId, gameMoment(now))) return c.json({ error: "no_service" }, 409);
-    // Fog slows the trains a little.
-    const minutes = metroRideMinutes(hops, now);
+    // Fog slows the trains a little; each line has its own speed.
+    const minutes = metroRideMinutes(hops, now, hopMinutes(line.id));
     const trip = {
       fromStationId: at.stationId,
       toStationId: body.data.toStationId,
       departsAt: now,
       arrivesAt: arrivalTime(now, minutes),
     };
-    if (!(await metroStore(db).ride(playerId, trip))) {
+    let surcharge = 0;
+    if (body.data.premium) {
+      const premium = premiumFare(line.id, at.stationId, body.data.toStationId);
+      const standard = tableFare(line.id, at.stationId, body.data.toStationId);
+      if (premium === null || standard === null) return c.json({ error: "no_premium" }, 400);
+      surcharge = premium - standard;
+      const bankBalance = await metroStore(db).ridePremium(playerId, trip, surcharge);
+      if (bankBalance === null) {
+        const state = await metroStore(db).get(playerId);
+        if (!state.inside) return c.json({ error: "not_inside" }, 409);
+        const nowHere = await locationStore(db).get(playerId, now);
+        if (nowHere.trip) return c.json({ error: "in_transit" }, 409);
+        return c.json({ error: "insufficient_funds", price: surcharge }, 402);
+      }
+    } else if (!(await metroStore(db).ride(playerId, trip))) {
       const state = await metroStore(db).get(playerId);
       return c.json({ error: state.inside ? "in_transit" : "not_inside" }, 409);
     }
@@ -178,10 +198,12 @@ export function metroRoutes(deps: SessionDeps) {
           to: place,
           departsAt: trip.departsAt,
           arrivesAt: trip.arrivesAt,
-          fare: 0,
+          fare: surcharge,
         },
         now,
         minutes,
+        premium: body.data.premium,
+        surcharge,
       },
       201,
     );

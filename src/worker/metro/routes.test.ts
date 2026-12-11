@@ -179,3 +179,43 @@ describe("metro token", () => {
     expect((await call(cookie, "POST", "/metro/token", { toStationId: "vaishali" })).status).toBe(201);
   });
 });
+
+describe("Namo Bharat premium coach", () => {
+  async function atMuradnagar(): Promise<string> {
+    const res = await call(null, "POST", "/auth/dev-login", { name: "Meera" });
+    const header = res.headers.getSetCookie().find((h) => h.startsWith(`${SESSION_COOKIE}=`)) ?? "";
+    const cookie = header.split(";")[0] ?? "";
+    const home = { ...life, cityId: "ghaziabad", areaId: "ghaziabad-muradnagar" };
+    expect((await call(cookie, "POST", "/life", home)).status).toBe(201);
+    expect((await call(cookie, "POST", "/travel", { to: { kind: "station", id: "muradnagar" } })).status).toBe(201);
+    now = addGameMinutes(now, 15);
+    expect((await call(cookie, "POST", "/metro/card", { value: 200 })).status).toBe(201);
+    expect((await call(cookie, "POST", "/metro/tap-in", { media: "card" })).status).toBe(201);
+    return cookie;
+  }
+
+  it("charges the premium over the standard fare at boarding", async () => {
+    const cookie = await atMuradnagar();
+    const before = await bank(cookie);
+    const res = await call(cookie, "POST", "/metro/ride", {
+      lineId: "namo-bharat",
+      toStationId: "duhai",
+      premium: true,
+    });
+    expect(res.status).toBe(201);
+    expect(await res.json()).toMatchObject({ premium: true, surcharge: 10 });
+    expect(await bank(cookie)).toBe(before - 10);
+  });
+
+  it("has no premium coach on other lines", async () => {
+    const cookie = await atLaxmiNagar();
+    expect((await call(cookie, "POST", "/metro/card", { value: 100 })).status).toBe(201);
+    expect((await call(cookie, "POST", "/metro/tap-in", { media: "card" })).status).toBe(201);
+    const res = await call(cookie, "POST", "/metro/ride", {
+      lineId: "blue",
+      toStationId: "nirman-vihar",
+      premium: true,
+    });
+    expect(res.status).toBe(400);
+  });
+});

@@ -52,5 +52,17 @@
     "name": "Raj Nagar Extension",
     "cityId": "ghaziabad",
     "nearestStationIds": ["shaheed-sthal"]
+  },
+  {
+    "id": "ghaziabad-muradnagar",
+    "name": "Muradnagar",
+    "cityId": "ghaziabad",
+    "nearestStationIds": ["muradnagar"]
+  },
+  {
+    "id": "ghaziabad-modinagar",
+    "name": "Modinagar",
+    "cityId": "ghaziabad",
+    "nearestStationIds": ["modinagar-south", "modinagar-north"]
   }
 ]

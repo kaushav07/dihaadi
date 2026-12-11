@@ -1656,5 +1656,77 @@
     "name": "DLF Phase 3",
     "x": 305,
     "y": 498
+  },
+  {
+    "id": "sahibabad",
+    "name": "Sahibabad",
+    "x": 686,
+    "y": 213
+  },
+  {
+    "id": "ghaziabad-rrts",
+    "name": "Ghaziabad",
+    "x": 780,
+    "y": 200
+  },
+  {
+    "id": "guldhar",
+    "name": "Guldhar",
+    "x": 838,
+    "y": 175
+  },
+  {
+    "id": "duhai",
+    "name": "Duhai",
+    "x": 880,
+    "y": 130
+  },
+  {
+    "id": "duhai-depot",
+    "name": "Duhai Depot",
+    "x": 893,
+    "y": 108
+  },
+  {
+    "id": "muradnagar",
+    "name": "Muradnagar",
+    "x": 905,
+    "y": 64
+  },
+  {
+    "id": "modinagar-south",
+    "name": "Modinagar South",
+    "x": 926,
+    "y": 44
+  },
+  {
+    "id": "modinagar-north",
+    "name": "Modinagar North",
+    "x": 943,
+    "y": 30
+  },
+  {
+    "id": "meerut-south",
+    "name": "Meerut South",
+    "x": 960,
+    "y": 18
+  },
+  {
+    "id": "shatabdi-nagar",
+    "name": "Shatabdi Nagar",
+    "x": 974,
+    "y": 12
+  },
+  {
+    "id": "begumpul",
+    "name": "Begumpul",
+    "x": 986,
+    "y": 8
+  },
+  {
+    "id": "modipuram",
+    "name": "Modipuram",
+    "x": 997,
+    "y": 4
   }
 ]

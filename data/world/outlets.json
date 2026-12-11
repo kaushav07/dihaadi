@@ -7410,5 +7410,41 @@
       "name": "Cafe Coffee Day",
       "kind": "cafe"
     }
+  ],
+  "ghaziabad-muradnagar": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "Big Bazaar",
+      "kind": "store"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "ghaziabad-modinagar": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Vishal Mega Mart",
+      "kind": "store"
+    },
+    {
+      "name": "KFC",
+      "kind": "qsr"
+    }
   ]
 }

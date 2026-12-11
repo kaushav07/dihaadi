@@ -1,0 +1,23 @@
+{
+  "id": "namo-bharat",
+  "name": "Namo Bharat (RRTS)",
+  "colour": "#1F3C88",
+  "operator": "NCRTC",
+  "stations": [
+    "sarai-kale-khan-nizamuddin",
+    "new-ashok-nagar",
+    "anand-vihar",
+    "sahibabad",
+    "ghaziabad-rrts",
+    "guldhar",
+    "duhai",
+    "duhai-depot",
+    "muradnagar",
+    "modinagar-south",
+    "modinagar-north",
+    "meerut-south",
+    "shatabdi-nagar",
+    "begumpul",
+    "modipuram"
+  ]
+}

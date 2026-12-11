@@ -1,3 +1,4 @@
+import type { Livery } from "../shared/bus";
 import type { Heading } from "../shared/metro-rules";
 import type { MetroState } from "../shared/metro-trip";
 import type { RideMode } from "../shared/ride";
@@ -66,14 +67,28 @@ export type BridgeEvents = {
    * The street holds still until the UI sends `dialogue:closed` or `ride:started`.
    */
   "auto:hail": { driver: number };
-  /** UI to game: the server took the fare; drive off and arrive in `to`'s street. */
-  "ride:started": { to: Place; mode: RideMode; areaId: string };
+  /**
+   * UI to game: the server took the fare; drive off and arrive in `to`'s street. A bus says which
+   * livery came; the Player's own vehicle says whether it is a scooter or a car.
+   */
+  "ride:started": {
+    to: Place;
+    mode: RideMode | "bus" | "erickshaw" | "drive";
+    areaId: string;
+    livery?: Livery;
+    vehicle?: "two-wheeler" | "car";
+  };
+  /**
+   * Game to UI: the Player walked up to a bus stop, an e-rickshaw stand or a petrol pump. The
+   * street holds still until the UI sends `dialogue:closed` or `ride:started`.
+   */
+  "transport:spot": { spot: "bus-stop" | "erickshaw" | "fuel-pump" };
   /** Game to UI: the Player walked up to a station's ticket counter or a ticket vending machine. */
   "metro:counter": { stationId: string; machine: "counter" | "tvm" };
   /** Game to UI: the Player stepped aboard a train; ask where to get off. */
   "metro:alight": { stationId: string; lineId: string; heading: Heading };
   /** UI to game: the stop picked to ride to, or null to step back off the train. */
-  "metro:board": { toStationId: string } | null;
+  "metro:board": { toStationId: string; premium?: boolean } | null;
   /** UI to game: a card or token was bought or recharged. */
   "metro:changed": MetroState;
   /** Game to UI: on a quick (Smart Card) journey the Player reached a station; carry on. */

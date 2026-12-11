@@ -490,6 +490,30 @@ export const T = {
   festivalStall: 350,
   /** Overlay: a chai kettle on an angithi. */
   angithi: 351,
+  // Transport, 352-383:
+  /** Overlay: a petrol pump dispenser; face it to fill up. */
+  fuelPump: 352,
+  /** Overlay: the pump's price board. */
+  fuelBoard: 353,
+  /** Overlay: a paid parking sign. */
+  parkingSign: 354,
+  /** Buses for the ride animation, front then back: DTC red AC, cluster orange AC, DTC green CNG, cluster red CNG. */
+  busRedAcFront: 355,
+  busRedAcBack: 356,
+  busOrangeAcFront: 357,
+  busOrangeAcBack: 358,
+  busGreenCngFront: 359,
+  busGreenCngBack: 360,
+  busRedCngFront: 361,
+  busRedCngBack: 362,
+  /** The Player's scooter, front then back. */
+  scooterFront: 363,
+  scooterBack: 364,
+  /** The Player's car, front then back. */
+  carFront: 365,
+  carBack: 366,
+  /** The passenger bench behind an e-rickshaw (eRickshaw is its front). */
+  eRickshawBack: 367,
 } as const;
 
 /** Sheets in npcs.png, left to right. */
