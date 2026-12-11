@@ -1,4 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
+import { gameMinutesBetween } from "../../../shared/clock";
 import { ncrMap } from "../../../shared/map";
 import { rideDestinations } from "../../../shared/ride";
 import { type Place, placeKey } from "../../../shared/travel";
@@ -31,12 +32,10 @@ import { toast } from "../../toasts";
 import { spokenPlace } from "../AutoRide";
 import "./Ubar.css";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** Real days until `until`, for "PUC: 3 days left" (a game month is one real day). */
-function left(until: number, now: number): string {
+/** Game days until `until` on the World Clock, for "PUC: 3 days left" (months run at their own speed). */
+export function left(until: number, now: number): string {
   if (until <= now) return "expired";
-  const gameDays = Math.floor(((until - now) / DAY_MS) * 30);
+  const gameDays = Math.floor(gameMinutesBetween(now, until) / (24 * 60));
   return `${gameDays} days left`;
 }
 
