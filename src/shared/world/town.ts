@@ -5,7 +5,9 @@ import {
   chaiTapri,
   doorFront,
   EMPTY,
+  GRASSES,
   type GridTile,
+  HOUSE_WALLS,
   kirana,
   park,
   potholes,
@@ -1417,4 +1419,31 @@ export function districtLayout(
   if (theme === "residential") return districtResidential(b, d, name, opts.isHome);
   if (theme === "office") return districtOffice(b, d, name, opts.tenants);
   return districtStation(b, d, name);
+}
+
+/**
+ * Repaints a market strip (rows from `fromRow` down) in a district's colours: its shops'
+ * walls and roofs, its grass and its trees. Shapes, doors and signs stay as they are.
+ */
+export function restyleMarket(b: Builder, d: District, fromRow: number, rng: Rng): void {
+  if (d === "south-delhi") return;
+  const look = LOOKS[d];
+  const plain = new Set<number>([...HOUSE_WALLS, T.roofRed, T.roofTerrace, T.roofGreen]);
+  for (const s of b.buildings) {
+    if (s.y < fromRow) continue;
+    const wall = rng.pick(look.walls);
+    const roof = rng.pick(look.roofs);
+    for (let y = s.y; y < s.y + s.h; y++)
+      for (let x = s.x; x < s.x + s.w; x++) {
+        const k = b.i(x, y);
+        if (plain.has(b.build[k] as number)) b.build[k] = y < s.y + s.roofRows ? roof : wall;
+      }
+  }
+  const grasses = new Set<number>(GRASSES);
+  for (let y = fromRow; y < b.height - 1; y++)
+    for (let x = 1; x < b.width - 1; x++) {
+      const k = b.i(x, y);
+      if (grasses.has(b.ground[k] as number)) b.ground[k] = rng.pick(look.grass);
+      if (b.deco[k] === T.tree) b.deco[k] = rng.pick(look.trees);
+    }
 }
