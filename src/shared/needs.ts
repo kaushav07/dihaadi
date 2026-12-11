@@ -69,15 +69,18 @@ export function energyMinutesBetween(from: number, to: number): number {
 
 const clamp = (n: number) => Math.max(0, Math.min(NEEDS_MAX, Math.round(n)));
 
-/** The needs at `now`, run down from the stored values; a Player with none stored starts fresh. */
-export function needsAt(record: NeedsRecord | null, now: number): Needs {
+/**
+ * The needs at `now`, run down from the stored values; a Player with none stored starts fresh.
+ * `energyFactor` scales Energy's drain (mood: see moodEnergyFactor).
+ */
+export function needsAt(record: NeedsRecord | null, now: number, energyFactor = 1): Needs {
   if (!record) return { ...NEEDS_START };
   const hours = gameMinutesBetween(record.at, now) / 60;
   // Summer's heat tires you out faster (ENERGY_DRAIN); food keeps the same pace all year.
   const energyHours = energyMinutesBetween(record.at, now) / 60;
   return {
     bhookh: clamp(record.bhookh - DECAY_PER_GAME_HOUR.bhookh * hours),
-    energy: clamp(record.energy - DECAY_PER_GAME_HOUR.energy * energyHours),
+    energy: clamp(record.energy - DECAY_PER_GAME_HOUR.energy * energyHours * energyFactor),
   };
 }
 
