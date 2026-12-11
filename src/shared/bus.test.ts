@@ -63,6 +63,8 @@ describe("buses", () => {
     expect(later?.waitMinutes).toBeGreaterThan(0);
     expect(later?.waitMinutes).toBeLessThanOrEqual(route.headway.offPeak);
     expect(nextBus(map, route, 0, 3, clockMinutes("23:30"))).toBeNull();
+    expect(nextBus(map, route, 0, 3, clockMinutes("02:00"))).toBeNull();
+    expect(nextBus(map, route, 0, 3, clockMinutes("05:30"))?.waitMinutes).toBe(30);
     expect(busTrip(map, "534", { kind: "station", id: "ashram" }, { kind: "hub", id: "ito" }, 600)).toBe(
       "not_on_route",
     );

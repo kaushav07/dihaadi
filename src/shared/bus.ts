@@ -88,12 +88,16 @@ function offsetAt(map: MapPart, route: BusRoute, i: number, up: boolean): number
   return i === terminus ? 0 : busRideMinutes(busKm(map, route, terminus, i));
 }
 
+/** Longest wait the stop offers; before the first bus of the morning it says "no bus" instead. */
+export const MAX_BUS_WAIT = 60;
+
 export type NextBus = { waitMinutes: number; livery: Livery; ac: boolean };
 
 /**
  * The next bus at stop `at` heading towards stop `toward`, at `minuteOfDay` on the World Clock:
  * buses leave each terminus every headway (shorter at peak) from the first bus to the last,
- * and reach a stop after their ride from the terminus. Null when no more buses run today.
+ * and reach a stop after their ride from the terminus. Null when no bus comes within
+ * {@link MAX_BUS_WAIT} minutes (late at night or before the first bus).
  */
 export function nextBus(
   map: MapPart,
@@ -110,6 +114,7 @@ export function nextBus(
   let k = 0;
   while (depart <= last) {
     if (depart + offset >= minuteOfDay) {
+      if (depart + offset - minuteOfDay > MAX_BUS_WAIT) return null;
       const livery = route.fleet[(k + (up ? 0 : 1)) % route.fleet.length] as Livery;
       return { waitMinutes: depart + offset - minuteOfDay, livery, ac: LIVERIES[livery].ac };
     }
