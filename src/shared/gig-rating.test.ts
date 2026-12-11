@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   countOrder,
+  ordersToday,
   DAILY_TARGET,
   nextStars,
   noOrderChance,

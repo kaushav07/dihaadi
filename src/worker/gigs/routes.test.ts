@@ -117,8 +117,8 @@ describe("/api/gigs", () => {
     await teleport(offer.pickup);
     await call(cookie, "POST", "/gigs/pickup");
     await teleport(offer.drop);
-    // One short of today's target already done.
-    const today = gameDateKey(now);
+    // One short of today's target already done (each app counts its own gigs).
+    const today = `${gameDateKey(now)}:${offer.app}`;
     await db.run(`update gig_partners set day_key = '${today}', day_orders = 19`);
     const res = await call(cookie, "POST", "/gigs/deliver");
     const body = (await res.json()) as {
