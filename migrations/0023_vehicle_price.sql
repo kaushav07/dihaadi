@@ -1,0 +1,1 @@
+ALTER TABLE `vehicles` ADD `price` integer DEFAULT 0 NOT NULL;
