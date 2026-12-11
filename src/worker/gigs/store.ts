@@ -82,7 +82,7 @@ export function gigStore(db: Db) {
         .where(and(eq(gigPartners.playerId, playerId), gigIs(gigId, "to_drop")));
       const credit = db
         .update(lives)
-        .set({ bankBalance: sql`${lives.bankBalance} + ${pay.total}` })
+        .set({ bankBalance: sql`${lives.bankBalance} + ${pay.total}`, txnNote: "Gig payout" })
         .where(and(eq(lives.playerId, playerId), sql`changes() > 0`))
         .returning({ bankBalance: lives.bankBalance });
       const [, paid] = (await db.batch([close, credit])) as [unknown, { bankBalance: number }[]];
