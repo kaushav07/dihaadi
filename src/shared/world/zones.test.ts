@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ncrMap } from "../map";
-import { landmarks, MAX_GATES, markets, stripMarketFor, zoneById, zones, zonesAt } from "./zones";
+import { landmarks, MAX_GATES, malls, markets, stripMarketFor, zoneById, zones, zonesAt } from "./zones";
 
 const stationIds = new Set(ncrMap.stations.map((s) => s.id));
 const placeIds = new Set([...ncrMap.areas, ...ncrMap.hubs, ...ncrMap.stations].map((p) => p.id));
@@ -14,10 +14,11 @@ function everyStreet(): { kind: "area" | "hub" | "station"; id: string }[] {
 }
 
 describe("zones", () => {
-  it("loads the markets and landmarks", () => {
+  it("loads the markets, landmarks and malls", () => {
     expect(markets.length).toBeGreaterThanOrEqual(40);
     expect(landmarks.length).toBeGreaterThanOrEqual(70);
-    expect(zones).toHaveLength(markets.length + landmarks.length);
+    expect(malls.length).toBeGreaterThanOrEqual(100);
+    expect(zones).toHaveLength(markets.length + landmarks.length + malls.length);
   });
 
   it("has unique ids", () => {
@@ -26,9 +27,15 @@ describe("zones", () => {
 
   it("only names stations and places that are on the map", () => {
     for (const z of zones) {
-      const near = z.kind === "market" ? z.market.nearestStationIds : z.landmark.nearestStationIds;
+      const near =
+        z.kind === "market"
+          ? z.market.nearestStationIds
+          : z.kind === "mall"
+            ? z.mall.nearestStationIds
+            : z.landmark.nearestStationIds;
       for (const id of near) expect(stationIds.has(id), `${z.id}: ${id}`).toBe(true);
       if (z.kind === "market" && z.market.placeId) expect(placeIds.has(z.market.placeId), z.id).toBe(true);
+      if (z.kind === "mall" && z.mall.placeId) expect(placeIds.has(z.mall.placeId), z.id).toBe(true);
     }
   });
 
@@ -47,6 +54,24 @@ describe("zones", () => {
   it("puts a landmark's gate at its nearest station", () => {
     expect(zonesAt({ kind: "station", id: "central-secretariat" }).map((z) => z.id)).toContain("india-gate");
     expect(zonesAt({ kind: "station", id: "janpath" }).map((z) => z.id)).toContain("tibetan-market-janpath");
+  });
+
+  it("gives every mall a gate at its nearest station, and at its Area when it names one", () => {
+    for (const mall of malls) {
+      const station = mall.nearestStationIds[0] as string;
+      expect(
+        zonesAt({ kind: "station", id: station }).map((z) => z.id),
+        mall.id,
+      ).toContain(mall.id);
+      const area = ncrMap.areas.find((a) => a.id === mall.placeId);
+      if (area)
+        expect(
+          zonesAt({ kind: "area", id: area.id }).map((z) => z.id),
+          mall.id,
+        ).toContain(mall.id);
+    }
+    expect(zonesAt({ kind: "area", id: "laxmi-nagar" }).map((z) => z.id)).toContain("v3s-mall");
+    expect(zonesAt({ kind: "station", id: "saket" }).map((z) => z.id)).toContain("select-citywalk");
   });
 
   it("can reach every zone from some street, with a few gates per street at most", () => {

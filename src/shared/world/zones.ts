@@ -1,22 +1,26 @@
 import landmarkData from "../../../data/world/landmarks.json";
+import mallData from "../../../data/world/malls.json";
 import marketData from "../../../data/world/markets.json";
 import { ncrMap } from "../map";
-import { type Landmark, landmarksSchema, type Market, marketsSchema } from "../schema/world";
+import { type Landmark, landmarksSchema, type Mall, type Market, mallsSchema, marketsSchema } from "../schema/world";
 
 /** Every landmark, validated. Throws at load if the data is invalid. */
 export const landmarks: Landmark[] = landmarksSchema.parse(landmarkData);
 /** Every street market, validated. Throws at load if the data is invalid. */
 export const markets: Market[] = marketsSchema.parse(marketData);
+/** Every shopping mall, validated. Throws at load if the data is invalid. */
+export const malls: Mall[] = mallsSchema.parse(mallData);
 
 /**
- * A Zone: a market or a landmark with a map of its own, entered through a gate on the edge of
+ * A Zone: a market, a landmark or a mall with a map of its own, entered through a gate on the edge of
  * a street. The server never hears of it: the Player is still at the street's place.
  */
 export type Zone =
   | { kind: "market"; id: string; name: string; stationId: string; market: Market }
-  | { kind: "landmark"; id: string; name: string; stationId: string; landmark: Landmark };
+  | { kind: "landmark"; id: string; name: string; stationId: string; landmark: Landmark }
+  | { kind: "mall"; id: string; name: string; stationId: string; mall: Mall };
 
-/** Every Zone, markets first, by id. */
+/** Every Zone: markets, then landmarks, then malls. */
 export const zones: Zone[] = [
   ...markets.map(
     (market): Zone => ({
@@ -34,6 +38,15 @@ export const zones: Zone[] = [
       name: landmark.name,
       stationId: landmark.nearestStationIds[0] as string,
       landmark,
+    }),
+  ),
+  ...malls.map(
+    (mall): Zone => ({
+      kind: "mall",
+      id: mall.id,
+      name: mall.name,
+      stationId: mall.nearestStationIds[0] as string,
+      mall,
     }),
   ),
 ];
@@ -58,7 +71,7 @@ export function stripMarketFor(placeId: string): Market | undefined {
 
 /**
  * The Zones a street has gates to, in order: the Zones whose nearest station is this station
- * (or, for an Area or hub, its own nearest station), then the markets in the place's name.
+ * (or, for an Area or hub, its own nearest station), then the markets and malls in the place's name.
  * The market already in the street is left out. At most {@link MAX_GATES}.
  */
 export function zonesAt(place: { kind: "area" | "hub" | "station"; id: string }): Zone[] {
@@ -74,5 +87,6 @@ export function zonesAt(place: { kind: "area" | "hub" | "station"; id: string })
   };
   for (const z of zones) if (z.stationId === stationId) add(z);
   for (const z of zones) if (z.kind === "market" && z.market.placeId === place.id) add(z);
+  for (const z of zones) if (z.kind === "mall" && z.mall.placeId === place.id) add(z);
   return out;
 }

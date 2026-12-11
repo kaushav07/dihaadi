@@ -1,4 +1,4 @@
-import type { LandmarkCategory } from "../schema/world";
+import type { LandmarkCategory, Mall } from "../schema/world";
 import { addAnimals, animalsFor } from "./animals";
 import { generateMarket } from "./bazaar";
 import {
@@ -26,6 +26,7 @@ export type Street = Neighbourhood & {
 /** A line under each kind of Zone on its gate. */
 const BLURBS: Partial<Record<LandmarkCategory, string>> & { market: string; default: string } = {
   market: "Market. Bargain shuru karo, 'aakhri rate' pe khatam.",
+  default: "Dekhne layak. Seriously.",
   fort: "Fort. Deewarein 500 saal purani, selfie stick naye.",
   monument: "Monument. Ticket lo, itihaas free.",
   tomb: "Tomb and gardens. Shaanti, kabootar, aur couples.",
@@ -42,11 +43,18 @@ const BLURBS: Partial<Record<LandmarkCategory, string>> & { market: string; defa
   church: "Church. Shaant raho, candle jalao.",
   ghat: "Ghat. Yamuna kinare seedhiyan.",
   bridge: "Viewpoint. Selfie lo, gaadi mat roko.",
-  default: "Dekhne layak. Seriously.",
+};
+
+/** A mall's line on its gate, by how alive it is. */
+const MALL_BLURBS: Record<Mall["status"], string> = {
+  open: "Mall. AC, escalator, aur 'Upto 70% off'.",
+  dying: "Mall. Aadhi dukaanein khuli, aadhi 'To Let'.",
+  dead: "Mall (kehne ko). Guard akela hai, milne chale jao.",
 };
 
 function blurb(z: Zone): string {
   if (z.kind === "market") return BLURBS.market;
+  if (z.kind === "mall") return MALL_BLURBS[z.mall.status];
   return BLURBS[z.landmark.category] ?? BLURBS.default;
 }
 

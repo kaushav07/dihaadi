@@ -137,6 +137,19 @@ Street booths (ids 268-271). Original designs, no real logos:
 | 270 | medical store, cross half \*   |
 | 271 | medical store, counter half \* |
 
+Mall tiles (ids 272-287), tileset 288 tiles / 1152px tall:
+
+| Id  | Tile                | Id  | Tile                  |
+| --- | ------------------- | --- | --------------------- |
+| 272 | mall floor, pearl   | 280 | frisking gate \*      |
+| 273 | mall floor, granite | 281 | bag scanner \*        |
+| 274 | mall floor, beige   | 282 | food court counter \* |
+| 275 | mall floor, dusty   | 283 | mannequin \*          |
+| 276 | atrium inlay        | 284 | movie poster \*       |
+| 277 | shop window         | 285 | dust and cobweb \*    |
+| 278 | shop fascia band    | 286 | kiosk cart \*         |
+| 279 | shutter, TO LET     | 287 | box office \*         |
+
 \* Overlay tiles: transparent around the object, painted on top of a ground or wall tile.
 
 Avatar sheet rows are down, left, right, up. In each row, frame 0 is the idle pose and frames 1 and 2 are the walk steps. `npcs.png` holds twenty sheets in the same layout side by side, so it is 60 frames wide. The order is in `NPC_SPRITES` (`src/shared/world/tiles.ts`): 0 aunty, 1 uncle, 2 office guy, 3 security guard, 4 student, 5 office woman, 6-7 blank (reserved), 8 hawker, 9 tourist, 10 jogger, 11 priest, 12 peacock, 13 monkey, 14 nilgai, 15 deer, 16 duck, 17 dog, 18 cow, 19 kid. The animal sheets use the same rows and frames, drawn four-legged (or winged) inside 16x16.

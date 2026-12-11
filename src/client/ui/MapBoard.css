@@ -278,6 +278,24 @@
   display: none;
 }
 
+/* ---- Mall pins: small shopping bags, only once zoomed in ---- */
+.tier0 .mb-malls,
+.tier1 .mb-malls {
+  display: none;
+}
+.mb-mall-scale {
+  transform: scale(var(--pin, 1));
+}
+.mb-mall-open rect {
+  fill: #ef476f;
+}
+.mb-mall-dying rect {
+  fill: #d9a066;
+}
+.mb-mall-dead rect {
+  fill: #9aa1ad;
+}
+
 /* ---- Landmarks ---- */
 .mb-lm {
   cursor: pointer;

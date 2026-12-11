@@ -124,11 +124,11 @@
       "name": "tileset",
       "image": "../placeholder/tileset.png",
       "imagewidth": 64,
-      "imageheight": 1088,
+      "imageheight": 1152,
       "tilewidth": 16,
       "tileheight": 16,
       "columns": 4,
-      "tilecount": 272,
+      "tilecount": 288,
       "margin": 0,
       "spacing": 0
     }

@@ -7,6 +7,7 @@ import type { Place } from "../../shared/travel";
 import { hourOf, isOpen } from "../../shared/world/hours";
 import { outletsFor } from "../../shared/world/outlets";
 import { seededRng } from "../../shared/world/random";
+import { zonesAt } from "../../shared/world/zones";
 import type { SessionDeps } from "../auth/require-player";
 import { requirePlayer } from "../auth/require-player";
 import type { PlayerItemRow } from "../db/schema";
@@ -92,9 +93,13 @@ export function shopRoutes(deps: SessionDeps & { newId: () => string }) {
     const now = deps.now();
     const here = await locationStore(db).get(playerId, now);
     if (here.trip) return c.json({ error: "in_transit" }, 409);
+    const street = streetOf(here.place, life.areaId);
     const menu = menuAt(body.data.shop, {
-      outlets: outletsFor(streetOf(here.place, life.areaId)),
+      outlets: outletsFor(street),
       atHub: here.place.kind === "hub",
+      malls: zonesAt(street)
+        .filter((z) => z.kind === "mall")
+        .map((z) => z.id),
     });
     if (!menu) return c.json({ error: "no_such_shop" }, 404);
     if (menu.kind && !isOpen(menu.kind, hourOf(realToGame(now)))) return c.json({ error: "closed" }, 409);
@@ -103,7 +108,8 @@ export function shopRoutes(deps: SessionDeps & { newId: () => string }) {
     if (life.bankBalance < item.price) return c.json({ error: "insufficient_funds", price: item.price }, 402);
 
     const store = shopStore(db);
-    if (body.data.eat && isEdible(item)) {
+    // A show (a movie, a game card) is had there and then; it never goes in the bag.
+    if ((body.data.eat || item.kind === "show") && isEdible(item)) {
       const needs = eat(needsAt(await store.needs(playerId), now), item);
       const bankBalance = await store.buyAndEat(playerId, item.price, needs, now);
       if (bankBalance === null) return c.json({ error: "insufficient_funds", price: item.price }, 402);

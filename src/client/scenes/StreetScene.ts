@@ -436,7 +436,7 @@ export class StreetScene extends Phaser.Scene {
       this.bridge.on("nav:map", () => this.leave("map")),
       this.bridge.on("dialogue:closed", () => this.onDialogueClosed()),
       this.bridge.on("ride:started", (ride) => this.rideOff(ride)),
-      this.bridge.on("eat:start", (meal) => this.eatHere(meal.emoji)),
+      this.bridge.on("eat:start", (meal) => (meal.show ? this.watchHere(meal.emoji) : this.eatHere(meal.emoji))),
       this.bridge.on("animal:chose", ({ act }) => this.doToAnimal(act)),
       this.bridge.on("quests:changed", () => this.refreshQuestMarks()),
     ];
@@ -1143,6 +1143,40 @@ export class StreetScene extends Phaser.Scene {
       });
     }
     this.time.delayedCall(1900, done);
+  }
+
+  /**
+   * A show (a movie, a game zone): the lights go down over the whole screen, a caption says
+   * what is on, and they come back up. The street waits.
+   */
+  private watchHere(emoji: string): void {
+    this.dialogueOpen = true;
+    this.idle();
+    const { width, height } = this.scale;
+    const dark = this.add.rectangle(0, 0, width, height, 0x000000, 1).setOrigin(0).setScrollFactor(0).setDepth(1e6);
+    const caption = this.add
+      .text(width / 2, height / 2, `${emoji}\nShow chal raha hai...\nInterval mein samosa: ₹250`, {
+        fontSize: "8px",
+        color: "#fff8e6",
+        align: "center",
+      })
+      .setOrigin(0.5)
+      .setScrollFactor(0)
+      .setDepth(1e6 + 1)
+      .setResolution(4);
+    const done = () => {
+      dark.destroy();
+      caption.destroy();
+      this.dialogueOpen = false;
+    };
+    if (reducedMotion()) {
+      this.time.delayedCall(1500, done);
+      return;
+    }
+    dark.setAlpha(0);
+    caption.setAlpha(0);
+    this.tweens.add({ targets: [dark, caption], alpha: { from: 0, to: 0.9 }, duration: 400 });
+    this.tweens.add({ targets: [dark, caption], alpha: 0, delay: 2200, duration: 500, onComplete: done });
   }
 
   protected say(name: string, lines: string[]): void {

@@ -84,7 +84,8 @@ export type BridgeEvents = {
    */
   "shop:open": { shop: string; name: string; greeting: string };
   /** UI to game: the Player is eating or drinking; show it on the avatar for a moment. */
-  "eat:start": { emoji: string; minutes: number };
+  /** Eating, drinking, or (`show`) sitting through a movie or a game zone where the Player stands. */
+  "eat:start": { emoji: string; minutes: number; show?: boolean };
   /**
    * Game to UI: the Player walked up to an animal; offer what to do with it. The street holds
    * still until the UI sends `animal:chose` or (left alone) `dialogue:closed`.
