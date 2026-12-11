@@ -1,11 +1,13 @@
 import Phaser from "phaser";
 import { companies } from "../../shared/companies";
 import { ncrMap } from "../../shared/map";
+import { questGiversAt } from "../../shared/quests/engine";
 import type { Place } from "../../shared/travel";
 import { type AnimalAct, actLine, animalOf, isCreature } from "../../shared/world/animals";
 import { brandStyle } from "../../shared/world/brands";
 import { BUMP_LINES, clearDoorways, keepOutTiles, resolveBump, stepOff, stepToward } from "../../shared/world/crowd";
 import { companyEmblem, outletEmblem } from "../../shared/world/emblems";
+import { placeGivers } from "../../shared/world/givers";
 import { closedLine, isLateNight, isOpen } from "../../shared/world/hours";
 import {
   doorFront,
@@ -33,6 +35,7 @@ import { worldHour } from "../game/world-hour";
 import { coverZoom, streetZoom } from "../game/zoom";
 import { reducedMotion } from "../juice";
 import { toast } from "../toasts";
+import { questStatus } from "../ui/quests/store";
 import { AVATAR_ROWS } from "./RoomScene";
 import { goTo } from "./transition";
 
@@ -266,6 +269,8 @@ export class StreetScene extends Phaser.Scene {
   private taggedAlong = false;
   /** The animal whose menu is open. */
   private petting: Walker | null = null;
+  /** The "!" over each side quest giver. */
+  private questMarks = new Map<Walker, Phaser.GameObjects.Text>();
   private breath: Phaser.Tweens.Tween | null = null;
   /** The overlay layer, so a parked auto can be lifted off it when it drives away. */
   private decoLayer: Phaser.Tilemaps.TilemapLayer | null = null;
@@ -351,6 +356,15 @@ export class StreetScene extends Phaser.Scene {
     }
   }
 
+  /**
+   * The street place (and Zone) the Player is out in, for side quests: their givers stand here and
+   * arriving counts toward "go to" objectives. Null indoors.
+   */
+  protected worldPlace(): { place: StreetPlace; zone: string | null } | null {
+    const place = streetPlaceOf(this.data_.place, this.data_.areaId);
+    return place ? { place, zone: null } : null;
+  }
+
   /** Whatever shows round the map when the screen is bigger than it. Streets show the plain void. */
   protected drawBackdrop(): void {}
 
@@ -384,6 +398,8 @@ export class StreetScene extends Phaser.Scene {
 
     const door = arrival.door === undefined ? undefined : this.hood.doors[arrival.door];
     this.tile = door ? doorFront(door) : this.hood.spawn;
+    const where = this.worldPlace();
+    if (where) this.hood = placeGivers(this.hood, questGiversAt(where.place, where.zone, this.hour), this.tile);
     this.facing = door?.facing === "up" ? "up" : "down";
     const start = tileCenter(this.tile);
     this.avatar = this.add.sprite(start.x, start.y, ASSETS.avatar, 0);
@@ -405,6 +421,8 @@ export class StreetScene extends Phaser.Scene {
 
     this.bridge = this.registry.get("bridge") as Bridge;
     this.bridge.emit("scene:changed", this.scene.key);
+    if (where) this.bridge.emit("world:entered", where);
+    this.drawQuestMarks();
     const offs = [
       this.bridge.on("panel:closed", () => {
         this.panelOpen = false;
@@ -416,6 +434,7 @@ export class StreetScene extends Phaser.Scene {
       this.bridge.on("dialogue:closed", () => this.onDialogueClosed()),
       this.bridge.on("ride:started", (ride) => this.rideOff(ride)),
       this.bridge.on("animal:chose", ({ act }) => this.doToAnimal(act)),
+      this.bridge.on("quests:changed", () => this.refreshQuestMarks()),
     ];
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       for (const off of offs) off();
@@ -450,6 +469,7 @@ export class StreetScene extends Phaser.Scene {
 
   update(time: number): void {
     this.updateWalkers(time);
+    for (const [w, mark] of this.questMarks) mark.setPosition(w.sprite.x, w.sprite.y - TILE_SIZE + 1);
     if (this.moving || this.leaving) return;
     const pressed = this.interactKeys.some((k) => Phaser.Input.Keyboard.JustDown(k));
     if (this.panelOpen || this.dialogueOpen) {
@@ -1003,6 +1023,10 @@ export class StreetScene extends Phaser.Scene {
   }
 
   private talkTo(w: Walker): void {
+    if (w.npc.quest) {
+      this.offerQuest(w, w.npc.quest);
+      return;
+    }
     const character = linesOf(w.npc);
     if (!character) return;
     w.talking = true;
@@ -1038,6 +1062,52 @@ export class StreetScene extends Phaser.Scene {
     }
   }
 
+  // ---- Side quests ----
+
+  /** A giver turns to the Player and the UI opens their quest; the street waits for `dialogue:closed`. */
+  private offerQuest(w: Walker, questId: string): void {
+    w.talking = true;
+    if (!w.from) {
+      w.facing = OPPOSITE[this.facing];
+      w.sprite.setFrame(npcFrame(w.npc.sprite, w.facing, 0));
+    }
+    this.talkingTo = w;
+    this.dialogueOpen = true;
+    this.idle();
+    this.bridge.emit("quest:talk", { questId });
+  }
+
+  /** A bouncing "!" over each giver with a quest for today, "…" once taken on; none when done. */
+  private drawQuestMarks(): void {
+    this.questMarks.clear();
+    for (const w of this.walkers) {
+      if (!w.npc.quest) continue;
+      const mark = this.add
+        .text(w.sprite.x, w.sprite.y - TILE_SIZE + 1, "!", {
+          fontFamily: "system-ui, sans-serif",
+          fontSize: "11px",
+          fontStyle: "900",
+          color: "#1a1238",
+          backgroundColor: "#ffd23f",
+          padding: { x: 3, y: 0 },
+          resolution: 4 * Math.max(1, window.devicePixelRatio || 1),
+        })
+        .setOrigin(0.5, 1)
+        .setDepth(31);
+      this.tweens.add({ targets: mark, scaleY: 1.15, duration: 380, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+      this.questMarks.set(w, mark);
+    }
+    this.refreshQuestMarks();
+  }
+
+  private refreshQuestMarks(): void {
+    for (const [w, mark] of this.questMarks) {
+      const status = questStatus(w.npc.quest ?? "");
+      mark.setVisible(status !== "done");
+      mark.setText(status === "accepted" ? "…" : "!");
+    }
+  }
+
   // ---- Animals ----
 
   /** Walking up to an animal: the UI offers what to do (pet, feed, shoo, a photo). */
@@ -1069,6 +1139,7 @@ export class StreetScene extends Phaser.Scene {
       }
     }
     if (act === "photo") this.cameras.main.flash(180, 255, 255, 255);
+    else this.bridge.emit("world:act", { act, animal });
     const line = actLine(animal, act, Math.random() * 10);
     // The menu closed into this line; the street moves again when it is read.
     this.talkingTo = w;

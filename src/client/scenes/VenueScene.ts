@@ -102,6 +102,11 @@ export class VenueScene extends StreetScene {
     return this.hood.npcs;
   }
 
+  /** Indoors: no side quest givers, and walking in is not arriving anywhere new. */
+  protected worldPlace(): null {
+    return null;
+  }
+
   /** Indoors the lights are on. */
   protected drawNight(): void {}
 
