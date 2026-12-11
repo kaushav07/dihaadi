@@ -1,8 +1,8 @@
 import { z } from "zod";
 import data from "../../data/transport/vehicles.json";
 import { gameMinutesBetween, realToGame } from "./clock";
-import { type Destination, mapPoint, rideKm } from "./ride";
 import { parkingZone } from "./parking";
+import { type Destination, mapPoint, rideKm } from "./ride";
 import type { NcrMap } from "./schema/map";
 import { type Place, placeKey } from "./travel";
 import { seededRng } from "./world/random";

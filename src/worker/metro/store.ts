@@ -105,7 +105,9 @@ export function metroStore(db: Db) {
         .returning({ bankBalance: lives.bankBalance });
       const record = db
         .insert(metroPasses)
-        .select(sql`select ${playerId}, ${stationId}, ${fare}, ${now}, null, null, null, null, null, null, null, null, null, null, null, null where changes() > 0`)
+        .select(
+          sql`select ${playerId}, ${stationId}, ${fare}, ${now}, null, null, null, null, null, null, null, null, null, null, null, null where changes() > 0`,
+        )
         .onConflictDoUpdate({
           target: metroPasses.playerId,
           set: {
