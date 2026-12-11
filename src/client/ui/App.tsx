@@ -1,6 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { apiFetch } from "../api";
 import type { Bridge } from "../bridge";
+import { AnimalMenu } from "./AnimalMenu";
 import { AccountActions, type Auth, SignInSplash, useAuth } from "./AuthPanel";
 import { AutoRide } from "./AutoRide";
 import { CheckIn } from "./CheckIn";
@@ -49,6 +50,7 @@ export function App({ bridge }: { bridge: Bridge }) {
       )}
       <TravelPanel bridge={bridge} />
       <Dialogue bridge={bridge} />
+      <AnimalMenu bridge={bridge} />
       <Toasts />
       <div class="health-badge">
         {health
