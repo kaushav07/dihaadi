@@ -1,8 +1,10 @@
 import Phaser from "phaser";
 import { HOME } from "../../shared/travel";
+import { generateZone } from "../../shared/world/zone";
 import { ASSETS } from "../game/assets";
 import { TILE_SIZE } from "../game/constants";
 import { fetchLocation } from "../net/api";
+import type { MallRoomData } from "./MallShopScene";
 import { neighbourhoodFor, type StreetData, type VenueData, type ZoneData } from "./StreetScene";
 
 export class BootScene extends Phaser.Scene {
@@ -63,7 +65,15 @@ export class BootScene extends Phaser.Scene {
         const zone = params.get("zone");
         if (zone) {
           const gate = neighbourhoodFor(data)?.hood.doors.findIndex((d) => d.zone === zone) ?? -1;
-          this.scene.start("zone", { street: { ...data, door: gate }, zone } satisfies ZoneData);
+          const into: ZoneData = { street: { ...data, door: gate }, zone };
+          // `&shop=H%26M` in a mall walks on into that shop.
+          const shop = params.get("shop");
+          const inner = shop ? (generateZone(zone)?.doors.findIndex((d) => d.shop === shop) ?? -1) : -1;
+          if (inner >= 0) {
+            this.scene.start("mallshop", { zone: into, door: inner } satisfies MallRoomData);
+            return;
+          }
+          this.scene.start("zone", into);
           return;
         }
         const door = Number(params.get("door"));
