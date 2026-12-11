@@ -53,7 +53,7 @@ describe("friends", () => {
     expect(cityOfPlace("hub:cyber-city")).toBe("gurugram");
     expect(friendIsHere(sameer, ctx("station:noida-sector-18", 19))).toBe(true);
     expect(friendIsHere(sameer, ctx("station:rajiv-chowk", 19))).toBe(false);
-    expect(friendsHere(ctx("home", 20)).map((f) => f.id)).toEqual(["bunty", "ramesh"]);
+    expect(friendsHere(ctx("home", 20)).map((f) => f.id)).toEqual(["bunty", "sameer", "ramesh"]);
   });
 
   it("allows each action once a day, and help once a week", () => {

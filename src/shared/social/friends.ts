@@ -222,7 +222,7 @@ export function friendIsHere(friend: Friend, ctx: MeetContext): boolean {
     case "ritika":
       return ctx.place.startsWith("hub:");
     case "sameer":
-      return cityOfPlace(ctx.place) === "noida";
+      return cityOfPlace(home ? `area:${ctx.homeAreaId}` : ctx.place) === "noida";
   }
 }
 
