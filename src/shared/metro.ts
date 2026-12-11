@@ -1,3 +1,4 @@
+import { DEFAULT_MINUTES_PER_HOP, hopMinutes, tableFare } from "./metro-fares";
 import type { NcrMap } from "./schema/map";
 
 /**
@@ -6,8 +7,8 @@ import type { NcrMap } from "./schema/map";
  * World Clock minutes. Pure, so client and server always agree on a route.
  */
 
-/** World Clock minutes to ride from one station to the next. */
-export const MINUTES_PER_HOP = 2;
+/** World Clock minutes to ride from one station to the next (Namo Bharat and the Airport Express are quicker per km; see metro-fares.ts). */
+export const MINUTES_PER_HOP = DEFAULT_MINUTES_PER_HOP;
 /** World Clock minutes added for changing lines at an interchange. */
 export const INTERCHANGE_MINUTES = 5;
 /** World Clock minutes to walk a walking link (e.g. the Noida Sector 51 - 52 skywalk). */
@@ -20,8 +21,9 @@ export const KM_PER_MAP_UNIT = 111.32 / 1625;
  * (as revised in August 2025): up to 2 km ₹11, 2-5 km ₹21, 5-12 km ₹32,
  * 12-21 km ₹43, 21-32 km ₹54, more than 32 km ₹64. One fare covers the whole
  * trip whatever the interchanges, and walking links are free. The game uses
- * these bands on every line, including NMRC, Rapid Metro and the Airport
- * Express, which in reality price their own way.
+ * these bands on NMRC and Rapid Metro too, which in reality price their own
+ * way. Namo Bharat and the Airport Express use their own fare tables
+ * (metro-fares.ts), added on top for the part of a trip ridden on them.
  */
 export const FARE_BANDS: readonly { upToKm: number; fare: number }[] = [
   { upToKm: 2, fare: 11 },
@@ -144,7 +146,7 @@ export function metroNetwork(map: Pick<NcrMap, "stations" | "lines" | "walkingLi
           minutes += WALKING_LINK_MINUTES;
           if (riding) changes += 1;
         } else {
-          minutes += MINUTES_PER_HOP;
+          minutes += hopMinutes(edge.lineId);
           if (riding && cur.mode !== edge.lineId) {
             minutes += INTERCHANGE_MINUTES;
             changes += 1;
@@ -172,6 +174,7 @@ export function metroNetwork(map: Pick<NcrMap, "stations" | "lines" | "walkingLi
 
     const legs: RouteLeg[] = [];
     let km = 0;
+    let tableKm = 0;
     for (const step of steps) {
       const last = legs[legs.length - 1];
       if (step.lineId === null) {
@@ -179,8 +182,19 @@ export function metroNetwork(map: Pick<NcrMap, "stations" | "lines" | "walkingLi
         continue;
       }
       km += hopKm(step.from, step.to);
+      if (tableFare(step.lineId, step.from, step.to) !== null) tableKm += hopKm(step.from, step.to);
       if (last?.kind === "ride" && last.lineId === step.lineId) last.stationIds.push(step.to);
       else legs.push({ kind: "ride", lineId: step.lineId, stationIds: [step.from, step.to] });
+    }
+    let tableFares = 0;
+    for (const leg of legs) {
+      if (leg.kind !== "ride") continue;
+      const fare = tableFare(
+        leg.lineId,
+        leg.stationIds[0] as string,
+        leg.stationIds[leg.stationIds.length - 1] as string,
+      );
+      if (fare !== null) tableFares += fare;
     }
     const cost = best.get(goal) ?? { minutes: 0, changes: 0 };
     return {
@@ -190,7 +204,7 @@ export function metroNetwork(map: Pick<NcrMap, "stations" | "lines" | "walkingLi
       hops: steps.filter((s) => s.lineId !== null).length,
       interchanges: cost.changes,
       distanceKm: Math.round(km * 10) / 10,
-      fare: fareForKm(km),
+      fare: fareForKm(km - tableKm) + tableFares,
       minutes: cost.minutes,
     };
   }

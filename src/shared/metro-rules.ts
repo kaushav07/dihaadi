@@ -1,7 +1,7 @@
 import { z } from "zod";
 import facts from "../../data/metro/metro.json";
 import { realMsPerGameDay, realToGame, startOfGameDay } from "./clock";
-import { MINUTES_PER_HOP } from "./metro";
+import { hopMinutes } from "./metro-fares";
 import type { MetroLine } from "./schema/map";
 
 /**
@@ -147,7 +147,7 @@ export type TrainCall = {
 
 /**
  * The next trains calling at a station on a heading, by the timetable: each train leaves the
- * terminus on schedule and takes MINUTES_PER_HOP a stop. A train counts as "here" until it has
+ * terminus on schedule and takes hopMinutes(line) a stop. A train counts as "here" until it has
  * been at the platform `dwell` minutes. Empty when the line has stopped for the night (or not
  * started) and no train comes within the next `horizon` minutes.
  */
@@ -164,7 +164,7 @@ export function nextTrains(
   if (idx === -1) return [];
   if (heading === "up" && idx === line.stations.length - 1) return [];
   if (heading === "down" && idx === 0) return [];
-  const offset = (heading === "up" ? idx : line.stations.length - 1 - idx) * MINUTES_PER_HOP;
+  const offset = (heading === "up" ? idx : line.stations.length - 1 - idx) * hopMinutes(line.id);
   const terminusId = terminusOf(line, heading);
   const out: TrainCall[] = [];
   // Yesterday's late trains still running after midnight, then today's.

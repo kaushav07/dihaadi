@@ -2,7 +2,8 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { addGameMinutes } from "../../shared/clock";
 import { ncrMap } from "../../shared/map";
-import { MINUTES_PER_HOP, metroNetwork } from "../../shared/metro";
+import { metroNetwork } from "../../shared/metro";
+import { hopMinutes } from "../../shared/metro-fares";
 import {
   CARD,
   cardFare,
@@ -156,7 +157,7 @@ export function metroRoutes(deps: SessionDeps) {
     const hops = line ? hopsBetween(line, at.stationId, body.data.toStationId) : null;
     if (!line || !hops) return c.json({ error: "not_on_line" }, 400);
     if (!inService(line, at.stationId, gameMoment(now))) return c.json({ error: "no_service" }, 409);
-    const minutes = hops * MINUTES_PER_HOP;
+    const minutes = hops * hopMinutes(line.id);
     const trip = {
       fromStationId: at.stationId,
       toStationId: body.data.toStationId,
