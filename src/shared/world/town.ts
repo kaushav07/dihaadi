@@ -216,7 +216,10 @@ function rows(
   let y = top;
   let si = 0;
   if (startWithStreet) {
-    const s = streets[0] as number[];
+    // The district's first street, or its narrowest if the first leaves no room for a band.
+    const narrowest = [...streets].sort((p, q) => p.length - q.length)[0] as number[];
+    const first = streets[0] as number[];
+    const s = LAST_ROW + 1 - top - first.length >= 4 + last.length ? first : narrowest;
     out.streets.push({ y, rows: s });
     y += s.length;
     si = 1;
