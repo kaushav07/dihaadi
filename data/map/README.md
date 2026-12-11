@@ -4,7 +4,7 @@ The NCR Map (see [ADR 0002](../../docs/adr/0002-stylised-ncr-map.md)): cities, t
 
 | File                 | What it holds                                                         |
 | -------------------- | --------------------------------------------------------------------- |
-| `cities.json`        | Delhi, Noida, Greater Noida, Ghaziabad, Gurugram, Faridabad           |
+| `cities.json`        | Delhi, Noida, Greater Noida, Ghaziabad, Gurugram, Faridabad, Meerut   |
 | `stations.json`      | Every metro station: id, name, old names (`aliases`), map position    |
 | `lines/<line>.json`  | One metro line or branch: colour, operator, station ids in order      |
 | `walking-links.json` | Walks between stations that share no line (e.g. Noida Sector 51 - 52) |
@@ -38,7 +38,7 @@ Checked on 10 December 2026. The official fare table on delhimetrorail.com loads
 
 ## Source
 
-As of 10 December 2026. Stations, their order and positions come from the Delhi Metro, Noida Metro and Rapid Metro Gurugram route relations in [OpenStreetMap](https://www.openstreetmap.org/copyright) (© OpenStreetMap contributors, ODbL), with names tidied (line suffixes dropped, sponsor names replaced by place names) and old names kept as `aliases`. Lines and sections still under construction are left out. The Delhi-Meerut RRTS (Namo Bharat, NCRTC, whole corridor open since February 2026) is included as `lines/namo-bharat.json` so it routes like a metro line; Meerut lies past the grid's top-right corner, so the stations from Muradnagar on are squeezed onto that edge. Its positions are hand-placed from the real stations, not from OpenStreetMap. Areas and hubs are hand-picked; their nearest stations are judgement calls, not survey data.
+As of 10 December 2026. Stations, their order and positions come from the Delhi Metro, Noida Metro and Rapid Metro Gurugram route relations in [OpenStreetMap](https://www.openstreetmap.org/copyright) (© OpenStreetMap contributors, ODbL), with names tidied (line suffixes dropped, sponsor names replaced by place names) and old names kept as `aliases`. Lines and sections still under construction are left out. The Delhi-Meerut RRTS (Namo Bharat, NCRTC, whole corridor open since February 2026) is included as `lines/namo-bharat.json` so it routes like a metro line; Meerut lies past the grid's top-right corner, so the corridor past Duhai is drawn shorter than life: Muradnagar and Modinagar stay in Ghaziabad, and Meerut South to Modipuram make up Meerut, its own city (island) tucked into the top-right corner. Its positions are hand-placed from the real stations, not from OpenStreetMap. Areas and hubs are hand-picked; their nearest stations are judgement calls, not survey data.
 
 ## Licence
 
