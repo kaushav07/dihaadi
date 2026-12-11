@@ -30,7 +30,7 @@ y = round((28.80 - lat) * 1625)
 
 ## Travel
 
-`src/shared/metro.ts` routes trips over this data: the quickest path over lines, interchanges and walking links, 2 World Clock minutes per stop, 5 per change of line, 8 per walking link, plus 10 to walk between a Home or hub and its station (`src/shared/travel.ts`). The fare is one DMRC-style distance band for the distance ridden, in whole rupees (August 2025 bands: up to 2 km ₹11, 5 km ₹21, 12 km ₹32, 21 km ₹43, 32 km ₹54, more ₹64), applied to every operator. `POST /api/travel` charges it from the Life's bank balance; `GET /api/location` reports where the Player is, with arrival worked out from timestamps.
+`src/shared/metro.ts` routes trips over this data: the quickest path over lines, interchanges and walking links, 2 World Clock minutes per stop, 5 per change of line, 8 per walking link, plus 10 to walk between a Home or hub and its station (`src/shared/travel.ts`). The fare is one DMRC-style distance band for the distance ridden, in whole rupees (August 2025 bands: up to 2 km ₹11, 5 km ₹21, 12 km ₹32, 21 km ₹43, 32 km ₹54, more ₹64), applied to every operator except Namo Bharat and the Airport Express, which have their own fare tables and quicker stops (`data/metro/fare-tables.json`, `src/shared/metro-fares.ts`); a trip that uses them pays their table fare on top of the bands for the rest. Namo Bharat also sells a premium coach at 1.5x when boarding. `POST /api/travel` charges it from the Life's bank balance; `GET /api/location` reports where the Player is, with arrival worked out from timestamps.
 
 ## Fare check
 
