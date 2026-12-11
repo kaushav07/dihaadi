@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { addGameMinutes, realToGame } from "../../shared/clock";
 import { eat, type Needs, needsAt } from "../../shared/needs";
+import { saleOn } from "../../shared/seasons/festivals";
 import { BAG_LIMIT, bagThing, isEdible, menuAt, ZEPTOH, zeptohTotal } from "../../shared/shop";
 import type { Place } from "../../shared/travel";
 import { hourOf, isOpen } from "../../shared/world/hours";
@@ -100,6 +101,7 @@ export function shopRoutes(deps: SessionDeps & { newId: () => string }) {
       malls: zonesAt(street)
         .filter((z) => z.kind === "mall")
         .map((z) => z.id),
+      sale: saleOn(realToGame(now)),
     });
     if (!menu) return c.json({ error: "no_such_shop" }, 404);
     if (menu.kind && !isOpen(menu.kind, hourOf(realToGame(now)))) return c.json({ error: "closed" }, 409);
