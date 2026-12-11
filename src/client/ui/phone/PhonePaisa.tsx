@@ -46,10 +46,13 @@ function History() {
       <ul class="ec-list">
         {txns.map((t) => (
           <li key={t.id} class="ec-txn">
-            <span class={`ec-dot ${t.amount > 0 ? "in" : "out"}`}>{t.amount > 0 ? "↓" : "↑"}</span>
+            <span class={`ec-dot ${t.amount > 0 ? "in" : "out"}`}>{t.card ? "💳" : t.amount > 0 ? "↓" : "↑"}</span>
             <span class="ec-grow">
               <strong>{t.note}</strong>
-              <small>{when(t.at)}</small>
+              <small>
+                {when(t.at)}
+                {t.card ? " · on the card, bank balance untouched" : ""}
+              </small>
             </span>
             <span class={t.amount > 0 ? "ec-in" : "ec-out"}>
               {t.amount > 0 ? "+" : "−"}
@@ -205,6 +208,28 @@ export function PhonePaisa({ bridge, upiId }: { bridge: Bridge; upiId: string })
                   Minimum due <strong>{formatRupees(v.card.minDue)}</strong>
                 </span>
               </div>
+              {(v.card.spends ?? []).length > 0 && (
+                <ul class="ec-list">
+                  {(v.card.spends ?? [])
+                    .slice()
+                    .reverse()
+                    .map((sp, i) => (
+                      <li key={`${sp.label}:${i}`} class="ec-txn">
+                        <span class="ec-grow">
+                          <strong>{sp.label}</strong>
+                          <small>Unbilled · {sp.month}</small>
+                        </span>
+                        <span class="ec-out">−{formatRupees(sp.amount)}</span>
+                      </li>
+                    ))}
+                </ul>
+              )}
+              {(v.card.lastSpends ?? []).length > 0 && (
+                <p class="ec-muted">
+                  Last bill:{" "}
+                  {(v.card.lastSpends ?? []).map((sp) => `${sp.label} ${formatRupees(sp.amount)}`).join(" · ")}
+                </p>
+              )}
               {v.card.emis.map((e) => (
                 <p key={e.id} class="ec-muted">
                   EMI: {e.label} · {formatRupees(e.monthly)}/mo · {e.left} left

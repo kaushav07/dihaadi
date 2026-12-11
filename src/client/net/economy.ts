@@ -23,7 +23,8 @@ function seeMood(json: unknown): void {
 
 export type { EconomyView };
 
-export type UpiTxn = { id: number; amount: number; balanceAfter: number; note: string; at: number };
+/** A UPI history row; `card` rows were paid on the Udhaar card and did not touch the bank balance. */
+export type UpiTxn = { id: number; amount: number; balanceAfter: number; note: string; at: number; card?: boolean };
 
 export type Opening = {
   id: string;
