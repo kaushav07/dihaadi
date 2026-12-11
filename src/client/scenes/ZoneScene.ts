@@ -1,4 +1,4 @@
-import { showClock } from "../../shared/cinema";
+import { showClock, ticketToUse } from "../../shared/cinema";
 import type { StreetDoor, StreetPlace } from "../../shared/world/neighbourhood";
 import { generateZone } from "../../shared/world/zone";
 import type { ZoneMap } from "../../shared/world/zone-map";
@@ -81,31 +81,22 @@ export class ZoneScene extends StreetScene {
       this.say(label, ["Usher: 'Network nahi hai, sir. Ticket QR khulta nahi.'"]);
       return;
     }
-    const offset = listing.now - Date.now();
-    const now = listing.now;
-    const held = listing.tickets
-      .filter((t) => !t.watched)
-      .map((t) => ({ ticket: t, show: listing.shows.find((s) => s.id === t.showId) }))
-      .filter((x): x is { ticket: (typeof x)["ticket"]; show: NonNullable<(typeof x)["show"]> } => x.show !== undefined)
-      .filter((x) => x.show.endsAt > now)
-      .sort((a, b) => a.show.startsAt - b.show.startsAt);
-    const inside = held.find((x) => now >= x.show.doorsAt);
-    if (inside) {
+    const use = ticketToUse(listing.tickets, listing.shows, listing.now);
+    if (use?.open) {
       this.leave("hall", {
         zone: back,
         door: index,
         mallId: listing.mall.id,
-        ticket: inside.ticket,
-        show: inside.show,
-        offset,
+        ticket: use.ticket,
+        show: use.show,
+        offset: listing.now - Date.now(),
       } satisfies HallData);
       return;
     }
-    const next = held[0];
     this.say(
       label,
-      next
-        ? [`Usher: '${next.show.movie.title}? Audi ${showClock(next.show.doorsAt)} pe khulega. Tab tak popcorn le lo.'`]
+      use
+        ? [`Usher: '${use.show.movie.title}? Audi ${showClock(use.show.doorsAt)} pe khulega. Tab tak popcorn le lo.'`]
         : ["Usher: 'Ticket dikhao, sir. Nahi hai? Box office wahan hai.'"],
     );
   }
