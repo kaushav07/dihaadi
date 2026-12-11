@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { ShowView } from "../../shared/cinema";
+import { SEAT_POLL_MS, type ShowView } from "../../shared/cinema";
 import { cinemaShopId } from "../../shared/world/mall-shops";
-import { CINEMA_PREFIX, keepPick, SEAT_POLL_MS, seatPrice } from "./CinemaCounter";
+import { CINEMA_PREFIX, keepPick, seatPrice } from "./CinemaCounter";
 
 const show: ShowView = {
   id: "2027-3-4-3",

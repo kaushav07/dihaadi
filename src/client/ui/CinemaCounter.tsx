@@ -2,6 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import {
   AISLE_AFTER,
   SEAT_CLASS_NAME,
+  SEAT_POLL_MS,
   SEAT_ROWS,
   SEATS_PER_ROW,
   type ShowView,
@@ -31,9 +32,6 @@ export const CINEMA_PREFIX = "cinema:";
 export function seatPrice(show: ShowView, seat: string): number {
   return show.prices[seatClass(seat)];
 }
-
-/** How often the open box office asks again which seats are sold, so the map stays live. */
-export const SEAT_POLL_MS = 4_000;
 
 /** The picked seat, or null if someone else has bought it (or its show is gone) since. */
 export function keepPick(listing: Pick<CinemaListing, "shows">, showId: string | null, seat: string | null) {

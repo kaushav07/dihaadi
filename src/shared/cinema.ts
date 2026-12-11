@@ -269,6 +269,14 @@ export function canBook(show: Show, now: number): boolean {
   );
 }
 
+/** How often an open box office or a hall still selling asks again which seats are sold (real ms). */
+export const SEAT_POLL_MS = 4_000;
+
+/** Seats sold since the hall was drawn (the Player's own left out), to fill with people. */
+export function seatsToFill(shown: ReadonlySet<string>, taken: readonly string[], mine: string): string[] {
+  return taken.filter((seat) => seat !== mine && !shown.has(seat));
+}
+
 /** The usher lets ticket holders in from half an hour before the start until the end. */
 export function hallOpen(show: Show, now: number): boolean {
   return now >= show.doorsAt && now < show.endsAt;
