@@ -87,4 +87,11 @@ describe("badges", () => {
     expect(view("bazaar-wala")?.have).toBe(1);
     expect(view("khana")).toMatchObject({ have: 2, met: false });
   });
+
+  it("counts a branch's stations for its line and an interchange for every line on it", () => {
+    const views = badgeViews(stamps({ places: ["station:vaishali", "station:karkarduma"], zones: [], dishes: [] }));
+    const have = (id: string) => views.find((v) => v.id === id)?.have;
+    expect(have("metro:blue")).toBe(2);
+    expect(have("metro:pink")).toBe(1);
+  });
 });
