@@ -1,0 +1,165 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { addGameMinutes, gameToReal } from "../../shared/clock";
+import { START_OVER_PHRASE } from "../../shared/life";
+import { NEEDS_START } from "../../shared/needs";
+import { shopItem, ZEPTOH } from "../../shared/shop";
+import { createApp } from "../app";
+import { SESSION_COOKIE } from "../auth/session";
+import type { Db } from "../db";
+import { playerItems, playerNeeds } from "../db/schema";
+import { createTestDb } from "../db/test-db";
+
+const BASE = "https://dihaadi.test";
+const json = { "content-type": "application/json" };
+const env = { DEV_LOGIN: "1" } as unknown as Env;
+/** 14:00 on the World Clock: everything is open. */
+const START = gameToReal({ year: 2027, month: 3, day: 4, hour: 14, minute: 0 });
+const TIKKI = shopItem("mcaloo-tikki")?.price ?? 0;
+
+let db: Db;
+let app: ReturnType<typeof createApp>;
+let now: number;
+
+beforeEach(() => {
+  db = createTestDb();
+  now = START;
+  let ids = 0;
+  app = createApp({
+    presence: () => ({ ping: async () => "pong", fetch: async () => new Response(null) }),
+    identify: async () => null,
+    db: () => db,
+    oauth: () => null,
+    now: () => now,
+    newId: () => `p${++ids}`,
+  });
+});
+
+function call(cookie: string | null, method: string, path: string, body?: unknown) {
+  return app.request(
+    `${BASE}/api${path}`,
+    {
+      method,
+      headers: { ...json, ...(cookie ? { cookie } : {}) },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    },
+    env,
+  );
+}
+
+const life = { degreeId: "btech-cse", collegeTierId: "tier-1", cityId: "delhi", areaId: "laxmi-nagar" };
+
+/** A signed-in Player with ₹12,000, at Home in Laxmi Nagar. */
+async function withLife(): Promise<string> {
+  const res = await call(null, "POST", "/auth/dev-login", { name: "Asha" });
+  const header = res.headers.getSetCookie().find((h) => h.startsWith(`${SESSION_COOKIE}=`)) ?? "";
+  const cookie = header.split(";")[0] ?? "";
+  expect((await call(cookie, "POST", "/life", life)).status).toBe(201);
+  return cookie;
+}
+
+type State = { needs: { bhookh: number; energy: number }; bag: { itemId: string; availableAt: number }[] };
+const state = async (cookie: string) => (await (await call(cookie, "GET", "/shop")).json()) as State;
+const balance = async (cookie: string) =>
+  ((await (await call(cookie, "GET", "/life")).json()) as { bankBalance: number }).bankBalance;
+
+describe("/api/shop", () => {
+  it("needs a signed-in Player", async () => {
+    expect((await call(null, "GET", "/shop")).status).toBe(401);
+    expect((await call(null, "POST", "/shop/buy", { shop: "street:chai", itemId: "cutting-chai" })).status).toBe(401);
+  });
+
+  it("starts with fresh needs and an empty bag", async () => {
+    const cookie = await withLife();
+    expect(await state(cookie)).toEqual({ needs: NEEDS_START, bag: [], now });
+  });
+
+  it("sells at an Outlet in the Player's street and eats it there", async () => {
+    const cookie = await withLife();
+    now = addGameMinutes(START, 300);
+    const hungry = (await state(cookie)).needs;
+    const res = await call(cookie, "POST", "/shop/buy", { shop: "outlet:McDonald's", itemId: "mcaloo-tikki" });
+    expect(res.status).toBe(201);
+    const body = (await res.json()) as { needs: { bhookh: number }; bankBalance: number; ate: boolean };
+    expect(body.ate).toBe(true);
+    expect(body.bankBalance).toBe(12000 - TIKKI);
+    expect(body.needs.bhookh).toBeGreaterThan(hungry.bhookh);
+    expect((await state(cookie)).needs.bhookh).toBe(body.needs.bhookh);
+  });
+
+  it("refuses shops that are not here, items not on the menu, and shut Outlets", async () => {
+    const cookie = await withLife();
+    expect((await call(cookie, "POST", "/shop/buy", { shop: "outlet:Starbucks", itemId: "sbux-latte" })).status).toBe(
+      404,
+    );
+    expect((await call(cookie, "POST", "/shop/buy", { shop: "street:canteen", itemId: "canteen-chai" })).status).toBe(
+      404,
+    );
+    expect((await call(cookie, "POST", "/shop/buy", { shop: "outlet:McDonald's", itemId: "sbux-latte" })).status).toBe(
+      400,
+    );
+    now = gameToReal({ year: 2027, month: 3, day: 5, hour: 4, minute: 0 });
+    const shut = await call(cookie, "POST", "/shop/buy", { shop: "outlet:McDonald's", itemId: "mcaloo-tikki" });
+    expect(shut.status).toBe(409);
+    expect(await balance(cookie)).toBe(12000);
+  });
+
+  it("puts takeaway and goods in the bag, and eats from it later", async () => {
+    const cookie = await withLife();
+    const take = await call(cookie, "POST", "/shop/buy", {
+      shop: "street:mother-dairy",
+      itemId: "chocobar",
+      eat: false,
+    });
+    expect(take.status).toBe(201);
+    const goods = await call(cookie, "POST", "/shop/buy", { shop: "street:chemist", itemId: "dolo" });
+    expect(((await goods.json()) as { ate: boolean }).ate).toBe(false);
+    expect((await state(cookie)).bag.map((b) => b.itemId)).toEqual(["chocobar", "dolo"]);
+    expect((await call(cookie, "POST", "/shop/eat", { itemId: "dolo" })).status).toBe(400);
+    const ate = await call(cookie, "POST", "/shop/eat", { itemId: "chocobar" });
+    expect(ate.status).toBe(200);
+    expect((await state(cookie)).bag.map((b) => b.itemId)).toEqual(["dolo"]);
+    expect((await call(cookie, "POST", "/shop/eat", { itemId: "chocobar" })).status).toBe(404);
+  });
+
+  it("charges nothing when the wallet is short", async () => {
+    const cookie = await withLife();
+    await db.run("update lives set bank_balance = 5");
+    expect((await call(cookie, "POST", "/shop/buy", { shop: "street:chai", itemId: "cutting-chai" })).status).toBe(402);
+    expect((await call(cookie, "POST", "/shop/buy", { shop: "street:kirana", itemId: "atta" })).status).toBe(402);
+    expect(await balance(cookie)).toBe(5);
+    expect(await db.select().from(playerItems)).toHaveLength(0);
+    expect(await db.select().from(playerNeeds)).toHaveLength(0);
+  });
+
+  it("delivers Zeptoh groceries in about ten minutes", async () => {
+    const cookie = await withLife();
+    const res = await call(cookie, "POST", "/shop/zeptoh", { basket: [{ itemId: "toned-milk", qty: 2 }] });
+    expect(res.status).toBe(201);
+    const body = (await res.json()) as { total: number; arrivesAt: number; minutes: number };
+    expect(body.minutes).toBeGreaterThanOrEqual(ZEPTOH.minutes);
+    expect(await balance(cookie)).toBe(12000 - body.total);
+    expect((await call(cookie, "POST", "/shop/eat", { itemId: "toned-milk" })).status).toBe(404);
+    now = body.arrivesAt;
+    expect((await call(cookie, "POST", "/shop/eat", { itemId: "toned-milk" })).status).toBe(200);
+    expect((await call(cookie, "POST", "/shop/zeptoh", { basket: [{ itemId: "jeans", qty: 1 }] })).status).toBe(400);
+  });
+
+  it("puts a Zwiggy order in the bag for when it arrives", async () => {
+    const cookie = await withLife();
+    const res = await call(cookie, "POST", "/food/order", { itemId: "momos" });
+    const { order } = (await res.json()) as { order: { deliversAt: number } };
+    expect((await state(cookie)).bag).toMatchObject([{ itemId: "zwiggy:momos", availableAt: order.deliversAt }]);
+    expect((await call(cookie, "POST", "/shop/eat", { itemId: "zwiggy:momos" })).status).toBe(404);
+    now = order.deliversAt;
+    expect((await call(cookie, "POST", "/shop/eat", { itemId: "zwiggy:momos" })).status).toBe(200);
+  });
+
+  it("forgets needs and the bag when the Life starts over", async () => {
+    const cookie = await withLife();
+    await call(cookie, "POST", "/shop/buy", { shop: "street:kirana", itemId: "atta" });
+    await call(cookie, "POST", "/shop/buy", { shop: "street:chai", itemId: "cutting-chai" });
+    await call(cookie, "DELETE", "/life", { confirm: START_OVER_PHRASE });
+    expect(await db.select().from(playerItems)).toHaveLength(0);
+    expect(await db.select().from(playerNeeds)).toHaveLength(0);
+  });
+});

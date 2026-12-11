@@ -1,0 +1,1509 @@
+{
+  "items": [
+    {
+      "id": "mcaloo-tikki",
+      "name": "McAloo Tikki",
+      "emoji": "🍔",
+      "price": 79,
+      "kind": "food",
+      "bhookh": 30,
+      "energy": 4,
+      "minutes": 8
+    },
+    {
+      "id": "mcveggie",
+      "name": "McVeggie",
+      "emoji": "🍔",
+      "price": 159,
+      "kind": "food",
+      "bhookh": 35,
+      "energy": 4,
+      "minutes": 8
+    },
+    {
+      "id": "mcchicken",
+      "name": "McChicken",
+      "emoji": "🍔",
+      "price": 149,
+      "kind": "food",
+      "bhookh": 38,
+      "energy": 4,
+      "minutes": 8
+    },
+    {
+      "id": "mcspicy-paneer",
+      "name": "McSpicy Paneer",
+      "emoji": "🍔",
+      "price": 225,
+      "kind": "food",
+      "bhookh": 42,
+      "energy": 5,
+      "minutes": 10
+    },
+    {
+      "id": "mc-fries",
+      "name": "Fries (Medium)",
+      "emoji": "🍟",
+      "price": 119,
+      "kind": "food",
+      "bhookh": 18,
+      "energy": 3,
+      "minutes": 6
+    },
+    {
+      "id": "mc-coke",
+      "name": "Coke (Medium)",
+      "emoji": "🥤",
+      "price": 99,
+      "kind": "drink",
+      "bhookh": 2,
+      "energy": 10,
+      "minutes": 4
+    },
+    {
+      "id": "pizza-mania",
+      "name": "Pizza Mania Margherita",
+      "emoji": "🍕",
+      "price": 109,
+      "kind": "food",
+      "bhookh": 30,
+      "energy": 4,
+      "minutes": 10
+    },
+    {
+      "id": "peppy-paneer",
+      "name": "Peppy Paneer (Regular)",
+      "emoji": "🍕",
+      "price": 199,
+      "kind": "food",
+      "bhookh": 42,
+      "energy": 4,
+      "minutes": 12
+    },
+    {
+      "id": "garlic-breadsticks",
+      "name": "Garlic Breadsticks",
+      "emoji": "🥖",
+      "price": 119,
+      "kind": "food",
+      "bhookh": 20,
+      "energy": 3,
+      "minutes": 6
+    },
+    {
+      "id": "choco-lava",
+      "name": "Choco Lava Cake",
+      "emoji": "🍫",
+      "price": 109,
+      "kind": "food",
+      "bhookh": 12,
+      "energy": 8,
+      "minutes": 5
+    },
+    {
+      "id": "haldiram-raj-kachori",
+      "name": "Raj Kachori",
+      "emoji": "🥙",
+      "price": 90,
+      "kind": "food",
+      "bhookh": 25,
+      "energy": 4,
+      "minutes": 8
+    },
+    {
+      "id": "haldiram-chole-bhature",
+      "name": "Chole Bhature",
+      "emoji": "🫓",
+      "price": 190,
+      "kind": "food",
+      "bhookh": 55,
+      "energy": 5,
+      "minutes": 15
+    },
+    {
+      "id": "haldiram-thali",
+      "name": "Haldiram's Thali",
+      "emoji": "🍛",
+      "price": 340,
+      "kind": "food",
+      "bhookh": 70,
+      "energy": 8,
+      "minutes": 25
+    },
+    {
+      "id": "soan-papdi",
+      "name": "Soan Papdi (250 g)",
+      "emoji": "🍬",
+      "price": 150,
+      "kind": "food",
+      "bhookh": 10,
+      "energy": 8,
+      "minutes": 3
+    },
+    {
+      "id": "ccd-cappuccino",
+      "name": "Cappuccino",
+      "emoji": "☕",
+      "price": 169,
+      "kind": "drink",
+      "bhookh": 3,
+      "energy": 25,
+      "minutes": 10
+    },
+    {
+      "id": "ccd-cold-coffee",
+      "name": "Cold Coffee",
+      "emoji": "🧋",
+      "price": 189,
+      "kind": "drink",
+      "bhookh": 6,
+      "energy": 25,
+      "minutes": 10
+    },
+    {
+      "id": "ccd-sandwich",
+      "name": "Veg Sandwich",
+      "emoji": "🥪",
+      "price": 169,
+      "kind": "food",
+      "bhookh": 25,
+      "energy": 4,
+      "minutes": 8
+    },
+    {
+      "id": "bikanervala-chole-bhature",
+      "name": "Chole Bhature",
+      "emoji": "🫓",
+      "price": 170,
+      "kind": "food",
+      "bhookh": 55,
+      "energy": 5,
+      "minutes": 15
+    },
+    {
+      "id": "bikanervala-samosa",
+      "name": "Samosa",
+      "emoji": "🥟",
+      "price": 25,
+      "kind": "food",
+      "bhookh": 12,
+      "energy": 3,
+      "minutes": 4
+    },
+    {
+      "id": "kaju-katli",
+      "name": "Kaju Katli (250 g)",
+      "emoji": "🍬",
+      "price": 260,
+      "kind": "food",
+      "bhookh": 12,
+      "energy": 10,
+      "minutes": 3
+    },
+    {
+      "id": "sbux-cappuccino",
+      "name": "Cappuccino (Tall)",
+      "emoji": "☕",
+      "price": 260,
+      "kind": "drink",
+      "bhookh": 3,
+      "energy": 28,
+      "minutes": 10
+    },
+    {
+      "id": "sbux-latte",
+      "name": "Caffè Latte (Tall)",
+      "emoji": "☕",
+      "price": 265,
+      "kind": "drink",
+      "bhookh": 4,
+      "energy": 28,
+      "minutes": 10
+    },
+    {
+      "id": "java-chip-frapp",
+      "name": "Java Chip Frappuccino",
+      "emoji": "🧋",
+      "price": 380,
+      "kind": "drink",
+      "bhookh": 10,
+      "energy": 30,
+      "minutes": 12
+    },
+    {
+      "id": "sbux-muffin",
+      "name": "Blueberry Muffin",
+      "emoji": "🧁",
+      "price": 220,
+      "kind": "food",
+      "bhookh": 16,
+      "energy": 6,
+      "minutes": 5
+    },
+    {
+      "id": "zinger",
+      "name": "Zinger Burger",
+      "emoji": "🍔",
+      "price": 219,
+      "kind": "food",
+      "bhookh": 40,
+      "energy": 4,
+      "minutes": 10
+    },
+    {
+      "id": "popcorn-chicken",
+      "name": "Popcorn Chicken",
+      "emoji": "🍗",
+      "price": 169,
+      "kind": "food",
+      "bhookh": 25,
+      "energy": 3,
+      "minutes": 8
+    },
+    {
+      "id": "hot-wings",
+      "name": "Hot Wings (6 pc)",
+      "emoji": "🍗",
+      "price": 229,
+      "kind": "food",
+      "bhookh": 35,
+      "energy": 4,
+      "minutes": 10
+    },
+    {
+      "id": "veg-delite",
+      "name": "Veg Delite (6 in)",
+      "emoji": "🥖",
+      "price": 219,
+      "kind": "food",
+      "bhookh": 32,
+      "energy": 4,
+      "minutes": 8
+    },
+    {
+      "id": "chicken-tikka-sub",
+      "name": "Chicken Tikka Sub (6 in)",
+      "emoji": "🥖",
+      "price": 269,
+      "kind": "food",
+      "bhookh": 38,
+      "energy": 4,
+      "minutes": 8
+    },
+    {
+      "id": "ph-margherita",
+      "name": "Personal Margherita",
+      "emoji": "🍕",
+      "price": 199,
+      "kind": "food",
+      "bhookh": 35,
+      "energy": 4,
+      "minutes": 12
+    },
+    {
+      "id": "ph-garlic-bread",
+      "name": "Garlic Bread",
+      "emoji": "🥖",
+      "price": 159,
+      "kind": "food",
+      "bhookh": 18,
+      "energy": 3,
+      "minutes": 6
+    },
+    {
+      "id": "veg-whopper",
+      "name": "Veg Whopper",
+      "emoji": "🍔",
+      "price": 189,
+      "kind": "food",
+      "bhookh": 40,
+      "energy": 4,
+      "minutes": 10
+    },
+    {
+      "id": "crispy-veg",
+      "name": "Crispy Veg Burger",
+      "emoji": "🍔",
+      "price": 59,
+      "kind": "food",
+      "bhookh": 25,
+      "energy": 3,
+      "minutes": 6
+    },
+    {
+      "id": "chicken-whopper",
+      "name": "Chicken Whopper",
+      "emoji": "🍔",
+      "price": 239,
+      "kind": "food",
+      "bhookh": 45,
+      "energy": 4,
+      "minutes": 10
+    },
+    {
+      "id": "barista-cappuccino",
+      "name": "Cappuccino",
+      "emoji": "☕",
+      "price": 189,
+      "kind": "drink",
+      "bhookh": 3,
+      "energy": 25,
+      "minutes": 10
+    },
+    {
+      "id": "barista-cold-coffee",
+      "name": "Cold Coffee",
+      "emoji": "🧋",
+      "price": 209,
+      "kind": "drink",
+      "bhookh": 6,
+      "energy": 25,
+      "minutes": 10
+    },
+    {
+      "id": "crunchy-taco",
+      "name": "Crunchy Taco",
+      "emoji": "🌮",
+      "price": 109,
+      "kind": "food",
+      "bhookh": 18,
+      "energy": 3,
+      "minutes": 6
+    },
+    {
+      "id": "burrito",
+      "name": "Burrito",
+      "emoji": "🌯",
+      "price": 189,
+      "kind": "food",
+      "bhookh": 38,
+      "energy": 4,
+      "minutes": 10
+    },
+    {
+      "id": "kulhad-chai",
+      "name": "Masala Chai (Kulhad)",
+      "emoji": "🍵",
+      "price": 70,
+      "kind": "drink",
+      "bhookh": 3,
+      "energy": 18,
+      "minutes": 8
+    },
+    {
+      "id": "bun-maska",
+      "name": "Bun Maska",
+      "emoji": "🍞",
+      "price": 80,
+      "kind": "food",
+      "bhookh": 16,
+      "energy": 5,
+      "minutes": 6
+    },
+    {
+      "id": "chaayos-samosa",
+      "name": "Samosa",
+      "emoji": "🥟",
+      "price": 60,
+      "kind": "food",
+      "bhookh": 12,
+      "energy": 3,
+      "minutes": 4
+    },
+    {
+      "id": "wow-momo-veg",
+      "name": "Steamed Veg Momos (8 pc)",
+      "emoji": "🥟",
+      "price": 130,
+      "kind": "food",
+      "bhookh": 28,
+      "energy": 4,
+      "minutes": 10
+    },
+    {
+      "id": "wow-momo-chicken",
+      "name": "Fried Chicken Momos (8 pc)",
+      "emoji": "🥟",
+      "price": 170,
+      "kind": "food",
+      "bhookh": 32,
+      "energy": 4,
+      "minutes": 10
+    },
+    {
+      "id": "idli-sambar",
+      "name": "Idli Sambar",
+      "emoji": "🍚",
+      "price": 140,
+      "kind": "food",
+      "bhookh": 28,
+      "energy": 4,
+      "minutes": 10
+    },
+    {
+      "id": "masala-dosa",
+      "name": "Masala Dosa",
+      "emoji": "🥞",
+      "price": 190,
+      "kind": "food",
+      "bhookh": 40,
+      "energy": 5,
+      "minutes": 12
+    },
+    {
+      "id": "filter-coffee",
+      "name": "Filter Coffee",
+      "emoji": "☕",
+      "price": 80,
+      "kind": "drink",
+      "bhookh": 2,
+      "energy": 22,
+      "minutes": 6
+    },
+    {
+      "id": "sb-masala-dosa",
+      "name": "Masala Dosa",
+      "emoji": "🥞",
+      "price": 180,
+      "kind": "food",
+      "bhookh": 40,
+      "energy": 5,
+      "minutes": 12
+    },
+    {
+      "id": "sb-meals",
+      "name": "South Indian Meals",
+      "emoji": "🍛",
+      "price": 290,
+      "kind": "food",
+      "bhookh": 70,
+      "energy": 8,
+      "minutes": 25
+    },
+    {
+      "id": "bt-latte",
+      "name": "Latte",
+      "emoji": "☕",
+      "price": 220,
+      "kind": "drink",
+      "bhookh": 4,
+      "energy": 26,
+      "minutes": 10
+    },
+    {
+      "id": "cold-brew",
+      "name": "Cold Brew",
+      "emoji": "🧋",
+      "price": 260,
+      "kind": "drink",
+      "bhookh": 2,
+      "energy": 32,
+      "minutes": 8
+    },
+    {
+      "id": "mutton-burra",
+      "name": "Mutton Burra",
+      "emoji": "🍖",
+      "price": 420,
+      "kind": "food",
+      "bhookh": 55,
+      "energy": 6,
+      "minutes": 20
+    },
+    {
+      "id": "chicken-korma",
+      "name": "Chicken Korma",
+      "emoji": "🍛",
+      "price": 260,
+      "kind": "food",
+      "bhookh": 45,
+      "energy": 5,
+      "minutes": 15
+    },
+    {
+      "id": "seekh-paratha",
+      "name": "Seekh Kebab Paratha",
+      "emoji": "🌯",
+      "price": 120,
+      "kind": "food",
+      "bhookh": 35,
+      "energy": 4,
+      "minutes": 10
+    },
+    {
+      "id": "sheermal",
+      "name": "Sheermal",
+      "emoji": "🫓",
+      "price": 30,
+      "kind": "food",
+      "bhookh": 10,
+      "energy": 3,
+      "minutes": 3
+    },
+    {
+      "id": "butter-chicken-half",
+      "name": "Butter Chicken (Half)",
+      "emoji": "🍗",
+      "price": 450,
+      "kind": "food",
+      "bhookh": 50,
+      "energy": 5,
+      "minutes": 20
+    },
+    {
+      "id": "dal-makhani",
+      "name": "Dal Makhani",
+      "emoji": "🍲",
+      "price": 320,
+      "kind": "food",
+      "bhookh": 40,
+      "energy": 5,
+      "minutes": 15
+    },
+    {
+      "id": "butter-naan",
+      "name": "Butter Naan",
+      "emoji": "🫓",
+      "price": 70,
+      "kind": "food",
+      "bhookh": 15,
+      "energy": 3,
+      "minutes": 5
+    },
+    {
+      "id": "chicken-biryani",
+      "name": "Chicken Biryani",
+      "emoji": "🍛",
+      "price": 340,
+      "kind": "food",
+      "bhookh": 65,
+      "energy": 5,
+      "minutes": 20
+    },
+    {
+      "id": "veg-biryani",
+      "name": "Veg Biryani",
+      "emoji": "🍛",
+      "price": 280,
+      "kind": "food",
+      "bhookh": 60,
+      "energy": 5,
+      "minutes": 20
+    },
+    {
+      "id": "falooda-kulfi",
+      "name": "Kulfi Falooda",
+      "emoji": "🍨",
+      "price": 130,
+      "kind": "food",
+      "bhookh": 15,
+      "energy": 8,
+      "minutes": 6
+    },
+    {
+      "id": "kulfi-plate",
+      "name": "Kulfi Plate",
+      "emoji": "🍨",
+      "price": 70,
+      "kind": "food",
+      "bhookh": 8,
+      "energy": 6,
+      "minutes": 5
+    },
+    {
+      "id": "amritsari-kulcha",
+      "name": "Amritsari Kulcha with Chole",
+      "emoji": "🫓",
+      "price": 80,
+      "kind": "food",
+      "bhookh": 45,
+      "energy": 5,
+      "minutes": 12
+    },
+    {
+      "id": "butter-naan-stall",
+      "name": "Butter Kulcha",
+      "emoji": "🫓",
+      "price": 70,
+      "kind": "food",
+      "bhookh": 30,
+      "energy": 4,
+      "minutes": 8
+    },
+    {
+      "id": "stall-lassi",
+      "name": "Lassi (glass)",
+      "emoji": "🥛",
+      "price": 50,
+      "kind": "drink",
+      "bhookh": 10,
+      "energy": 10,
+      "minutes": 4
+    },
+    {
+      "id": "brownie",
+      "name": "Brownie",
+      "emoji": "🍫",
+      "price": 120,
+      "kind": "food",
+      "bhookh": 12,
+      "energy": 8,
+      "minutes": 4
+    },
+    {
+      "id": "truffle-slice",
+      "name": "Chocolate Truffle Slice",
+      "emoji": "🍰",
+      "price": 190,
+      "kind": "food",
+      "bhookh": 14,
+      "energy": 8,
+      "minutes": 5
+    },
+    {
+      "id": "cookie",
+      "name": "Cookie",
+      "emoji": "🍪",
+      "price": 75,
+      "kind": "food",
+      "bhookh": 8,
+      "energy": 5,
+      "minutes": 2
+    },
+    {
+      "id": "veg-patty",
+      "name": "Veg Patty",
+      "emoji": "🥐",
+      "price": 40,
+      "kind": "food",
+      "bhookh": 15,
+      "energy": 3,
+      "minutes": 4
+    },
+    {
+      "id": "chicken-patty",
+      "name": "Chicken Patty",
+      "emoji": "🥐",
+      "price": 55,
+      "kind": "food",
+      "bhookh": 18,
+      "energy": 3,
+      "minutes": 4
+    },
+    {
+      "id": "pastry",
+      "name": "Pastry",
+      "emoji": "🍰",
+      "price": 80,
+      "kind": "food",
+      "bhookh": 10,
+      "energy": 6,
+      "minutes": 4
+    },
+    {
+      "id": "rum-ball",
+      "name": "Rum Ball",
+      "emoji": "🍫",
+      "price": 70,
+      "kind": "food",
+      "bhookh": 8,
+      "energy": 6,
+      "minutes": 3
+    },
+    {
+      "id": "ich-filter-coffee",
+      "name": "Filter Coffee",
+      "emoji": "☕",
+      "price": 30,
+      "kind": "drink",
+      "bhookh": 2,
+      "energy": 20,
+      "minutes": 6
+    },
+    {
+      "id": "ich-masala-dosa",
+      "name": "Masala Dosa",
+      "emoji": "🥞",
+      "price": 90,
+      "kind": "food",
+      "bhookh": 40,
+      "energy": 5,
+      "minutes": 12
+    },
+    {
+      "id": "donut",
+      "name": "Donut",
+      "emoji": "🍩",
+      "price": 79,
+      "kind": "food",
+      "bhookh": 12,
+      "energy": 8,
+      "minutes": 3
+    },
+    {
+      "id": "dunkin-latte",
+      "name": "Latte",
+      "emoji": "☕",
+      "price": 199,
+      "kind": "drink",
+      "bhookh": 4,
+      "energy": 25,
+      "minutes": 8
+    },
+    {
+      "id": "cutting-chai",
+      "name": "Cutting Chai",
+      "emoji": "🍵",
+      "price": 15,
+      "kind": "drink",
+      "bhookh": 2,
+      "energy": 15,
+      "minutes": 4
+    },
+    {
+      "id": "samosa",
+      "name": "Samosa",
+      "emoji": "🥟",
+      "price": 20,
+      "kind": "food",
+      "bhookh": 12,
+      "energy": 3,
+      "minutes": 4
+    },
+    {
+      "id": "chole-bhature",
+      "name": "Chole Bhature",
+      "emoji": "🫓",
+      "price": 120,
+      "kind": "food",
+      "bhookh": 55,
+      "energy": 5,
+      "minutes": 15
+    },
+    {
+      "id": "dhaba-thali",
+      "name": "Dhaba Thali",
+      "emoji": "🍛",
+      "price": 150,
+      "kind": "food",
+      "bhookh": 70,
+      "energy": 8,
+      "minutes": 25
+    },
+    {
+      "id": "momos-plate",
+      "name": "Momos (6 pc)",
+      "emoji": "🥟",
+      "price": 60,
+      "kind": "food",
+      "bhookh": 20,
+      "energy": 3,
+      "minutes": 8
+    },
+    {
+      "id": "lassi",
+      "name": "Lassi",
+      "emoji": "🥛",
+      "price": 60,
+      "kind": "drink",
+      "bhookh": 12,
+      "energy": 10,
+      "minutes": 5
+    },
+    {
+      "id": "kulfi",
+      "name": "Kulfi",
+      "emoji": "🍡",
+      "price": 40,
+      "kind": "food",
+      "bhookh": 6,
+      "energy": 5,
+      "minutes": 4
+    },
+    {
+      "id": "mithai-box",
+      "name": "Mithai (250 g)",
+      "emoji": "🍬",
+      "price": 180,
+      "kind": "food",
+      "bhookh": 12,
+      "energy": 10,
+      "minutes": 4
+    },
+    {
+      "id": "puff",
+      "name": "Veg Puff",
+      "emoji": "🥐",
+      "price": 25,
+      "kind": "food",
+      "bhookh": 12,
+      "energy": 3,
+      "minutes": 4
+    },
+    {
+      "id": "hotel-coffee",
+      "name": "Lobby Coffee",
+      "emoji": "☕",
+      "price": 350,
+      "kind": "drink",
+      "bhookh": 3,
+      "energy": 26,
+      "minutes": 10
+    },
+    {
+      "id": "club-sandwich",
+      "name": "Club Sandwich",
+      "emoji": "🥪",
+      "price": 650,
+      "kind": "food",
+      "bhookh": 40,
+      "energy": 5,
+      "minutes": 15
+    },
+    {
+      "id": "beer-pint",
+      "name": "Beer (Pint)",
+      "emoji": "🍺",
+      "price": 350,
+      "kind": "drink",
+      "bhookh": 5,
+      "energy": -8,
+      "minutes": 15
+    },
+    {
+      "id": "bar-nachos",
+      "name": "Nachos",
+      "emoji": "🧀",
+      "price": 420,
+      "kind": "food",
+      "bhookh": 25,
+      "energy": 3,
+      "minutes": 12
+    },
+    {
+      "id": "popcorn",
+      "name": "Popcorn (Small)",
+      "emoji": "🍿",
+      "price": 159,
+      "kind": "food",
+      "bhookh": 12,
+      "energy": 3,
+      "minutes": 8
+    },
+    {
+      "id": "cinema-coke",
+      "name": "Coke (Regular)",
+      "emoji": "🥤",
+      "price": 180,
+      "kind": "drink",
+      "bhookh": 2,
+      "energy": 10,
+      "minutes": 5
+    },
+    {
+      "id": "cinema-ticket",
+      "name": "Movie Ticket",
+      "emoji": "🎟️",
+      "price": 350,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "paperback",
+      "name": "Paperback Novel",
+      "emoji": "📕",
+      "price": 299,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "notebook",
+      "name": "Notebook",
+      "emoji": "📓",
+      "price": 60,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "veg-thali",
+      "name": "Veg Thali",
+      "emoji": "🍛",
+      "price": 220,
+      "kind": "food",
+      "bhookh": 65,
+      "energy": 8,
+      "minutes": 20
+    },
+    {
+      "id": "paneer-tikka",
+      "name": "Paneer Tikka",
+      "emoji": "🍢",
+      "price": 320,
+      "kind": "food",
+      "bhookh": 35,
+      "energy": 4,
+      "minutes": 12
+    },
+    {
+      "id": "toned-milk",
+      "name": "Toned Milk (500 ml)",
+      "emoji": "🥛",
+      "price": 28,
+      "kind": "drink",
+      "bhookh": 10,
+      "energy": 8,
+      "minutes": 3
+    },
+    {
+      "id": "full-cream-milk",
+      "name": "Full Cream Milk (500 ml)",
+      "emoji": "🥛",
+      "price": 35,
+      "kind": "drink",
+      "bhookh": 14,
+      "energy": 8,
+      "minutes": 3
+    },
+    {
+      "id": "dahi",
+      "name": "Dahi (400 g)",
+      "emoji": "🥣",
+      "price": 40,
+      "kind": "food",
+      "bhookh": 14,
+      "energy": 4,
+      "minutes": 4
+    },
+    {
+      "id": "md-paneer",
+      "name": "Paneer (200 g)",
+      "emoji": "🧀",
+      "price": 92,
+      "kind": "food",
+      "bhookh": 22,
+      "energy": 4,
+      "minutes": 5
+    },
+    {
+      "id": "chocobar",
+      "name": "Chocobar",
+      "emoji": "🍫",
+      "price": 9,
+      "kind": "food",
+      "bhookh": 5,
+      "energy": 5,
+      "minutes": 2
+    },
+    {
+      "id": "md-kulfi",
+      "name": "Kulfi",
+      "emoji": "🍡",
+      "price": 20,
+      "kind": "food",
+      "bhookh": 6,
+      "energy": 5,
+      "minutes": 3
+    },
+    {
+      "id": "md-cup",
+      "name": "Ice Cream Cup",
+      "emoji": "🍨",
+      "price": 20,
+      "kind": "food",
+      "bhookh": 6,
+      "energy": 5,
+      "minutes": 3
+    },
+    {
+      "id": "md-cone",
+      "name": "Ice Cream Cone",
+      "emoji": "🍦",
+      "price": 40,
+      "kind": "food",
+      "bhookh": 8,
+      "energy": 6,
+      "minutes": 3
+    },
+    {
+      "id": "flavoured-milk",
+      "name": "Flavoured Milk (200 ml)",
+      "emoji": "🥛",
+      "price": 25,
+      "kind": "drink",
+      "bhookh": 8,
+      "energy": 10,
+      "minutes": 2
+    },
+    {
+      "id": "md-lassi",
+      "name": "Lassi (200 ml)",
+      "emoji": "🥛",
+      "price": 20,
+      "kind": "drink",
+      "bhookh": 8,
+      "energy": 8,
+      "minutes": 2
+    },
+    {
+      "id": "dolo",
+      "name": "Dolo 650 (strip)",
+      "emoji": "💊",
+      "price": 35,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "crocin",
+      "name": "Crocin (strip)",
+      "emoji": "💊",
+      "price": 30,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "ors",
+      "name": "ORS Sachet",
+      "emoji": "🧂",
+      "price": 22,
+      "kind": "drink",
+      "bhookh": 2,
+      "energy": 15,
+      "minutes": 3
+    },
+    {
+      "id": "vicks",
+      "name": "Vicks VapoRub",
+      "emoji": "🫙",
+      "price": 55,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "band-aid",
+      "name": "Band-Aid (pack)",
+      "emoji": "🩹",
+      "price": 25,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "maggi",
+      "name": "Maggi (70 g)",
+      "emoji": "🍜",
+      "price": 14,
+      "kind": "food",
+      "bhookh": 20,
+      "energy": 3,
+      "minutes": 10
+    },
+    {
+      "id": "parle-g",
+      "name": "Parle-G",
+      "emoji": "🍪",
+      "price": 10,
+      "kind": "food",
+      "bhookh": 8,
+      "energy": 4,
+      "minutes": 2
+    },
+    {
+      "id": "lays",
+      "name": "Lay's (small)",
+      "emoji": "🥔",
+      "price": 10,
+      "kind": "food",
+      "bhookh": 6,
+      "energy": 2,
+      "minutes": 2
+    },
+    {
+      "id": "amul-butter",
+      "name": "Amul Butter (100 g)",
+      "emoji": "🧈",
+      "price": 66,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "bread",
+      "name": "Bread (400 g)",
+      "emoji": "🍞",
+      "price": 45,
+      "kind": "food",
+      "bhookh": 18,
+      "energy": 3,
+      "minutes": 4
+    },
+    {
+      "id": "eggs",
+      "name": "Eggs (dozen)",
+      "emoji": "🥚",
+      "price": 90,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "atta",
+      "name": "Aashirvaad Atta (5 kg)",
+      "emoji": "🌾",
+      "price": 270,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "thums-up",
+      "name": "Thums Up (300 ml)",
+      "emoji": "🥤",
+      "price": 20,
+      "kind": "drink",
+      "bhookh": 2,
+      "energy": 10,
+      "minutes": 2
+    },
+    {
+      "id": "tshirt",
+      "name": "T-shirt (bargained)",
+      "emoji": "👕",
+      "price": 150,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "kurta",
+      "name": "Kurta",
+      "emoji": "👘",
+      "price": 350,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "jeans",
+      "name": "Jeans",
+      "emoji": "👖",
+      "price": 1999,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "earphones",
+      "name": "Wired Earphones",
+      "emoji": "🎧",
+      "price": 499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "tws",
+      "name": "TWS Earbuds",
+      "emoji": "🎧",
+      "price": 1499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "bata-sandals",
+      "name": "Bata Sandals",
+      "emoji": "🩴",
+      "price": 799,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "bata-formals",
+      "name": "Bata Formal Shoes",
+      "emoji": "👞",
+      "price": 1499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "bata-sneakers",
+      "name": "Bata Sneakers",
+      "emoji": "👟",
+      "price": 1299,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "phone-cover",
+      "name": "Phone Cover",
+      "emoji": "📱",
+      "price": 150,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "jhumke",
+      "name": "Jhumke",
+      "emoji": "💍",
+      "price": 200,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "chappal",
+      "name": "Chappal",
+      "emoji": "🩴",
+      "price": 250,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "garland",
+      "name": "Marigold Garland",
+      "emoji": "🌼",
+      "price": 50,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "spices",
+      "name": "Garam Masala (100 g)",
+      "emoji": "🌶️",
+      "price": 80,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "steel-tiffin",
+      "name": "Steel Tiffin",
+      "emoji": "🍱",
+      "price": 350,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "juice",
+      "name": "Mosambi Juice",
+      "emoji": "🧃",
+      "price": 40,
+      "kind": "drink",
+      "bhookh": 6,
+      "energy": 12,
+      "minutes": 3
+    },
+    {
+      "id": "jalebi",
+      "name": "Jalebi (100 g)",
+      "emoji": "🍥",
+      "price": 40,
+      "kind": "food",
+      "bhookh": 10,
+      "energy": 8,
+      "minutes": 4
+    },
+    {
+      "id": "chaat",
+      "name": "Aloo Tikki Chaat",
+      "emoji": "🥗",
+      "price": 60,
+      "kind": "food",
+      "bhookh": 22,
+      "energy": 3,
+      "minutes": 6
+    },
+    {
+      "id": "canteen-thali",
+      "name": "Canteen Thali (subsidised)",
+      "emoji": "🍛",
+      "price": 60,
+      "kind": "food",
+      "bhookh": 60,
+      "energy": 6,
+      "minutes": 20
+    },
+    {
+      "id": "canteen-chai",
+      "name": "Pantry Chai (vending machine)",
+      "emoji": "🍵",
+      "price": 10,
+      "kind": "drink",
+      "bhookh": 2,
+      "energy": 14,
+      "minutes": 3
+    },
+    {
+      "id": "canteen-poha",
+      "name": "Poha",
+      "emoji": "🍚",
+      "price": 30,
+      "kind": "food",
+      "bhookh": 25,
+      "energy": 4,
+      "minutes": 8
+    }
+  ],
+  "brands": {
+    "mcdonalds": ["mcaloo-tikki", "mcveggie", "mcchicken", "mcspicy-paneer", "mc-fries", "mc-coke"],
+    "dominos": ["pizza-mania", "peppy-paneer", "garlic-breadsticks", "choco-lava"],
+    "haldirams": ["haldiram-raj-kachori", "haldiram-chole-bhature", "haldiram-thali", "soan-papdi", "kulfi"],
+    "cafecoffeeday": ["ccd-cappuccino", "ccd-cold-coffee", "ccd-sandwich"],
+    "bikanervala": ["bikanervala-chole-bhature", "bikanervala-samosa", "kaju-katli", "lassi"],
+    "starbucks": ["sbux-cappuccino", "sbux-latte", "java-chip-frapp", "sbux-muffin"],
+    "kfc": ["zinger", "popcorn-chicken", "hot-wings", "mc-coke"],
+    "subway": ["veg-delite", "chicken-tikka-sub", "cookie"],
+    "pizzahut": ["ph-margherita", "ph-garlic-bread", "mc-coke"],
+    "burgerking": ["crispy-veg", "veg-whopper", "chicken-whopper", "mc-fries"],
+    "barista": ["barista-cappuccino", "barista-cold-coffee", "ccd-sandwich"],
+    "tacobell": ["crunchy-taco", "burrito", "mc-coke"],
+    "chaayos": ["kulhad-chai", "bun-maska", "chaayos-samosa"],
+    "wowmomo": ["wow-momo-veg", "wow-momo-chicken", "thums-up"],
+    "sagarratna": ["idli-sambar", "masala-dosa", "filter-coffee"],
+    "saravanabhavan": ["sb-masala-dosa", "sb-meals", "filter-coffee"],
+    "bluetokai": ["bt-latte", "cold-brew", "brownie"],
+    "karims": ["mutton-burra", "chicken-korma", "seekh-paratha", "sheermal"],
+    "motimahal": ["butter-chicken-half", "dal-makhani", "butter-naan"],
+    "biryaniblues": ["chicken-biryani", "veg-biryani", "thums-up"],
+    "roshandikulfi": ["falooda-kulfi", "kulfi-plate"],
+    "amritsari": ["amritsari-kulcha", "butter-naan-stall", "stall-lassi"],
+    "theobroma": ["brownie", "truffle-slice", "cookie"],
+    "wengers": ["veg-patty", "chicken-patty", "pastry", "rum-ball"],
+    "indiancoffeehouse": ["ich-filter-coffee", "ich-masala-dosa", "cutting-chai"],
+    "dunkin": ["donut", "dunkin-latte"],
+    "bata": ["bata-sandals", "bata-formals", "bata-sneakers"],
+    "motherdairy": [
+      "toned-milk",
+      "full-cream-milk",
+      "dahi",
+      "md-paneer",
+      "chocobar",
+      "md-kulfi",
+      "md-cup",
+      "md-cone",
+      "flavoured-milk",
+      "md-lassi"
+    ],
+    "pvr": ["cinema-ticket", "popcorn", "cinema-coke"],
+    "inox": ["cinema-ticket", "popcorn", "cinema-coke"]
+  },
+  "kinds": {
+    "cafe": ["ccd-cappuccino", "ccd-cold-coffee", "ccd-sandwich", "brownie"],
+    "qsr": ["crispy-veg", "mc-fries", "chole-bhature", "momos-plate", "thums-up"],
+    "restaurant": ["butter-chicken-half", "dal-makhani", "butter-naan", "paneer-tikka", "veg-thali"],
+    "bar": ["beer-pint", "bar-nachos", "thums-up"],
+    "hotel": ["hotel-coffee", "club-sandwich", "veg-thali"],
+    "bookstore": ["paperback", "notebook", "filter-coffee"],
+    "mall": ["jeans", "earphones", "tws", "popcorn", "thums-up"],
+    "cinema": ["cinema-ticket", "popcorn", "cinema-coke"],
+    "sweets": ["mithai-box", "samosa", "jalebi", "lassi", "kulfi"],
+    "bakery": ["puff", "pastry", "cookie", "bread"],
+    "store": ["tshirt", "jeans", "chappal"],
+    "dhaba": ["dhaba-thali", "chole-bhature", "butter-naan", "lassi", "cutting-chai"]
+  },
+  "street": {
+    "mother-dairy": {
+      "title": "Mother Dairy",
+      "items": [
+        "toned-milk",
+        "full-cream-milk",
+        "dahi",
+        "md-paneer",
+        "chocobar",
+        "md-kulfi",
+        "md-cup",
+        "md-cone",
+        "flavoured-milk",
+        "md-lassi"
+      ]
+    },
+    "chemist": {
+      "title": "Medical Store",
+      "items": ["dolo", "crocin", "ors", "vicks", "band-aid"]
+    },
+    "kirana": {
+      "title": "General Store",
+      "items": ["maggi", "parle-g", "lays", "amul-butter", "bread", "eggs", "atta", "thums-up"]
+    },
+    "chai": {
+      "title": "Chai Tapri",
+      "items": ["cutting-chai", "samosa", "parle-g", "bun-maska"]
+    },
+    "canteen": {
+      "title": "Office Canteen",
+      "items": ["canteen-thali", "canteen-chai", "canteen-poha"]
+    }
+  },
+  "vendors": {
+    "Momo Wala": ["momos-plate"],
+    "Juice Wala": ["juice", "lassi"],
+    "Kulfi Wala": ["kulfi", "md-cup"],
+    "Chai Wala": ["cutting-chai", "samosa"],
+    "Chaat Wala": ["chaat", "samosa"],
+    "Joote Wala": ["chappal"],
+    "Jhumke Wali": ["jhumke"],
+    "Kitaab Wala": ["paperback", "notebook"],
+    "Masale Wala": ["spices"],
+    "Cover Wala": ["phone-cover", "earphones"],
+    "Gadget Wala": ["earphones", "phone-cover"],
+    "Bartan Wala": ["steel-tiffin"],
+    "Phool Wala": ["garland"],
+    "Halwai": ["jalebi", "mithai-box", "samosa"],
+    "Kapde Wala": ["tshirt", "kurta"]
+  },
+  "zeptoh": [
+    "toned-milk",
+    "dahi",
+    "md-paneer",
+    "bread",
+    "eggs",
+    "maggi",
+    "parle-g",
+    "lays",
+    "amul-butter",
+    "atta",
+    "thums-up",
+    "chocobar",
+    "md-cup",
+    "ors",
+    "dolo",
+    "band-aid"
+  ]
+}

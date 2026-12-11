@@ -1,0 +1,55 @@
+{
+  "customers": [
+    "Rohit (Flat 1204, Tower C, lift not working)",
+    "Priya ('call me, don't ring the bell, baby is sleeping')",
+    "Sharma ji (ordered one samosa, delivery fee ₹40)",
+    "Aditya (instructions: 'leave at door' ... answers door in towel)",
+    "Neha (4th floor, no lift, 2 water bottles)",
+    "Kabir (WFH, hasn't seen sunlight since Diwali)",
+    "Mrs. Kapoor ('Bhaiya, cash nahi hai, UPI karti hoon... server down')",
+    "Gaurav (PG, 6 roommates, all ordered separately)",
+    "Simran ('add extra ketchup' in the notes, in capitals)",
+    "Vikram (gated society, guard wants your Aadhaar, PAN and horoscope)"
+  ],
+  "passengers": [
+    "Ankit (on a call with his manager the whole ride)",
+    "Ritu ('Bhaiya AC chala do'... on a bike)",
+    "Mohit (asks you to overtake a DTC bus)",
+    "Pooja (5 minute ETA, came out after 15)",
+    "Karan (wants to stop for 'just one minute' at the ATM)",
+    "Aunty with three shopping bags and a pressure cooker"
+  ],
+  "pickupLines": [
+    "Restaurant: 'Order ready hone mein 5 minute.' It has been 5 minutes for 20 minutes.",
+    "The counter guy hands you the bag without looking up. Respect is a two-way bag.",
+    "Bag sealed. Smells like paneer. You are a professional; you do not sniff. You sniff.",
+    "Three other partners waiting. Everyone is on the same call: 'haan bhai, aa raha hoon'."
+  ],
+  "rideLines": [
+    "Passenger sits, says 'bhaiya jaldi', then asks you to slow down on every pothole.",
+    "Helmet handed over. Passenger: 'Isme se smell aa rahi hai.' Yes. That is called work.",
+    "Passenger verifies the OTP like it is a bank vault. 4-2-0-7. Sab sahi."
+  ],
+  "dropLines": [
+    "Customer took the bag, said nothing, shut the door. Classic.",
+    "Guard asked for your name, father's name and purpose of life. Delivered anyway.",
+    "Customer: 'Bhaiya change hai 2000 ka?' It is 2027. Nobody has change.",
+    "Delivered to the 4th floor. Your legs have filed a complaint."
+  ],
+  "lateLines": [
+    "Late. Customer rated 2 stars and wrote 'food cold, rider rude'. You did not speak.",
+    "Late delivery. The app reminds you: 'Customer is king.' You are the horse."
+  ],
+  "tipLines": [
+    "Tip received! Customer is now your favourite person in Delhi.",
+    "₹{tip} tip. That is one cutting chai and a samosa. Rich."
+  ],
+  "noTipLines": [
+    "No tip. 'Thank you bhaiya' counts as currency in some economies.",
+    "No tip, but the customer said 'take care'. Huge."
+  ],
+  "onShiftLines": [
+    "You are on shift. Your manager can see your Rapidoo helmet on Teams.",
+    "Shift chal rahi hai. HR says side hustles are 'a conversation'. Later."
+  ]
+}

@@ -1,5 +1,6 @@
 import { companies } from "../companies";
 import type { Outlet, OutletKind } from "../schema/world";
+import { addBooths } from "./booths";
 import { outletsFor } from "./outlets";
 import { type Rng, seededRng } from "./random";
 import { NPC_SPRITES, T } from "./tiles";
@@ -1063,6 +1064,7 @@ export function generateNeighbourhood(place: StreetPlace, opts: NeighbourhoodOpt
     market(b, plan, spawn);
     bands = plan.bands;
   }
+  addBooths(b, spawn, seededRng(`${place.kind}:${place.id}:booths`), { minY: 2, maxY: NEIGHBOURHOOD_HEIGHT - 2 });
   moreLife(b, theme, spawn, bands, seededRng(`${place.kind}:${place.id}:people`));
   return {
     theme,

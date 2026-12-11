@@ -13,7 +13,7 @@ const OrderBody = z.object({ itemId: z.string().min(1).max(64) });
  * `POST /food/order` pays for a dish from the menu (the price comes from the data, never the
  * client) and starts the rider's journey. One order at a time.
  */
-export function foodRoutes(deps: SessionDeps) {
+export function foodRoutes(deps: SessionDeps & { newId: () => string }) {
   const app = new Hono<{ Bindings: Env; Variables: { playerId: string } }>();
   app.use(requirePlayer(deps));
 
@@ -39,7 +39,7 @@ export function foodRoutes(deps: SessionDeps) {
     if (life.bankBalance < item.price) return c.json({ error: "insufficient_funds", price: item.price }, 402);
 
     const order = { itemId: item.id, price: item.price, orderedAt: now, deliversAt: addGameMinutes(now, item.minutes) };
-    const bankBalance = await store.placePaid(playerId, order);
+    const bankBalance = await store.placePaid(playerId, order, deps.newId());
     if (bankBalance === null) {
       const again = await store.latest(playerId);
       if (again && !isDelivered(again, now)) return c.json({ error: "order_on_the_way" }, 409);

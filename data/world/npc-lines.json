@@ -349,6 +349,24 @@
         "Wedding mein aaye hain. 400 log, 3 din, 9 functions. Main thak gaya, function nahi.",
         "Suitcase mein 4 kurte, 2 laptop, aur mummy ke laddoo. Priorities."
       ]
+    },
+    "mother-dairy": {
+      "name": "Mother Dairy Bhaiya",
+      "lines": [
+        "Toned ya full cream? Full cream lo, Delhi ki sardi mein toned se kuch nahi hota.",
+        "Chocobar nau rupaye. GST kam hua, khushiyan nahi.",
+        "Dahi subah jaldi khatam ho jaata hai. Aunty log 6 baje line lagati hain.",
+        "Kulfi lo, garmi ho ya sardi. Kulfi ka koi season nahi hota."
+      ]
+    },
+    "chemist": {
+      "name": "Chemist Bhaiya",
+      "lines": [
+        "Dolo 650? Aaj kal sab Dolo hi maangte hain. Sir dard ho ya Monday.",
+        "ORS lo, Delhi ki garmi mein yahi asli energy drink hai.",
+        "Parchi hai? Nahi? Chalo koi baat nahi... (it is a baat).",
+        "Band-aid ke saath ek free advice: helmet pehno."
+      ]
     }
   },
   "zone": {
