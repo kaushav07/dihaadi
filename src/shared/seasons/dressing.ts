@@ -281,12 +281,17 @@ export function dressZone<M extends WalkMap>(map: M, day: WorldDay, placeKey: st
   return d.map;
 }
 
+/** The lights or garlands today's festivals hang on indoor walls; empty on an ordinary day. */
+export function indoorFrames(day: Pick<WorldDay, "festivals">): number[] {
+  return eavesFrames(new Set(day.festivals.flatMap((f) => f.festival.decor)));
+}
+
 /**
  * Indoors (a shop, an office, a mall, a station concourse) during a festival: lights or garlands
  * along the walls the Player can see, on every other wall tile above the floor. No weather.
  */
 export function dressIndoors<M extends WalkMap>(map: M, day: Pick<WorldDay, "festivals">): M {
-  const frames = eavesFrames(new Set(day.festivals.flatMap((f) => f.festival.decor)));
+  const frames = indoorFrames(day);
   if (frames.length === 0) return map;
   const W = map.width;
   const deco = [...map.deco];
