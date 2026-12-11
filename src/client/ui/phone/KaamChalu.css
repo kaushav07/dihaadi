@@ -1,0 +1,47 @@
+/* ---------- Kaam Chalu: the side quest log ---------- */
+.kc {
+  display: grid;
+  gap: 12px;
+}
+.kc h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: #b0155a;
+}
+.kc section {
+  display: grid;
+  gap: 6px;
+}
+.kc-card {
+  display: grid;
+  gap: 2px;
+  padding: 9px 11px;
+  background: #fff0f6;
+  border: 3px solid var(--line);
+  border-radius: 12px;
+  animation: app-pop 320ms var(--ease-back) both;
+}
+.kc-card strong {
+  font-size: 14px;
+}
+.kc-card span {
+  font-size: 13px;
+  font-weight: 700;
+}
+.kc-card small {
+  font-weight: 800;
+  opacity: 0.7;
+}
+.kc-done {
+  background: #e3f9e9;
+}
+.kc-hint {
+  background: #fff8e6;
+}
+.kc-empty {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.7;
+}
