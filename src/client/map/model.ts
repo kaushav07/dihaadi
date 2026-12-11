@@ -1,4 +1,5 @@
 import type { NcrMap } from "../../shared/schema/map";
+import { malls as mallData } from "../../shared/world/zones";
 import { stationCities } from "./cities";
 import {
   bounds,
@@ -50,6 +51,8 @@ export type BoardModel = {
   stations: StationPin[];
   hubs: { id: string; name: string; x: number; y: number; cityId: string }[];
   landmarks: (Landmark & { x: number; y: number })[];
+  /** Small shopping-bag pins, one per mall, shown only when zoomed in. */
+  malls: { id: string; name: string; x: number; y: number; status: "open" | "dying" | "dead" }[];
   stationCity: Map<string, string>;
   box: { minX: number; minY: number; maxX: number; maxY: number };
 };
@@ -226,6 +229,7 @@ export function buildBoard(map: Pick<NcrMap, "cities" | "stations" | "areas" | "
     stations,
     hubs: map.hubs.map((h) => ({ id: h.id, name: h.name, x: h.x, y: h.y, cityId: h.cityId })),
     landmarks,
+    malls: mallData.map((m) => ({ id: m.id, name: m.name, x: m.x, y: m.y, status: m.status })),
     stationCity,
     box: bounds(all),
   };

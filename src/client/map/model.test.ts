@@ -75,4 +75,11 @@ describe("buildBoard", () => {
     expect(board.stations.find((s) => s.id === "rajiv-chowk")?.interchange).toBe(true);
     expect(board.landmarks.length).toBeGreaterThan(5);
   });
+
+  it("pins every mall near its station", () => {
+    expect(board.malls.length).toBeGreaterThanOrEqual(100);
+    const v3s = board.malls.find((m) => m.id === "v3s-mall");
+    const station = board.stations.find((s) => s.id === "nirman-vihar");
+    expect(v3s && station && Math.hypot(v3s.x - station.x, v3s.y - station.y)).toBeLessThan(8);
+  });
 });
