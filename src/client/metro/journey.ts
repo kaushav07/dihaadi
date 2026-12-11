@@ -100,3 +100,28 @@ export function lineOf(id: string) {
 export function linesAt(stationId: string) {
   return ncrMap.lines.filter((l) => l.stations.includes(stationId));
 }
+
+/** The train the Player is on, so arriving puts them on the right platform. */
+export type LastRide = { lineId: string; heading: "up" | "down"; toStationId: string };
+const RIDE = "dihaadi.metro.ride";
+
+export function rememberRide(ride: LastRide): void {
+  try {
+    storage()?.setItem(RIDE, JSON.stringify(ride));
+  } catch {
+    // Ignore.
+  }
+}
+
+/** The ride that ends at `stationId`, once: it is forgotten as it is read. */
+export function takeRide(stationId: string): LastRide | null {
+  try {
+    const raw = storage()?.getItem(RIDE);
+    if (!raw) return null;
+    storage()?.removeItem(RIDE);
+    const ride = JSON.parse(raw) as LastRide;
+    return ride.toStationId === stationId ? ride : null;
+  } catch {
+    return null;
+  }
+}
