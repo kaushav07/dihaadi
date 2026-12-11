@@ -1,8 +1,10 @@
 import { companies } from "../companies";
 import type { Outlet, OutletKind } from "../schema/world";
+import { districtOf } from "./district";
 import { outletsFor } from "./outlets";
 import { type Rng, seededRng } from "./random";
 import { NPC_SPRITES, T } from "./tiles";
+import { districtLayout } from "./town";
 
 /**
  * The outdoor neighbourhood around a place (ADR 0007), generated from the place's id so
@@ -1042,16 +1044,16 @@ export function generateNeighbourhood(place: StreetPlace, opts: NeighbourhoodOpt
   const rng = seededRng(`${place.kind}:${place.id}`);
   const b = new Builder(NEIGHBOURHOOD_WIDTH, NEIGHBOURHOOD_HEIGHT, rng);
   const name = opts.name ?? place.id;
+  const district = districtOf(place);
+  const tenants = companies.filter((c) => c.officeHubId === place.id).map((c) => c.name);
   const spawn =
-    theme === "residential"
-      ? residential(b, name, opts.isHomeArea === true)
-      : theme === "office"
-        ? office(
-            b,
-            name,
-            companies.filter((c) => c.officeHubId === place.id).map((c) => c.name),
-          )
-        : station(b, name);
+    district !== "south-delhi"
+      ? districtLayout(b, theme, district, name, { isHome: opts.isHomeArea === true, tenants })
+      : theme === "residential"
+        ? residential(b, name, opts.isHomeArea === true)
+        : theme === "office"
+          ? office(b, name, tenants)
+          : station(b, name);
   const outlets = opts.outlets ?? outletsFor(place);
   let bands = 0;
   if (outlets.length > 0) {
