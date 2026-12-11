@@ -219,6 +219,26 @@ describe("/api/economy", () => {
     expect(paid.body.card?.payable).toBe(0);
   });
 
+  it("offers a tanker in a flat whenever water is short, April to July, once a month", async () => {
+    const cookie = await withLife();
+    const flat = HOUSING_OPTIONS.find((o) => o.kind === "1rk");
+    if (!flat) throw new Error("no 1RK");
+    expect((await post(cookie, "/home/move", { optionId: flat.id })).status).toBe(201);
+    await setBalance(100_000);
+    // February and March: taps run.
+    expect((await view(cookie)).home.tanker).toBeNull();
+    expect((await post(cookie, "/home/tanker")).status).toBe(409);
+    for (const month of ["April", "May", "June", "July"]) {
+      months(1);
+      if (month === "April") months(1); // February to April
+      expect((await view(cookie)).home.tanker, month).toBeGreaterThan(0);
+      expect((await post(cookie, "/home/tanker")).status, month).toBe(201);
+      expect((await view(cookie)).home.tanker, month).toBeNull();
+    }
+    months(1); // August: the monsoon is in.
+    expect((await view(cookie)).home.tanker).toBeNull();
+  });
+
   it("buys an inverter by UPI and shows its battery", async () => {
     const cookie = await withLife();
     const r = await post(cookie, "/buy", { itemId: "inverter", pay: "upi" });
