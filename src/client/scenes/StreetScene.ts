@@ -215,7 +215,7 @@ export class StreetScene extends Phaser.Scene {
   private labels: ZoneLabel[] = [];
   /** The hour on the World Clock when the Player arrived; shops open and shut by it. */
   protected hour = 12;
-  private avatar!: Phaser.GameObjects.Sprite;
+  protected avatar!: Phaser.GameObjects.Sprite;
   private tile: GridTile = { x: 0, y: 0 };
   private facing: Direction = "down";
   private moving = false;
@@ -561,6 +561,44 @@ export class StreetScene extends Phaser.Scene {
     });
   }
 
+  /**
+   * Walks the Player through a door that is not a way out (a fare gate): from its front, over the
+   * door tile, to the tile beyond, then calls `then`. Input waits until they are through.
+   */
+  protected passThrough(door: StreetDoor, then?: () => void): void {
+    const dir = doorStep(door);
+    const d = DELTAS[dir];
+    const beyond = { x: door.tile.x + d.x, y: door.tile.y + d.y };
+    this.cancelRoute();
+    this.facing = dir;
+    this.moving = true;
+    this.fromTile = this.tile;
+    this.pauseBreath();
+    this.avatar.anims.play(`step-${dir}`, true);
+    const over = tileCenter(door.tile);
+    const to = tileCenter(beyond);
+    this.tweens.chain({
+      targets: this.avatar,
+      tweens: [
+        { x: over.x, y: over.y, duration: STEP_MS * 1.4, ease: "Linear" },
+        { x: to.x, y: to.y, duration: STEP_MS * 1.4, ease: "Linear" },
+      ],
+      onComplete: () => {
+        this.tile = beyond;
+        this.fromTile = null;
+        this.moving = false;
+        this.avatar.setDepth(this.depthFor(beyond.y));
+        this.idle();
+        then?.();
+      },
+    });
+  }
+
+  /** Where the Player stands. */
+  protected playerTile(): GridTile {
+    return this.tile;
+  }
+
   private idle(): void {
     this.avatar.anims.stop();
     this.avatar.setFrame(AVATAR_ROWS.indexOf(this.facing) * 3);
@@ -804,7 +842,7 @@ export class StreetScene extends Phaser.Scene {
     this.say(character.name, [line]);
   }
 
-  private say(name: string, lines: string[]): void {
+  protected say(name: string, lines: string[]): void {
     this.dialogueOpen = true;
     this.idle();
     this.bridge.emit("dialogue:open", { name, lines });
