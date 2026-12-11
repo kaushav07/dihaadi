@@ -131,6 +131,20 @@ export function hopsBetween(line: Pick<MetroLine, "stations">, from: string, to:
   return Math.abs(b - a);
 }
 
+/**
+ * Every station a train calls at or runs through from one station to another along a line, both
+ * ends included, in riding order; [] if they are not both on it. A station listed twice on a looping
+ * line appears once.
+ */
+export function stationsRidden(line: Pick<MetroLine, "stations">, from: string, to: string): string[] {
+  const a = stopIndex(line, from);
+  const heading = headingBetween(line, from, to);
+  if (heading === null) return [];
+  const b = heading === "up" ? line.stations.indexOf(to, a + 1) : line.stations.lastIndexOf(to, a - 1);
+  const run = heading === "up" ? line.stations.slice(a, b + 1) : line.stations.slice(b, a + 1).reverse();
+  return [...new Set(run)];
+}
+
 /** The stations a train on that heading still calls at after this one, in order. */
 export function stopsAhead(line: Pick<MetroLine, "stations">, stationId: string, heading: Heading): string[] {
   const a = stopIndex(line, stationId);
