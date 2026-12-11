@@ -3,6 +3,7 @@ import { NPC_SPRITES } from "../world/tiles";
 import {
   actCounts,
   checkProof,
+  inSeason,
   inWindow,
   questDayKey,
   questGiversAt,
@@ -10,7 +11,7 @@ import {
   questsAt,
   visitReached,
 } from "./engine";
-import { questById } from "./quests";
+import { questById, quests } from "./quests";
 
 describe("inWindow", () => {
   it("is from inclusive to exclusive", () => {
@@ -100,5 +101,21 @@ describe("matching the world", () => {
   it("builds keys", () => {
     expect(questPlaceKey({ kind: "hub", id: "ito" })).toBe("hub:ito");
     expect(questDayKey({ year: 2027, month: 4, day: 8 })).toBe("2027-4-8");
+  });
+});
+
+describe("festival quests", () => {
+  it("only turn up while their festival is on", () => {
+    const place = { kind: "hub", id: "connaught-place" } as const;
+    expect(questGiversAt(place, null, 12).map((g) => g.questId)).not.toContain("diwali-gift-budget");
+    expect(questGiversAt(place, null, 12, ["diwali"]).map((g) => g.questId)).toContain("diwali-gift-budget");
+    expect(inSeason({}, [])).toBe(true);
+    expect(inSeason({ festival: "holi" }, ["diwali"])).toBe(false);
+  });
+
+  it("cover most festivals, kindly", () => {
+    const festive = quests.filter((q) => q.festival);
+    expect(new Set(festive.map((q) => q.festival)).size).toBeGreaterThanOrEqual(12);
+    for (const q of festive) expect(JSON.stringify(q).toLowerCase()).not.toMatch(/aqi|smog|gas chamber|pollution/);
   });
 });

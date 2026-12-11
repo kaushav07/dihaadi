@@ -95,6 +95,11 @@ export function useQuestState(): State {
 }
 
 /** For the game scenes: the givers around now, with whether the Player has taken their quest on or done it today. */
-export function giversWithStatus(place: QuestPlace, zone: string | null, hour: number) {
-  return questGiversAt(place, zone, hour).map((g) => ({ ...g, status: questStatus(g.questId) }));
+export function giversWithStatus(
+  place: QuestPlace,
+  zone: string | null,
+  hour: number,
+  festivals: readonly string[] = [],
+) {
+  return questGiversAt(place, zone, hour, festivals).map((g) => ({ ...g, status: questStatus(g.questId) }));
 }
