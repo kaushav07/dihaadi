@@ -11,7 +11,7 @@ import {
   scoreInterview,
   switchHike,
 } from "../../shared/economy/career";
-import { addEmi, canSpend, newCard, payableNow, pay as payCard, spend } from "../../shared/economy/credit-card";
+import { addEmi, canSpend, newCard, payableNow, pay as payCard, spendOn } from "../../shared/economy/credit-card";
 import {
   addMood,
   answerCall,
@@ -169,6 +169,7 @@ export function economyRoutes(deps: SessionDeps) {
         balanceAfter: r.balanceAfter,
         note: r.note,
         at: r.at.getTime(),
+        card: r.card,
       })),
     });
   });
@@ -232,7 +233,7 @@ export function economyRoutes(deps: SessionDeps) {
     };
   });
 
-  change("/buy", BuyBody, ({ body, state, month, now }) => {
+  change("/buy", BuyBody, ({ body, state, month, now, playerId, db }) => {
     const b = body as z.infer<typeof BuyBody>;
     const item = purchase(b.itemId);
     if (!item) return { error: "unknown_item", status: 404 };
@@ -253,7 +254,13 @@ export function economyRoutes(deps: SessionDeps) {
     if (b.pay === "upi") return { state: s, moves: [{ amount: -item.price, note: item.label }] };
     if (!state.card) return { error: "no_card", status: 409 };
     if (!canSpend(state.card, item.price)) return { error: "over_limit", status: 402 };
-    if (b.pay === "card") return { state: { ...s, card: spend(state.card, item.price) } };
+    if (b.pay === "card") {
+      const card = spendOn(state.card, { label: item.label, amount: item.price, month }) ?? state.card;
+      return {
+        state: { ...s, card },
+        extra: (g) => [economyStore(db).cardTxn(playerId, g, item.price, `Udhaar card: ${item.label}`, now)],
+      };
+    }
     const months = b.months ?? item.emiMonths[0] ?? 6;
     if (!item.emiMonths.includes(months)) return { error: "bad_emi_term", status: 409 };
     return {
