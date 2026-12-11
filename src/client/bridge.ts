@@ -10,7 +10,18 @@ export type TravelChoice = {
   /** The Player is already here (and not travelling): offer to go in instead. */
   here: boolean;
   /** Null when no trip can be planned (signed out, no Life, or travelling). */
-  plan: { fare: number; minutes: number; interchanges: number; hops: number; lineNames: string[] } | null;
+  plan: {
+    fare: number;
+    minutes: number;
+    interchanges: number;
+    hops: number;
+    lineNames: string[];
+    /** Where the Player gets on the metro and off it (the same station for a walk). */
+    fromStationId?: string;
+    toStationId?: string;
+    /** Where the Player is now. */
+    from?: Place;
+  } | null;
   /** The metro lines at the place, for coloured chips. */
   lines?: { name: string; colour: string }[];
   /** Names of a few Outlets in the place's neighbourhood. */

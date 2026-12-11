@@ -53,6 +53,9 @@ export function buildChoice(input: ChoiceInput): TravelChoice {
         interchanges: p.route.interchanges,
         hops: p.route.hops,
         lineNames: p.route.legs.flatMap((l) => (l.kind === "ride" ? [names.get(l.lineId) ?? l.lineId] : [])),
+        fromStationId: p.route.fromStationId,
+        toStationId: p.route.toStationId,
+        from: view.place,
       };
     }
   }
