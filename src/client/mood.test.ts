@@ -1,26 +1,34 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { addGameMinutes } from "../shared/clock";
-import { cheerUp, moodNow } from "./mood";
+import { forgetMood, moodNow, noteMood, onMood } from "./mood";
 
-function memory() {
-  const m = new Map<string, string>();
-  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) };
-}
+afterEach(forgetMood);
 
 describe("mood", () => {
-  it("lasts a few World Clock hours, then wears off", () => {
-    const s = memory();
-    const now = Date.UTC(2027, 4, 1);
-    cheerUp("Mast", "😄", 3, now, s);
-    expect(moodNow(now, s)?.label).toBe("Mast");
-    expect(moodNow(addGameMinutes(now, 170), s)).not.toBeNull();
-    expect(moodNow(addGameMinutes(now, 190), s)).toBeNull();
+  const now = Date.UTC(2027, 4, 1);
+
+  it("shows the server's mood only when it is worth a badge", () => {
+    expect(moodNow(now)).toBeNull();
+    noteMood(60, now);
+    expect(moodNow(now)).toBeNull();
+    noteMood(84, now);
+    expect(moodNow(now)).toEqual({ label: "Mast", emoji: "😄", value: 84 });
+    noteMood(30, now);
+    expect(moodNow(now)?.label).toBe("Udaas");
   });
 
-  it("shrugs off rubbish in storage", () => {
-    const s = memory();
-    s.setItem("dihaadi.mood", "{nope");
-    expect(moodNow(0, s)).toBeNull();
-    expect(moodNow(0, memory())).toBeNull();
+  it("drifts back to rest like the server, so Mast wears off", () => {
+    noteMood(82, now);
+    expect(moodNow(addGameMinutes(now, 60))?.label).toBe("Mast");
+    expect(moodNow(addGameMinutes(now, 24 * 60))).toBeNull();
+  });
+
+  it("tells listeners when a new value arrives", () => {
+    let calls = 0;
+    const off = onMood(() => calls++);
+    noteMood(70, now);
+    off();
+    noteMood(71, now);
+    expect(calls).toBe(1);
   });
 });
