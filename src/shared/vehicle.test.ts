@@ -6,7 +6,10 @@ import { rideMinutes } from "./ride";
 import {
   CHALLANS,
   cityOf,
+  DRIVE_MAX_STATIONS,
+  DRIVE_RANGE_KM,
   driveChallans,
+  driveDestinations,
   driveKm,
   driveMinutes,
   fillUp,
@@ -128,5 +131,18 @@ describe("resaleQuote", () => {
   it("falls back to the model's going rate when the price paid was not kept", () => {
     const q = resaleQuote({ model: "splendor", paid: 0, boughtAt, now: boughtAt, challans: [] });
     expect(q.value).toBe(Math.floor((MODELS.splendor.price * 0.9) / 500) * 500);
+  });
+});
+
+describe("driveDestinations", () => {
+  it("reaches further than a cab, up to the drive range, with every hub in range", () => {
+    const from = { kind: "hub", id: "connaught-place" } as const;
+    const list = driveDestinations(ncrMap, from, "laxmi-nagar");
+    expect(list.length).toBeGreaterThan(8);
+    expect(Math.max(...list.map((d) => d.km))).toBeGreaterThan(25);
+    expect(list.every((d) => d.km <= DRIVE_RANGE_KM)).toBe(true);
+    expect(list.some((d) => d.place.kind === "home")).toBe(true);
+    expect(list.filter((d) => d.place.kind === "station").length).toBeLessThanOrEqual(DRIVE_MAX_STATIONS);
+    expect(list.some((d) => d.place.kind === "hub" && d.place.id === "connaught-place")).toBe(false);
   });
 });

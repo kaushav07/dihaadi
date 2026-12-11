@@ -1,7 +1,7 @@
 import { z } from "zod";
 import data from "../../data/transport/vehicles.json";
 import { realToGame } from "./clock";
-import { mapPoint, rideKm } from "./ride";
+import { type Destination, mapPoint, rideKm } from "./ride";
 import type { NcrMap } from "./schema/map";
 import { type Place, placeKey } from "./travel";
 import { seededRng } from "./world/random";
@@ -116,6 +116,30 @@ export function fuelFor(model: VehicleModel, fuel: number, cityId: string, rupee
 export function driveKm(map: MapPart, from: Place, to: Place, homeAreaId: string): number | null {
   const km = rideKm(map, from, to, homeAreaId);
   return km === null ? null : Math.round(km * DRIVE_ROAD_FACTOR * 10) / 10;
+}
+
+/** The most stations the drive list offers, nearest first, besides Home and every hub in range. */
+export const DRIVE_MAX_STATIONS = 12;
+
+/**
+ * Where the Player can drive from here: Home and every work hub within {@link DRIVE_RANGE_KM}
+ * road km, and the nearest stations, nearest first. Wider than a cab's list: your own wheels go
+ * as far as the API allows.
+ */
+export function driveDestinations(map: MapPart, from: Place, homeAreaId: string): Destination[] {
+  const here = placeKey(from);
+  const out: Destination[] = [];
+  const stations: Destination[] = [];
+  const consider = (place: Place, list: Destination[]) => {
+    if (placeKey(place) === here) return;
+    const km = driveKm(map, from, place, homeAreaId);
+    if (km !== null && km <= DRIVE_RANGE_KM) list.push({ place, km });
+  };
+  consider({ kind: "home" }, out);
+  for (const h of map.hubs) consider({ kind: "hub", id: h.id }, out);
+  for (const s of map.stations) consider({ kind: "station", id: s.id }, stations);
+  stations.sort((a, b) => a.km - b.km);
+  return [...out, ...stations.slice(0, DRIVE_MAX_STATIONS)].sort((a, b) => a.km - b.km);
 }
 
 /** Fuel a drive burns, in thousandths, rounded up. */
