@@ -2329,6 +2329,351 @@ function boothTiles(c, at) {
   }
 }
 
+// Seasons, festivals and street events (ids 320-351). Ids 288-319 belong to other work and stay blank here.
+function disc(c, x, y, cx, cy, r, hex) {
+  for (let dy = -r; dy <= r; dy++)
+    for (let dx = -r; dx <= r; dx++) if (dx * dx + dy * dy <= r * r + 1) c.set(x + cx + dx, y + cy + dy, hex);
+}
+
+// A wooden hand cart: a box on two wheels, with the goods on top drawn by the caller.
+function handCart(c, x, y, body) {
+  c.box(x + 1, y + 8, 14, 5, body, OUTLINE);
+  c.rect(x + 2, y + 9, 12, 1, 0xffffff);
+  wheel(c, x, y, 4, 13, 2);
+  wheel(c, x, y, 12, 13, 2);
+}
+
+function seasonTiles(c, at) {
+  // 320 puddle: a flat blue-grey pool on the road (walkable overlay).
+  {
+    const [x, y] = at(320);
+    for (let dy = -4; dy <= 4; dy++)
+      for (let dx = -7; dx <= 7; dx++)
+        if ((dx * dx) / 49 + (dy * dy) / 16 <= 1) c.set(x + 8 + dx, y + 8 + dy, dy < -1 ? 0x8fb3c9 : 0x6d94ad);
+    c.rect(x + 4, y + 6, 4, 1, 0xd8ecf5);
+    c.rect(x + 10, y + 9, 2, 1, 0xd8ecf5);
+  }
+  // 321 puddle with ripples from the rain.
+  {
+    const [x, y] = at(321);
+    for (let dy = -4; dy <= 4; dy++)
+      for (let dx = -7; dx <= 7; dx++)
+        if ((dx * dx) / 49 + (dy * dy) / 16 <= 1) c.set(x + 8 + dx, y + 8 + dy, 0x6d94ad);
+    for (const [cx, cy] of [
+      [5, 7],
+      [11, 9],
+    ]) {
+      c.set(x + cx - 2, y + cy, 0xd8ecf5);
+      c.set(x + cx + 2, y + cy, 0xd8ecf5);
+      c.set(x + cx, y + cy - 1, 0xd8ecf5);
+      c.set(x + cx, y + cy + 1, 0xd8ecf5);
+    }
+  }
+  // 322 bonfire: crossed logs and a three-tone flame.
+  {
+    const [x, y] = at(322);
+    c.box(x + 2, y + 12, 12, 3, 0x7a4a2a, OUTLINE);
+    c.rect(x + 4, y + 11, 8, 1, 0x5c3820);
+    disc(c, x, y, 8, 8, 4, 0xe85d04);
+    disc(c, x, y, 8, 9, 3, 0xfaa307);
+    disc(c, x, y, 8, 10, 1, 0xffe066);
+    c.set(x + 8, y + 3, 0xe85d04);
+    c.set(x + 6, y + 4, 0xfaa307);
+  }
+  // 323 moongphali cart: a mound of peanuts round a smoking clay pot.
+  {
+    const [x, y] = at(323);
+    handCart(c, x, y, 0x8d5a2b);
+    for (let i = 0; i < 6; i++) c.rect(x + 2 + i * 2, y + 6 + (i % 2), 2, 2, 0xc8955b);
+    c.box(x + 6, y + 4, 4, 4, 0x9c3b1b, OUTLINE);
+    c.set(x + 7, y + 2, 0xd9d9d9);
+    c.set(x + 8, y + 1, 0xd9d9d9);
+  }
+  // 324 gola cart: an ice block, coloured syrup bottles, a striped umbrella pole.
+  {
+    const [x, y] = at(324);
+    handCart(c, x, y, 0x2a9d8f);
+    c.box(x + 2, y + 4, 5, 4, 0xe0f7ff, OUTLINE);
+    for (const [i, col] of [0xe63946, 0xffb703, 0x8338ec].entries()) c.box(x + 8 + i * 2, y + 3, 2, 5, col, OUTLINE);
+  }
+  // 325 bhutta cart: corn on coals under a big umbrella.
+  {
+    const [x, y] = at(325);
+    handCart(c, x, y, 0x6b4f3a);
+    for (let i = 0; i < 16; i++) c.rect(x + i, y + 1 + Math.round(Math.abs(i - 8) / 3), 1, 2, i % 4 < 2 ? 0x264653 : 0xe9c46a);
+    c.rect(x + 8, y + 3, 1, 5, OUTLINE);
+    c.rect(x + 2, y + 7, 12, 1, 0xd62828);
+    for (let i = 0; i < 3; i++) c.box(x + 3 + i * 4, y + 6, 3, 2, 0xf4d35e, OUTLINE);
+  }
+  // 326 flower basket: marigolds and white gajre in a round basket.
+  {
+    const [x, y] = at(326);
+    c.box(x + 2, y + 9, 12, 6, 0xb08968, OUTLINE);
+    for (let i = 0; i < 5; i++) disc(c, x, y, 4 + i * 2, 8 - (i % 2), 1, i % 2 ? 0xf8f9fa : 0xf77f00);
+    c.rect(x + 3, y + 11, 10, 1, 0x7f5539);
+  }
+  // 327 shakarkandi cart: a coal angithi with sweet potatoes on top.
+  {
+    const [x, y] = at(327);
+    handCart(c, x, y, 0x495057);
+    c.box(x + 3, y + 5, 10, 3, 0x343a40, OUTLINE);
+    c.rect(x + 4, y + 6, 8, 1, 0xe85d04);
+    for (let i = 0; i < 3; i++) c.box(x + 3 + i * 3, y + 3, 3, 2, 0x9d4e5d, OUTLINE);
+  }
+  // 328 kite: a diamond patang with a tail.
+  {
+    const [x, y] = at(328);
+    for (let d = 0; d <= 5; d++) {
+      c.rect(x + 8 - d, y + 1 + d, d * 2 + 1, 1, d < 3 ? 0xef476f : 0xffd166);
+      c.rect(x + 8 - (5 - d), y + 7 + d, (5 - d) * 2 + 1, 1, d < 3 ? 0x118ab2 : 0x06d6a0);
+    }
+    c.rect(x + 8, y + 1, 1, 12, OUTLINE);
+    c.set(x + 9, y + 13, 0xef476f);
+    c.set(x + 10, y + 14, 0xffd166);
+    c.set(x + 11, y + 15, 0xef476f);
+  }
+  // 329 string lights: a sagging wire of coloured bulbs.
+  {
+    const [x, y] = at(329);
+    const cols = [0xffd166, 0xef476f, 0x06d6a0, 0x4cc9f0];
+    for (let i = 0; i < TILE; i++) {
+      const sag = Math.round(Math.sin((i / TILE) * Math.PI) * 3);
+      c.set(x + i, y + 3 + sag, OUTLINE);
+      if (i % 4 === 2) disc(c, x, y, i, 5 + sag, 1, cols[(i >> 2) % 4]);
+    }
+  }
+  // 330 rangoli with diyas: a round pattern of colour and four little lamps.
+  {
+    const [x, y] = at(330);
+    disc(c, x, y, 8, 8, 6, 0xef476f);
+    disc(c, x, y, 8, 8, 4, 0xffd166);
+    disc(c, x, y, 8, 8, 2, 0x06d6a0);
+    c.set(x + 8, y + 8, 0xffffff);
+    for (const [cx, cy] of [
+      [8, 1],
+      [1, 8],
+      [15, 8],
+      [8, 15],
+    ]) {
+      c.rect(x + cx - 1, y + cy, 3, 1, 0x9c3b1b);
+      c.set(x + cx, y + cy - 1, 0xffd166);
+    }
+  }
+  // 331 marigold garland: orange and yellow flowers strung in a dip.
+  {
+    const [x, y] = at(331);
+    for (let i = 0; i < TILE; i += 2) {
+      const sag = Math.round(Math.sin((i / TILE) * Math.PI) * 4);
+      disc(c, x, y, i + 1, 3 + sag, 1, (i >> 1) % 2 ? 0xffb703 : 0xf77f00);
+    }
+    c.rect(x + 7, y + 8, 2, 4, 0x2d6a4f);
+  }
+  // 332 colour splash: Holi gulal in three blobs (walkable overlay).
+  {
+    const [x, y] = at(332);
+    disc(c, x, y, 5, 6, 3, 0xff4d9d);
+    disc(c, x, y, 11, 9, 3, 0x3a86ff);
+    disc(c, x, y, 6, 12, 2, 0x70e000);
+    c.set(x + 13, y + 3, 0xffd60a);
+    c.set(x + 2, y + 14, 0xff4d9d);
+  }
+  // 333 pandal: a tall cloth gate with a red-and-white arch and a lamp.
+  {
+    const [x, y] = at(333);
+    c.box(x + 1, y + 2, 14, 14, 0xfff1e6, OUTLINE);
+    for (let i = 1; i < 15; i++) c.set(x + i, y + 3 + Math.round(Math.abs(i - 8) / 2), 0xd00000);
+    c.rect(x + 5, y + 8, 6, 8, 0xd00000);
+    c.rect(x + 6, y + 9, 4, 7, 0xffba08);
+    disc(c, x, y, 8, 5, 1, 0xffd166);
+  }
+  // 334 Ravan's head: a crowned face with a moustache, painted bright.
+  {
+    const [x, y] = at(334);
+    c.box(x + 3, y + 4, 10, 12, 0x2d6a4f, OUTLINE);
+    for (let i = 0; i < 5; i++) c.rect(x + 3 + i * 2, y + 1 + (i % 2), 2, 3, 0xffd166);
+    c.rect(x + 5, y + 7, 2, 2, 0xffffff);
+    c.rect(x + 9, y + 7, 2, 2, 0xffffff);
+    c.set(x + 6, y + 8, OUTLINE);
+    c.set(x + 10, y + 8, OUTLINE);
+    c.rect(x + 5, y + 11, 6, 1, OUTLINE);
+    c.set(x + 4, y + 10, OUTLINE);
+    c.set(x + 11, y + 10, OUTLINE);
+  }
+  // 335 Ravan's body: a red robe on a bamboo frame.
+  {
+    const [x, y] = at(335);
+    c.box(x + 2, y, 12, 12, 0xc1121f, OUTLINE);
+    c.rect(x + 3, y + 3, 10, 1, 0xffd166);
+    c.rect(x + 3, y + 8, 10, 1, 0xffd166);
+    c.rect(x + 4, y + 12, 1, 4, 0xa98467);
+    c.rect(x + 11, y + 12, 1, 4, 0xa98467);
+  }
+  // 336 star lantern: a five-point paper star with a glow.
+  {
+    const [x, y] = at(336);
+    c.rect(x + 8, y, 1, 3, OUTLINE);
+    disc(c, x, y, 8, 8, 3, 0xffd60a);
+    c.rect(x + 3, y + 7, 11, 2, 0xffd60a);
+    c.rect(x + 7, y + 3, 3, 11, 0xffd60a);
+    c.set(x + 8, y + 8, 0xffffff);
+    c.rect(x + 6, y + 14, 5, 1, 0xd00000);
+  }
+  // 337 tricolour bunting: saffron, white and green flags on a string.
+  {
+    const [x, y] = at(337);
+    c.rect(x, y + 2, TILE, 1, OUTLINE);
+    const cols = [0xff9933, 0xffffff, 0x138808];
+    for (let i = 0; i < 4; i++) {
+      const col = cols[i % 3];
+      for (let d = 0; d < 5; d++) c.rect(x + i * 4 + Math.floor(d / 2), y + 3 + d, 4 - d, 1, col);
+    }
+  }
+  // 338 Eid lantern: a green fanoos with a crescent on top.
+  {
+    const [x, y] = at(338);
+    c.rect(x + 8, y, 1, 2, OUTLINE);
+    c.set(x + 7, y + 2, 0xffd166);
+    c.set(x + 6, y + 3, 0xffd166);
+    c.set(x + 7, y + 4, 0xffd166);
+    c.box(x + 5, y + 5, 7, 8, 0x2a9d8f, OUTLINE);
+    c.rect(x + 7, y + 7, 3, 4, 0xffd166);
+    c.rect(x + 6, y + 13, 5, 1, OUTLINE);
+  }
+  // 339 ghat step: stone steps into the water, with a soop of fruit and a diya.
+  {
+    const [x, y] = at(339);
+    c.rect(x, y, TILE, 6, 0xc9b79c);
+    c.rect(x, y + 5, TILE, 1, 0x9c8b70);
+    c.rect(x, y + 6, TILE, 10, 0x4f8fba);
+    c.rect(x + 2, y + 9, 4, 1, 0x9ccde8);
+    c.rect(x + 9, y + 12, 5, 1, 0x9ccde8);
+    c.box(x + 4, y + 1, 8, 4, 0xd4a373, OUTLINE);
+    c.set(x + 6, y + 2, 0xe63946);
+    c.set(x + 8, y + 2, 0xffb703);
+    c.set(x + 10, y + 2, 0x70e000);
+    c.set(x + 13, y + 2, 0xffd166);
+  }
+  // 340-341 big screen: a dark screen on a stand, a pitch on the left, the score on the right.
+  for (const [id, left] of [
+    [340, true],
+    [341, false],
+  ]) {
+    const [x, y] = at(id);
+    c.rect(x, y + 1, TILE, 11, OUTLINE);
+    c.rect(left ? x + 1 : x, y + 2, 15, 9, 0x1b4332);
+    c.rect(left ? x + 2 : x + 12, y + 12, 1, 4, 0x6c757d);
+    if (left) {
+      c.rect(x + 6, y + 4, 4, 6, 0xb7a57a);
+      c.set(x + 8, y + 5, 0xffffff);
+    } else {
+      c.rect(x + 2, y + 4, 9, 2, 0x0077b6);
+      c.rect(x + 3, y + 7, 2, 2, 0xffffff);
+      c.rect(x + 6, y + 7, 2, 2, 0xffffff);
+      c.rect(x + 9, y + 7, 2, 2, 0xffffff);
+    }
+  }
+  // 342 dharna banner: white cloth with lines of writing on two poles.
+  {
+    const [x, y] = at(342);
+    c.rect(x + 1, y + 1, 1, 15, 0x8d6e63);
+    c.rect(x + 14, y + 1, 1, 15, 0x8d6e63);
+    c.box(x + 2, y + 2, 12, 7, 0xfefae0, OUTLINE);
+    c.rect(x + 4, y + 4, 8, 1, 0x1d3557);
+    c.rect(x + 4, y + 6, 6, 1, 0xe63946);
+    c.rect(x + 1, y + 13, 14, 2, 0x588157);
+  }
+  // 343 magic table: a draped table, a top hat and a wand.
+  {
+    const [x, y] = at(343);
+    c.box(x + 2, y + 8, 12, 7, 0x7b2cbf, OUTLINE);
+    c.rect(x + 3, y + 9, 10, 1, 0xffd166);
+    c.box(x + 5, y + 3, 6, 5, 0x212529, OUTLINE);
+    c.rect(x + 4, y + 7, 8, 1, OUTLINE);
+    c.rect(x + 6, y + 5, 4, 1, 0xd00000);
+    c.rect(x + 12, y + 2, 1, 6, OUTLINE);
+    c.set(x + 12, y + 2, 0xffffff);
+  }
+  // 344 ghodi: a white mare in a red and gold saddle cloth, facing left.
+  {
+    const [x, y] = at(344);
+    c.box(x + 3, y + 6, 11, 5, 0xf8f9fa, OUTLINE);
+    c.box(x + 1, y + 2, 4, 6, 0xf8f9fa, OUTLINE);
+    c.set(x + 2, y + 4, OUTLINE);
+    c.rect(x + 6, y + 6, 6, 4, 0xc1121f);
+    c.rect(x + 6, y + 9, 6, 1, 0xffd166);
+    for (const lx of [4, 6, 10, 12]) c.rect(x + lx, y + 11, 1, 4, OUTLINE);
+    c.rect(x + 14, y + 7, 1, 4, 0xadb5bd);
+    c.set(x + 3, y + 1, 0xffd166);
+  }
+  // 345 band baaja: a big drum and a brass trumpet.
+  {
+    const [x, y] = at(345);
+    c.box(x + 1, y + 6, 8, 9, 0xd00000, OUTLINE);
+    c.rect(x + 2, y + 7, 6, 1, 0xffd166);
+    c.rect(x + 2, y + 13, 6, 1, 0xffd166);
+    for (let i = 0; i < 6; i++) c.set(x + 2 + i, y + 8 + (i % 2) * 4, 0xffffff);
+    c.rect(x + 9, y + 5, 5, 1, 0xe9c46a);
+    disc(c, x, y, 14, 5, 1, 0xe9c46a);
+    c.rect(x + 10, y + 4, 1, 3, 0xb08968);
+  }
+  // 346-347 convoy car: a long white SUV with tinted windows and a little flag.
+  for (const [id, front] of [
+    [346, true],
+    [347, false],
+  ]) {
+    const [x, y] = at(id);
+    c.box(front ? x + 1 : x, y + 6, 15, 7, 0xf8f9fa, OUTLINE);
+    c.rect(front ? x + 3 : x, y + 3, front ? 13 : 13, 4, OUTLINE);
+    c.rect(front ? x + 4 : x + 1, y + 4, 11, 2, 0x343a40);
+    wheel(c, x, y, front ? 5 : 11, 13, 2);
+    if (front) {
+      c.rect(x + 2, y + 1, 1, 6, OUTLINE);
+      c.rect(x + 3, y + 1, 3, 1, 0xff9933);
+      c.rect(x + 3, y + 2, 3, 1, 0xffffff);
+      c.rect(x + 3, y + 3, 3, 1, 0x138808);
+      c.set(x + 1, y + 9, 0xffd166);
+    } else c.set(x + 15, y + 9, 0xe63946);
+  }
+  // 348 kirtan flag: a saffron pennant on a tall pole, with a little dholak below.
+  {
+    const [x, y] = at(348);
+    c.rect(x + 4, y, 1, 16, 0x8d6e63);
+    for (let d = 0; d < 6; d++) c.rect(x + 5, y + 1 + d, 9 - d * 1.5, 1, 0xff9f1c);
+    c.box(x + 7, y + 11, 7, 4, 0xbc6c25, OUTLINE);
+    c.rect(x + 8, y + 12, 5, 1, 0xfefae0);
+  }
+  // 349 barricade: a red-and-white striped police barrier (collides).
+  {
+    const [x, y] = at(349);
+    c.box(x, y + 5, TILE, 5, 0xffffff, OUTLINE);
+    for (let i = 1; i < 15; i++) if (Math.floor(i / 3) % 2) c.rect(x + i, y + 6, 1, 3, 0xd00000);
+    c.rect(x + 2, y + 10, 1, 5, OUTLINE);
+    c.rect(x + 13, y + 10, 1, 5, OUTLINE);
+    c.rect(x + 1, y + 14, 3, 1, OUTLINE);
+    c.rect(x + 12, y + 14, 3, 1, OUTLINE);
+  }
+  // 350 festival stall: a marigold-hung canopy over a table of sweets.
+  {
+    const [x, y] = at(350);
+    awning(c, x, y, 0xf77f00, 0xffd166);
+    for (let i = 0; i < 8; i++) c.set(x + 1 + i * 2, y + 8, i % 2 ? 0xffb703 : 0xe85d04);
+    c.box(x, y + 10, TILE, 6, 0xa9774a, OUTLINE);
+    for (let i = 0; i < 4; i++) c.box(x + 1 + i * 4, y + 8, 3, 3, [0xf8f9fa, 0xffd6e0, 0xb5e48c, 0xffe066][i], OUTLINE);
+  }
+  // 351 angithi with a chai kettle: a coal stove glowing under a dented kettle.
+  {
+    const [x, y] = at(351);
+    c.box(x + 3, y + 9, 10, 6, 0x6c757d, OUTLINE);
+    c.rect(x + 4, y + 10, 8, 2, 0xe85d04);
+    c.set(x + 6, y + 10, 0xffd166);
+    c.box(x + 5, y + 4, 6, 5, 0xadb5bd, OUTLINE);
+    c.rect(x + 11, y + 5, 2, 1, 0xadb5bd);
+    c.rect(x + 7, y + 3, 2, 1, OUTLINE);
+    c.set(x + 6, y + 1, 0xe9ecef);
+    c.set(x + 7, y, 0xe9ecef);
+  }
+}
+
 // Tileset: 4 columns; ids 0-11 are indoor, 12-63 outdoor, 64 onward furniture for generated interiors. Tile ids (0-based) are listed in docs/art-pipeline.md.
 // Brick courses with staggered joints, for walls that show their bricks.
 function bricks(c, x, y, base, joint, seed) {
@@ -2978,7 +3323,7 @@ function mallTiles(c, at) {
 }
 
 // Tileset: 4 columns; ids 0-11 are indoor, 12-63 outdoor, 64 onward furniture for generated interiors. Tile ids (0-based) are listed in docs/art-pipeline.md.
-const TILE_COUNT = 288;
+const TILE_COUNT = 352;
 function tileset() {
   const c = new Canvas(TILE * 4, TILE * Math.ceil(TILE_COUNT / 4));
   const at = (i) => [(i % 4) * TILE, Math.floor(i / 4) * TILE];
@@ -3069,6 +3414,7 @@ function tileset() {
   boothTiles(c, at);
   districtTiles(c, at);
   mallTiles(c, at);
+  seasonTiles(c, at);
   return c;
 }
 
