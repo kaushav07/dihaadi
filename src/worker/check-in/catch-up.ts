@@ -11,7 +11,7 @@ import {
 } from "../../shared/attendance";
 import { companies } from "../../shared/companies";
 import { gameDateKey, gameMonthKey, gameMonthOf } from "../../shared/jobs/game-time";
-import { monthsBetween, nextMonth, type SettledMonth, settleMonths } from "../../shared/pay-day";
+import { monthsBetween, nextMonth, payDayMoves, type SettledMonth, settleMonths } from "../../shared/pay-day";
 import type { Db } from "../db";
 import { runBatch } from "../db/batch";
 import type { AttendanceRow } from "../db/schema";
@@ -116,8 +116,10 @@ export async function checkIn(db: Db, playerId: string, now: number): Promise<Ch
     });
   }
   if (settled.length > 0) {
-    const delta = settled.reduce((n, s) => n + s.inHand - s.rent, 0);
-    writes.push(store.creditUnlessSettled(playerId, months[0] as string, delta));
+    // Salary in and rent out as separate UPI rows, month by month.
+    for (const m of payDayMoves(settled)) {
+      writes.push(store.moveUnlessSettled(playerId, months[0] as string, m.amount, m.note));
+    }
     for (const s of settled) writes.push(store.insertPayslip({ ...s, playerId, settledAt: new Date(now) }));
   }
   await runBatch(db, writes);

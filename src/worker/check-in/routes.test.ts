@@ -7,7 +7,7 @@ import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
 import { runBatch } from "../db/batch";
-import { attendance, attendanceMonths, checkIns, jobs, lives, payslips } from "../db/schema";
+import { attendance, attendanceMonths, checkIns, jobs, lives, payslips, upiTxns } from "../db/schema";
 import { createTestDb } from "../db/test-db";
 import { checkInStore } from "./store";
 
@@ -197,6 +197,20 @@ describe("POST /api/check-in", () => {
     const expected = 12_000 + back.settled.reduce((n, s) => n + s.inHand - s.rent, 0);
     expect(back.bankBalance).toBe(expected);
     expect((await db.select().from(lives).get())?.bankBalance).toBe(expected);
+    // The UPI history has salary and rent as separate rows, month by month.
+    const rows = await db.select().from(upiTxns).where(eq(upiTxns.playerId, "p1")).orderBy(upiTxns.id);
+    const payDay = rows.filter((r) => /^(Salary credited|Room rent)/.test(r.note));
+    expect(payDay.map((r) => r.note)).toEqual([
+      "Salary credited: Apr 2027 (Systems Engineer)",
+      "Room rent: Apr 2027",
+      "Salary credited: May 2027 (Systems Engineer)",
+      "Room rent: May 2027",
+      "Salary credited: Jun 2027 (Systems Engineer)",
+      "Room rent: Jun 2027",
+    ]);
+    expect(payDay[0]?.amount).toBe(back.settled[0]?.inHand);
+    expect(payDay[1]?.amount).toBe(-9_000);
+    expect(payDay.at(-1)?.balanceAfter).toBe(expected);
 
     // Same moment again: nothing more is paid.
     const again = await summary(cookie);
@@ -210,8 +224,14 @@ describe("POST /api/check-in", () => {
     const store = checkInStore(db);
     const row = { playerId: "p1", month: "2027-04", companyId: null, title: null, payslip: null };
     const slip = { ...row, inHand: 0, rent: 9_000, balanceAfter: 3_000, settledAt: new Date(now) };
-    await runBatch(db, [store.creditUnlessSettled("p1", "2027-04", -9_000), store.insertPayslip(slip)]);
-    await runBatch(db, [store.creditUnlessSettled("p1", "2027-04", -9_000), store.insertPayslip(slip)]);
+    const settle = () =>
+      runBatch(db, [
+        store.moveUnlessSettled("p1", "2027-04", 1_000, "Salary credited: Apr 2027"),
+        store.moveUnlessSettled("p1", "2027-04", -10_000, "Room rent: Apr 2027"),
+        store.insertPayslip(slip),
+      ]);
+    await settle();
+    await settle();
     expect((await db.select().from(lives).get())?.bankBalance).toBe(3_000);
     expect(await db.select().from(payslips)).toHaveLength(1);
   });
