@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, lt, lte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lt, lte, type SQL, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { type EconomyState, type Move, newEconomy, normalizeEconomy } from "../../shared/economy/state";
 import type { Db } from "../db";
@@ -16,6 +16,8 @@ import {
 } from "../db/schema";
 
 export type Loaded = { state: EconomyState; rev: string };
+/** The condition "this commit's save happened", for statements batched with it. */
+export type Guard = SQL;
 
 /**
  * All D1 access for the economy. Every change is one batch: the document is saved only if it is
@@ -24,7 +26,7 @@ export type Loaded = { state: EconomyState; rev: string };
  * revision, so a lost race changes nothing at all.
  */
 export function economyStore(db: Db) {
-  const saved = (playerId: string, rev: string) =>
+  const saved = (playerId: string, rev: string): Guard =>
     sql`exists (select 1 from ${playerEconomy} where ${playerEconomy.playerId} = ${playerId} and ${playerEconomy.rev} = ${rev})`;
 
   return {
@@ -54,7 +56,7 @@ export function economyStore(db: Db) {
       rev: string,
       state: EconomyState,
       moves: readonly Move[],
-      opts: { need?: number; extra?: (guard: ReturnType<typeof saved>) => BatchItem<"sqlite">[] } = {},
+      opts: { need?: number; extra?: (guard: Guard) => BatchItem<"sqlite">[] } = {},
     ): Promise<number | null> {
       const next = crypto.randomUUID();
       const need = opts.need ?? 0;
@@ -92,17 +94,13 @@ export function economyStore(db: Db) {
     },
 
     /** Statements for `extra`: change the Job, end it, start one, move home. */
-    updateJob(
-      playerId: string,
-      guard: ReturnType<typeof saved>,
-      set: Partial<Pick<JobRow, "ctc" | "level" | "title">>,
-    ) {
+    updateJob(playerId: string, guard: Guard, set: Partial<Pick<JobRow, "ctc" | "level" | "title">>) {
       return db
         .update(jobs)
         .set(set)
         .where(and(eq(jobs.playerId, playerId), guard));
     },
-    endJob(playerId: string, guard: ReturnType<typeof saved>, job: JobRow, endedAt: Date): BatchItem<"sqlite">[] {
+    endJob(playerId: string, guard: Guard, job: JobRow, endedAt: Date): BatchItem<"sqlite">[] {
       return [
         db.run(sql`insert into ${jobHistory} (player_id, company_id, role_id, level, started_at, ended_at)
           select ${playerId}, ${job.companyId}, ${job.roleId}, ${job.level}, ${job.startedAt.getTime()}, ${endedAt.getTime()}
@@ -110,13 +108,13 @@ export function economyStore(db: Db) {
         db.delete(jobs).where(and(eq(jobs.playerId, playerId), eq(jobs.startedAt, job.startedAt), guard)),
       ];
     },
-    startJob(guard: ReturnType<typeof saved>, job: JobRow): BatchItem<"sqlite"> {
+    startJob(guard: Guard, job: JobRow): BatchItem<"sqlite"> {
       return db.run(sql`insert into ${jobs} (player_id, company_id, role_id, level, title, ctc, work_schedule, started_at, started_game_date)
         select ${job.playerId}, ${job.companyId}, ${job.roleId}, ${job.level}, ${job.title}, ${job.ctc},
           ${JSON.stringify(job.workSchedule)}, ${job.startedAt.getTime()}, ${job.startedGameDate}
         where ${guard} on conflict do nothing`) as unknown as BatchItem<"sqlite">;
     },
-    moveHome(playerId: string, guard: ReturnType<typeof saved>, place: { cityId: string; areaId: string }) {
+    moveHome(playerId: string, guard: Guard, place: { cityId: string; areaId: string }) {
       return db
         .update(lives)
         .set(place)

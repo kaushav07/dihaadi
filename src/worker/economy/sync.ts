@@ -1,0 +1,171 @@
+import type { BatchItem } from "drizzle-orm/batch";
+import { realToGame } from "../../shared/clock";
+import { companies } from "../../shared/companies";
+import { bossEventFor } from "../../shared/economy/career";
+import { addMood, callOn, missCall, missedCallText } from "../../shared/economy/family";
+import { addMonths } from "../../shared/economy/months";
+import { type EconomyState, type Move, newEconomy, notify, settleMonth } from "../../shared/economy/state";
+import { gameDateKey, gameMonthKey, gameMonthOf } from "../../shared/jobs/game-time";
+import { monthsBetween } from "../../shared/pay-day";
+import type { Db } from "../db";
+import type { JobRow } from "../db/schema";
+import { economyStore, type Guard, type Loaded } from "./store";
+
+/** Game months settled per request at most; the rest wait for the next one. */
+const MAX_MONTHS = 12;
+
+/** A fresh document starts settled up to last month: nothing is owed for the time before it. */
+function freshFor(now: number): () => EconomyState {
+  return () => ({ ...newEconomy(), settledThrough: addMonths(gameMonthKey(gameMonthOf(now)), -1) });
+}
+
+/** The most recent family call whose ringing ended in the last three game days, if any. */
+function lastEndedCall(playerId: string, now: number) {
+  const t = realToGame(now);
+  for (let back = 0; back < 3; back++) {
+    const d = new Date(Date.UTC(t.year, t.month - 1, t.day - back));
+    const call = callOn(playerId, { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() });
+    if (call && (back > 0 || t.hour >= call.to)) return call;
+  }
+  return null;
+}
+
+/**
+ * Brings a Life's economy up to date, lazily (ADR 0005): settles each game month that ended
+ * (bills, rent, SIP, card, appraisal), ends a Job whose notice period is over (joining the
+ * accepted offer), raises this month's boss event, and counts a family call that rang out.
+ * One atomic commit; a lost race just means another request did it. Returns the fresh document.
+ */
+export async function syncEconomy(db: Db, playerId: string, now: number): Promise<Loaded & { balance: number }> {
+  const store = economyStore(db);
+  const loaded = await store.load(playerId, freshFor(now));
+  const [balance0, job] = await Promise.all([store.balance(playerId), store.job(playerId)]);
+  let state = loaded.state;
+  let balance = balance0 ?? 0;
+  const moves: Move[] = [];
+  const extras: ((guard: Guard) => BatchItem<"sqlite">)[] = [];
+  let changed = false;
+  const thisMonth = gameMonthKey(gameMonthOf(now));
+
+  // The notice period ends: the Job goes, the accepted offer (if any) starts.
+  let currentJob: JobRow | null = job;
+  const notice = state.career.notice;
+  if (notice && now >= notice.endsAt) {
+    changed = true;
+    const offer = state.career.offer;
+    if (currentJob) {
+      const ending = currentJob;
+      for (const i of [0, 1])
+        extras.push((g) => store.endJob(playerId, g, ending, new Date(notice.endsAt))[i] as BatchItem<"sqlite">);
+      state = notify(state, {
+        month: thisMonth,
+        kind: "career",
+        text: "Last working day. Farewell samosas, a card nobody signed, and freedom.",
+      });
+    }
+    currentJob = null;
+    if (offer) {
+      const company = companies.find((c) => c.id === offer.companyId);
+      if (company) {
+        const started: JobRow = {
+          playerId,
+          companyId: company.id,
+          roleId: job?.roleId ?? "software-engineer",
+          level: offer.level,
+          title: offer.title,
+          ctc: offer.ctc,
+          workSchedule: company.workSchedule,
+          startedAt: new Date(notice.endsAt),
+          startedGameDate: gameDateKey(notice.endsAt),
+        };
+        extras.push((g) => store.startJob(g, started));
+        currentJob = started;
+        state = notify(state, {
+          month: thisMonth,
+          kind: "career",
+          text: `Joined ${company.name} as ${offer.title}. New ID card, same chai.`,
+        });
+      }
+    }
+    state = {
+      ...state,
+      career: {
+        ...state.career,
+        notice: null,
+        offer: null,
+        levelSince: currentJob ? thisMonth : null,
+        goodwill: 0,
+        boss: null,
+      },
+    };
+  }
+
+  // Each ended month.
+  const months = state.settledThrough ? monthsBetween(addMonths(state.settledThrough, 1), thisMonth, MAX_MONTHS) : [];
+  for (const month of months) {
+    changed = true;
+    const company = currentJob ? (companies.find((c) => c.id === currentJob?.companyId) ?? null) : null;
+    const review =
+      month.endsWith("-03") && currentJob ? await store.review(playerId, addMonths(month, -11), month) : null;
+    const r = settleMonth(state, {
+      playerId,
+      month,
+      balance,
+      job: currentJob && {
+        companyId: currentJob.companyId,
+        level: currentJob.level,
+        ctc: currentJob.ctc,
+        title: currentJob.title,
+      },
+      company,
+      review,
+    });
+    state = r.state;
+    for (const m of r.moves) {
+      moves.push(m);
+      balance += m.amount;
+    }
+    const a = r.appraisal;
+    if (a && currentJob) {
+      const set = { ctc: a.newCtc, level: a.promotedTo ?? currentJob.level, title: a.title };
+      extras.push((g) => store.updateJob(playerId, g, set));
+      currentJob = { ...currentJob, ...set };
+    }
+  }
+
+  // This month's boss event (at most one a month, while employed and not on notice).
+  if (currentJob && !state.career.notice && state.career.bossMonth !== thisMonth && !state.career.boss) {
+    const event = bossEventFor(playerId, thisMonth);
+    state = {
+      ...state,
+      career: { ...state.career, bossMonth: thisMonth, boss: event ? { eventId: event.id, month: thisMonth } : null },
+    };
+    changed = true;
+  }
+
+  // A family call that rang out unanswered.
+  const call = lastEndedCall(playerId, now);
+  if (call && (state.family.lastCallId ?? "") < call.id) {
+    const missed = missCall(state.family, call.id);
+    state = { ...state, family: missed.state };
+    if (missed.mood !== 0) state = { ...state, mood: addMood(state.mood, missed.mood, now) };
+    state = notify(state, {
+      month: thisMonth,
+      kind: "family",
+      text: missedCallText(call.caller, missed.state.missedStreak),
+    });
+    changed = true;
+  }
+
+  if (!changed) return { ...loaded, state, balance };
+  const after = await store.commit(playerId, loaded.rev, state, moves, {
+    extra: (guard) => extras.map((make) => make(guard)),
+  });
+  if (after === null) {
+    // Someone else synced first: use theirs.
+    const fresh = await store.load(playerId);
+    return { ...fresh, balance: (await store.balance(playerId)) ?? 0 };
+  }
+  const reread = await store.load(playerId);
+  return { ...reread, balance: after };
+}
