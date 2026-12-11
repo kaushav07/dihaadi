@@ -41,6 +41,11 @@ export class ZoneScene extends StreetScene {
   }
 
   /** Out in the Zone, still at the street's place as far as the server knows. */
+  /** Zones (markets, landmarks, malls) keep their own look; the street outside carries the season. */
+  protected outdoors(): boolean {
+    return false;
+  }
+
   protected worldPlace(): { place: StreetPlace; zone: string | null } | null {
     const place = streetPlaceOf(this.zone.street.place, this.zone.street.areaId);
     return place ? { place, zone: this.zone.zone } : null;

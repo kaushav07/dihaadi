@@ -2,6 +2,11 @@ import Phaser from "phaser";
 import { companies } from "../../shared/companies";
 import { ncrMap } from "../../shared/map";
 import { questGiversAt } from "../../shared/quests/engine";
+import { dressStreet, isPuddle } from "../../shared/seasons/dressing";
+import { BARAAT_DANCE } from "../../shared/seasons/events";
+import { SEASON_INFO } from "../../shared/seasons/season";
+import type { WorldDay } from "../../shared/seasons/today";
+import { WEATHER_INFO } from "../../shared/seasons/weather";
 import { shopForNpc } from "../../shared/shop";
 import type { Place } from "../../shared/travel";
 import { type AnimalAct, actLine, animalOf, isCreature } from "../../shared/world/animals";
@@ -32,12 +37,15 @@ import { pixelToTile, tileCenter } from "../game/grid";
 import { findPath } from "../game/pathfinding";
 import { placeName } from "../game/places";
 import { speechBubble, startShouts } from "../game/shouts";
+import { dayHere } from "../game/world-day";
 import { worldHour } from "../game/world-hour";
 import { coverZoom, streetZoom } from "../game/zoom";
 import { reducedMotion } from "../juice";
+import { cheerUp } from "../mood";
 import { toast } from "../toasts";
 import { questStatus } from "../ui/quests/store";
 import { AVATAR_ROWS } from "./RoomScene";
+import { drawSeasonFx, holiColours } from "./season-fx";
 import { goTo } from "./transition";
 
 /**
@@ -281,6 +289,10 @@ export class StreetScene extends Phaser.Scene {
   private autos: GridTile[] = [];
   /** The auto the Player is talking to, if any. */
   private hailed: number | null = null;
+  /** The season, weather, festivals and event out here today; null indoors. */
+  protected day: WorldDay | null = null;
+  /** Talked to the baraat: the Player joins the dance when the dialogue closes. */
+  private joinBaraat = false;
   private keys!: {
     cursors: Phaser.Types.Input.Keyboard.CursorKeys;
     w: Phaser.Input.Keyboard.Key;
@@ -371,6 +383,11 @@ export class StreetScene extends Phaser.Scene {
   /** Whatever shows round the map when the screen is bigger than it. Streets show the plain void. */
   protected drawBackdrop(): void {}
 
+  /** Whether this is out in the open, where the season shows and festivals dress the street. */
+  protected outdoors(): boolean {
+    return true;
+  }
+
   /** Rooms zoom in to fill the screen; streets keep a GBA-sized view and scroll. */
   protected fitsWholeMap(): boolean {
     return false;
@@ -380,6 +397,11 @@ export class StreetScene extends Phaser.Scene {
     this.hour = worldHour();
     const arrival = this.buildMap();
     if (!arrival) return;
+    this.joinBaraat = false;
+    const outside = this.outdoors() ? streetPlaceOf(this.data_.place, this.data_.areaId) : null;
+    const placeKey = outside ? `${outside.kind}:${outside.id}` : null;
+    this.day = placeKey ? dayHere(placeKey) : null;
+    if (this.day && placeKey) this.hood = dressStreet(this.hood, this.day, placeKey);
     this.panelOpen = false;
     this.dialogueOpen = false;
     this.talkingTo = null;
@@ -402,7 +424,9 @@ export class StreetScene extends Phaser.Scene {
     const door = arrival.door === undefined ? undefined : this.hood.doors[arrival.door];
     this.tile = door ? doorFront(door) : this.hood.spawn;
     const where = this.worldPlace();
-    if (where) this.hood = placeGivers(this.hood, questGiversAt(where.place, where.zone, this.hour), this.tile);
+    const festivals = (this.day ?? dayHere(null)).festivals.map((f) => f.festival.id);
+    if (where)
+      this.hood = placeGivers(this.hood, questGiversAt(where.place, where.zone, this.hour, festivals), this.tile);
     this.facing = door?.facing === "up" ? "up" : "down";
     const start = tileCenter(this.tile);
     this.avatar = this.add.sprite(start.x, start.y, ASSETS.avatar, 0);
@@ -420,6 +444,14 @@ export class StreetScene extends Phaser.Scene {
 
     this.spawnWalkers();
     this.drawNight();
+    if (this.day) {
+      drawSeasonFx(this, this.day, this.hood.width * TILE_SIZE, this.hood.height * TILE_SIZE);
+      if (this.day.festivals.some((f) => f.festival.id === "holi"))
+        holiColours(
+          this.walkers.filter((w) => !isCreature(w.npc)).map((w) => w.sprite),
+          this.hood.width,
+        );
+    }
     startShouts(this, this.peopleNow());
 
     this.bridge = this.registry.get("bridge") as Bridge;
@@ -469,6 +501,20 @@ export class StreetScene extends Phaser.Scene {
     );
 
     if (arrival.banner) toast(arrival.banner, "blue", "⌖");
+    if (arrival.banner && this.day) this.announceDay(this.day);
+  }
+
+  /** Arriving in a street: a festival greeting, the event going on, and the weather if it matters. */
+  private announceDay(day: WorldDay): void {
+    const festival = day.festivals[0]?.festival;
+    if (festival) toast(festival.greeting, "gold", festival.emoji);
+    if (day.event) toast(day.event.announce, "blue", day.event.emoji);
+    else if (day.waterlogged)
+      toast("Sadak pe paani bhar gaya hai. Chhap-chhap karke chalo, autos mehenge hain.", "blue", "🌊");
+    else if (day.weather === "fog")
+      toast("Ghana kohra. Metro thodi dheere chal rahi hai, chai thodi zyada.", "blue", "🌫️");
+    else if (!festival && day.weather === "heat")
+      toast(`${SEASON_INFO.summer.blurb} (${WEATHER_INFO.heat.name})`, "gold", WEATHER_INFO.heat.emoji);
   }
 
   update(time: number): void {
@@ -615,11 +661,13 @@ export class StreetScene extends Phaser.Scene {
     this.avatar.anims.play(`step-${dir}`, true);
     this.avatar.setDepth(this.depthFor(target.y));
     const to = tileCenter(target);
+    // Splashing through a puddle is slower going.
+    const splash = isPuddle(this.hood, target);
     this.tweens.add({
       targets: this.avatar,
       x: to.x,
       y: to.y,
-      duration: STEP_MS,
+      duration: splash ? STEP_MS * 1.6 : STEP_MS,
       ease: "Linear",
       onComplete: () => {
         const left = this.fromTile;
@@ -1088,6 +1136,11 @@ export class StreetScene extends Phaser.Scene {
     const line = character.lines[w.said % character.lines.length] ?? "";
     w.said++;
     this.talkingTo = w;
+    if (w.npc.event === "baraat") {
+      this.joinBaraat = true;
+      this.say(character.name, [line, "Aao, naacho! Baraat mein sab apne hain."]);
+      return;
+    }
     this.say(character.name, [line]);
   }
 
@@ -1187,6 +1240,10 @@ export class StreetScene extends Phaser.Scene {
 
   private onDialogueClosed(): void {
     this.dialogueOpen = false;
+    if (this.joinBaraat) {
+      this.joinBaraat = false;
+      this.time.delayedCall(0, () => this.danceWithBaraat());
+    }
     this.hailed = null;
     if (this.petting) {
       this.petting.talking = false;
@@ -1198,6 +1255,45 @@ export class StreetScene extends Phaser.Scene {
       this.talkingTo.nextAt = this.time.now + 1500;
       this.talkingTo = null;
     }
+  }
+
+  /**
+   * Joining the baraat: a little dance on the spot (a few hops, music notes), then a good mood
+   * for a few World Clock hours. The street waits while the Player dances.
+   */
+  private danceWithBaraat(): void {
+    this.dialogueOpen = true;
+    this.idle();
+    const done = () => {
+      this.dialogueOpen = false;
+      cheerUp("Mast", "😄", BARAAT_DANCE.moodHours);
+      const line = BARAAT_DANCE.lines[Math.floor(Math.random() * BARAAT_DANCE.lines.length)] ?? "";
+      toast(`${line} Mood: ekdum mast!`, "gold", "💃");
+    };
+    if (reducedMotion()) {
+      this.time.delayedCall(600, done);
+      return;
+    }
+    const y = this.avatar.y;
+    this.tweens.add({ targets: this.avatar, y: y - 4, duration: 160, yoyo: true, repeat: 5, ease: "Sine.easeOut" });
+    const order: Direction[] = ["left", "down", "right", "up", "down"];
+    order.forEach((dir, i) => this.time.delayedCall(i * 330, () => this.avatar.setFrame(AVATAR_ROWS.indexOf(dir) * 3)));
+    for (let i = 0; i < 4; i++)
+      this.time.delayedCall(i * 400, () => {
+        const note = this.add
+          .text(this.avatar.x + (i % 2 ? 6 : -6), this.avatar.y - 10, i % 2 ? "♪" : "♫", {
+            fontSize: "8px",
+            color: "#ffd166",
+          })
+          .setOrigin(0.5)
+          .setDepth(this.avatar.depth + 1)
+          .setResolution(4);
+        this.tweens.add({ targets: note, y: note.y - 10, alpha: 0, duration: 700, onComplete: () => note.destroy() });
+      });
+    this.time.delayedCall(2000, () => {
+      this.avatar.y = y;
+      done();
+    });
   }
 
   // ---- Side quests ----
@@ -1327,8 +1423,19 @@ export class StreetScene extends Phaser.Scene {
     return this.autos.findIndex((a) => a.y === t.y && (a.x === t.x || a.x + 1 === t.x));
   }
 
+  /** A convoy or a festival closure holds the traffic: no auto goes anywhere for now. */
+  private trafficHeld(): boolean {
+    return this.day?.event?.holdsTraffic === true || this.hood.npcs.some((n) => n.event === "road-closed");
+  }
+
   /** "Bhaiya, chaloge?" The UI does the talking and the haggling. */
   private hail(driver: number): void {
+    if (this.trafficHeld()) {
+      this.say("Auto Wale Bhaiya", [
+        "Abhi kahin nahi ja sakte, sadak band hai. Thodi der mein aana, chai pee lo tab tak.",
+      ]);
+      return;
+    }
     this.hailed = driver;
     this.dialogueOpen = true;
     this.idle();

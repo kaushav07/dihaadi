@@ -122,6 +122,11 @@ export class StationScene extends StreetScene {
 
   protected drawNight(): void {}
 
+  /** Indoors: no weather, and the festival stays out in the street. */
+  protected outdoors(): boolean {
+    return false;
+  }
+
   protected fitsWholeMap(): boolean {
     return true;
   }
