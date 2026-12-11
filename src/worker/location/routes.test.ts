@@ -56,6 +56,8 @@ async function withLife(): Promise<string> {
 }
 
 const cyberCity = { kind: "hub", id: "cyber-city" };
+/** Laxmi Nagar's own metro station, a short walk from Home. */
+const station = { kind: "station", id: "laxmi-nagar" };
 
 describe("/api/location and /api/travel", () => {
   it("needs a signed-in Player with a Life", async () => {
@@ -75,36 +77,42 @@ describe("/api/location and /api/travel", () => {
     });
   });
 
-  it("travels by metro: pays the fare, is in transit, then arrives", async () => {
+  it("walks to the nearby station for free, is on the way, then arrives", async () => {
     const cookie = await withLife();
-    const res = await call(cookie, "POST", "/travel", { to: cyberCity });
+    const res = await call(cookie, "POST", "/travel", { to: station });
     expect(res.status).toBe(201);
     const body = (await res.json()) as {
       trip: { fare: number; departsAt: number; arrivesAt: number };
       bankBalance: number;
-      minutes: number;
     };
-    expect(body.trip.fare).toBeGreaterThan(0);
+    expect(body.trip.fare).toBe(0);
     expect(body.trip.departsAt).toBe(START);
     expect(body.trip.arrivesAt).toBeGreaterThan(START);
-    expect(body.bankBalance).toBe(12000 - body.trip.fare);
-
-    const life = (await (await call(cookie, "GET", "/life")).json()) as { bankBalance: number };
-    expect(life.bankBalance).toBe(12000 - body.trip.fare);
+    expect(body.bankBalance).toBe(12000);
 
     now = body.trip.arrivesAt - 1;
     const moving = (await (await call(cookie, "GET", "/location")).json()) as { trip: unknown; place: unknown };
-    expect(moving.place).toEqual(cyberCity);
-    expect(moving.trip).toMatchObject({ from: { kind: "home" }, to: cyberCity });
+    expect(moving.place).toEqual(station);
+    expect(moving.trip).toMatchObject({ from: { kind: "home" }, to: station });
     expect((await call(cookie, "POST", "/travel", { to: { kind: "home" } })).status).toBe(409);
 
     now = body.trip.arrivesAt;
-    expect(await (await call(cookie, "GET", "/location")).json()).toEqual({ place: cyberCity, trip: null, now });
+    expect(await (await call(cookie, "GET", "/location")).json()).toEqual({ place: station, trip: null, now });
 
-    // And home again from the office.
+    // And home again.
     const back = await call(cookie, "POST", "/travel", { to: { kind: "home" } });
     expect(back.status).toBe(201);
-    expect(await back.json()).toMatchObject({ trip: { from: cyberCity, to: { kind: "home" } } });
+    expect(await back.json()).toMatchObject({ trip: { from: station, to: { kind: "home" } } });
+  });
+
+  it("sends metro journeys through a station instead", async () => {
+    const cookie = await withLife();
+    const res = await call(cookie, "POST", "/travel", { to: cyberCity });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ error: "take_the_metro" });
+    expect((await (await call(cookie, "GET", "/life")).json()) as { bankBalance: number }).toMatchObject({
+      bankBalance: 12000,
+    });
   });
 
   it("refuses bad, unknown and pointless destinations", async () => {
@@ -117,25 +125,11 @@ describe("/api/location and /api/travel", () => {
     expect(await stay.json()).toEqual({ error: "same_place" });
   });
 
-  it("refuses a trip the Player cannot pay for and charges nothing", async () => {
-    const cookie = await withLife();
-    await db.run("update lives set bank_balance = 5");
-    const res = await call(cookie, "POST", "/travel", { to: cyberCity });
-    expect(res.status).toBe(402);
-    expect(await res.json()).toMatchObject({ error: "insufficient_funds" });
-    const life = (await (await call(cookie, "GET", "/life")).json()) as { bankBalance: number };
-    expect(life.bankBalance).toBe(5);
-    expect(await (await call(cookie, "GET", "/location")).json()).toMatchObject({
-      trip: null,
-      place: { kind: "home" },
-    });
-  });
-
-  it("lets only one of two simultaneous trips pay and start", async () => {
+  it("lets only one of two simultaneous trips start", async () => {
     const cookie = await withLife();
     const [a, b] = await Promise.all([
-      call(cookie, "POST", "/travel", { to: cyberCity }),
-      call(cookie, "POST", "/travel", { to: cyberCity }),
+      call(cookie, "POST", "/travel", { to: station }),
+      call(cookie, "POST", "/travel", { to: station }),
     ]);
     expect([a.status, b.status].sort()).toEqual([201, 409]);
     const won = (await (a.status === 201 ? a : b).json()) as { trip: { fare: number } };
@@ -146,24 +140,9 @@ describe("/api/location and /api/travel", () => {
     expect(rows[0]?.fare).toBe(won.trip.fare);
   });
 
-  it("answers 402 when a simultaneous spend leaves too little for the fare", async () => {
-    const cookie = await withLife();
-    // Enough for one fare, not two: the second request must not overdraw.
-    await db.run("update lives set bank_balance = 100");
-    const [a, b] = await Promise.all([
-      call(cookie, "POST", "/travel", { to: cyberCity }),
-      call(cookie, "POST", "/travel", { to: cyberCity }),
-    ]);
-    const statuses = [a.status, b.status].sort();
-    expect(statuses[0]).toBe(201);
-    expect([402, 409]).toContain(statuses[1]);
-    const life = (await (await call(cookie, "GET", "/life")).json()) as { bankBalance: number };
-    expect(life.bankBalance).toBeGreaterThanOrEqual(0);
-  });
-
   it("sends the Player Home when they start over", async () => {
     const cookie = await withLife();
-    await call(cookie, "POST", "/travel", { to: cyberCity });
+    await call(cookie, "POST", "/travel", { to: station });
     await call(cookie, "DELETE", "/life", { confirm: START_OVER_PHRASE });
     await withLifeFor(cookie);
     expect(await (await call(cookie, "GET", "/location")).json()).toMatchObject({
