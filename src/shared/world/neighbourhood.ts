@@ -1,9 +1,11 @@
 import { companies } from "../companies";
 import type { Outlet, OutletKind } from "../schema/world";
 import { addBooths } from "./booths";
+import { districtOf } from "./district";
 import { outletsFor } from "./outlets";
 import { type Rng, seededRng } from "./random";
 import { NPC_SPRITES, T } from "./tiles";
+import { districtLayout, restyleMarket } from "./town";
 
 /**
  * The outdoor neighbourhood around a place (ADR 0007), generated from the place's id so
@@ -361,7 +363,7 @@ function houses(b: Builder, band: Band, from: number, to: number): void {
   }
 }
 
-function kirana(b: Builder, x: number, band: Band, name: string): void {
+export function kirana(b: Builder, x: number, band: Band, name: string): void {
   const { rng } = b;
   const building = b.building(x, band.bottom, 4, 4, { roof: T.roofTerrace, wall: rng.pick(HOUSE_WALLS), wallRows: 2 });
   for (let xx = x; xx < x + 4; xx++) {
@@ -374,7 +376,7 @@ function kirana(b: Builder, x: number, band: Band, name: string): void {
   b.npc(x + 1, band.bottom + 1, NPC_SPRITES.uncle, "residential.kirana-uncle", false);
 }
 
-function chaiTapri(b: Builder, x: number, band: Band, lineSetId: string): void {
+export function chaiTapri(b: Builder, x: number, band: Band, lineSetId: string): void {
   const building = b.building(x, band.bottom, 3, 3, { roof: T.roofGreen, wall: T.wallCream, wallRows: 1 });
   for (let xx = x; xx < x + 3; xx++) {
     b.overlay(xx, band.bottom, T.chaiAwning, true);
@@ -385,7 +387,7 @@ function chaiTapri(b: Builder, x: number, band: Band, lineSetId: string): void {
 }
 
 /** A fenced park with a gate on the street side, a bench and flowers. */
-function park(b: Builder, x: number, band: Band, w: number): void {
+export function park(b: Builder, x: number, band: Band, w: number): void {
   const { rng } = b;
   for (let yy = band.top; yy <= band.bottom; yy++)
     for (let xx = x; xx < x + w; xx++) b.ground[b.i(xx, yy)] = rng.chance(0.2) ? T.flowers : rng.pick(GRASSES);
@@ -405,7 +407,7 @@ function park(b: Builder, x: number, band: Band, w: number): void {
   b.overlay(gate + 2 < x + w - 1 ? gate + 2 : gate - 1, band.top + 1, T.bench, true);
 }
 
-function parkedAuto(b: Builder, x: number, y: number): boolean {
+export function parkedAuto(b: Builder, x: number, y: number): boolean {
   if (!b.isFree(x, y) || !b.isFree(x + 1, y)) return false;
   b.overlay(x, y, T.autoFront, true);
   b.overlay(x + 1, y, T.autoBack, true);
@@ -419,7 +421,7 @@ export function lamps(b: Builder, y: number, every: number): void {
   }
 }
 
-function potholes(b: Builder, count: number): void {
+export function potholes(b: Builder, count: number): void {
   for (let n = 0; n < count; n++) {
     const x = b.rng.int(1, b.width - 2);
     const y = b.rng.int(1, b.height - 2);
@@ -959,7 +961,7 @@ export function nearestFree(b: Builder, to: GridTile): GridTile {
 }
 
 /** A random reachable free tile at least a few steps from the spawn, or null. */
-function randomFree(b: Builder, reach: Set<number>, spawn: GridTile): GridTile | null {
+export function randomFree(b: Builder, reach: Set<number>, spawn: GridTile): GridTile | null {
   return randomFreeIn(b, reach, spawn, 1, b.height - 2);
 }
 
@@ -1051,16 +1053,16 @@ export function generateNeighbourhood(place: StreetPlace, opts: NeighbourhoodOpt
   const rng = seededRng(`${place.kind}:${place.id}`);
   const b = new Builder(NEIGHBOURHOOD_WIDTH, NEIGHBOURHOOD_HEIGHT, rng);
   const name = opts.name ?? place.id;
+  const district = districtOf(place);
+  const tenants = companies.filter((c) => c.officeHubId === place.id).map((c) => c.name);
   const spawn =
-    theme === "residential"
-      ? residential(b, name, opts.isHomeArea === true)
-      : theme === "office"
-        ? office(
-            b,
-            name,
-            companies.filter((c) => c.officeHubId === place.id).map((c) => c.name),
-          )
-        : station(b, name);
+    district !== "south-delhi"
+      ? districtLayout(b, theme, district, name, { isHome: opts.isHomeArea === true, tenants })
+      : theme === "residential"
+        ? residential(b, name, opts.isHomeArea === true)
+        : theme === "office"
+          ? office(b, name, tenants)
+          : station(b, name);
   const outlets = opts.outlets ?? outletsFor(place);
   let bands = 0;
   if (outlets.length > 0) {
@@ -1068,6 +1070,7 @@ export function generateNeighbourhood(place: StreetPlace, opts: NeighbourhoodOpt
     const plan = planMarket(outlets, b.width, mrng);
     b.extendDown(plan.bands * MARKET_UNIT - 1, mrng);
     market(b, plan, spawn);
+    restyleMarket(b, district, NEIGHBOURHOOD_HEIGHT, seededRng(`${place.kind}:${place.id}:paint`));
     bands = plan.bands;
   }
   addBooths(b, spawn, seededRng(`${place.kind}:${place.id}:booths`), { minY: 2, maxY: NEIGHBOURHOOD_HEIGHT - 2 });
