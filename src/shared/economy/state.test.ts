@@ -3,7 +3,7 @@ import { companies } from "../companies";
 import { newCard, spend } from "./credit-card";
 import { housingOption, newLease } from "./housing";
 import { fdMaturityValue, navOf } from "./invest";
-import { netWorth, newEconomy, normalizeEconomy, notify, settleMonth } from "./state";
+import { type EconomyState, netWorth, newEconomy, normalizeEconomy, notify, settleMonth } from "./state";
 
 const flat = housingOption("1rk-noida-15");
 const delhiFlat = housingOption("1rk-munirka");
@@ -33,7 +33,7 @@ describe("settling a month", () => {
   });
 
   it("three missed rents evict, and the deposit covers the dues", () => {
-    let state = { ...newEconomy(), lease: newLease(flat, "2027-01") };
+    let state: EconomyState = { ...newEconomy(), lease: newLease(flat, "2027-01") };
     let evicted = false;
     for (const month of ["2027-01", "2027-02", "2027-03"]) {
       const r = settleMonth(state, { ...ctx, month, balance: 0 });

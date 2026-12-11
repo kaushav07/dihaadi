@@ -27,6 +27,8 @@ export type Career = {
   goodwill: number;
   /** A boss event waiting for an answer. */
   boss: { eventId: string; month: MonthKey } | null;
+  /** The last month a boss event came up (at most one a month). */
+  bossMonth: MonthKey | null;
   lastAppraisal: (Appraisal & { month: MonthKey }) | null;
   /** Serving notice: the job ends at `endsAt` (real ms). */
   notice: { endsAt: number; companyId: string } | null;
@@ -71,6 +73,7 @@ export function newEconomy(): EconomyState {
       levelSince: null,
       goodwill: 0,
       boss: null,
+      bossMonth: null,
       lastAppraisal: null,
       notice: null,
       offer: null,
