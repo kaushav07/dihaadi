@@ -29,8 +29,15 @@ export function gainText(item: Pick<ShopItem, "bhookh" | "energy">): string {
 
 /** What eating says, by what was eaten. */
 export function eatLine(item: Pick<ShopItem, "name" | "kind" | "minutes">): string {
-  const verb = item.kind === "drink" ? "Sipped" : "Ate";
+  const verb = item.kind === "drink" ? "Sipped" : item.kind === "show" ? "Watched" : "Ate";
   return `${verb} ${item.name} (${item.minutes} min).`;
+}
+
+/** The buy button's word: eat, drink, watch, or take. */
+export function buyLabel(item: Pick<ShopItem, "kind">): string {
+  if (item.kind === "drink") return "Piyo";
+  if (item.kind === "show") return "Dekho";
+  return isEdible(item) ? "Khao" : "Lo";
 }
 
 /**
@@ -79,7 +86,7 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
       if (result.ate) {
         if (result.needs) setNeeds(result.needs);
         close();
-        bridge.emit("eat:start", { emoji: item.emoji, minutes: item.minutes });
+        bridge.emit("eat:start", { emoji: item.emoji, minutes: item.minutes, show: item.kind === "show" });
         toast(`${eatLine(item)} ${gainText(item)}`, "green", item.emoji);
       } else {
         toast(`${item.name} is in your Jhola.`, "gold", "🛍️");
@@ -121,9 +128,9 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
                   disabled={busy !== null || short}
                   onClick={(e) => void buy(item, true, e.currentTarget)}
                 >
-                  {busy === item.id ? "…" : edible ? (item.kind === "drink" ? "Piyo" : "Khao") : "Lo"}
+                  {busy === item.id ? "…" : buyLabel(item)}
                 </button>
-                {edible && (
+                {edible && item.kind !== "show" && (
                   <button
                     type="button"
                     class="shop-parcel"
