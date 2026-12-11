@@ -24,6 +24,7 @@ import { activeQuests, useQuestState } from "./quests/store";
 import { ShopCounter } from "./ShopCounter";
 import { type Tab, TabBar } from "./TabBar";
 import { Toasts } from "./Toasts";
+import { TransportSheet } from "./TransportSheet";
 import { TravelPanel } from "./TravelPanel";
 import { WorldResting } from "./WorldResting";
 
@@ -200,6 +201,7 @@ function Playing(props: {
         </Phone>
       )}
       <AutoRide bridge={bridge} areaId={life.areaId} />
+      <TransportSheet bridge={bridge} areaId={life.areaId} />
       <MetroPanels bridge={bridge} />
       <MetroQuick bridge={bridge} />
       <ShopCounter bridge={bridge} balance={life.bankBalance} />

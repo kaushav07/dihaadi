@@ -6,7 +6,9 @@ import { apiFetch } from "../api";
 
 /** Buses, e-rickshaws and the Player's own vehicle, over /api/transit and /api/vehicle. */
 
-type Result<T> = ({ ok: true } & T) | { ok: false; error: string; status: number; body: Record<string, unknown> };
+export type Result<T> =
+  | ({ ok: true } & T)
+  | { ok: false; error: string; status: number; body: Record<string, unknown> };
 
 async function send<T>(method: "GET" | "POST", path: string, body?: unknown): Promise<Result<T>> {
   const res = await apiFetch(path, {
