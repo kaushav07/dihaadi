@@ -1,14 +1,16 @@
 import { useEffect, useState } from "preact/hooks";
 import { daysInMonth, realToGame } from "../../../shared/clock";
 import { roomRent } from "../../../shared/payroll";
+import type { FriendThread } from "../../../shared/social/inbox";
 import { HOME, type Place } from "../../../shared/travel";
 import { hourOf } from "../../../shared/world/hours";
 import { apiFetch } from "../../api";
 import type { Bridge } from "../../bridge";
 import { placeName } from "../../game/places";
 import { fetchLocation } from "../../net/api";
+import { fetchFriends } from "../../net/social";
 import type { Life } from "../LifePanel";
-import { type ChatContext, lastMessageKey, visibleChats, whatsupp } from "./content";
+import { type ChatContext, lastMessageKey, type VisibleChat, visibleChats, whatsupp } from "./content";
 
 const SEEN_KEY = "dihaadi.whatsupp.seen";
 
@@ -39,6 +41,7 @@ export function usePhoneLife(bridge: Bridge, life: Life, name: string) {
   const [facts, setFacts] = useState<Facts>({ company: null, inHand: null, place: null });
   const [now, setNow] = useState(() => Date.now());
   const [seen, setSeen] = useState(readSeen);
+  const [friendThreads, setFriendThreads] = useState<FriendThread[]>([]);
 
   useEffect(() => {
     let live = true;
@@ -52,7 +55,9 @@ export function usePhoneLife(bridge: Bridge, life: Life, name: string) {
         } | null>,
         fetchLocation(),
       ]);
+      const friends = await fetchFriends().catch(() => null);
       if (!live) return;
+      if (friends) setFriendThreads(friends.threads);
       const paid = pay?.payslips.find((p) => p.inHand > 0);
       setFacts({
         company: job?.job?.companyName ?? null,
@@ -85,7 +90,11 @@ export function usePhoneLife(bridge: Bridge, life: Life, name: string) {
     day: t.day,
     daysInMonth: daysInMonth(t.year, t.month),
   };
-  const chats = visibleChats(whatsupp.chats, ctx);
+  // Friends who have something to say come first, then the scripted chats.
+  const friendChats: VisibleChat[] = friendThreads
+    .filter((f) => f.messages.length > 1)
+    .map((f) => ({ id: `friend-${f.friendId}`, ...f }));
+  const chats = [...friendChats, ...visibleChats(whatsupp.chats, ctx)];
   const unread = chats.filter((c) => c.messages.at(-1)?.from === "them" && !seen.has(lastMessageKey(c)));
 
   const markRead = (chatId: string) => {
