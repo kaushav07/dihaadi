@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { busRoutesAt, busTrip, LIVERIES, PINK_NOTE } from "../../shared/bus";
+import { busRoutesAt, busTrip, LIVERIES, PINK_NOTE, stopKey, stopPlace } from "../../shared/bus";
 import { erickshawDestinations, erickshawFare } from "../../shared/erickshaw";
 import { ncrMap } from "../../shared/map";
 import { gameMoment } from "../../shared/metro-rules";
@@ -36,15 +36,15 @@ type BusOption = {
 };
 
 /** Every ride from this stop on every route through it, as the board at the stop shows them. */
-export function busOptions(place: Place, minuteOfDay: number): BusOption[] {
-  if (place.kind === "home") return [];
+export function busOptions(place: Place, minuteOfDay: number, homeAreaId = ""): BusOption[] {
   const out: BusOption[] = [];
-  for (const route of busRoutesAt(place)) {
+  for (const route of busRoutesAt(place, homeAreaId)) {
     for (const key of route.stops) {
-      if (key === placeKey(place)) continue;
-      const [kind, id] = key.split(":");
-      const to = { kind, id } as Place;
-      const trip = busTrip(ncrMap, route.number, place, to, minuteOfDay);
+      if (key === stopKey(place, homeAreaId)) continue;
+      // Other people's Home streets are stops the bus passes, not places to go.
+      const to = stopPlace(key, homeAreaId);
+      if (!to) continue;
+      const trip = busTrip(ncrMap, route.number, place, to, minuteOfDay, homeAreaId);
       if (typeof trip === "string") continue;
       out.push({
         route: route.number,
@@ -136,10 +136,10 @@ export function TransportSheet({ bridge, areaId }: { bridge: Bridge; areaId: str
         {!here && !note && <p class="auto-ride-wait">…</p>}
         {here && spot === "bus-stop" && (
           <>
-            {busOptions(here, minute).length === 0 && (
+            {busOptions(here, minute, areaId).length === 0 && (
               <p class="auto-ride-wait">Aaj ki aakhri bus ja chuki. Auto le lo.</p>
             )}
-            {busOptions(here, minute).map((o) => (
+            {busOptions(here, minute, areaId).map((o) => (
               <button
                 type="button"
                 key={`${o.route}-${placeKey(o.to)}`}
