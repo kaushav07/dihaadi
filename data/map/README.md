@@ -38,7 +38,7 @@ Checked on 10 December 2026. The official fare table on delhimetrorail.com loads
 
 ## Source
 
-As of 10 December 2026. Stations, their order and positions come from the Delhi Metro, Noida Metro and Rapid Metro Gurugram route relations in [OpenStreetMap](https://www.openstreetmap.org/copyright) (© OpenStreetMap contributors, ODbL), with names tidied (line suffixes dropped, sponsor names replaced by place names) and old names kept as `aliases`. Lines and sections still under construction are left out. The Delhi-Meerut RRTS (Namo Bharat) is not a metro line and is not included. Areas and hubs are hand-picked; their nearest stations are judgement calls, not survey data.
+As of 10 December 2026. Stations, their order and positions come from the Delhi Metro, Noida Metro and Rapid Metro Gurugram route relations in [OpenStreetMap](https://www.openstreetmap.org/copyright) (© OpenStreetMap contributors, ODbL), with names tidied (line suffixes dropped, sponsor names replaced by place names) and old names kept as `aliases`. Lines and sections still under construction are left out. The Delhi-Meerut RRTS (Namo Bharat, NCRTC, whole corridor open since February 2026) is included as `lines/namo-bharat.json` so it routes like a metro line; Meerut lies past the grid's top-right corner, so the stations from Muradnagar on are squeezed onto that edge. Its positions are hand-placed from the real stations, not from OpenStreetMap. Areas and hubs are hand-picked; their nearest stations are judgement calls, not survey data.
 
 ## Licence
 

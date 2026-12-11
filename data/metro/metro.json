@@ -51,6 +51,15 @@
       "last": "23:30",
       "sundayFirst": "04:45"
     },
+    "namo-bharat": {
+      "peak": 10,
+      "offPeak": 15,
+      "sunday": 15,
+      "first": "06:00",
+      "last": "22:00",
+      "sundayFirst": "08:00",
+      "estimate": "NCRTC runs Namo Bharat about every 10-15 min, 06:00-22:00"
+    },
     "aqua": { "peak": 7.5, "offPeak": 10, "sunday": 10, "first": "06:00", "last": "22:00", "sundayFirst": "08:00" },
     "rapid-metro": {
       "peak": 4,
