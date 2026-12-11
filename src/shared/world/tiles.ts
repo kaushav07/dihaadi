@@ -305,6 +305,89 @@ export const T = {
   /** Overlay. */
   statue: 203,
   sandstoneFloor: 204,
+  // Ids 208-223 are left free for other work; 224 onward: the look of each district.
+  /** Old Delhi: lime-washed haveli wall, ochre. */
+  haveliWall: 224,
+  /** Faded maroon haveli wall. */
+  haveliWallRed: 225,
+  /** A flat haveli roof with a parapet, clutter and a kite or two. */
+  haveliRoof: 226,
+  /** Overlay, on a wall: a carved jharokha balcony. */
+  jharokha: 227,
+  /** Overlay: an arched, studded wooden door. */
+  archDoor: 228,
+  /** Old stone lane paving. */
+  cobbles: 229,
+  /** Overlay, walk-through: a tangle of overhead wires. */
+  wires: 230,
+  /** Overlay: an electric pole, transformer and wire bundle. */
+  electricPole: 231,
+  /** Lutyens: whitewashed bungalow wall with a pilaster. */
+  bungalowWall: 232,
+  /** A hipped bungalow roof in terracotta. */
+  bungalowRoof: 233,
+  /** Overlay: a huge neem. */
+  neemTree: 234,
+  /** Overlay: a jamun, berries and all. */
+  jamunTree: 235,
+  /** Overlay: a tall, narrow ashoka. */
+  ashokaTree: 236,
+  /** Overlay: a gulmohar in red flower. */
+  gulmohar: 237,
+  /** Gurugram: mirrored blue glass. */
+  mirrorGlass: 238,
+  /** Overlay: an elevated metro pillar. */
+  viaductPillar: 239,
+  /** Overlay, walk-through: the metro viaduct's deck overhead. */
+  viaductDeck: 240,
+  /** Ghaziabad: a builder-floor facade, tiled. */
+  builderWall: 241,
+  /** Overlay, on a wall: a grilled balcony with washing out. */
+  balcony: 242,
+  /** Faridabad: corrugated metal shed wall. */
+  shedWall: 243,
+  /** A sawtooth factory roof. */
+  shedRoof: 244,
+  /** Overlay, on a roof: a smoking chimney. */
+  chimney: 245,
+  /** Overlay; the truck faces left, so this tile is on the left. */
+  truckFront: 246,
+  /** Overlay. */
+  truckBack: 247,
+  /** Overlay: a sliding steel factory gate. */
+  factoryGate: 248,
+  /** Dwarka: a society's boundary wall with coping. */
+  societyWall: 249,
+  /** Overlay: a boom barrier across a society gate, walk-through. */
+  boomBarrier: 250,
+  /** Overlay: a guard cabin. */
+  guardCabin: 251,
+  /** A CGHS apartment facade, brick and cream. */
+  apartmentWall: 252,
+  /** Overlay, on a wall: a coaching-centre flex board. */
+  coachingBoard: 253,
+  /** Overlay. */
+  eRickshaw: 254,
+  /** Overlay. */
+  atm: 255,
+  /** Overlay: a DTC bus shelter. */
+  busStop: 256,
+  /** Overlay. */
+  paanShop: 257,
+  /** Overlay: a green sector and block sign. */
+  sectorSign: 258,
+  /** Red interlocking pavers. */
+  redPavers: 259,
+  /** Dry, dusty grass. */
+  dryGrass: 260,
+  /** Packed dirt with tyre tracks. */
+  dust: 261,
+  /** Connaught Place: a white colonnade. */
+  colonnade: 262,
+  /** ITO: grey government concrete with ribbon windows. */
+  concreteWall: 263,
+  /** Overlay: a vegetable thela. */
+  handcart: 264,
 } as const;
 
 /** Sheets in npcs.png, left to right. */
