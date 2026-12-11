@@ -2,7 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { type Listing, MODELS } from "../../../shared/vehicle";
 import type { Bridge } from "../../bridge";
 import { formatRupees } from "../../juice";
-import { buyVehicle, fetchVehicle, transportError, type VehicleView } from "../../net/transport";
+import { buyVehicle, fetchVehicle, sellVehicle, transportError, type VehicleView } from "../../net/transport";
 import { toast } from "../../toasts";
 import "./Ubar.css";
 
@@ -32,8 +32,26 @@ export function OldX({ bridge }: { bridge: Bridge }) {
       }
       bridge.emit("life:changed", undefined);
       toast(`${MODELS[l.model].name} ab aapki! ${formatRupees(l.price)} gaye. Gaadi app mein dekho.`, "gold", "🔑");
-      setView((v) => (v ? { ...v, vehicle: r.vehicle, challans: r.challans } : v));
+      setView((v) => (v ? { ...v, vehicle: r.vehicle, challans: r.challans, resale: r.resale } : v));
       setPicked(null);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function sell(value: number) {
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await sellVehicle(value);
+      if (!r.ok) {
+        setError(transportError(r.error));
+        void fetchVehicle().then((f) => f.ok && setView(f));
+        return;
+      }
+      bridge.emit("life:changed", undefined);
+      toast(`Gaadi bik gayi! ${formatRupees(r.sold.net)} account mein aaye.`, "gold", "🤝");
+      setView((v) => (v ? { ...v, vehicle: r.vehicle, challans: r.challans, resale: r.resale } : v));
     } finally {
       setBusy(false);
     }
@@ -78,6 +96,33 @@ export function OldX({ bridge }: { bridge: Bridge }) {
 
   return (
     <div class="ub">
+      {view.vehicle && view.resale && (
+        <section class="ub-confirm">
+          <h3>
+            Sell your {MODELS[view.vehicle.model].name} ({view.vehicle.year})
+          </h3>
+          <p class="ub-fare">{formatRupees(view.resale.value)}</p>
+          {view.resale.challansDue > 0 && (
+            <p>
+              Pending challans {formatRupees(view.resale.challansDue)} pehle bharenge. Haath mein:{" "}
+              {formatRupees(view.resale.net)}
+            </p>
+          )}
+          <p>
+            <em>"Bhai, last kitna?" Buyer ready hai, cash nahi UPI.</em>
+          </p>
+          <div class="ub-actions">
+            <button
+              type="button"
+              class="ub-book"
+              disabled={busy || view.resale.net < 0}
+              onClick={() => view.resale && void sell(view.resale.value)}
+            >
+              {busy ? "Selling…" : view.resale.net < 0 ? "Challans too high" : "Sell now"}
+            </button>
+          </div>
+        </section>
+      )}
       <h3 class="ub-where">Fresh recommendations near you</h3>
       {error && <p class="ub-error">{error}</p>}
       <ul class="ub-list">

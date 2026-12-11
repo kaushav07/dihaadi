@@ -1,7 +1,7 @@
 import type { BusTrip } from "../../shared/bus";
 import type { ErickshawQuote } from "../../shared/erickshaw";
 import type { Place, Trip } from "../../shared/travel";
-import type { Challan, Listing, Offence, Parking, VehicleState } from "../../shared/vehicle";
+import type { Challan, Listing, Offence, Parking, ResaleQuote, VehicleState } from "../../shared/vehicle";
 import { apiFetch } from "../api";
 
 /** Buses, e-rickshaws and the Player's own vehicle, over /api/transit and /api/vehicle. */
@@ -35,6 +35,8 @@ export const rideErickshaw = (to: Place) =>
 export type VehicleView = {
   vehicle: VehicleState | null;
   challans: Challan[];
+  /** What OldX buyers pay for the Player's vehicle now; null with none. */
+  resale: ResaleQuote | null;
   listings: Listing[];
   /** The city the Player is in, for fuel prices. */
   cityId: string;
@@ -43,7 +45,7 @@ export type VehicleView = {
 
 export const fetchVehicle = () => send<VehicleView>("GET", "/api/vehicle");
 
-type Changed = Pick<VehicleView, "vehicle" | "challans"> & { bankBalance: number; price?: number };
+type Changed = Pick<VehicleView, "vehicle" | "challans" | "resale"> & { bankBalance: number; price?: number };
 
 export const buyVehicle = (listingId: string) => send<Changed>("POST", "/api/vehicle/buy", { listingId });
 export const fuelUp = (req: { full: true } | { rupees: number }) =>
@@ -52,6 +54,8 @@ export const renewPapers = (paper: "puc" | "insurance") => send<Changed>("POST",
 export const buyHelmet = () => send<Changed>("POST", "/api/vehicle/helmet", {});
 export const payChallan = (id: string) =>
   send<Changed>("POST", `/api/vehicle/challans/${encodeURIComponent(id)}/pay`, {});
+export const sellVehicle = (value: number) =>
+  send<Changed & { sold: ResaleQuote }>("POST", "/api/vehicle/sell", { value });
 export const driveTo = (to: Place, parking: Parking) =>
   send<Started & { km: number; minutes: number; parking: number; challans: { offence: Offence; amount: number }[] }>(
     "POST",
@@ -76,6 +80,8 @@ export const TRANSPORT_ERRORS: Record<string, string> = {
   has_helmet: "Helmet pehle se hai. Pehno bhi.",
   not_two_wheeler: "Car mein helmet? Seatbelt laga lo.",
   paid: "Yeh challan bhar diya hai.",
+  price_changed: "Buyer ne rate badal diya. Phir se dekho.",
+  challans_exceed: "Challan gaadi ki keemat se zyada hain. Pehle kuch bharo.",
 };
 
 export const transportError = (code: string) => TRANSPORT_ERRORS[code] ?? `Kuch gadbad ho gayi (${code}).`;
