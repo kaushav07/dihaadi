@@ -289,7 +289,7 @@ export class StreetScene extends Phaser.Scene {
   protected hour = 12;
   protected avatar!: Phaser.GameObjects.Sprite;
   private tile: GridTile = { x: 0, y: 0 };
-  private facing: Direction = "down";
+  protected facing: Direction = "down";
   private moving = false;
   /** The tile being left during a step. */
   private fromTile: GridTile | null = null;
