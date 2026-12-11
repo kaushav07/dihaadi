@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { companies } from "../../shared/companies";
 import { ncrMap } from "../../shared/map";
+import { shopForNpc } from "../../shared/shop";
 import type { Place } from "../../shared/travel";
 import { brandStyle } from "../../shared/world/brands";
 import { companyEmblem, outletEmblem } from "../../shared/world/emblems";
@@ -382,6 +383,7 @@ export class StreetScene extends Phaser.Scene {
       this.bridge.on("nav:map", () => this.leave("map")),
       this.bridge.on("dialogue:closed", () => this.onDialogueClosed()),
       this.bridge.on("ride:started", (ride) => this.rideOff(ride)),
+      this.bridge.on("eat:start", (meal) => this.eatHere(meal.emoji)),
     ];
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       for (const off of offs) off();
@@ -792,6 +794,11 @@ export class StreetScene extends Phaser.Scene {
   private talkTo(w: Walker): void {
     const character = linesOf(w.npc);
     if (!character) return;
+    const shop = this.shopOf(w.npc);
+    if (shop) {
+      this.serve(w, shop, character);
+      return;
+    }
     w.talking = true;
     if (!w.from) {
       w.facing = OPPOSITE[this.facing];
@@ -802,6 +809,60 @@ export class StreetScene extends Phaser.Scene {
     w.said++;
     this.talkingTo = w;
     this.say(character.name, [line]);
+  }
+
+  /** The shop someone keeps, if they sell anything (a booth, a kirana, a hawker). Rooms add their counters. */
+  protected shopOf(npc: StreetNpc): string | null {
+    return shopForNpc(npc);
+  }
+
+  /** Someone who sells: they turn to the Player and the UI opens their counter, greeting with their line. */
+  private serve(w: Walker, shop: string, character: { name: string; lines: string[] }): void {
+    w.talking = true;
+    if (!w.from) {
+      w.facing = OPPOSITE[this.facing];
+      w.sprite.anims.stop();
+      w.sprite.setFrame(npcFrame(w.npc.sprite, w.facing, 0));
+    }
+    const greeting = character.lines[w.said % character.lines.length] ?? "";
+    w.said++;
+    this.talkingTo = w;
+    this.dialogueOpen = true;
+    this.idle();
+    this.bridge.emit("shop:open", { shop, name: character.name, greeting });
+  }
+
+  /** Eating or drinking: the food in hand over the avatar, a few bites, and the street waits. */
+  private eatHere(emoji: string): void {
+    if (!this.avatar) return;
+    this.dialogueOpen = true;
+    this.facing = "down";
+    this.idle();
+    const food = this.add
+      .text(this.avatar.x + 5, this.avatar.y - 2, emoji, { fontSize: "10px" })
+      .setOrigin(0.5)
+      .setDepth(this.avatar.depth + 0.5)
+      .setResolution(4);
+    const done = () => {
+      food.destroy();
+      this.dialogueOpen = false;
+    };
+    if (reducedMotion()) {
+      this.time.delayedCall(900, done);
+      return;
+    }
+    this.tweens.add({ targets: food, y: food.y - 4, duration: 220, yoyo: true, repeat: 3, ease: "Sine.easeInOut" });
+    for (let bite = 0; bite < 3; bite++) {
+      this.time.delayedCall(300 + bite * 450, () => {
+        const crumb = this.add
+          .text(this.avatar.x + 8, this.avatar.y - 10, "nom", { fontSize: "6px", color: "#fff8e6" })
+          .setOrigin(0.5)
+          .setDepth(this.avatar.depth + 1)
+          .setResolution(4);
+        this.tweens.add({ targets: crumb, y: crumb.y - 8, alpha: 0, duration: 500, onComplete: () => crumb.destroy() });
+      });
+    }
+    this.time.delayedCall(1900, done);
   }
 
   private say(name: string, lines: string[]): void {
