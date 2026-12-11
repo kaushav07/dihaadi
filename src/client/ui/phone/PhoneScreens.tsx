@@ -3,6 +3,9 @@ import type { Auth } from "../AuthPanel";
 import { AccountActions } from "../AuthPanel";
 import { Laptop } from "../Laptop";
 import { type Life, LifeSummary } from "../LifePanel";
+import { DilliDiary } from "../social/DilliDiary";
+import { Kahaani } from "../social/Kahaani";
+import { Yaar } from "../social/Yaar";
 import { BATTERY, CARRIER, type PhoneApp } from "./apps";
 import { CalendarApp } from "./CalendarApp";
 import { Gaadi } from "./Gaadi";
@@ -40,6 +43,12 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
       return <Laptop bridge={deps.bridge} app="work" />;
     case "kaamchalu":
       return <KaamChalu />;
+    case "yaar":
+      return <Yaar bridge={deps.bridge} />;
+    case "kahaani":
+      return <Kahaani bridge={deps.bridge} />;
+    case "diary":
+      return <DilliDiary bridge={deps.bridge} />;
     case "paisa":
       return (
         <>

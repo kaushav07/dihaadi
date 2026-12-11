@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import type { Livery } from "../../shared/bus";
+import { realToGame } from "../../shared/clock";
 import { companies } from "../../shared/companies";
 import { ncrMap } from "../../shared/map";
 import { questGiversAt } from "../../shared/quests/engine";
@@ -9,12 +10,13 @@ import { SEASON_INFO } from "../../shared/seasons/season";
 import type { WorldDay } from "../../shared/seasons/today";
 import { WEATHER_INFO } from "../../shared/seasons/weather";
 import { shopForNpc } from "../../shared/shop";
+import { friendsHere } from "../../shared/social/friends";
 import type { Place } from "../../shared/travel";
 import { type AnimalAct, actLine, animalOf, isCreature } from "../../shared/world/animals";
 import { brandStyle } from "../../shared/world/brands";
 import { BUMP_LINES, clearDoorways, keepOutTiles, resolveBump, stepOff, stepToward } from "../../shared/world/crowd";
 import { companyEmblem, outletEmblem } from "../../shared/world/emblems";
-import { placeGivers } from "../../shared/world/givers";
+import { placeFriends, placeGivers } from "../../shared/world/givers";
 import { closedLine, isLateNight, isOpen } from "../../shared/world/hours";
 import {
   doorFront,
@@ -456,6 +458,7 @@ export class StreetScene extends Phaser.Scene {
     const festivals = (this.day ?? dayHere(null)).festivals.map((f) => f.festival.id);
     if (where)
       this.hood = placeGivers(this.hood, questGiversAt(where.place, where.zone, this.hour, festivals), this.tile);
+    if (where && where.zone === null) this.hood = placeFriends(this.hood, this.friendsNow(where.place), this.tile);
     this.facing = door?.facing === "up" ? "up" : "down";
     const start = tileCenter(this.tile);
     this.avatar = this.add.sprite(start.x, start.y, ASSETS.avatar, 0);
@@ -472,6 +475,7 @@ export class StreetScene extends Phaser.Scene {
     });
 
     this.spawnWalkers();
+    this.drawAdda();
     this.drawNight();
     if (this.day) {
       drawSeasonFx(this, this.day, this.hood.width * TILE_SIZE, this.hood.height * TILE_SIZE, this.avatar);
@@ -1154,6 +1158,10 @@ export class StreetScene extends Phaser.Scene {
       this.offerQuest(w, w.npc.quest);
       return;
     }
+    if (w.npc.friend) {
+      this.meetFriend(w, w.npc.friend);
+      return;
+    }
     const character = linesOf(w.npc);
     if (!character) return;
     const shop = this.shopOf(w.npc);
@@ -1350,6 +1358,62 @@ export class StreetScene extends Phaser.Scene {
     this.dialogueOpen = true;
     this.idle();
     this.bridge.emit("quest:talk", { questId });
+  }
+
+  // ---- Friends ----
+
+  /**
+   * A plastic chair and a stool of chai beside each friend in the street (tiles 416-417), on open
+   * tiles nobody stands on. Just for looks: the Player can step over them.
+   */
+  private drawAdda(): void {
+    const tex = this.textures.get(ASSETS.tileset);
+    const frameOf = (id: number) => {
+      const name = `tile-${id}`;
+      if (!tex.has(name)) tex.add(name, 0, (id % 4) * TILE_SIZE, Math.floor(id / 4) * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+      return name;
+    };
+    const n = this.hood;
+    const taken = new Set(n.npcs.map((p) => p.tile.y * n.width + p.tile.x));
+    const free = (x: number, y: number) =>
+      x > 0 && x < n.width - 1 && !n.collide[y * n.width + x] && !taken.has(y * n.width + x);
+    for (const npc of n.npcs) {
+      if (!npc.friend) continue;
+      const { x, y } = npc.tile;
+      for (const [dx, id] of [
+        [-1, T.addaChair],
+        [1, T.addaStool],
+      ] as const) {
+        if (!free(x + dx, y)) continue;
+        taken.add(y * n.width + x + dx);
+        const at = tileCenter({ x: x + dx, y });
+        this.add.image(at.x, at.y, ASSETS.tileset, frameOf(id)).setDepth(4);
+      }
+    }
+  }
+
+  /** The recurring friends who are in this street at this hour. */
+  private friendsNow(place: { kind: "area" | "hub" | "station"; id: string }) {
+    const t = realToGame(Date.now());
+    return friendsHere({
+      place: `${place.kind}:${place.id}`,
+      homeAreaId: this.data_.areaId ?? "",
+      hour: this.hour,
+      weekday: t.weekday,
+    }).map((f) => ({ friendId: f.id, name: f.name, sprite: f.sprite }));
+  }
+
+  /** A friend turns to the Player and the UI opens what they can do together; the street waits. */
+  private meetFriend(w: Walker, friendId: string): void {
+    w.talking = true;
+    if (!w.from) {
+      w.facing = OPPOSITE[this.facing];
+      w.sprite.setFrame(npcFrame(w.npc.sprite, w.facing, 0));
+    }
+    this.talkingTo = w;
+    this.dialogueOpen = true;
+    this.idle();
+    this.bridge.emit("friend:talk", { friendId });
   }
 
   /** A bouncing "!" over each giver with a quest for today, "…" once taken on; none when done. */

@@ -23,6 +23,7 @@ import { usePhoneLife } from "./phone/usePhoneLife";
 import { Quests } from "./quests/Quests";
 import { activeQuests, useQuestState } from "./quests/store";
 import { ShopCounter } from "./ShopCounter";
+import { SocialWorld } from "./social/SocialWorld";
 import { type Tab, TabBar } from "./TabBar";
 import { Toasts } from "./Toasts";
 import { TransportSheet } from "./TransportSheet";
@@ -208,6 +209,7 @@ function Playing(props: {
       <ShopCounter bridge={bridge} balance={life.bankBalance} />
       <CinemaCounter bridge={bridge} balance={life.bankBalance} />
       <Quests bridge={bridge} />
+      <SocialWorld bridge={bridge} />
     </>
   );
 }

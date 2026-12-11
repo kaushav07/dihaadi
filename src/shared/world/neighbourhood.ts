@@ -60,6 +60,8 @@ export type StreetNpc = {
   owner?: number;
   /** A side quest giver: the quest's id (data/quests). Talking opens the quest. */
   quest?: string;
+  /** One of the recurring friends (src/shared/social/friends.ts). Talking opens what you can do together. */
+  friend?: string;
   /** Someone at a counter (a mall shop): the shop id whose menu talking opens. */
   shop?: string;
   /** Part of a street event's cast (a baraat, a convoy): the event's id. */

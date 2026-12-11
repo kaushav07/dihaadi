@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { questGiversAt } from "../quests/engine";
 import { expectPlayable } from "./expect-playable";
-import { placeGivers } from "./givers";
+import { placeFriends, placeGivers } from "./givers";
 import { npcCharacter } from "./npc-lines";
 import { generateStreet } from "./street";
 
@@ -25,5 +25,20 @@ describe("placeGivers", () => {
   it("is deterministic and leaves a map without givers alone", () => {
     expect(placeGivers(ito, givers)).toEqual(placeGivers(ito, givers));
     expect(placeGivers(ito, [])).toBe(ito);
+  });
+});
+
+describe("placeFriends", () => {
+  it("stands friends near the arrival, after the givers, never on the same tile", () => {
+    const ito = generateStreet({ kind: "station", id: "ito" });
+    const withGivers = placeGivers(ito, questGiversAt({ kind: "station", id: "ito" }, null, 18));
+    const s = placeFriends(withGivers, [{ friendId: "ritika", name: "Ritika", sprite: 5 }]);
+    const friend = s.npcs.find((n) => n.friend === "ritika");
+    expect(friend).toMatchObject({ name: "Ritika", wander: false, lineSetId: "zone.friend" });
+    const tiles = s.npcs.map((n) => `${n.tile.x},${n.tile.y}`);
+    expect(new Set(tiles).size).toBe(tiles.length);
+    expectPlayable(s, "ito + givers + friend");
+    expect(npcCharacter("zone.friend")).toBeDefined();
+    expect(placeFriends(ito, [])).toBe(ito);
   });
 });

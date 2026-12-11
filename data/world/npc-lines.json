@@ -643,6 +643,14 @@
         "Aap local lagte ho. Nahi? Koi baat nahi, aap kaam ke lagte ho."
       ]
     },
+    "friend": {
+      "name": "Dost",
+      "lines": [
+        "Arre tu! Chal, do minute baith. Chai?",
+        "Kya haal? Phone pe toh 'seen' karke chhod deta hai.",
+        "Bas tere hi baare mein soch raha tha. Sach mein. Thoda sa."
+      ]
+    },
     "mall-guard": {
       "name": "Security Guard",
       "lines": [

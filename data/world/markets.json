@@ -841,9 +841,14 @@
         "type": "chai",
         "label": "Kulhad chai Rs 15",
         "count": 2
+      },
+      {
+        "type": "chaat",
+        "label": "Kulle chaat: scooped fruit cups",
+        "count": 2
       }
     ],
-    "famousSpots": ["Paper merchants", "Hauz Qazi chowk"],
+    "famousSpots": ["Paper merchants", "Hauz Qazi chowk", "Kulle chaat corner"],
     "hawkerLines": [
       "Aaiye aaiye, dekh lijiye, rate sabse kam!",
       "Bhaiya ek baar dekh to lo, paisa vasool!",

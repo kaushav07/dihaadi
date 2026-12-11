@@ -1,0 +1,121 @@
+import { useEffect, useRef, useState } from "preact/hooks";
+import { type FriendAction, friendById, friendLine } from "../../../shared/social/friends";
+import { zoneById } from "../../../shared/world/zones";
+import type { Bridge } from "../../bridge";
+import { type FriendView, fetchFriends, friendAct, stampHere } from "../../net/social";
+import { toast } from "../../toasts";
+import "./Social.css";
+
+const ACTION_LABEL: Record<FriendAction, string> = {
+  chat: "Gup-shup",
+  chai: "Chai peete hain",
+  eat: "Saath khaate hain",
+  help: "Help karta hoon",
+};
+
+const ERRORS: Record<string, string> = {
+  insufficient_funds: "Paise kam pad gaye. Agli baar.",
+  already_today: "Aaj ho gaya. Kal phir.",
+  already_this_week: "Is hafte ho chuka.",
+  not_here: "Woh nikal gaye.",
+};
+
+/**
+ * The social side of the street: talking to a friend (`friend:talk`) opens what you can do together,
+ * and every street or Zone entered (`world:entered`) is stamped for the collections.
+ */
+export function SocialWorld({ bridge }: { bridge: Bridge }) {
+  const [open, setOpen] = useState<{ view: FriendView; line: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const openRef = useRef(open);
+  openRef.current = open;
+
+  function close() {
+    if (!openRef.current) return;
+    setOpen(null);
+    bridge.emit("dialogue:closed", undefined);
+  }
+
+  useEffect(
+    () =>
+      bridge.on("friend:talk", ({ friendId }) => {
+        const friend = friendById(friendId);
+        void fetchFriends().then((state) => {
+          const view = state?.friends.find((f) => f.id === friendId);
+          if (!friend || !view) {
+            bridge.emit("dialogue:closed", undefined);
+            return;
+          }
+          setOpen({ view, line: friendLine(friend, "chat", view.level) });
+        });
+      }),
+    [bridge],
+  );
+
+  useEffect(
+    () =>
+      bridge.on("world:entered", ({ zone }) => {
+        void stampHere(zone).then((r) => {
+          if (!r.ok) return;
+          const fresh = (r.body.stamped as { kind: string; id: string }[] | undefined) ?? [];
+          const z = fresh.find((s) => s.kind === "zone");
+          if (z) toast(`Dilli Diary: ${zoneById(z.id)?.name ?? z.id} collect hua!`, "blue", "📔");
+        });
+      }),
+    [bridge],
+  );
+
+  async function act(action: FriendAction) {
+    if (!open || busy) return;
+    setBusy(true);
+    const r = await friendAct(open.view.id, action);
+    setBusy(false);
+    if (!r.ok) {
+      toast(ERRORS[r.error] ?? "Abhi nahi ho paaya.", "pink", "😅");
+      return;
+    }
+    const state = await fetchFriends();
+    const view = state?.friends.find((f) => f.id === open.view.id) ?? open.view;
+    setOpen({ view, line: String(r.body.line ?? "") });
+    if (r.body.levelUp) toast(`${friendById(view.id)?.name}: ab ${view.levelName}!`, "gold", "🤝");
+    bridge.emit("life:changed", undefined);
+  }
+
+  if (!open) return null;
+  const friend = friendById(open.view.id);
+  if (!friend) return null;
+  return (
+    <div class="quest-panel" role="dialog" aria-label={friend.name}>
+      <div class="quest-head">
+        <span class="quest-name">
+          {friend.avatar} {friend.name}
+        </span>
+        <span class="quest-title">
+          {friend.role} · {open.view.levelName}
+        </span>
+        <button type="button" class="quest-x" aria-label="Band karo" onClick={close}>
+          ×
+        </button>
+      </div>
+      <p class="quest-line">{open.line}</p>
+      <div class="quest-actions">
+        {open.view.actions.map((a) => (
+          <button
+            key={a.action}
+            type="button"
+            class="qg-btn qg-btn-go"
+            disabled={busy || a.error !== null}
+            title={a.error ? (ERRORS[a.error] ?? a.error) : undefined}
+            onClick={() => void act(a.action)}
+          >
+            {ACTION_LABEL[a.action]}
+            {a.price > 0 ? ` (₹${a.price})` : ""}
+          </button>
+        ))}
+        <button type="button" class="qg-btn" onClick={close}>
+          Chalta hoon
+        </button>
+      </div>
+    </div>
+  );
+}

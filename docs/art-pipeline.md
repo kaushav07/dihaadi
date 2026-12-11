@@ -192,6 +192,13 @@ Seasons, festivals and street events (ids 320-351), tileset 352 tiles / 1408px t
 | 334 | Ravan effigy, head \* | 350 | festival stall \*          |
 | 335 | Ravan effigy, body \* | 351 | angithi and chai kettle \* |
 
+Ids 384-415 are reserved. Friends' adda (ids 416-447), tileset 448 tiles / 1792px tall:
+
+| Id  | Tile                      |
+| --- | ------------------------- |
+| 416 | red plastic chair \*      |
+| 417 | stool with two kulhads \* |
+
 \* Overlay tiles: transparent around the object, painted on top of a ground or wall tile.
 
 Avatar sheet rows are down, left, right, up. In each row, frame 0 is the idle pose and frames 1 and 2 are the walk steps. `npcs.png` holds twenty sheets in the same layout side by side, so it is 60 frames wide. The order is in `NPC_SPRITES` (`src/shared/world/tiles.ts`): 0 aunty, 1 uncle, 2 office guy, 3 security guard, 4 student, 5 office woman, 6-7 blank (reserved), 8 hawker, 9 tourist, 10 jogger, 11 priest, 12 peacock, 13 monkey, 14 nilgai, 15 deer, 16 duck, 17 dog, 18 cow, 19 kid. The animal sheets use the same rows and frames, drawn four-legged (or winged) inside 16x16.

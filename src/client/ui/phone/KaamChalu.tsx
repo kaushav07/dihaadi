@@ -1,17 +1,21 @@
-import { useEffect } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import { inSeason, inWindow, nextStep, windowText } from "../../../shared/quests/engine";
 import { quests } from "../../../shared/quests/quests";
 import { dayHere } from "../../game/world-day";
 import { worldHour } from "../../game/world-hour";
+import { fetchStory, type StoryState } from "../../net/social";
 import { activeQuests, questState, questStatus, refreshQuests, useQuestState } from "../quests/store";
 import "./KaamChalu.css";
 
 /** "Kaam Chalu": the side quest log. What is in hand, what is done today, and where to look for more. */
 export function KaamChalu() {
   const state = useQuestState();
+  const [story, setStory] = useState<StoryState | null>(null);
   useEffect(() => {
     void refreshQuests();
+    void fetchStory().then(setStory);
   }, []);
+  const chapter = story?.current;
   const active = activeQuests();
   const done = quests.filter((q) => questStatus(q.id) === "done");
   const hour = worldHour();
@@ -23,6 +27,21 @@ export function KaamChalu() {
 
   return (
     <div class="kc">
+      {chapter && (
+        <section>
+          <h3>Kahaani</h3>
+          <article class={chapter.met ? "kc-card kc-done" : "kc-card"}>
+            <strong>
+              Chapter {chapter.n}: {chapter.title}
+            </strong>
+            <span>{chapter.goal.text}</span>
+            <small>
+              {chapter.progress.map((p) => `${p.have}/${p.need}`).join(" · ")}
+              {chapter.met ? " · Kahaani app mein pura karo!" : ""}
+            </small>
+          </article>
+        </section>
+      )}
       <section>
         <h3>Abhi chal raha hai</h3>
         {active.length === 0 && <p class="kc-empty">Koi kaam nahi. Gali mein "!" wale logon se baat karo.</p>}

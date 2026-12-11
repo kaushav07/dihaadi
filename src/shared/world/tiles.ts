@@ -564,6 +564,10 @@ export const T = {
   carBack: 366,
   /** The passenger bench behind an e-rickshaw (eRickshaw is its front). */
   eRickshawBack: 367,
+  /** Friends' adda, drawn beside a friend in the street: a red plastic chair. */
+  addaChair: 416,
+  /** Friends' adda: a stool with two kulhads of chai. */
+  addaStool: 417,
 } as const;
 
 /** Sheets in npcs.png, left to right. */

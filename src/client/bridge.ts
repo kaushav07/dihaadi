@@ -113,6 +113,11 @@ export type BridgeEvents = {
    * offer; the street holds still until it sends `dialogue:closed`.
    */
   "quest:talk": { questId: string };
+  /**
+   * Game to UI: the Player talked to one of the recurring friends. The UI opens what they can do
+   * together; the street holds still until it sends `dialogue:closed`.
+   */
+  "friend:talk": { friendId: string };
   /** Game to UI: a street or Zone scene started. The quest client completes visit objectives from it. */
   "world:entered": { place: { kind: "area" | "hub" | "station"; id: string }; zone: string | null };
   /** Game to UI: the Player did an action to an animal; counts toward act objectives. */

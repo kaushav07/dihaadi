@@ -2953,6 +2953,36 @@ function mallShopTiles(c, at) {
   }
 }
 
+// Friends' adda (ids 416-447): where a friend hangs out.
+function socialTiles(c, at) {
+  // 416 a red plastic chair, the kind every Delhi function and tapri has (overlay).
+  {
+    const [x, y] = at(416);
+    const RED = 0xd62828;
+    c.box(x + 4, y + 1, 8, 7, RED, OUTLINE);
+    c.rect(x + 5, y + 2, 6, 1, 0xf07167);
+    c.rect(x + 5, y + 4, 6, 1, 0xa4161a);
+    c.box(x + 3, y + 8, 10, 3, RED, OUTLINE);
+    c.rect(x + 4, y + 11, 1, 4, OUTLINE);
+    c.rect(x + 11, y + 11, 1, 4, OUTLINE);
+    c.rect(x + 6, y + 11, 1, 3, 0xa4161a);
+    c.rect(x + 9, y + 11, 1, 3, 0xa4161a);
+  }
+  // 417 a wooden stool with two kulhads of chai and a plate of rusk (overlay).
+  {
+    const [x, y] = at(417);
+    c.box(x + 2, y + 7, 12, 3, 0xa0522d, OUTLINE);
+    c.rect(x + 3, y + 10, 1, 5, OUTLINE);
+    c.rect(x + 12, y + 10, 1, 5, OUTLINE);
+    for (const cx of [4, 9]) {
+      c.box(x + cx, y + 3, 4, 4, 0xc8553d, OUTLINE);
+      c.rect(x + cx + 1, y + 4, 2, 1, 0xf1dca7);
+    }
+    c.set(x + 6, y + 1, 0xe0e0e0);
+    c.set(x + 11, y + 2, 0xe0e0e0);
+  }
+}
+
 // Tileset: 4 columns; ids 0-11 are indoor, 12-63 outdoor, 64 onward furniture for generated interiors. Tile ids (0-based) are listed in docs/art-pipeline.md.
 // Brick courses with staggered joints, for walls that show their bricks.
 function bricks(c, x, y, base, joint, seed) {
@@ -3724,7 +3754,7 @@ function transportTiles(c, at) {
   }
 }
 
-const TILE_COUNT = 384;
+const TILE_COUNT = 448;
 function tileset() {
   const c = new Canvas(TILE * 4, TILE * Math.ceil(TILE_COUNT / 4));
   const at = (i) => [(i % 4) * TILE, Math.floor(i / 4) * TILE];
@@ -3818,6 +3848,7 @@ function tileset() {
   seasonTiles(c, at);
   transportTiles(c, at);
   mallShopTiles(c, at);
+  socialTiles(c, at);
   return c;
 }
 
