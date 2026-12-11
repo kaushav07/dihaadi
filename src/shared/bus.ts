@@ -114,9 +114,11 @@ export function nextBus(
   let k = 0;
   while (depart <= last) {
     if (depart + offset >= minuteOfDay) {
-      if (depart + offset - minuteOfDay > MAX_BUS_WAIT) return null;
+      // Whole minutes on the board, rounded up: the clock runs between ticks.
+      const waitMinutes = Math.ceil(depart + offset - minuteOfDay);
+      if (waitMinutes > MAX_BUS_WAIT) return null;
       const livery = route.fleet[(k + (up ? 0 : 1)) % route.fleet.length] as Livery;
-      return { waitMinutes: depart + offset - minuteOfDay, livery, ac: LIVERIES[livery].ac };
+      return { waitMinutes, livery, ac: LIVERIES[livery].ac };
     }
     depart += isPeak(depart) ? route.headway.peak : route.headway.offPeak;
     k++;
