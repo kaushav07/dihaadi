@@ -52,6 +52,13 @@ export type BridgeEvents = {
   "auto:hail": { driver: number };
   /** UI to game: the server took the fare; drive off and arrive in `to`'s street. */
   "ride:started": { to: Place; mode: RideMode; areaId: string };
+  /**
+   * Game to UI: the Player walked up to someone who sells things (a counter, a booth, a hawker).
+   * The street holds still until the UI sends `dialogue:closed`.
+   */
+  "shop:open": { shop: string; name: string; greeting: string };
+  /** UI to game: the Player is eating or drinking; show it on the avatar for a moment. */
+  "eat:start": { emoji: string; minutes: number };
 };
 
 type Handler<T> = (payload: T) => void;
