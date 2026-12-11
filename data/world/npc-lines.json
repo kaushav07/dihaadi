@@ -584,6 +584,38 @@
         "Papdi chaat, aloo tikki, dahi bhalla! Diet kal se.",
         "Ek aur? Last wala free. Matlab, itne khaaye ki ek toh free banta hai."
       ]
+    },
+    "cat": {
+      "name": "Billi",
+      "lines": [
+        "Billi ne aapko dekha, phir deewar ko dekha. Deewar zyada interesting hai.",
+        "Meow. (Doodh hai? Nahi? Phir kyun aaye ho?)",
+        "Billi raasta kaat gayi. Ab aap teen kadam peeche jaoge ya science pe bharosa karoge?"
+      ]
+    },
+    "pigeon": {
+      "name": "Kabootar",
+      "lines": [
+        "Guturgoo. Guturgoo. (Dana kab milega?)",
+        "Kabootar ne aapki taraf dekha. Phir aapke sir ke upar wali taar pe baith gaya. Saavdhaan.",
+        "Pigeon ne aapko pehchaana: kal yahin se bhutta khaya tha aapne."
+      ]
+    },
+    "dog-walker": {
+      "name": "Morning-walk Uncle",
+      "lines": [
+        "Bruno ko 'sit' bola tha, ab wo hi mujhe ghuma raha hai.",
+        "Golden retriever hai, beta. Pedigree khata hai, Parle-G pe jeeta hai.",
+        "Bhaiya, kaatega nahi. Bas pyaar se chaatega. Thoda zyada."
+      ]
+    },
+    "pet-dog": {
+      "name": "Bruno",
+      "lines": [
+        "Bruno ne aapke joote soonghe. Approved.",
+        "Woof! (Mera uncle slow chalta hai. Aap race karoge?)",
+        "Bruno ki leash ek taraf, Bruno doosri taraf. Uncle beech mein."
+      ]
     }
   }
 }
