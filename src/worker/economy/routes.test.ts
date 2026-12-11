@@ -5,11 +5,13 @@ import { companies } from "../../shared/companies";
 import { interviewQuestions } from "../../shared/economy/career";
 import { callOn, SEND_OFF } from "../../shared/economy/family";
 import { HOUSING_OPTIONS, moveInCost } from "../../shared/economy/housing";
+import { gameDateKey } from "../../shared/jobs/game-time";
+import { finalSettlement, monthLabel } from "../../shared/pay-day";
 import { streetEventAt } from "../../shared/seasons/events";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
-import { jobs, lives } from "../db/schema";
+import { jobs, lives, payslips, upiTxns } from "../db/schema";
 import { createTestDb } from "../db/test-db";
 import type { EconomyView } from "./view";
 
@@ -246,6 +248,60 @@ describe("/api/economy", () => {
     const v = await view(cookie);
     expect(v.career.job).toBeNull();
     expect(v.career.notice).toBeNull();
+  });
+
+  it("pays the old Job's final settlement, pro rata, when the notice ends", async () => {
+    const cookie = await withLife();
+    await giveJob("junior", 600_000);
+    const r = await post(cookie, "/career/resign");
+    const endsAt = r.body.career.notice?.endsAt ?? 0;
+    now = endsAt + 1;
+    await view(cookie);
+    const expected = finalSettlement(
+      {
+        companyId: "infosus",
+        title: "Systems Engineer",
+        ctc: 600_000,
+        level: "junior",
+        variablePayPercent: infosus?.variablePayPercent ?? 0,
+        startedGameDate: "2027-02-10",
+      },
+      gameDateKey(endsAt),
+    );
+    const rows = await db.select().from(upiTxns).where(eq(upiTxns.playerId, "p1"));
+    const settled = rows.filter((t) => t.note.startsWith("Final settlement: "));
+    expect(expected?.inHand).toBeGreaterThan(0);
+    expect(settled).toHaveLength(1);
+    expect(settled[0]?.amount).toBe(expected?.inHand);
+    expect(settled[0]?.note).toBe(
+      `Final settlement: ${infosus?.name} (${expected?.days} days of ${monthLabel(expected?.month ?? "")})`,
+    );
+    // Once only.
+    await view(cookie);
+    const again = await db.select().from(upiTxns).where(eq(upiTxns.playerId, "p1"));
+    expect(again.filter((t) => t.note.startsWith("Final settlement: "))).toHaveLength(settled.length);
+  });
+
+  it("pays no final settlement for a month pay day already paid the old Job in full", async () => {
+    const cookie = await withLife();
+    await giveJob("junior", 600_000);
+    const r = await post(cookie, "/career/resign");
+    const endsAt = r.body.career.notice?.endsAt ?? 0;
+    await db.insert(payslips).values({
+      playerId: "p1",
+      month: gameDateKey(endsAt).slice(0, 7),
+      companyId: "infosus",
+      title: "Systems Engineer",
+      payslip: null,
+      inHand: 40_000,
+      rent: 0,
+      balanceAfter: 0,
+      settledAt: new Date(now),
+    });
+    now = endsAt + 1;
+    await view(cookie);
+    const rows = await db.select().from(upiTxns).where(eq(upiTxns.playerId, "p1"));
+    expect(rows.filter((t) => t.note.startsWith("Final settlement: "))).toHaveLength(0);
   });
 
   it("interviews on KaamDhanda and joins with a hike", async () => {
