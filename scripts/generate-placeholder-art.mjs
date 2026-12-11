@@ -2456,6 +2456,42 @@ const ANIMALS = {
     snout: 0xf0a6a6,
     patches: true,
   },
+  // A grey tabby: small, tail up.
+  cat: {
+    body: 0x8e8e9a,
+    dark: 0x5c5c68,
+    light: 0xb4b4c0,
+    head: 0x9a9aa6,
+    bx: 6,
+    bw: 7,
+    by: 8,
+    bh: 4,
+    hw: 4,
+    hh: 4,
+    hy: 6,
+    ear: 0x5c5c68,
+    tailUp: true,
+    snout: 0xf0a6a6,
+    spots: true,
+  },
+  // A black-and-white street dog (the other "Sheru").
+  dog2: {
+    body: 0x2f2f38,
+    dark: 0x1c1c22,
+    light: 0x4a4a56,
+    head: 0x34343e,
+    bx: 5,
+    bw: 8,
+    by: 7,
+    bh: 4,
+    hw: 4,
+    hh: 4,
+    hy: 5,
+    ear: 0x1c1c22,
+    tailUp: true,
+    snout: 0xf4f1de,
+    belly: 0xf4f1de,
+  },
 };
 
 function quadSide(c, x, y, f, a, flip) {
@@ -2713,6 +2749,43 @@ function duck(c, x, y, f, dir) {
   S(4, 4, OUTLINE);
 }
 
+/** A blue-grey rock pigeon with a green-purple neck, bobbing as it walks. */
+function pigeon(c, x, y, f, dir) {
+  const bob = f === 1 ? 1 : 0;
+  const pink = 0xe58a9a;
+  const grey = 0x8d97ad;
+  const light = 0xb3bccd;
+  const neck = 0x4f9a7e;
+  if (dir === "down" || dir === "up") {
+    c.rect(x + 6, y + 13, 1, 2, pink);
+    c.rect(x + 9, y + 13, 1, 2, pink);
+    c.box(x + 5, y + 8, 6, 6, grey, OUTLINE);
+    c.rect(x + 6, y + 9, 4, 1, light);
+    c.rect(x + 6, y + 11, 4, 1, 0x3b3b50);
+    c.box(x + 6, y + 4 + bob, 4, 5, grey, OUTLINE);
+    c.rect(x + 7, y + 7 + bob, 2, 1, neck);
+    if (dir === "down") {
+      c.set(x + 7, y + 5 + bob, 0xffa040);
+      c.set(x + 8, y + 5 + bob, 0xffa040);
+      c.set(x + 7, y + 6 + bob, OUTLINE);
+    }
+    return;
+  }
+  const flip = dir === "right";
+  const R = (i, j, w, h, col) => c.rect(flip ? x + 16 - i - w : x + i, y + j, w, h, col);
+  R(7, 13, 1, 2, pink);
+  R(9, 13, 1, 2, pink);
+  R(5, 8, 8, 6, OUTLINE);
+  R(6, 9, 6, 4, grey);
+  R(8, 10, 4, 1, 0x3b3b50);
+  R(12, 9, 2, 2, OUTLINE);
+  R(4 - bob, 4 + bob, 4, 5, OUTLINE);
+  R(5 - bob, 5 + bob, 2, 3, grey);
+  R(5 - bob, 7 + bob, 2, 1, neck);
+  R(3 - bob, 6 + bob, 1, 1, 0xffa040);
+  R(5 - bob, 5 + bob, 1, 1, OUTLINE);
+}
+
 function monkey(c, x, y, f, dir) {
   const step = f === 1 ? -1 : f === 2 ? 1 : 0;
   const fur = 0x9a6b3c;
@@ -2772,6 +2845,7 @@ function animal(c, ox, kind) {
       if (kind === "peacock") peacock(c, x, y, f, dir);
       else if (kind === "duck") duck(c, x, y, f, dir);
       else if (kind === "monkey") monkey(c, x, y, f, dir);
+      else if (kind === "pigeon") pigeon(c, x, y, f, dir);
       else if (dir === "left" || dir === "right") quadSide(c, x, y, f, ANIMALS[kind], dir === "right");
       else quadFront(c, x, y, f, ANIMALS[kind], dir === "up");
     }
@@ -2842,6 +2916,11 @@ const PEOPLE = [
   { animal: "cow" },
   // 19 kid: small, bright tee
   { top: 0xff4fa0, trim: 0xffd23f, legs: 0x3a5a8c, skin: 0xd9a07a, hair: 0x2b2d42, style: "short", kid: true },
+  { animal: "cat" },
+  { animal: "pigeon" },
+  { animal: "dog2" },
+  // 23 dog walker: track pants, sports tee (the morning-walk uncle with his Labrador)
+  { top: 0x2e9e6a, trim: 0xf4f1de, legs: 0x2b2d42, skin: 0xc98d68, hair: 0xa8a8b0, style: "short" },
 ];
 
 function person(c, ox, p) {
