@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { gameToReal } from "./clock";
 import { ncrMap } from "./map";
 import { metroNetwork } from "./metro";
 import { rideMinutes } from "./ride";
@@ -16,6 +17,7 @@ import {
   listingWeek,
   MODELS,
   parkingFee,
+  resaleQuote,
   tankMilli,
 } from "./vehicle";
 
@@ -91,5 +93,40 @@ describe("own vehicle", () => {
       expect(l.price).toBeLessThan(MODELS[l.model].price * 1.35);
       expect(l.fuel).toBeLessThanOrEqual(tankMilli(l.model));
     }
+  });
+});
+
+describe("resaleQuote", () => {
+  const boughtAt = gameToReal({ year: 2027, month: 3, day: 3, hour: 10, minute: 0 });
+  const later = (months: number) => gameToReal({ year: 2027, month: 3 + months, day: 3, hour: 10, minute: 0 });
+
+  it("pays a haggled price for a nearly new buy", () => {
+    const q = resaleQuote({ model: "activa", paid: 40000, boughtAt, now: boughtAt, challans: [] });
+    expect(q).toEqual({ value: 36000, challansDue: 0, net: 36000 });
+  });
+
+  it("depreciates with each game month owned, down to a floor", () => {
+    const at = (m: number) => resaleQuote({ model: "alto", paid: 160000, boughtAt, now: later(m), challans: [] }).value;
+    expect(at(4)).toBeLessThan(at(0));
+    expect(at(8)).toBeLessThan(at(4));
+    expect(resaleQuote({ model: "alto", paid: 160000, boughtAt, now: boughtAt + 1e12, challans: [] }).value).toBe(
+      48000,
+    );
+  });
+
+  it("knocks off for challans and clears unpaid ones from the sale", () => {
+    const challans = [
+      { amount: 1000, paidAt: null },
+      { amount: 500, paidAt: 1 },
+    ];
+    const q = resaleQuote({ model: "activa", paid: 40000, boughtAt, now: boughtAt, challans });
+    expect(q.value).toBe(Math.floor((40000 * 0.9 * 0.94) / 500) * 500);
+    expect(q.challansDue).toBe(1000);
+    expect(q.net).toBe(q.value - 1000);
+  });
+
+  it("falls back to the model's going rate when the price paid was not kept", () => {
+    const q = resaleQuote({ model: "splendor", paid: 0, boughtAt, now: boughtAt, challans: [] });
+    expect(q.value).toBe(Math.floor((MODELS.splendor.price * 0.9) / 500) * 500);
   });
 });
