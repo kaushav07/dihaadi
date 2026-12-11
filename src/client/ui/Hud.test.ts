@@ -28,9 +28,9 @@ describe("seasonLabel", () => {
   it("adds a good mood", () => {
     const happy = seasonLabel(
       { season: "winter", weather: "fog", festivals: [] },
-      { label: "Mast", emoji: "😄", until: 1 },
+      { label: "Mast", emoji: "😄", value: 85 },
     );
     expect(happy.icons.endsWith("😄")).toBe(true);
-    expect(happy.title).toContain("Mood: Mast");
+    expect(happy.title).toContain("Mood: Mast (85/100, work +5%)");
   });
 });

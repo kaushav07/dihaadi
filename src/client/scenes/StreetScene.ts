@@ -45,7 +45,7 @@ import { dayHere } from "../game/world-day";
 import { worldHour } from "../game/world-hour";
 import { coverZoom, streetZoom } from "../game/zoom";
 import { reducedMotion } from "../juice";
-import { cheerUp } from "../mood";
+import { joinStreetEvent } from "../net/economy";
 import { toast } from "../toasts";
 import { questStatus } from "../ui/quests/store";
 import { AVATAR_ROWS } from "./RoomScene";
@@ -1313,9 +1313,11 @@ export class StreetScene extends Phaser.Scene {
     this.idle();
     const done = () => {
       this.dialogueOpen = false;
-      cheerUp("Mast", "😄", BARAAT_DANCE.moodHours);
       const line = BARAAT_DANCE.lines[Math.floor(Math.random() * BARAAT_DANCE.lines.length)] ?? "";
-      toast(`${line} Mood: ekdum mast!`, "gold", "💃");
+      // The mood is the server's: it checks a baraat is really on here and counts one dance a day.
+      void joinStreetEvent("baraat").then((r) =>
+        toast(r.ok ? `${line} Mood: ekdum mast!` : `${line} (Aaj ka naach ho gaya, mood pehle se set.)`, "gold", "💃"),
+      );
     };
     if (reducedMotion()) {
       this.time.delayedCall(600, done);

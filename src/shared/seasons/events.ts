@@ -286,10 +286,8 @@ export function streetEventAt(placeKey: string, d: GameDay, hour: number): Stree
   return STREET_EVENTS[(options[options.length - 1] as [StreetEventId, number])[0]];
 }
 
-/** Dancing with a baraat: a few World Clock minutes and a happy Player. */
+/** Dancing with a baraat: a few World Clock minutes and a happy Player (mood: `MOOD_EVENTS`). */
 export const BARAAT_DANCE = {
-  /** How long the mood lasts, in World Clock hours. */
-  moodHours: 3,
   lines: [
     "Tunak tunak tun! Aap toh chha gaye!",
     "Nagin dance ho gaya. Fufaji bhi khush ho gaye, pehli baar.",
