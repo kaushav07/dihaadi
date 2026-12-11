@@ -1379,6 +1379,166 @@
       "bhookh": 25,
       "energy": 4,
       "minutes": 8
+    },
+    {
+      "id": "movie-show",
+      "name": "Movie (recliner seat)",
+      "emoji": "🎬",
+      "price": 420,
+      "kind": "show",
+      "bhookh": 0,
+      "energy": 15,
+      "minutes": 120
+    },
+    {
+      "id": "arcade-card",
+      "name": "Game Zone Card",
+      "emoji": "🕹️",
+      "price": 500,
+      "kind": "show",
+      "bhookh": 0,
+      "energy": -5,
+      "minutes": 30
+    },
+    {
+      "id": "mall-nachos",
+      "name": "Cheese Nachos",
+      "emoji": "🧀",
+      "price": 290,
+      "kind": "food",
+      "bhookh": 14,
+      "energy": 3,
+      "minutes": 8
+    },
+    {
+      "id": "sunglasses",
+      "name": "Sunglasses",
+      "emoji": "🕶️",
+      "price": 1499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "perfume",
+      "name": "Perfume (tester sprayed free)",
+      "emoji": "🧴",
+      "price": 1299,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "lipstick",
+      "name": "Lipstick",
+      "emoji": "💄",
+      "price": 699,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "brand-shirt",
+      "name": "Branded Shirt (sale)",
+      "emoji": "👔",
+      "price": 1799,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "brand-dress",
+      "name": "Dress (new collection)",
+      "emoji": "👗",
+      "price": 2499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "sneakers",
+      "name": "Sneakers",
+      "emoji": "👟",
+      "price": 3999,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "watch",
+      "name": "Wrist Watch",
+      "emoji": "⌚",
+      "price": 2995,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "soft-toy",
+      "name": "Soft Toy",
+      "emoji": "🧸",
+      "price": 799,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "luxury-tote",
+      "name": "Designer Tote (EMI available)",
+      "emoji": "👜",
+      "price": 185000,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "power-bank",
+      "name": "Power Bank",
+      "emoji": "🔋",
+      "price": 1299,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "cricket-ball",
+      "name": "Tennis-ball Cricket Set",
+      "emoji": "🏏",
+      "price": 999,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "greeting-card",
+      "name": "Greeting Card",
+      "emoji": "💌",
+      "price": 199,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "demo-class",
+      "name": "Free Demo Class (Rs 99 registration)",
+      "emoji": "📚",
+      "price": 99,
+      "kind": "show",
+      "bhookh": 0,
+      "energy": -8,
+      "minutes": 45
     }
   ],
   "brands": {
