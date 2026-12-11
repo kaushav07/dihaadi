@@ -139,5 +139,6 @@ export function gameMinutesBetween(fromMs: number, toMs: number): number {
     gameMs += (end - t) * daysInMonth(year, month);
     t = end;
   }
-  return Math.floor(gameMs / MS_PER_GAME_MINUTE);
+  // A game second of slack: real ms are whole, so an instant from gameToReal can sit a hair early.
+  return Math.floor((gameMs + 1000) / MS_PER_GAME_MINUTE);
 }

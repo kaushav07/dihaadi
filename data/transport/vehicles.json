@@ -106,12 +106,48 @@
     "no-parking": {
       "amount": 500,
       "law": "MV Act s.177",
-      "label": "Parked in a no-parking zone"
+      "label": "No parking: towed away"
+    },
+    "no-licence": {
+      "amount": 5000,
+      "law": "MV Act s.181 (s.3)",
+      "label": "Driving without a licence"
+    },
+    "no-rc": {
+      "amount": 500,
+      "law": "MV Act s.177 (transfer not reported)",
+      "label": "RC not in your name"
     }
   },
   "helmetPrice": 899,
   "validityDays": {
     "puc": 365,
     "insurance": 365
+  },
+  "licence": {
+    "fee": {
+      "two-wheeler": 650,
+      "car": 900
+    },
+    "questions": 3,
+    "passMark": 2,
+    "$comment": "Delhi: learner's licence ₹150 + LL test ₹50, DL ₹200 + smart card ₹200, driving test ₹50 (2W) / ₹300 (4W). transport.delhi.gov.in, icicilombard.com. The 30-day learner wait is skipped."
+  },
+  "rcTransferFee": {
+    "two-wheeler": 500,
+    "car": 700,
+    "$comment": "RTO ownership transfer + smart card RC (estimate)."
+  },
+  "towing": {
+    "two-wheeler": {
+      "tow": 200,
+      "perDay": 200
+    },
+    "car": {
+      "tow": 400,
+      "perDay": 500
+    },
+    "freeDays": 2,
+    "$comment": "Delhi Traffic Police: 2W towing ₹200, custody ₹200/day after 48 h; car ₹400 / ₹500 (Bajaj General). The no-parking challan is on top."
   }
 }

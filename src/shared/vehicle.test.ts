@@ -16,10 +16,15 @@ import {
   fuelFor,
   fuelNeeded,
   fuelPrice,
+  impoundDue,
+  licenceFee,
+  licenceTest,
   listingsFor,
   listingWeek,
   MODELS,
   parkingFee,
+  passesLicence,
+  rcTransferFee,
   resaleQuote,
   tankMilli,
 } from "./vehicle";
@@ -72,13 +77,23 @@ describe("own vehicle", () => {
   });
 
   it("issues only the challans that apply, the same way for the same drive", () => {
-    const lawful = { model: "activa" as const, helmet: true, pucValid: true, insured: true, parking: "lot" as const };
+    const lawful = {
+      model: "activa" as const,
+      helmet: true,
+      pucValid: true,
+      insured: true,
+      parking: "lot" as const,
+      licensed: true,
+      rcTransferred: true,
+    };
     const reckless = {
       model: "activa" as const,
       helmet: false,
       pucValid: false,
       insured: false,
       parking: "street" as const,
+      licensed: false,
+      rcTransferred: false,
     };
     let caught = 0;
     for (let i = 0; i < 200; i++) {
@@ -90,6 +105,47 @@ describe("own vehicle", () => {
     expect(driveChallans({ seed: "x", ...reckless })).toEqual(driveChallans({ seed: "x", ...reckless }));
     expect(driveChallans({ seed: "x", ...lawful, model: "alto", helmet: false })).not.toContain("no-helmet");
     expect(CHALLANS["puc-expired"].amount).toBe(10000);
+    expect(CHALLANS["no-licence"].amount).toBe(5000);
+  });
+
+  it("stops unlicensed drivers and RCs in the seller's name at checkpoints, sometimes", () => {
+    const base = { model: "alto" as const, helmet: false, pucValid: true, insured: true, parking: "lot" as const };
+    const seen = new Set<string>();
+    for (let i = 0; i < 100; i++)
+      for (const o of driveChallans({ seed: `c${i}`, ...base, licensed: false, rcTransferred: false })) seen.add(o);
+    expect(seen.has("no-licence")).toBe(true);
+    expect(seen.has("no-rc")).toBe(true);
+    for (let i = 0; i < 100; i++) {
+      const fine = driveChallans({ seed: `c${i}`, ...base, licensed: true, rcTransferred: true });
+      expect(fine.filter((o) => o === "no-licence" || o === "no-rc")).toEqual([]);
+    }
+  });
+
+  it("charges the towing fee, then custody per game day after the first two", () => {
+    const towedAt = gameToReal({ year: 2027, month: 3, day: 1, hour: 10, minute: 0 });
+    const day = (n: number) => gameToReal({ year: 2027, month: 3, day: 1 + n, hour: 10, minute: 0 });
+    expect(impoundDue("activa", towedAt, towedAt)).toBe(200);
+    expect(impoundDue("activa", towedAt, day(2))).toBe(200);
+    expect(impoundDue("activa", towedAt, day(4))).toBe(600);
+    expect(impoundDue("alto", towedAt, day(3))).toBe(900);
+  });
+
+  it("sets a licence test the same all day, and passes on two right of three", () => {
+    const qs = licenceTest("p|car|2027-3-1");
+    expect(qs).toHaveLength(3);
+    expect(licenceTest("p|car|2027-3-1")).toEqual(qs);
+    const right = Object.fromEntries(qs.map((q) => [q.id, q.answer]));
+    expect(passesLicence(qs, right)).toBe(true);
+    const [first] = qs;
+    if (!first) throw new Error("no question");
+    expect(passesLicence(qs, { ...right, [first.id]: (first.answer + 1) % first.options.length })).toBe(true);
+    expect(passesLicence(qs, {})).toBe(false);
+    expect(licenceFee("car")).toBeGreaterThan(licenceFee("two-wheeler"));
+  });
+
+  it("gives dealer listings the RC in your name, owner ones not", () => {
+    for (const l of listingsFor("2027-3-0")) expect(l.rcTransferred).toBe(l.seller === "dealer");
+    expect(rcTransferFee("activa")).toBeLessThan(rcTransferFee("alto"));
   });
 
   it("lists the same used vehicles all week, near their going price", () => {
