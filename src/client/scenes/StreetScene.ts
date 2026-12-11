@@ -1,8 +1,8 @@
 import Phaser from "phaser";
 import { companies } from "../../shared/companies";
 import { ncrMap } from "../../shared/map";
-import { shopForNpc } from "../../shared/shop";
 import { questGiversAt } from "../../shared/quests/engine";
+import { shopForNpc } from "../../shared/shop";
 import type { Place } from "../../shared/travel";
 import { type AnimalAct, actLine, animalOf, isCreature } from "../../shared/world/animals";
 import { brandStyle } from "../../shared/world/brands";
