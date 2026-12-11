@@ -960,6 +960,8 @@ export class StreetScene extends Phaser.Scene {
       this.leave("venue", { street: { ...this.data_, door: index } } satisfies VenueData);
     else if (door.target === "zone" && door.zone)
       this.leave("zone", { street: { ...this.data_, door: index }, zone: door.zone } satisfies ZoneData);
+    else if (door.target === "station" && this.data_.place.kind === "station")
+      this.leave("station", { stationId: this.data_.place.id });
     else if (door.target === "station" && this.data_.place.kind !== "home")
       this.leave("interior", { place: this.data_.place, door: index } satisfies StreetData);
   }
