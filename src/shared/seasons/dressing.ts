@@ -230,14 +230,9 @@ export function dressStreet<M extends WalkMap>(map: M, day: WorldDay, placeKey: 
   }
 
   // Festival decorations.
-  const decor = new Set<Decor>(day.festivals.flatMap((f) => f.festival.decor));
+  dressFestive(d, day, rng, 1);
   const centre = (f: Festival) => isFestivalCentre(f, placeKey);
   const atCentre = day.festivals.filter((f) => centre(f.festival)).flatMap((f) => f.festival.decor);
-  dressEaves(d, decor);
-  if (decor.has("kites")) dressRoofs(d, rng, T.kite, 8);
-  if (decor.has("colours")) scatter(d, rng, T.colourSplash, 14);
-  if (decor.has("diyas"))
-    for (const door of map.doors) d.paint({ x: doorFront(door).x + 1, y: doorFront(door).y }, T.rangoli);
   for (const big of atCentre) {
     if (big === "pandal") placeNear(d, spawn, [T.pandal]);
     if (big === "effigy") placeColumn(d, spawn, [T.effigyTop, T.effigyBottom]);
@@ -267,27 +262,80 @@ export function dressStreet<M extends WalkMap>(map: M, day: WorldDay, placeKey: 
     }
   }
 
-  // A waterlogged stretch of road.
-  if (day.waterlogged) {
-    const roads: GridTile[] = [];
-    for (let y = 1; y < map.height - 1; y++)
-      for (let x = 1; x < map.width - 1; x++) if (ROAD.has(map.ground[y * map.width + x] ?? -1)) roads.push({ x, y });
-    roads.sort(
-      (a, b) => Math.abs(a.x - spawn.x) + Math.abs(a.y - spawn.y) - (Math.abs(b.x - spawn.x) + Math.abs(b.y - spawn.y)),
-    );
-    let laid = 0;
-    for (const t of roads.slice(0, 40)) {
-      if (laid >= 12) break;
-      if (rng.chance(0.6) && d.paint(t, rng.chance(0.5) ? T.puddle : T.puddleRipple)) laid++;
-    }
-  }
+  if (day.waterlogged) dressPuddles(d, rng, 12);
 
   return { ...d.map, event: event?.id ?? null };
 }
 
+/**
+ * Dresses a market or landmark Zone, more lightly than a street: the festival's decorations
+ * (half as many splashes) and puddles when the street outside is waterlogged. No hawkers, cast
+ * or centre-piece: those stay in the street. Weather and flowers are the scene's overlay.
+ */
+export function dressZone<M extends WalkMap>(map: M, day: WorldDay, placeKey: string): M {
+  if (day.festivals.length === 0 && !day.waterlogged) return map;
+  const d = new Dresser(map);
+  const rng = seededRng(`dress-zone:${placeKey}:${day.day.year}-${day.day.month}-${day.day.day}`);
+  dressFestive(d, day, rng, 0.5);
+  if (day.waterlogged) dressPuddles(d, rng, 6);
+  return d.map;
+}
+
+/**
+ * Indoors (a shop, an office, a mall, a station concourse) during a festival: lights or garlands
+ * along the walls the Player can see, on every other wall tile above the floor. No weather.
+ */
+export function dressIndoors<M extends WalkMap>(map: M, day: Pick<WorldDay, "festivals">): M {
+  const frames = eavesFrames(new Set(day.festivals.flatMap((f) => f.festival.decor)));
+  if (frames.length === 0) return map;
+  const W = map.width;
+  const deco = [...map.deco];
+  for (let y = 0; y < map.height - 1; y++)
+    for (let x = 0; x < W; x++) {
+      const k = y * W + x;
+      const below = k + W;
+      // A wall tile with open floor in front of it.
+      if (map.build[k] === EMPTY || !map.collide[k] || map.collide[below] || deco[k] !== EMPTY) continue;
+      if ((x + y) % 2 !== 0) continue;
+      deco[k] = frames[Math.floor(x / 2) % frames.length] as number;
+    }
+  return { ...map, deco };
+}
+
+/** The festival's eaves lights, kites, colour splashes and rangoli; `amount` scales the scatter. */
+function dressFestive<M extends WalkMap>(d: Dresser<M>, day: WorldDay, rng: Rng, amount: number): void {
+  const decor = new Set<Decor>(day.festivals.flatMap((f) => f.festival.decor));
+  dressEaves(d, decor);
+  if (decor.has("kites")) dressRoofs(d, rng, T.kite, Math.round(8 * amount));
+  if (decor.has("colours")) scatter(d, rng, T.colourSplash, Math.round(14 * amount));
+  if (decor.has("diyas"))
+    for (const door of d.map.doors) d.paint({ x: doorFront(door).x + 1, y: doorFront(door).y }, T.rangoli);
+}
+
+/** Puddles on the road nearest the spawn. */
+function dressPuddles<M extends WalkMap>(d: Dresser<M>, rng: Rng, most: number): void {
+  const { map } = d;
+  const spawn = map.spawn;
+  const roads: GridTile[] = [];
+  for (let y = 1; y < map.height - 1; y++)
+    for (let x = 1; x < map.width - 1; x++) if (ROAD.has(map.ground[y * map.width + x] ?? -1)) roads.push({ x, y });
+  roads.sort(
+    (a, b) => Math.abs(a.x - spawn.x) + Math.abs(a.y - spawn.y) - (Math.abs(b.x - spawn.x) + Math.abs(b.y - spawn.y)),
+  );
+  let laid = 0;
+  for (const t of roads.slice(0, 40)) {
+    if (laid >= most) break;
+    if (rng.chance(0.6) && d.paint(t, rng.chance(0.5) ? T.puddle : T.puddleRipple)) laid++;
+  }
+}
+
+function eavesFrames(decor: Set<Decor>): number[] {
+  return [...decor].map((x) => EAVES[x]).filter((f): f is number => f !== undefined);
+}
+
 /** Garlands, lights or flags along the lowest roof row of each building. */
 function dressEaves<M extends WalkMap>(d: Dresser<M>, decor: Set<Decor>): void {
-  const frames = [...decor].map((x) => EAVES[x]).filter((f): f is number => f !== undefined);
+  const frames = eavesFrames(decor);
   if (frames.length === 0) return;
   for (const b of d.map.buildings) {
     if (b.roofRows === 0) continue;
