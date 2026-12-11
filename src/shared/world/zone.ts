@@ -1,3 +1,4 @@
+import { addAnimals, zoneAnimalsFor } from "./animals";
 import { generateMarket } from "./bazaar";
 import { generateLandmark } from "./landmark";
 import type { ZoneMap } from "./zone-map";
@@ -7,5 +8,7 @@ import { zoneById } from "./zones";
 export function generateZone(id: string): ZoneMap | null {
   const zone = zoneById(id);
   if (!zone) return null;
-  return zone.kind === "market" ? generateMarket(zone.market) : generateLandmark(zone.landmark);
+  const map = zone.kind === "market" ? generateMarket(zone.market) : generateLandmark(zone.landmark);
+  const animals = zoneAnimalsFor(id);
+  return animals ? addAnimals(map, animals, `zone:${id}`) : map;
 }

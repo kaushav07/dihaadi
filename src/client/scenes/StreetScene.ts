@@ -2,9 +2,13 @@ import Phaser from "phaser";
 import { companies } from "../../shared/companies";
 import { ncrMap } from "../../shared/map";
 import { shopForNpc } from "../../shared/shop";
+import { questGiversAt } from "../../shared/quests/engine";
 import type { Place } from "../../shared/travel";
+import { type AnimalAct, actLine, animalOf, isCreature } from "../../shared/world/animals";
 import { brandStyle } from "../../shared/world/brands";
+import { BUMP_LINES, clearDoorways, keepOutTiles, resolveBump, stepOff, stepToward } from "../../shared/world/crowd";
 import { companyEmblem, outletEmblem } from "../../shared/world/emblems";
+import { placeGivers } from "../../shared/world/givers";
 import { closedLine, isLateNight, isOpen } from "../../shared/world/hours";
 import {
   doorFront,
@@ -27,11 +31,12 @@ import { type Direction, directionFromVelocity } from "../game/direction";
 import { pixelToTile, tileCenter } from "../game/grid";
 import { findPath } from "../game/pathfinding";
 import { placeName } from "../game/places";
-import { startShouts } from "../game/shouts";
+import { speechBubble, startShouts } from "../game/shouts";
 import { worldHour } from "../game/world-hour";
-import { roomZoom, streetZoom } from "../game/zoom";
+import { coverZoom, streetZoom } from "../game/zoom";
 import { reducedMotion } from "../juice";
 import { toast } from "../toasts";
+import { questStatus } from "../ui/quests/store";
 import { AVATAR_ROWS } from "./RoomScene";
 import { goTo } from "./transition";
 
@@ -66,6 +71,16 @@ type Walker = {
   /** Which line they say next. */
   said: number;
   talking: boolean;
+  /** Where they belong: a guard's post, a cow's patch of road. Wanderers stray round it. */
+  home: GridTile;
+  /** Lying down (a sitting cow, a sleeping dog): they do not turn round or wander. */
+  lying: boolean;
+  /** Steps left following the Player (a stray dog that was fed), or 0. */
+  following: number;
+  /** Steps left running away from the Player (shooed), or 0. */
+  fleeing: number;
+  /** A pet's owner, whom it walks behind. */
+  owner: Walker | null;
 };
 
 const DELTAS: Record<Direction, GridTile> = {
@@ -90,6 +105,18 @@ export function streetName(place: StreetPlace): string {
 function npcFrame(sheet: number, dir: Direction, frame: number): number {
   return AVATAR_ROWS.indexOf(dir) * NPC_SHEET_COLUMNS + sheet * 3 + frame;
 }
+
+function add(t: GridTile, d: GridTile): GridTile {
+  return { x: t.x + d.x, y: t.y + d.y };
+}
+
+/** Animals shuffle aside or let the Player by; they do not swap places with people. */
+function isAnimal(npc: StreetNpc): boolean {
+  return isCreature(npc);
+}
+
+/** Cows take their time. */
+const COW_STEP_MS = 650;
 
 function sameTile(a: GridTile | null, b: GridTile): boolean {
   return a !== null && a.x === b.x && a.y === b.y;
@@ -235,8 +262,18 @@ export class StreetScene extends Phaser.Scene {
   /** Remaining tiles of a click/tap-to-move route, and what to do at the end of it. */
   private route: GridTile[] = [];
   private onArrive: (() => void) | null = null;
-  /** Doorways stay clear of wandering people. */
-  private doorFronts = new Set<number>();
+  /** Doors, gates and the tiles in front of them: nobody idles there. */
+  private keepOut = new Set<number>();
+  /** When someone last grumbled at being pushed past, so it stays occasional. */
+  private grumbledAt = 0;
+  /** A stray already tagged along this visit (it happens once, it is not a parade). */
+  private taggedAlong = false;
+  /** The animal whose menu is open. */
+  private petting: Walker | null = null;
+  /** A tap that only turned the Player toward someone does not push them; holding on does, after this. */
+  private pushAfter = 0;
+  /** The "!" over each side quest giver. */
+  private questMarks = new Map<Walker, Phaser.GameObjects.Text>();
   private breath: Phaser.Tweens.Tween | null = null;
   /** The overlay layer, so a parked auto can be lifted off it when it drives away. */
   private decoLayer: Phaser.Tilemaps.TilemapLayer | null = null;
@@ -322,6 +359,15 @@ export class StreetScene extends Phaser.Scene {
     }
   }
 
+  /**
+   * The street place (and Zone) the Player is out in, for side quests: their givers stand here and
+   * arriving counts toward "go to" objectives. Null indoors.
+   */
+  protected worldPlace(): { place: StreetPlace; zone: string | null } | null {
+    const place = streetPlaceOf(this.data_.place, this.data_.areaId);
+    return place ? { place, zone: null } : null;
+  }
+
   /** Whatever shows round the map when the screen is bigger than it. Streets show the plain void. */
   protected drawBackdrop(): void {}
 
@@ -342,16 +388,21 @@ export class StreetScene extends Phaser.Scene {
     this.fromTile = null;
     this.route = [];
     this.onArrive = null;
+    this.taggedAlong = false;
+    this.petting = null;
 
     this.drawBackdrop();
     this.drawMap();
     this.drawLabels();
-    this.doorFronts = new Set(this.hood.doors.map((d) => this.key(doorFront(d))));
+    this.hood = { ...this.hood, npcs: clearDoorways(this.hood) };
+    this.keepOut = keepOutTiles(this.hood);
     this.autos = this.findAutos();
     this.hailed = null;
 
     const door = arrival.door === undefined ? undefined : this.hood.doors[arrival.door];
     this.tile = door ? doorFront(door) : this.hood.spawn;
+    const where = this.worldPlace();
+    if (where) this.hood = placeGivers(this.hood, questGiversAt(where.place, where.zone, this.hour), this.tile);
     this.facing = door?.facing === "up" ? "up" : "down";
     const start = tileCenter(this.tile);
     this.avatar = this.add.sprite(start.x, start.y, ASSETS.avatar, 0);
@@ -373,6 +424,8 @@ export class StreetScene extends Phaser.Scene {
 
     this.bridge = this.registry.get("bridge") as Bridge;
     this.bridge.emit("scene:changed", this.scene.key);
+    if (where) this.bridge.emit("world:entered", where);
+    this.drawQuestMarks();
     const offs = [
       this.bridge.on("panel:closed", () => {
         this.panelOpen = false;
@@ -384,6 +437,8 @@ export class StreetScene extends Phaser.Scene {
       this.bridge.on("dialogue:closed", () => this.onDialogueClosed()),
       this.bridge.on("ride:started", (ride) => this.rideOff(ride)),
       this.bridge.on("eat:start", (meal) => this.eatHere(meal.emoji)),
+      this.bridge.on("animal:chose", ({ act }) => this.doToAnimal(act)),
+      this.bridge.on("quests:changed", () => this.refreshQuestMarks()),
     ];
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       for (const off of offs) off();
@@ -418,6 +473,7 @@ export class StreetScene extends Phaser.Scene {
 
   update(time: number): void {
     this.updateWalkers(time);
+    for (const [w, mark] of this.questMarks) mark.setPosition(w.sprite.x, w.sprite.y - 9);
     if (this.moving || this.leaving) return;
     const pressed = this.interactKeys.some((k) => Phaser.Input.Keyboard.JustDown(k));
     if (this.panelOpen || this.dialogueOpen) {
@@ -478,7 +534,8 @@ export class StreetScene extends Phaser.Scene {
   }
 
   private walkerAt(t: GridTile): Walker | undefined {
-    return this.walkers.find((w) => sameTile(w.tile, t) || sameTile(w.from, t));
+    // Pigeons that flew off are not in anyone's way until they land.
+    return this.walkers.find((w) => w.sprite.visible && (sameTile(w.tile, t) || sameTile(w.from, t)));
   }
 
   private playerAt(t: GridTile): boolean {
@@ -529,18 +586,27 @@ export class StreetScene extends Phaser.Scene {
     this.finishRoute();
   }
 
-  private step(dir: Direction): void {
+  /** One step: "moved" (or through a door), "blocked" by a wall, or "wait" for someone mid-step. */
+  private step(dir: Direction): "moved" | "blocked" | "wait" {
+    const turning = this.facing !== dir;
     this.facing = dir;
     const d = DELTAS[dir];
     const target = { x: this.tile.x + d.x, y: this.tile.y + d.y };
     const door = this.doorAt(target);
     if (door && dir === doorStep(door)) {
       this.enter(door);
-      return;
+      return "moved";
     }
-    if (this.isBlocked(target) || this.walkerAt(target)) {
+    if (this.isBlocked(target)) {
       this.idle();
-      return;
+      return "blocked";
+    }
+    const inWay = this.walkerAt(target);
+    // Turning toward someone only faces them (to talk); holding on into them makes them move.
+    if (inWay && turning) this.pushAfter = this.time.now + 220;
+    if (inWay && (this.time.now < this.pushAfter || !this.makeWay(inWay, d))) {
+      this.idle();
+      return "wait";
     }
     this.moving = true;
     this.fromTile = this.tile;
@@ -556,11 +622,14 @@ export class StreetScene extends Phaser.Scene {
       duration: STEP_MS,
       ease: "Linear",
       onComplete: () => {
+        const left = this.fromTile;
         this.moving = false;
         this.fromTile = null;
+        if (left) this.trailPlayer(left);
         this.continueWalking();
       },
     });
+    return "moved";
   }
 
   /**
@@ -624,7 +693,9 @@ export class StreetScene extends Phaser.Scene {
     const ahead = this.facingTile();
     const walker = this.walkerAt(ahead);
     if (walker) {
-      this.talkTo(walker);
+      const animal = animalOf(walker.npc);
+      if (animal) this.offerAnimal(walker, animal);
+      else this.talkTo(walker);
       return;
     }
     const door = this.doorAt(ahead);
@@ -683,7 +754,9 @@ export class StreetScene extends Phaser.Scene {
       {
         width: this.hood.width,
         height: this.hood.height,
-        isBlocked: (x, y) => this.isBlocked({ x, y }) || this.walkerAt({ x, y }) !== undefined,
+        // People make way (see makeWay), so only the one being walked up to counts as in the way.
+        isBlocked: (x, y) =>
+          this.isBlocked({ x, y }) || (x === target.x && y === target.y && this.walkerAt(target) !== undefined),
       },
       this.tile,
       goal,
@@ -695,14 +768,12 @@ export class StreetScene extends Phaser.Scene {
   }
 
   private followRoute(): void {
-    const next = this.route.shift() as GridTile;
-    if (this.walkerAt(next)) {
-      // Someone stepped into the way; stop rather than walk through them.
-      this.cancelRoute();
-      this.idle();
-      return;
-    }
-    this.step(directionFromVelocity(next.x - this.tile.x, next.y - this.tile.y, this.facing));
+    const next = this.route[0] as GridTile;
+    // Someone in the way steps aside or swaps places (see makeWay), so the route goes on;
+    // someone mid-step is waited for, and a wall that appeared (an auto parked) ends it.
+    const result = this.step(directionFromVelocity(next.x - this.tile.x, next.y - this.tile.y, this.facing));
+    if (result === "moved") this.route.shift();
+    else if (result === "blocked") this.cancelRoute();
   }
 
   private cancelRoute(): void {
@@ -733,7 +804,7 @@ export class StreetScene extends Phaser.Scene {
    */
   protected peopleNow(): StreetNpc[] {
     if (!isLateNight(this.hour)) return this.hood.npcs;
-    return this.hood.npcs.filter((npc, i) => !npc.wander || i % 3 === 0);
+    return this.hood.npcs.filter((npc, i) => !npc.wander || i % 3 === 0 || isCreature(npc));
   }
 
   /** After dark, a blue wash over the street. */
@@ -748,16 +819,17 @@ export class StreetScene extends Phaser.Scene {
   }
 
   private spawnWalkers(): void {
+    const byNpc = new Map<StreetNpc, Walker>();
     this.walkers = this.peopleNow().map((npc) => {
       createNpcAnimations(this, npc.sprite);
       const at = tileCenter(npc.tile);
-      const facing: Direction = npc.facing ?? "down";
+      const facing: Direction = npc.facing ?? (npc.pose ? "left" : "down");
       // Seated people sit a little lower, into the chair.
       if (npc.seated) at.y += 2;
       const sprite = this.add.sprite(at.x, at.y, ASSETS.npcs, npcFrame(npc.sprite, facing, 0));
       sprite.setDepth(this.depthFor(npc.tile.y));
       const lines = linesOf(npc)?.lines.length ?? 1;
-      return {
+      const w: Walker = {
         npc,
         sprite,
         tile: { ...npc.tile },
@@ -766,17 +838,134 @@ export class StreetScene extends Phaser.Scene {
         nextAt: 500 + Math.random() * 2500,
         said: Math.floor(Math.random() * lines),
         talking: false,
+        home: { ...npc.tile },
+        lying: false,
+        following: 0,
+        fleeing: 0,
+        owner: null,
       };
+      if (npc.pose) this.lieDown(w);
+      byNpc.set(npc, w);
+      return w;
+    });
+    for (const w of this.walkers)
+      if (w.npc.owner !== undefined) {
+        const owner = this.hood.npcs[w.npc.owner];
+        w.owner = (owner && byNpc.get(owner)) ?? null;
+      }
+  }
+
+  /** A cow settles down in the road; a dog curls up asleep, now and then a "z". */
+  private lieDown(w: Walker): void {
+    w.lying = true;
+    const at = tileCenter(w.tile);
+    w.sprite.setPosition(at.x, at.y + 3).setScale(1, 0.8);
+    if (w.npc.pose !== "sleep") return;
+    this.time.addEvent({
+      delay: 2400 + Math.random() * 800,
+      loop: true,
+      callback: () => {
+        if (!w.lying || !w.sprite.visible) return;
+        const z = this.add
+          .text(w.sprite.x + 4, w.sprite.y - 6, "z", {
+            fontFamily: "system-ui",
+            fontSize: "7px",
+            color: "#e8f1ff",
+            resolution: 4,
+          })
+          .setDepth(29);
+        this.tweens.add({
+          targets: z,
+          x: z.x + 4,
+          y: z.y - 8,
+          alpha: 0,
+          duration: 1600,
+          onComplete: () => z.destroy(),
+        });
+      },
     });
   }
 
-  /** Wanderers take a step now and then; shopkeepers and guards just look around. */
+  /** Up on its feet: a cow shooed off the road, a dog woken by a biscuit. */
+  private getUp(w: Walker): void {
+    if (!w.lying) return;
+    w.lying = false;
+    const at = tileCenter(w.tile);
+    w.sprite.setPosition(at.x, at.y).setScale(1);
+  }
+
+  /** Where someone may stand: open ground, nobody there, not a doorway. */
+  private canStand(t: GridTile): boolean {
+    return !this.isBlocked(t) && !this.walkerAt(t) && !this.playerAt(t) && !this.keepOut.has(this.key(t));
+  }
+
+  /**
+   * Someone is in the Player's way: they step aside, swap places, or let the Player squeeze
+   * past (Delhi crowd style). False only while they are mid-step; the Player tries again.
+   */
+  private makeWay(w: Walker, dir: GridTile): boolean {
+    const bump = resolveBump(
+      this.tile,
+      dir,
+      { tile: w.tile, busy: w.from !== null || w.talking, seated: w.npc.seated === true, animal: isAnimal(w.npc) },
+      (t) => this.canStand(t),
+      Math.random() < 0.5,
+    );
+    if (bump.kind === "wait") return false;
+    if (bump.kind === "sidestep") {
+      const d = { x: bump.to.x - w.tile.x, y: bump.to.y - w.tile.y };
+      this.walkerStep(w, directionFromVelocity(d.x, d.y, w.facing), bump.to);
+    } else if (bump.kind === "swap") {
+      this.walkerStep(w, directionFromVelocity(-dir.x, -dir.y, w.facing), { ...this.tile });
+    }
+    w.nextAt = this.time.now + 1200;
+    this.grumble(w);
+    return true;
+  }
+
+  /** Now and then whoever got pushed past says so. */
+  private grumble(w: Walker): void {
+    if (isAnimal(w.npc) || this.time.now - this.grumbledAt < 2500 || Math.random() < 0.5) return;
+    this.grumbledAt = this.time.now;
+    speechBubble(this, tileCenter(w.tile), BUMP_LINES[Math.floor(Math.random() * BUMP_LINES.length)] ?? "", 1600);
+  }
+
+  /**
+   * Wanderers take a step now and then; shopkeepers and guards just look around. Anyone on a
+   * doorway steps off it, and anyone pushed off their spot (a guard, someone in a queue) goes back.
+   */
   private updateWalkers(time: number): void {
     // Everyone holds still while someone is talking, GBA style.
     if (this.dialogueOpen) return;
     for (const w of this.walkers) {
       if (w.from || w.talking || time < w.nextAt) continue;
       w.nextAt = time + 900 + Math.random() * 2200;
+      const can = (t: GridTile) => this.canStand(t);
+      if (this.keepOut.has(this.key(w.tile))) {
+        const off = stepOff(w.tile, can);
+        if (off) this.walkerStep(w, directionFromVelocity(off.x, off.y, w.facing), add(w.tile, off));
+        w.nextAt = time + 300;
+        continue;
+      }
+      if (w.lying) continue;
+      if (w.fleeing > 0) {
+        this.flee(w);
+        w.nextAt = time + (animalOf(w.npc) === "cow" ? 700 : 250);
+        continue;
+      }
+      if (w.following > 0) continue;
+      if (w.owner) {
+        this.heel(w);
+        w.nextAt = time + 400;
+        continue;
+      }
+      const home = w.home;
+      if (!w.npc.wander && !sameTile(w.tile, home)) {
+        const back = stepToward(w.tile, home, can);
+        if (back) this.walkerStep(w, directionFromVelocity(back.x, back.y, w.facing), add(w.tile, back));
+        w.nextAt = time + 600 + Math.random() * 600;
+        continue;
+      }
       // People at a desk or in a queue keep looking where they were looking.
       if (w.npc.facing) {
         if (w.facing !== w.npc.facing) {
@@ -791,21 +980,70 @@ export class StreetScene extends Phaser.Scene {
         w.sprite.setFrame(npcFrame(w.npc.sprite, dir, 0));
         continue;
       }
-      const d = DELTAS[dir];
-      const target = { x: w.tile.x + d.x, y: w.tile.y + d.y };
-      const home = w.npc.tile;
+      const target = add(w.tile, DELTAS[dir]);
       const strays = Math.max(Math.abs(target.x - home.x), Math.abs(target.y - home.y)) > WANDER_RADIUS;
-      if (
-        strays ||
-        this.isBlocked(target) ||
-        this.walkerAt(target) ||
-        this.playerAt(target) ||
-        this.doorFronts.has(this.key(target))
-      ) {
-        continue;
-      }
+      if (strays || !this.canStand(target)) continue;
       this.walkerStep(w, dir, target);
     }
+  }
+
+  /** A pet keeps a step behind its owner. */
+  private heel(w: Walker): void {
+    const owner = w.owner;
+    if (!owner) return;
+    const target = owner.from ?? owner.tile;
+    const gap = Math.abs(target.x - w.tile.x) + Math.abs(target.y - w.tile.y);
+    if (gap <= 1 && !owner.from) return;
+    const s = stepToward(
+      w.tile,
+      target,
+      (t) => this.canStand(t) || (sameTile(owner.from, t) && !sameTile(owner.tile, t)),
+    );
+    if (s) this.walkerStep(w, directionFromVelocity(s.x, s.y, w.facing), add(w.tile, s));
+  }
+
+  /** One step away from the Player; at the end, wherever they got to is their new spot. */
+  private flee(w: Walker): void {
+    w.fleeing--;
+    const away = { x: Math.sign(w.tile.x - this.tile.x), y: Math.sign(w.tile.y - this.tile.y) };
+    const tries = [
+      { x: away.x, y: 0 },
+      { x: 0, y: away.y },
+      { x: away.y, y: away.x },
+      { x: -away.y, y: -away.x },
+    ].filter((d) => d.x !== 0 || d.y !== 0);
+    const d = tries.find((dd) => this.canStand(add(w.tile, dd)));
+    if (d) this.walkerStep(w, directionFromVelocity(d.x, d.y, w.facing), add(w.tile, d));
+    if (w.fleeing === 0) w.home = { ...w.tile };
+  }
+
+  /** Followers trail the Player: into the tile the Player just left, or toward them. */
+  private trailPlayer(left: GridTile): void {
+    for (const w of this.walkers) {
+      if (w.following <= 0 || w.from || w.talking) continue;
+      w.following--;
+      const gap = Math.abs(left.x - w.tile.x) + Math.abs(left.y - w.tile.y);
+      const s =
+        gap === 1 && this.canStand(left)
+          ? { x: left.x - w.tile.x, y: left.y - w.tile.y }
+          : stepToward(w.tile, this.tile, (t) => this.canStand(t));
+      if (s) this.walkerStep(w, directionFromVelocity(s.x, s.y, w.facing), add(w.tile, s));
+      if (w.following === 0) w.home = { ...w.tile };
+    }
+    // Now and then a stray dog takes a liking to the Player and tags along.
+    if (this.taggedAlong) return;
+    const dog = this.walkers.find(
+      (w) =>
+        animalOf(w.npc) === "dog" &&
+        !w.lying &&
+        !w.owner &&
+        w.following === 0 &&
+        Math.abs(w.tile.x - this.tile.x) + Math.abs(w.tile.y - this.tile.y) === 1,
+    );
+    if (!dog || Math.random() > 0.2) return;
+    this.taggedAlong = true;
+    dog.following = 14;
+    speechBubble(this, tileCenter(dog.tile), "Bhow! (Main bhi chalunga.)", 1800);
   }
 
   private walkerStep(w: Walker, dir: Direction, target: GridTile): void {
@@ -819,7 +1057,7 @@ export class StreetScene extends Phaser.Scene {
       targets: w.sprite,
       x: to.x,
       y: to.y,
-      duration: NPC_STEP_MS,
+      duration: animalOf(w.npc) === "cow" ? COW_STEP_MS : NPC_STEP_MS,
       ease: "Linear",
       onComplete: () => {
         w.from = null;
@@ -830,6 +1068,10 @@ export class StreetScene extends Phaser.Scene {
   }
 
   private talkTo(w: Walker): void {
+    if (w.npc.quest) {
+      this.offerQuest(w, w.npc.quest);
+      return;
+    }
     const character = linesOf(w.npc);
     if (!character) return;
     const shop = this.shopOf(w.npc);
@@ -912,11 +1154,126 @@ export class StreetScene extends Phaser.Scene {
   private onDialogueClosed(): void {
     this.dialogueOpen = false;
     this.hailed = null;
+    if (this.petting) {
+      this.petting.talking = false;
+      this.petting = null;
+    }
     this.talkCooldownUntil = this.time.now + 250;
     if (this.talkingTo) {
       this.talkingTo.talking = false;
       this.talkingTo.nextAt = this.time.now + 1500;
       this.talkingTo = null;
+    }
+  }
+
+  // ---- Side quests ----
+
+  /** A giver turns to the Player and the UI opens their quest; the street waits for `dialogue:closed`. */
+  private offerQuest(w: Walker, questId: string): void {
+    w.talking = true;
+    if (!w.from) {
+      w.facing = OPPOSITE[this.facing];
+      w.sprite.setFrame(npcFrame(w.npc.sprite, w.facing, 0));
+    }
+    this.talkingTo = w;
+    this.dialogueOpen = true;
+    this.idle();
+    this.bridge.emit("quest:talk", { questId });
+  }
+
+  /** A bouncing "!" over each giver with a quest for today, "…" once taken on; none when done. */
+  private drawQuestMarks(): void {
+    this.questMarks.clear();
+    for (const w of this.walkers) {
+      if (!w.npc.quest) continue;
+      const mark = this.add
+        .text(w.sprite.x, w.sprite.y - 9, "!", {
+          fontFamily: "system-ui, sans-serif",
+          fontSize: "11px",
+          fontStyle: "900",
+          color: "#1a1238",
+          backgroundColor: "#ffd23f",
+          padding: { x: 3, y: 0 },
+          resolution: 4 * Math.max(1, window.devicePixelRatio || 1),
+        })
+        .setOrigin(0.5, 1)
+        .setDepth(31);
+      this.tweens.add({ targets: mark, scaleY: 1.15, duration: 380, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+      this.questMarks.set(w, mark);
+    }
+    this.refreshQuestMarks();
+  }
+
+  private refreshQuestMarks(): void {
+    for (const [w, mark] of this.questMarks) {
+      const status = questStatus(w.npc.quest ?? "");
+      mark.setVisible(status !== "done");
+      mark.setText(status === "accepted" ? "…" : "!");
+    }
+  }
+
+  // ---- Animals ----
+
+  /** Walking up to an animal: the UI offers what to do (pet, feed, shoo, a photo). */
+  private offerAnimal(w: Walker, animal: NonNullable<ReturnType<typeof animalOf>>): void {
+    w.talking = true;
+    this.petting = w;
+    this.dialogueOpen = true;
+    this.idle();
+    this.bridge.emit("animal:menu", { animal, name: linesOf(w.npc)?.name ?? animal });
+  }
+
+  /** The Player picked what to do with the animal in front of them. */
+  private doToAnimal(act: AnimalAct): void {
+    const w = this.petting;
+    const animal = w && animalOf(w.npc);
+    if (!w || !animal) return;
+    const at = tileCenter(w.tile);
+    if (act === "pet" || act === "feed") speechBubble(this, at, act === "feed" ? "😋" : "❤", 1400);
+    if (act === "feed" && animal === "dog") {
+      this.getUp(w);
+      w.owner = null;
+      w.following = 40;
+    }
+    if (act === "shoo") {
+      if (animal === "pigeon") this.scatterPigeons();
+      else {
+        this.getUp(w);
+        w.fleeing = animal === "cow" ? 3 : 5;
+      }
+    }
+    if (act === "photo") this.cameras.main.flash(180, 255, 255, 255);
+    else this.bridge.emit("world:act", { act, animal });
+    const line = actLine(animal, act, Math.random() * 10);
+    // The menu closed into this line; the street moves again when it is read.
+    this.talkingTo = w;
+    this.petting = null;
+    this.say(linesOf(w.npc)?.name ?? "", [line]);
+  }
+
+  /** Every pigeon near the Player takes off, and lands back a while later. */
+  private scatterPigeons(): void {
+    for (const p of this.walkers) {
+      if (animalOf(p.npc) !== "pigeon" || p.from) continue;
+      if (Math.abs(p.tile.x - this.tile.x) + Math.abs(p.tile.y - this.tile.y) > 5) continue;
+      const { x, y } = p.sprite;
+      p.talking = true;
+      this.tweens.add({
+        targets: p.sprite,
+        x: x + (Math.random() - 0.5) * 60,
+        y: y - 50 - Math.random() * 30,
+        alpha: 0,
+        duration: 700 + Math.random() * 300,
+        ease: "Quad.easeOut",
+        onComplete: () => {
+          p.sprite.setVisible(false);
+          this.time.delayedCall(6000 + Math.random() * 4000, () => {
+            p.sprite.setPosition(x, y).setAlpha(0).setVisible(true);
+            this.tweens.add({ targets: p.sprite, alpha: 1, duration: 500 });
+            p.talking = false;
+          });
+        },
+      });
     }
   }
 
@@ -1036,15 +1393,16 @@ export class StreetScene extends Phaser.Scene {
 
   /**
    * Streets: a whole-number zoom that shows roughly a GBA screen or more. Rooms: the zoom that
-   * fits the whole room between the top bar and the tab bar. Either way the camera stays inside
-   * the map, the strip under the top bar and above the tab bar allowed to show past it, and a
-   * map smaller than the screen sits in the middle of the play area.
+   * covers the whole play area between the top bar and the tab bar (rooms are padded to the
+   * screen's shape, see VenueScene), the camera following the Player if any is cropped. Either
+   * way the camera stays inside the map, the strip under the top bar and above the tab bar
+   * allowed to show past it, and a map smaller than the screen sits in the middle.
    */
   private fitCamera(): void {
     const cam = this.cameras.main;
     const free = this.scale.height - UI_TOP - UI_BOTTOM;
     const zoom = this.fitsWholeMap()
-      ? roomZoom(this.scale.width, free, this.hood.width, this.hood.height)
+      ? coverZoom(this.scale.width, free, this.hood.width, this.hood.height)
       : streetZoom(this.scale.width, free);
     cam.setZoom(zoom);
     const w = this.hood.width * TILE_SIZE;

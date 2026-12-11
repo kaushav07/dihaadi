@@ -1,0 +1,48 @@
+[
+  {
+    "id": "noida-address-hunt",
+    "title": "Sector ka address hunt",
+    "giver": { "name": "Mishra Uncle", "sprite": "uncle" },
+    "place": "station:noida-city-centre",
+    "hours": { "from": 10, "to": 19 },
+    "hint": "Noida City Centre pe ek uncle ko 'Sector 62' ka address nahi mil raha.",
+    "offer": [
+      "Beta, bhatija ka address 'B-block, Sector 62'. Par Sector 62 mein B-block 4 baar hai!",
+      "Tu jaa ke dekh aa, main yahin chai peeta hoon. Tum jawan ho, tumhare paas Google hai."
+    ],
+    "objective": {
+      "kind": "visit",
+      "place": "hub:noida-sector-62",
+      "todo": "Noida Sector 62 hub tak jao aur B-block dhoondho."
+    },
+    "reward": { "money": 220, "line": "Mil gaya! Bhatija ghar pe nahi tha, par chalo pata toh laga." }
+  },
+  {
+    "id": "noida-18-chai-rush",
+    "title": "Sector 18 chai ki line",
+    "giver": { "name": "Baburam Chaiwala", "sprite": "hawker" },
+    "place": "station:noida-sector-18",
+    "hours": { "from": 16, "to": 20 },
+    "hint": "Shaam ko Sector 18 mein chaiwale ke yahan office walon ki bheed hoti hai.",
+    "offer": [
+      "Shaam ko Noida ke log chai ke bina chal nahi paate!",
+      "Order sunke sahi chai bana. Galat banayi toh woh sirf 'hmm' bolke chale jayenge."
+    ],
+    "objective": { "kind": "minigame", "game": "chai-rush", "pass": 60 },
+    "reward": { "money": 160, "line": "Shaabash! Sector 18 ka sabse tez haath tu hi hai." }
+  },
+  {
+    "id": "indirapuram-wifi",
+    "title": "Padosi ka Wi-Fi",
+    "giver": { "name": "Bhatnagar Aunty", "sprite": "aunty" },
+    "place": "area:ghaziabad-indirapuram",
+    "hours": { "from": 17, "to": 23 },
+    "hint": "Shaam ko Indirapuram mein padosi aunty ka Wi-Fi band hai.",
+    "offer": [
+      "Beta, meri bahu ki Zoom meeting hai aur router mein 'laal batti' jal rahi hai!",
+      "Teri awaaz mein IT wale ki baat hai. Zara dekh le."
+    ],
+    "objective": { "kind": "minigame", "game": "wifi-fix", "pass": 55 },
+    "reward": { "money": 140, "line": "Chal gaya! Ab bahu ki meeting mein 'mute' bhi chalega." }
+  }
+]

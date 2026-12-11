@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { UI_BOTTOM, UI_TOP } from "./constants";
-import { roomZoom, streetZoom } from "./zoom";
+import { coverZoom, roomFit, streetZoom } from "./zoom";
 
 const free = (h: number) => h - UI_TOP - UI_BOTTOM;
 
@@ -12,34 +12,68 @@ describe("streetZoom", () => {
   });
 });
 
-describe("roomZoom", () => {
-  it("blows a small room up to fill a big desktop window", () => {
-    // A 12x10 sweet shop on a 2000x1100 window: fills the height at a whole zoom.
-    const z = roomZoom(2000, free(1100), 12, 10);
-    expect(z).toBe(5);
-    expect(11 * 16 * z).toBeLessThanOrEqual(free(1100));
-    expect(11 * 16 * z).toBeGreaterThan(free(1100) * 0.8);
-  });
-
-  it("uses a whole zoom when it covers most of the space", () => {
-    expect(Number.isInteger(roomZoom(1440, free(900), 16, 12))).toBe(true);
-  });
-
-  it("falls back to a fractional zoom rather than leave a big margin", () => {
-    // 2.9 fits; zoom 2 would leave almost a third of the height empty.
-    expect(roomZoom(1000, 16 * 11 * 2.9, 14, 10)).toBeCloseTo(2.9, 5);
-  });
-
-  it("walks rooms too big for the screen at the street's zoom", () => {
-    expect(roomZoom(390, free(844), 32, 22)).toBe(streetZoom(390, free(844)));
-  });
-
-  it("never zooms out further than the street", () => {
+describe("coverZoom", () => {
+  it("fills the play area in both directions", () => {
     for (const [w, h] of [
       [390, 844],
       [1440, 900],
-      [2000, 1100],
+      [2560, 1600],
+      [800, 1280],
     ] as const)
-      expect(roomZoom(w, free(h), 22, 16)).toBeGreaterThanOrEqual(streetZoom(w, free(h)));
+      for (const [rw, rh] of [
+        [12, 10],
+        [22, 16],
+        [9, 14],
+      ] as const) {
+        const z = coverZoom(w, free(h), rw, rh);
+        expect(rw * 16 * z).toBeGreaterThanOrEqual(w - 1e-6);
+        expect(rh * 16 * z).toBeGreaterThanOrEqual(free(h) - 1e-6);
+      }
+  });
+});
+
+describe("roomFit", () => {
+  const screens = [
+    [390, 844],
+    [1440, 900],
+    [1680, 1050],
+    [2560, 1600],
+    [800, 1280],
+  ] as const;
+
+  it("pads a room to a wide screen's shape so it covers it with nothing cropped away", () => {
+    for (const [w, h] of screens.filter(([w, h]) => w > h)) {
+      const { zoom, padW, padH } = roomFit(w, free(h), 16, 12);
+      const rw = (16 + padW) * 16 * zoom;
+      const rh = (12 + padH) * 16 * zoom;
+      // Covers the play area, and the extra beyond it is under a tile either way.
+      expect(rw).toBeGreaterThanOrEqual(w - 1e-6);
+      expect(rh).toBeGreaterThanOrEqual(free(h) - 1e-6);
+      expect(rw - w).toBeLessThan(16 * zoom + 1e-6);
+      expect(rh - free(h)).toBeLessThan(16 * zoom + 1e-6);
+    }
+  });
+
+  it("adds nothing to a room already bigger than the screen", () => {
+    expect(roomFit(390, free(844), 40, 60)).toMatchObject({ padW: 0, padH: 0, zoom: streetZoom(390, free(844)) });
+  });
+
+  it("only pads the side that is short", () => {
+    const { padW, padH } = roomFit(1440, free(900), 12, 10);
+    expect(padH).toBe(0);
+    expect(padW).toBeGreaterThan(0);
+    const tall = roomFit(390, free(844), 12, 10);
+    expect(tall.padW).toBe(0);
+    expect(tall.padH).toBeGreaterThan(0);
+  });
+});
+
+describe("roomFit on a narrow phone", () => {
+  it("adds at most half the room, then covers it cropped", () => {
+    const { zoom, padW, padH } = roomFit(390, free(844), 12, 10);
+    expect(padH).toBeLessThanOrEqual(5);
+    expect(padW).toBe(0);
+    expect(12 * 16 * zoom).toBeGreaterThanOrEqual(390 - 1e-6);
+    expect((10 + padH) * 16 * zoom).toBeGreaterThanOrEqual(free(844) - 1e-6);
   });
 });

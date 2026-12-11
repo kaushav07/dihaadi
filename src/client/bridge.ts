@@ -2,6 +2,7 @@ import type { Heading } from "../shared/metro-rules";
 import type { MetroState } from "../shared/metro-trip";
 import type { RideMode } from "../shared/ride";
 import type { LocationView, Place } from "../shared/travel";
+import type { Animal, AnimalAct } from "../shared/world/animals";
 
 /** A place picked on the NCR Map, with the trip there as the client plans it. */
 export type TravelChoice = {
@@ -84,6 +85,24 @@ export type BridgeEvents = {
   "shop:open": { shop: string; name: string; greeting: string };
   /** UI to game: the Player is eating or drinking; show it on the avatar for a moment. */
   "eat:start": { emoji: string; minutes: number };
+  /**
+   * Game to UI: the Player walked up to an animal; offer what to do with it. The street holds
+   * still until the UI sends `animal:chose` or (left alone) `dialogue:closed`.
+   */
+  "animal:menu": { animal: Animal; name: string };
+  /** UI to game: what the Player does with the animal. The game answers with a dialogue line. */
+  "animal:chose": { act: AnimalAct };
+  /**
+   * Game to UI: the Player talked to a side quest giver (`questId` from `questGiversAt`). The UI opens the
+   * offer; the street holds still until it sends `dialogue:closed`.
+   */
+  "quest:talk": { questId: string };
+  /** Game to UI: a street or Zone scene started. The quest client completes visit objectives from it. */
+  "world:entered": { place: { kind: "area" | "hub" | "station"; id: string }; zone: string | null };
+  /** Game to UI: the Player did an action to an animal; counts toward act objectives. */
+  "world:act": { act: "pet" | "feed" | "shoo"; animal: string };
+  /** UI to game: the day's quest state changed (accepted or done), so "!" markers should be refreshed. */
+  "quests:changed": undefined;
 };
 
 type Handler<T> = (payload: T) => void;

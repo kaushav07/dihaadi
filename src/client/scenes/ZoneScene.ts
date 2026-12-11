@@ -1,7 +1,14 @@
-import type { StreetDoor } from "../../shared/world/neighbourhood";
+import type { StreetDoor, StreetPlace } from "../../shared/world/neighbourhood";
 import { generateZone } from "../../shared/world/zone";
 import type { ZoneMap } from "../../shared/world/zone-map";
-import { type Arrival, drawZoneLabels, type StreetData, StreetScene, type ZoneData } from "./StreetScene";
+import {
+  type Arrival,
+  drawZoneLabels,
+  type StreetData,
+  StreetScene,
+  streetPlaceOf,
+  type ZoneData,
+} from "./StreetScene";
 
 /**
  * A Zone: a market or a landmark (India Gate, Sanjay Lake, a fort, a forest...) entered
@@ -31,6 +38,12 @@ export class ZoneScene extends StreetScene {
     this.map = map;
     this.hood = map;
     return { banner: map.name };
+  }
+
+  /** Out in the Zone, still at the street's place as far as the server knows. */
+  protected worldPlace(): { place: StreetPlace; zone: string | null } | null {
+    const place = streetPlaceOf(this.zone.street.place, this.zone.street.areaId);
+    return place ? { place, zone: this.zone.zone } : null;
   }
 
   protected drawLabels(): void {

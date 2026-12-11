@@ -337,7 +337,11 @@ export const NPC_SPRITES = {
   dog: 17,
   cow: 18,
   kid: 19,
+  cat: 20,
+  pigeon: 21,
+  dogBlack: 22,
+  dogWalker: 23,
 } as const;
 
 /** How many sheets npcs.png holds. */
-export const NPC_SPRITE_COUNT = 20;
+export const NPC_SPRITE_COUNT = 24;

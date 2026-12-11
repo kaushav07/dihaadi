@@ -1,0 +1,68 @@
+import { useEffect } from "preact/hooks";
+import { inWindow, nextStep, windowText } from "../../../shared/quests/engine";
+import { quests } from "../../../shared/quests/quests";
+import { worldHour } from "../../game/world-hour";
+import { activeQuests, questState, questStatus, refreshQuests, useQuestState } from "../quests/store";
+import "./KaamChalu.css";
+
+/** "Kaam Chalu": the side quest log. What is in hand, what is done today, and where to look for more. */
+export function KaamChalu() {
+  const state = useQuestState();
+  useEffect(() => {
+    void refreshQuests();
+  }, []);
+  const active = activeQuests();
+  const done = quests.filter((q) => questStatus(q.id) === "done");
+  const hour = worldHour();
+  const open = quests.filter((q) => questStatus(q.id) === "none");
+  // Quests whose giver is around right now come first.
+  const hints = [...open.filter((q) => inWindow(q.hours, hour)), ...open.filter((q) => !inWindow(q.hours, hour))].slice(
+    0,
+    6,
+  );
+
+  return (
+    <div class="kc">
+      <section>
+        <h3>Abhi chal raha hai</h3>
+        {active.length === 0 && <p class="kc-empty">Koi kaam nahi. Gali mein "!" wale logon se baat karo.</p>}
+        {active.map(({ quest }) => (
+          <article key={quest.id} class="kc-card">
+            <strong>{quest.title}</strong>
+            <span>{nextStep(quest)}</span>
+            {quest.objective.kind === "act" && (
+              <small>
+                {Math.min(quest.objective.count, state.progress[quest.id] ?? 0)}/{quest.objective.count} ho gaya
+              </small>
+            )}
+            <small>Inaam ₹{quest.reward.money}</small>
+          </article>
+        ))}
+      </section>
+      <section>
+        <h3>Aaj ho gaya</h3>
+        {done.length === 0 && <p class="kc-empty">Abhi kuch nahi. Kal phir naya din.</p>}
+        {done.map((q) => (
+          <article key={q.id} class="kc-card kc-done">
+            <strong>✓ {q.title}</strong>
+            <small>+₹{state.rows[q.id]?.reward ?? q.reward.money}</small>
+          </article>
+        ))}
+      </section>
+      {hints.length > 0 && (
+        <section>
+          <h3>Kahan milega kaam?</h3>
+          {hints.map((q) => (
+            <article key={q.id} class="kc-card kc-hint">
+              <span>{q.hint}</span>
+              <small>
+                {q.giver.name} · {windowText(q.hours)}
+                {inWindow(q.hours, hour) ? " · abhi hai" : ""}
+              </small>
+            </article>
+          ))}
+        </section>
+      )}
+    </div>
+  );
+}
