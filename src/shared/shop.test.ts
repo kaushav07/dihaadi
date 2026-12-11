@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { bagThing, catalog, isEdible, menuAt, outletMenuIds, shopForNpc, shopItem, ZEPTOH, zeptohTotal } from "./shop";
+import {
+  bagThing,
+  catalog,
+  isEdible,
+  menuAt,
+  menuPreview,
+  outletMenuIds,
+  shopForNpc,
+  shopItem,
+  ZEPTOH,
+  zeptohTotal,
+} from "./shop";
 
 const here = (names: [string, "qsr" | "cafe" | "dhaba" | "store"][], atHub = false) => ({
   outlets: names.map(([name, kind]) => ({ name, kind })),
@@ -40,6 +51,13 @@ describe("shop catalog", () => {
     expect(menuAt("street:canteen", here([], true))).not.toBeNull();
     expect(menuAt("vendor:Momo Wala", cp)?.items).toHaveLength(1);
     expect(menuAt("nonsense", cp)).toBeNull();
+  });
+
+  it("previews a menu by shop id", () => {
+    const outlets = { cp: [{ name: "Starbucks", kind: "cafe" as const }] };
+    expect(menuPreview("outlet:Starbucks", outlets)?.kind).toBe("cafe");
+    expect(menuPreview("outlet:Nowhere", outlets)).toBeNull();
+    expect(menuPreview("street:canteen", outlets)?.title).toBe("Office Canteen");
   });
 
   it("knows who keeps a shop", () => {
