@@ -3,10 +3,12 @@ import { companies } from "../../shared/companies";
 import { brandStyle } from "../../shared/world/brands";
 import { companyEmblem, outletEmblem } from "../../shared/world/emblems";
 import type { StreetDoor, StreetNpc } from "../../shared/world/neighbourhood";
+import { padFor, padRoom } from "../../shared/world/room-fit";
 import { T } from "../../shared/world/tiles";
 import { generateVenue, type Venue } from "../../shared/world/venue";
 import { ASSETS } from "../game/assets";
-import { TILE_SIZE } from "../game/constants";
+import { TILE_SIZE, UI_BOTTOM, UI_TOP } from "../game/constants";
+import { roomFit } from "../game/zoom";
 import {
   type Arrival,
   addEmblem,
@@ -78,8 +80,21 @@ export class VenueScene extends StreetScene {
       this.exterior = EXTERIOR.office as number;
       this.emblem = companyEmblem(company?.id);
     }
+    this.venue = this.fillScreen(this.venue);
     this.hood = this.venue;
     return { banner: this.venue.title };
+  }
+
+  /**
+   * The room made the screen's shape: extra floor either side (or at the bottom on a phone) so
+   * it fills the whole view with no dark margin round it.
+   */
+  private fillScreen(venue: Venue): Venue {
+    const free = this.scale.height - UI_TOP - UI_BOTTOM;
+    const { padW, padH } = roomFit(this.scale.width, free, venue.width, venue.height);
+    const { map, shift } = padRoom(venue, padFor(padW, padH));
+    const move = <L extends { x: number; y: number }>(l: L): L => ({ ...l, ...shift(l) });
+    return { ...map, plaque: move(venue.plaque), labels: venue.labels.map(move) };
   }
 
   /** Indoors, everyone who works or eats here is here (a room is only open when it is open). */
