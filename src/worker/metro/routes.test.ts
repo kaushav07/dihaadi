@@ -127,6 +127,27 @@ describe("metro smart card", () => {
     expect(MIN_FARE).toBe(11);
   });
 
+  it("stamps every station the train calls at or passes, interchanges for each of their lines", async () => {
+    const cookie = await atLaxmiNagar();
+    await call(cookie, "POST", "/metro/card", { value: 100 });
+    await call(cookie, "POST", "/metro/tap-in", { media: "card" });
+    const res = await call(cookie, "POST", "/metro/ride", { lineId: "blue-branch", toStationId: "anand-vihar" });
+    expect(res.status).toBe(201);
+    const { stamped } = (await res.json()) as { stamped: { id: string }[] };
+    expect(stamped.map((s) => s.id)).toEqual(
+      ["laxmi-nagar", "nirman-vihar", "preet-vihar", "karkarduma", "anand-vihar"].map((id) => `station:${id}`),
+    );
+    const book = (await (await call(cookie, "GET", "/collections")).json()) as {
+      stations: number;
+      badges: { id: string; have: number }[];
+    };
+    expect(book.stations).toBe(5);
+    // The Vaishali branch is part of the Blue Line.
+    expect(book.badges.find((b) => b.id === "metro:blue")?.have).toBe(5);
+    // Karkarduma and Anand Vihar are on the Pink Line too.
+    expect(book.badges.find((b) => b.id === "metro:pink")?.have).toBe(2);
+  });
+
   it("runs no trains in the small hours", async () => {
     const cookie = await atLaxmiNagar();
     await call(cookie, "POST", "/metro/card", { value: 100 });

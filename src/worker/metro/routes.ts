@@ -12,12 +12,14 @@ import {
   inService,
   metroFacts,
   metroRideMinutes,
+  stationsRidden,
   validRecharge,
 } from "../../shared/metro-rules";
 import { journeyFare } from "../../shared/metro-trip";
 import { MapId } from "../../shared/schema/map";
 import { arrivalTime } from "../../shared/travel";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
+import { collectionStore } from "../collections/store";
 import type { Db } from "../db";
 import { lifeStore } from "../life/store";
 import { locationStore } from "../location/store";
@@ -189,6 +191,12 @@ export function metroRoutes(deps: SessionDeps) {
       const state = await metroStore(db).get(playerId);
       return c.json({ error: state.inside ? "in_transit" : "not_inside" }, 409);
     }
+    // Every station the train calls at or runs through counts toward the metro collector badges.
+    const stamped = await collectionStore(db).stamp(
+      playerId,
+      stationsRidden(line, trip.fromStationId, trip.toStationId).map((id) => ({ kind: "place", id: `station:${id}` })),
+      now,
+    );
     const place = { kind: "station", id: trip.toStationId } as const;
     return c.json(
       {
@@ -204,6 +212,7 @@ export function metroRoutes(deps: SessionDeps) {
         minutes,
         premium: body.data.premium,
         surcharge,
+        stamped,
       },
       201,
     );
