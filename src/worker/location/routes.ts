@@ -5,6 +5,7 @@ import { metroNetwork } from "../../shared/metro";
 import { arrivalTime, PlaceSchema, planTrip } from "../../shared/travel";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
 import { lifeStore } from "../life/store";
+import { metroStore } from "../metro/store";
 import { locationStore } from "./store";
 
 const TravelBody = z.object({ to: PlaceSchema });
@@ -38,6 +39,8 @@ export function locationRoutes(deps: SessionDeps) {
     const now = deps.now();
     const here = await store.get(playerId, now);
     if (here.trip) return c.json({ error: "in_transit" }, 409);
+    // Past the fare gates the only ways out are a train or the exit gates.
+    if ((await metroStore(db).get(playerId)).inside) return c.json({ error: "inside_metro" }, 409);
 
     const plan = planTrip(ncrMap, network, life.areaId, here.place, body.data.to);
     if (typeof plan === "string") return c.json({ error: plan }, 400);
