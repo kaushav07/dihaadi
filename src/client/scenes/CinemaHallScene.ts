@@ -11,7 +11,7 @@ import {
 import { generateCinemaHall } from "../../shared/world/mall-rooms";
 import type { StreetDoor } from "../../shared/world/neighbourhood";
 import { malls } from "../../shared/world/zones";
-import { TILE_SIZE } from "../game/constants";
+import { TILE_SIZE, UI_TOP } from "../game/constants";
 import { finishFilm } from "../net/api";
 import { setNeeds } from "../shop-state";
 import { toast } from "../toasts";
@@ -33,6 +33,7 @@ export class CinemaHallScene extends MallRoomScene {
   private seat = { x: 0, y: 0 };
   private screenText!: Phaser.GameObjects.Text;
   private clockText!: Phaser.GameObjects.Text;
+  private screenBand!: Phaser.GameObjects.Graphics;
   private sat = false;
   private claiming = false;
   private claimed = false;
@@ -83,36 +84,39 @@ export class CinemaHallScene extends MallRoomScene {
       .setDepth(40)
       .fillStyle(0x05030a, 0.55)
       .fillRect(-pad, 2 * TILE_SIZE + 4, w + pad * 2, this.hood.height * TILE_SIZE + pad);
-    const screenRow = this.venue.plaque.y + 1;
-    this.screenText = this.add
-      .text(w / 2, (screenRow + 0.5) * TILE_SIZE, "", {
-        fontFamily: "system-ui, sans-serif",
-        fontSize: "6px",
-        color: "#1b1b2f",
-        align: "center",
-        wordWrap: { width: w - 6 * TILE_SIZE },
-        resolution: 6,
-      })
-      .setOrigin(0.5)
-      .setDepth(50);
     addLabel(this, w / 2, (this.venue.plaque.y + 0.5) * TILE_SIZE, 10 * TILE_SIZE, this.show.movie.title, {
       bg: "#1b1b2f",
       fg: "#ffd166",
     });
+    // What is on screen, on a silver band kept at the top of the view (the hall is taller than the
+    // screen, and the Player sits near the back), and the clock under it.
+    this.screenBand = this.add.graphics().setDepth(49);
+    this.screenText = this.add
+      .text(0, 0, "", {
+        fontFamily: "system-ui, sans-serif",
+        fontSize: "6px",
+        color: "#1b1b2f",
+        align: "center",
+        wordWrap: { width: 12 * TILE_SIZE },
+        resolution: 6,
+      })
+      .setOrigin(0.5, 0)
+      .setDepth(50);
     this.clockText = this.add
-      .text(w - TILE_SIZE, (this.hood.height - 1.5) * TILE_SIZE, "", {
+      .text(0, 0, "", {
         fontFamily: "system-ui, sans-serif",
         fontSize: "6px",
         color: "#ffd166",
         resolution: 6,
       })
-      .setOrigin(1, 0.5)
+      .setOrigin(0.5, 0)
       .setDepth(50);
     this.tick();
   }
 
   update(time: number): void {
     super.update(time);
+    this.placeScreen();
     if (time < this.nextTick) return;
     this.nextTick = time + 500;
     this.tick();
@@ -131,6 +135,24 @@ export class CinemaHallScene extends MallRoomScene {
       toast(`Seat ${this.hall.ticket.seat}. Phone silent. Ab bas dekho.`, "gold", "🎬");
     }
     if (this.sat && !this.claimed && !this.claiming && canFinish(this.show, now)) void this.claim();
+  }
+
+  /** Keeps the screen band at the top of the camera's view, under the top bar. */
+  private placeScreen(): void {
+    if (!this.screenText) return;
+    const cam = this.cameras.main;
+    const view = cam.worldView;
+    const top = view.y + UI_TOP / cam.zoom + 2;
+    const width = Math.min(view.width - 8, 14 * TILE_SIZE);
+    this.screenText.setWordWrapWidth(width - 8).setPosition(view.centerX, top + 3);
+    const height = this.screenText.height + 6;
+    this.screenBand
+      .clear()
+      .fillStyle(0xe9f1f7, 0.95)
+      .fillRoundedRect(view.centerX - width / 2, top, width, height, 3)
+      .lineStyle(1, 0xbfd7ea, 1)
+      .strokeRoundedRect(view.centerX - width / 2, top, width, height, 3);
+    this.clockText.setPosition(view.centerX, top + height + 2);
   }
 
   private async claim(): Promise<void> {
