@@ -32,7 +32,7 @@ import {
   SIP_MIN,
   sipValue,
 } from "../../shared/economy/invest";
-import { type EconomyState, type Move, notify, purchase } from "../../shared/economy/state";
+import { countMilestone, type EconomyState, type Move, notify, purchase } from "../../shared/economy/state";
 import { addGameDays, gameDateKey, gameMonthKey, gameMonthOf } from "../../shared/jobs/game-time";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
 import type { Db } from "../db";
@@ -189,7 +189,7 @@ export function economyRoutes(deps: SessionDeps) {
       { ...s, lease: newLease(option, month), tankerMonth: null },
       { month, kind: "home", text: `Moved into ${option.name}. 11-month agreement signed on a ₹100 stamp paper.` },
     );
-    s = { ...s, mood: addMood(s.mood, 5, now) };
+    s = countMilestone({ ...s, mood: addMood(s.mood, 5, now) }, "moves");
     return {
       state: s,
       moves,

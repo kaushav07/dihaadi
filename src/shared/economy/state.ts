@@ -1,7 +1,7 @@
 import type { MonthKey } from "../pay-day";
 import type { Company } from "../schema/companies";
 import { monthBills } from "./bills";
-import { type Appraisal, appraise, type ReviewInput } from "./career";
+import { type Appraisal, appraise, CAREER_LADDER, type ReviewInput } from "./career";
 import { type Card, cardOwed, statement } from "./credit-card";
 import { FAMILY_START, type FamilyState, type MoodRecord } from "./family";
 import { chargeRent, type Lease, moveOutRefund } from "./housing";
@@ -38,6 +38,9 @@ export type Career = {
   interviewed: string[];
 };
 
+/** Life events counted for the story: appraisals had, promotions won, homes moved into. */
+export type Milestones = { appraisals: number; promotions: number; moves: number };
+
 export type EconomyState = {
   /** The last game month settled (bills, rent, SIP, card); null until the first. */
   settledThrough: MonthKey | null;
@@ -55,6 +58,7 @@ export type EconomyState = {
   /** The month a summer tanker was last booked. */
   tankerMonth: MonthKey | null;
   inbox: Notice[];
+  milestones: Milestones;
 };
 
 export const INBOX_LIMIT = 30;
@@ -83,6 +87,7 @@ export function newEconomy(): EconomyState {
     mood: null,
     tankerMonth: null,
     inbox: [],
+    milestones: { appraisals: 0, promotions: 0, moves: 0 },
   };
 }
 
@@ -90,7 +95,41 @@ export function newEconomy(): EconomyState {
 export function normalizeEconomy(raw: Partial<EconomyState> | null | undefined): EconomyState {
   const base = newEconomy();
   if (!raw) return base;
-  return { ...base, ...raw, career: { ...base.career, ...raw.career }, family: { ...base.family, ...raw.family } };
+  return {
+    ...base,
+    ...raw,
+    career: { ...base.career, ...raw.career },
+    family: { ...base.family, ...raw.family },
+    milestones: { ...base.milestones, ...raw.milestones },
+  };
+}
+
+/** Adds one to a milestone. */
+export function countMilestone(state: EconomyState, key: keyof Milestones): EconomyState {
+  return { ...state, milestones: { ...state.milestones, [key]: state.milestones[key] + 1 } };
+}
+
+/**
+ * The milestones, never less than what older documents (from before they were counted) show:
+ * a last appraisal means one was had, a promotion in it one was won, a lease one move.
+ */
+export function milestonesOf(state: EconomyState): Milestones {
+  const m = state.milestones;
+  const last = state.career.lastAppraisal;
+  return {
+    appraisals: Math.max(m.appraisals, last ? 1 : 0),
+    promotions: Math.max(m.promotions, last?.promotedTo ? 1 : 0),
+    moves: Math.max(m.moves, state.lease ? 1 : 0),
+  };
+}
+
+/** True when `to` is a higher rung of the ladder than `from` (a switch that is also a promotion). */
+export function isStepUp(from: string | null, to: string): boolean {
+  if (from === null) return false;
+  const rung = (level: string) => CAREER_LADDER.findIndex((r) => r.level === level);
+  const a = rung(from);
+  const b = rung(to);
+  return a >= 0 && b > a;
 }
 
 export function notify(state: EconomyState, notice: Omit<Notice, "id">): EconomyState {
@@ -228,6 +267,8 @@ export function settleMonth(input: EconomyState, ctx: SettleContext): Settled {
         levelSince: a.promotedTo ? next : state.career.levelSince,
       },
     };
+    state = countMilestone(state, "appraisals");
+    if (a.promotedTo) state = countMilestone(state, "promotions");
   }
 
   return { state: { ...state, settledThrough: ctx.month }, moves, appraisal, evicted };

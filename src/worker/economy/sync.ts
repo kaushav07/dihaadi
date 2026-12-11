@@ -4,7 +4,15 @@ import { companies } from "../../shared/companies";
 import { bossEventFor } from "../../shared/economy/career";
 import { addMood, callOn, missCall, missedCallText, SEND_OFF } from "../../shared/economy/family";
 import { addMonths } from "../../shared/economy/months";
-import { type EconomyState, type Move, newEconomy, notify, settleMonth } from "../../shared/economy/state";
+import {
+  countMilestone,
+  type EconomyState,
+  isStepUp,
+  type Move,
+  newEconomy,
+  notify,
+  settleMonth,
+} from "../../shared/economy/state";
 import { gameDateKey, gameMonthKey, gameMonthOf } from "../../shared/jobs/game-time";
 import { monthsBetween } from "../../shared/pay-day";
 import type { Db } from "../db";
@@ -78,6 +86,7 @@ export async function syncEconomy(db: Db, playerId: string, now: number): Promis
           startedAt: new Date(notice.endsAt),
           startedGameDate: gameDateKey(notice.endsAt),
         };
+        if (isStepUp(job?.level ?? null, offer.level)) state = countMilestone(state, "promotions");
         extras.push((g) => store.startJob(g, started));
         currentJob = started;
         state = notify(state, {
