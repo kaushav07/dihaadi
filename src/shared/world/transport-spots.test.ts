@@ -4,7 +4,7 @@ import { ncrMap } from "../map";
 import { placeFromKey } from "../travel";
 import { generateNeighbourhood, reachableFrom, type StreetPlace } from "./neighbourhood";
 import { T } from "./tiles";
-import { isSpotTile, transportSpotsFor } from "./transport-spots";
+import { isSpotTile, streetBusRoutes, transportSpotsFor } from "./transport-spots";
 
 const places: StreetPlace[] = [
   ...ncrMap.areas.map((a) => ({ kind: "area" as const, id: a.id })),
@@ -29,11 +29,17 @@ describe("transport spots", () => {
   it("puts a bus stop at every stop of every route", () => {
     for (const route of busRoutes) {
       for (const key of route.stops) {
-        const place = placeFromKey(key);
+        const [kind, id] = key.split(":");
+        const place = kind === "area" ? { kind: "area" as const, id: id as string } : placeFromKey(key);
         if (!place || place.kind === "home") throw new Error(key);
         expect(transportSpotsFor(place)).toContain("bus-stop");
         expect(generateNeighbourhood(place).deco, key).toContain(T.busStop);
       }
     }
+  });
+
+  it("gives Home streets on a route a bus stop, and others none", () => {
+    expect(streetBusRoutes({ kind: "area", id: "laxmi-nagar" }).map((r) => r.number)).toContain("740");
+    expect(streetBusRoutes({ kind: "area", id: "rohini" })).toEqual([]);
   });
 });
