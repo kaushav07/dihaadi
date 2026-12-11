@@ -121,6 +121,8 @@ export type RideQuote = {
   minutes: number;
   haggles: number;
   outcome: HaggleOutcome;
+  /** Set when the weather put the fare up (rain, a waterlogged road): the multiplier. */
+  weather?: number;
 };
 
 const roundTo5 = (n: number) => Math.max(5, Math.round(n / 5) * 5);
@@ -137,15 +139,19 @@ export function rideQuote(opts: {
   hour: number;
   mode: RideMode;
   haggles: number;
+  /** The weather's surcharge (`autoFareSurcharge`): rain and waterlogged roads put fares up. */
+  weather?: number;
 }): RideQuote {
   const { km, mode } = opts;
   const night = isNightCharge(opts.hour);
   const minutes = rideMinutes(km, mode);
+  const wet = opts.weather !== undefined && opts.weather > 1 ? opts.weather : 1;
+  const extra = wet > 1 ? { weather: wet } : {};
   if (mode === "ubar") {
-    const meter = Math.round(ubarFare(km) * (night ? UBAR_SURGE : 1));
-    return { mode, km, meter, night, fare: meter, minutes, haggles: 0, outcome: "ask" };
+    const meter = Math.round(ubarFare(km) * (night ? UBAR_SURGE : 1) * wet);
+    return { mode, km, meter, night, fare: meter, minutes, haggles: 0, outcome: "ask", ...extra };
   }
-  const meter = Math.round(meterFare(km) * (night ? NIGHT_MULTIPLIER : 1));
+  const meter = Math.round(meterFare(km) * (night ? NIGHT_MULTIPLIER : 1) * wet);
   const rng = seededRng(opts.seed);
   let fare = roundTo5(meter * (1.25 + rng.next() * 0.35));
   let outcome: HaggleOutcome = "ask";
@@ -163,7 +169,7 @@ export function rideQuote(opts: {
     } else if (roll < hold) outcome = "meter-kharab";
     else outcome = "refused";
   }
-  return { mode, km, meter, night, fare, minutes, haggles, outcome };
+  return { mode, km, meter, night, fare, minutes, haggles, outcome, ...extra };
 }
 
 /** The seed for one driver's quotes: the same Player, trip, driver and game day always haggle the same way. */
