@@ -2978,7 +2978,141 @@ function mallTiles(c, at) {
 }
 
 // Tileset: 4 columns; ids 0-11 are indoor, 12-63 outdoor, 64 onward furniture for generated interiors. Tile ids (0-based) are listed in docs/art-pipeline.md.
-const TILE_COUNT = 288;
+// Life-economy home tiles (ids 384-415): what a PG, a 1RK or a shared flat has in it, the
+// inverter, the RO, the cooler and the water cans. Ids 288-383 belong to other branches and are
+// left blank here. All original pixel art.
+function homeTiles(c, at) {
+  // 384 inverter with its battery: a grey box with a green lamp on a black tubular battery (collides).
+  {
+    const [x, y] = at(384);
+    c.box(x + 1, y + 8, 14, 8, 0x26272e, OUTLINE);
+    c.rect(x + 3, y + 7, 2, 1, 0xd62828);
+    c.rect(x + 11, y + 7, 2, 1, 0x3a86ff);
+    c.box(x + 3, y + 1, 10, 7, 0xb8bec9, OUTLINE);
+    c.rect(x + 5, y + 3, 4, 2, 0x2b2d42);
+    c.set(x + 10, y + 3, 0x2ecc71);
+    c.rect(x + 3, y + 11, 10, 1, 0x44475a);
+  }
+  // 385 RO purifier on the wall: white body, blue tank window, a tap (collides).
+  {
+    const [x, y] = at(385);
+    c.box(x + 3, y + 1, 10, 13, 0xf4f6fb, OUTLINE);
+    c.rect(x + 5, y + 3, 6, 5, 0x8ecae6);
+    c.rect(x + 5, y + 6, 6, 2, 0x219ebc);
+    c.set(x + 11, y + 10, 0x2ecc71);
+    c.rect(x + 7, y + 13, 2, 2, 0x9aa1ad);
+  }
+  // 386 desert cooler: brown body with straw-mat grilles (collides).
+  {
+    const [x, y] = at(386);
+    c.box(x + 1, y + 1, 14, 15, 0x8d6e63, OUTLINE);
+    for (let i = 0; i < 3; i++) {
+      c.rect(x + 3, y + 3 + i * 4, 10, 3, 0xd4a373);
+      c.rect(x + 3, y + 4 + i * 4, 10, 1, 0xb08050);
+    }
+  }
+  // 387 stack of 20 L water cans (collides).
+  {
+    const [x, y] = at(387);
+    for (const [dx, dy] of [
+      [1, 8],
+      [8, 8],
+      [4, 1],
+    ]) {
+      c.box(x + dx, y + dy, 7, 8, 0x5aa9e6, OUTLINE);
+      c.rect(x + dx + 2, y + dy + 1, 3, 1, 0xa9d6f5);
+      c.rect(x + dx + 3, y + dy - 1, 1, 1, 0x1d4ed8);
+    }
+  }
+  // 388 bunk bed, top bunk (collides) and 389 bottom bunk (collides).
+  {
+    const [x, y] = at(388);
+    c.box(x, y + 2, TILE, 12, 0x6d4c41, OUTLINE);
+    c.rect(x + 2, y + 4, 12, 6, 0xe76f51);
+    c.rect(x + 2, y + 4, 4, 3, 0xf4f1de);
+    c.rect(x + 1, y + 14, 2, 2, 0x6d4c41);
+    c.rect(x + 13, y + 14, 2, 2, 0x6d4c41);
+  }
+  {
+    const [x, y] = at(389);
+    c.rect(x + 1, y, 2, 4, 0x6d4c41);
+    c.rect(x + 13, y, 2, 4, 0x6d4c41);
+    c.box(x, y + 4, TILE, 11, 0x6d4c41, OUTLINE);
+    c.rect(x + 2, y + 6, 12, 6, 0x2a9d8f);
+    c.rect(x + 2, y + 6, 4, 3, 0xf4f1de);
+  }
+  // 390 kitchen slab with a two-burner gas stove (collides).
+  {
+    const [x, y] = at(390);
+    c.box(x, y + 4, TILE, 12, 0x6b7280, OUTLINE);
+    c.rect(x + 1, y + 5, TILE - 2, 2, 0x9ca3af);
+    c.box(x + 2, y + 7, 12, 5, 0x1f2937, OUTLINE);
+    c.rect(x + 4, y + 9, 2, 1, 0x3a86ff);
+    c.rect(x + 10, y + 9, 2, 1, 0xf77f00);
+  }
+  // 391 kitchen slab with a steel sink and a dripping tap (collides).
+  {
+    const [x, y] = at(391);
+    c.box(x, y + 4, TILE, 12, 0x6b7280, OUTLINE);
+    c.rect(x + 1, y + 5, TILE - 2, 2, 0x9ca3af);
+    c.box(x + 3, y + 7, 10, 5, 0xc5cad3, OUTLINE);
+    c.rect(x + 7, y + 3, 2, 4, 0x9aa1ad);
+    c.set(x + 8, y + 9, 0x8ecae6);
+  }
+  // 392 sofa, left half, and 393 right half (collide).
+  for (const [id, flip] of [
+    [392, false],
+    [393, true],
+  ]) {
+    const [x, y] = at(id);
+    c.box(x, y + 5, TILE, 10, 0x3d5a80, OUTLINE);
+    c.rect(x, y + 3, TILE, 4, 0x293241);
+    c.rect(flip ? x + 12 : x, y + 3, 4, 12, 0x293241);
+    c.rect(flip ? x + 2 : x + 5, y + 8, 8, 4, 0x98c1d9);
+  }
+  // 394 PG mess table with a steel thali (collides).
+  {
+    const [x, y] = at(394);
+    c.box(x, y + 5, TILE, 7, 0xa1887f, OUTLINE);
+    c.rect(x + 2, y + 12, 2, 4, 0x6d4c41);
+    c.rect(x + 12, y + 12, 2, 4, 0x6d4c41);
+    c.box(x + 4, y + 6, 8, 5, 0xc5cad3, OUTLINE);
+    c.rect(x + 5, y + 7, 2, 2, 0xf4a261);
+    c.rect(x + 8, y + 7, 3, 2, 0xffffff);
+    c.set(x + 9, y + 9, 0x2a9d8f);
+  }
+  // 395 study table piled with books (an aspirant's desk) (collides).
+  {
+    const [x, y] = at(395);
+    c.box(x, y + 7, TILE, 6, 0x8d6e63, OUTLINE);
+    c.rect(x + 1, y + 13, 2, 3, 0x6d4c41);
+    c.rect(x + 13, y + 13, 2, 3, 0x6d4c41);
+    const books = [0xd62828, 0x2f8cff, 0xffd23f, 0x2ecc71];
+    books.forEach((col, i) => {
+      c.rect(x + 2, y + 6 - i * 2, 7, 2, col);
+    });
+    c.box(x + 10, y + 3, 4, 4, 0xfff3c4, OUTLINE);
+  }
+  // 396 framed rent agreement on the wall ("11 months") (walkable wall decor).
+  {
+    const [x, y] = at(396);
+    c.box(x + 3, y + 2, 10, 12, 0xfff8e7, OUTLINE);
+    for (let i = 0; i < 4; i++) c.rect(x + 5, y + 4 + i * 2, 6, 1, 0x9aa1ad);
+    c.rect(x + 9, y + 11, 3, 2, 0xd62828);
+  }
+  // 397 shoe rack with chappals and office shoes (collides).
+  {
+    const [x, y] = at(397);
+    c.box(x + 1, y + 4, 14, 11, 0x8d6e63, OUTLINE);
+    c.rect(x + 2, y + 9, 12, 1, 0x6d4c41);
+    c.rect(x + 3, y + 6, 4, 2, 0x1f2937);
+    c.rect(x + 9, y + 6, 4, 2, 0x1f2937);
+    c.rect(x + 3, y + 11, 4, 2, 0x2a9d8f);
+    c.rect(x + 9, y + 11, 4, 2, 0xe76f51);
+  }
+}
+
+const TILE_COUNT = 416;
 function tileset() {
   const c = new Canvas(TILE * 4, TILE * Math.ceil(TILE_COUNT / 4));
   const at = (i) => [(i % 4) * TILE, Math.floor(i / 4) * TILE];
@@ -3069,6 +3203,7 @@ function tileset() {
   boothTiles(c, at);
   districtTiles(c, at);
   mallTiles(c, at);
+  homeTiles(c, at);
   return c;
 }
 
