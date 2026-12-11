@@ -10,6 +10,8 @@ const FareTable = z.object({
   min: z.number().int().positive(),
   /** Premium coach fare as a multiple of the standard fare. */
   premiumMultiplier: z.number().min(1).optional(),
+  /** The least a premium coach ticket costs. */
+  premiumMin: z.number().int().positive().optional(),
   minutesPerHop: z.number().int().positive(),
   /** Standard fare from the line's first station to each station. */
   fromOrigin: z.record(z.string(), z.number().int().min(0)),
@@ -38,12 +40,15 @@ export function tableFare(lineId: string, from: string, to: string): number | nu
   return Math.max(table.min, Math.abs(a - b));
 }
 
-/** The premium coach's fare, rounded to ₹5, or null if the line has no premium coach. */
+/**
+ * The premium coach's fare, rounded to ₹10 as NCRTC's chart is (₹110 standard is ₹130 premium),
+ * never under the line's premium minimum; null if the line has no premium coach.
+ */
 export function premiumFare(lineId: string, from: string, to: string): number | null {
-  const multiplier = LINE_FARES[lineId]?.premiumMultiplier;
+  const table = LINE_FARES[lineId];
   const standard = tableFare(lineId, from, to);
-  if (multiplier === undefined || standard === null) return null;
-  return Math.round((standard * multiplier) / 5) * 5;
+  if (table?.premiumMultiplier === undefined || standard === null) return null;
+  return Math.max(table.premiumMin ?? 0, Math.round((standard * table.premiumMultiplier) / 10) * 10);
 }
 
 /** Lines with a premium coach. */
