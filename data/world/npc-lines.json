@@ -616,6 +616,14 @@
         "Woof! (Mera uncle slow chalta hai. Aap race karoge?)",
         "Bruno ki leash ek taraf, Bruno doosri taraf. Uncle beech mein."
       ]
+    },
+    "quest-giver": {
+      "name": "Koi Zaroorat-mand",
+      "lines": [
+        "Arre suniye! Ek chhota sa kaam tha... bas paanch minute ka. Delhi wala paanch minute.",
+        "Bhaiya/didi, madad kar do na. Dua milegi, aur thoda paisa bhi.",
+        "Aap local lagte ho. Nahi? Koi baat nahi, aap kaam ke lagte ho."
+      ]
     }
   }
 }
