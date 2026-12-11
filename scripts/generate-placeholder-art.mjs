@@ -2675,6 +2675,284 @@ function seasonTiles(c, at) {
   }
 }
 
+// Mall shop and cinema tiles (ids 288-319): racks, shelves, counters, trial rooms, the dark hall and its seats.
+function mallShopTiles(c, at) {
+  const W = 0xffffff;
+  const shirts = [0xef476f, 0x118ab2, 0xffd166, 0x06d6a0, 0x9b5de5, 0xf4f1de];
+  // 288 clothes rack: a chrome rail with shirts hanging (collides).
+  {
+    const [x, y] = at(288);
+    c.rect(x + 1, y + 2, 14, 1, 0xb8bfcc);
+    c.rect(x + 1, y + 2, 1, 13, 0x8d99ae);
+    c.rect(x + 14, y + 2, 1, 13, 0x8d99ae);
+    for (let i = 0; i < 5; i++) c.box(x + 2 + i * 2 + (i > 2 ? 1 : 0), y + 3, 3, 8, shirts[i], OUTLINE);
+    c.rect(x, y + 15, TILE, 1, OUTLINE);
+  }
+  // 289 shoe wall: three shelves of pairs (collides).
+  {
+    const [x, y] = at(289);
+    c.box(x, y, TILE, TILE, 0xf4f1de, OUTLINE);
+    for (let r = 0; r < 3; r++) {
+      c.rect(x + 1, y + 5 + r * 5, 14, 1, 0x8d6e4f);
+      for (let k = 0; k < 3; k++) c.rect(x + 2 + k * 5, y + 3 + r * 5, 3, 2, shirts[(r + k) % shirts.length]);
+    }
+  }
+  // 290 gadget table: a white display table with phones and a laptop (collides).
+  {
+    const [x, y] = at(290);
+    c.box(x, y + 5, TILE, 8, 0xe9ecef, OUTLINE);
+    c.rect(x + 2, y + 6, 6, 4, 0x2b2d42);
+    c.rect(x + 3, y + 7, 4, 2, 0x4cc9f0);
+    for (let k = 0; k < 2; k++) c.box(x + 9 + k * 3, y + 6, 2, 4, 0x1b1b2f, 0x8d99ae);
+    c.rect(x + 2, y + 13, 2, 3, OUTLINE);
+    c.rect(x + 12, y + 13, 2, 3, OUTLINE);
+  }
+  // 291 beauty counter: a glass case of lipsticks and bottles, lit from below (collides).
+  {
+    const [x, y] = at(291);
+    c.box(x, y + 4, TILE, 12, 0xffe5ec, OUTLINE);
+    c.rect(x + 1, y + 5, 14, 4, 0xd8f3ff);
+    const tubes = [0xd00000, 0xff477e, 0x9d0208, 0xffb3c6, 0x6a040f];
+    for (let k = 0; k < 5; k++) c.rect(x + 2 + k * 3, y + 5, 1, 3, tubes[k]);
+    c.rect(x + 1, y + 12, 14, 1, 0xff8fab);
+  }
+  // 292 bookshelf: tall, with colourful spines (collides).
+  {
+    const [x, y] = at(292);
+    c.box(x, y, TILE, TILE, 0x7f5539, OUTLINE);
+    for (let r = 0; r < 3; r++) {
+      for (let k = 0; k < 6; k++) c.rect(x + 2 + k * 2, y + 1 + r * 5, 1, 4, shirts[(r * 2 + k) % shirts.length]);
+      c.rect(x + 1, y + 5 + r * 5, 14, 1, 0x582f0e);
+    }
+  }
+  // 293 trial room: a booth with a drawn curtain (collides).
+  {
+    const [x, y] = at(293);
+    c.box(x, y, TILE, TILE, 0xdee2e6, OUTLINE);
+    c.rect(x + 2, y + 2, 12, 14, 0x8338ec);
+    for (let k = 0; k < 4; k++) c.rect(x + 3 + k * 3, y + 2, 1, 14, 0x6a1fd0);
+    c.rect(x + 1, y + 1, 14, 1, 0xb8bfcc);
+  }
+  // 294 till: a white checkout counter with a card machine and a bag (collides).
+  {
+    const [x, y] = at(294);
+    c.box(x, y + 5, TILE, 11, 0xf8f9fa, OUTLINE);
+    c.rect(x, y + 5, TILE, 2, 0x2b2d42);
+    c.box(x + 2, y + 2, 4, 4, 0x2b2d42, OUTLINE);
+    c.rect(x + 3, y + 3, 2, 1, 0x06d6a0);
+    c.box(x + 10, y + 1, 4, 5, 0xffd166, OUTLINE);
+  }
+  // 295 shop floor, light wood planks. 296 shop floor, glossy white.
+  {
+    const [x, y] = at(295);
+    c.rect(x, y, TILE, TILE, 0xe3c9a0);
+    for (let r = 0; r < 4; r++) c.rect(x, y + r * 4 + 3, TILE, 1, 0xc9a97c);
+    c.rect(x + 5, y, 1, 4, 0xc9a97c);
+    c.rect(x + 11, y + 4, 1, 4, 0xc9a97c);
+    c.rect(x + 3, y + 8, 1, 4, 0xc9a97c);
+    c.rect(x + 9, y + 12, 1, 4, 0xc9a97c);
+  }
+  {
+    const [x, y] = at(296);
+    c.rect(x, y, TILE, TILE, 0xf8f9fa);
+    c.rect(x, y + 15, TILE, 1, 0xe2e5e9);
+    c.rect(x + 15, y, 1, TILE, 0xe2e5e9);
+    for (let i = 0; i < 4; i++) c.set(x + 3 + i, y + 6 - i, W);
+  }
+  // 297 cinema carpet: deep maroon with a small gold pattern.
+  {
+    const [x, y] = at(297);
+    c.rect(x, y, TILE, TILE, 0x3c0d1a);
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 4; j++) if ((i + j) % 2 === 0) c.set(x + 2 + i * 4, y + 2 + j * 4, 0x9a7b1c);
+  }
+  // 298 cinema seat (red, seen from behind), 299 the same with someone in it, 300 a recliner.
+  for (const [id, head] of [
+    [298, false],
+    [299, true],
+  ]) {
+    const [x, y] = at(id);
+    c.rect(x, y, TILE, TILE, 0x3c0d1a);
+    c.box(x + 2, y + 3, 12, 10, 0xc1121f, OUTLINE);
+    c.rect(x + 3, y + 4, 10, 2, 0xe63946);
+    c.rect(x + 1, y + 8, 1, 6, 0x22040c);
+    c.rect(x + 14, y + 8, 1, 6, 0x22040c);
+    if (head) {
+      c.box(x + 5, y, 6, 6, 0x2b2d42, OUTLINE);
+      c.rect(x + 6, y + 1, 4, 1, 0x495057);
+    }
+  }
+  {
+    const [x, y] = at(300);
+    c.rect(x, y, TILE, TILE, 0x3c0d1a);
+    c.box(x + 1, y + 2, 14, 12, 0x6a040f, OUTLINE);
+    c.rect(x + 2, y + 3, 12, 3, 0x9d0208);
+    c.rect(x + 1, y + 7, 2, 7, 0x3a0510);
+    c.rect(x + 13, y + 7, 2, 7, 0x3a0510);
+    c.rect(x + 5, y + 14, 6, 1, 0xc9a227);
+  }
+  // 301 screen: silver-white, glowing at the edges (collides).
+  {
+    const [x, y] = at(301);
+    c.rect(x, y, TILE, TILE, 0x10101a);
+    c.rect(x, y + 2, TILE, 12, 0xe9f1f7);
+    c.rect(x, y + 2, TILE, 1, 0xbfd7ea);
+    c.rect(x, y + 13, TILE, 1, 0xbfd7ea);
+  }
+  // 302 hall wall: dark padded acoustic panels (collides).
+  {
+    const [x, y] = at(302);
+    c.rect(x, y, TILE, TILE, 0x1b1b2f);
+    for (let i = 0; i < 2; i++)
+      for (let j = 0; j < 2; j++) c.box(x + 1 + i * 8, y + 1 + j * 8, 6, 6, 0x2a2a44, 0x141424);
+  }
+  // 303 EXIT sign, glowing green over the hall's door (collides).
+  {
+    const [x, y] = at(303);
+    c.rect(x, y, TILE, TILE, 0x1b1b2f);
+    c.box(x + 1, y + 4, 14, 7, 0x06d6a0, 0x047857);
+    c.rect(x + 3, y + 6, 10, 1, W);
+    c.rect(x + 3, y + 8, 6, 1, W);
+  }
+  // 304 aisle step: dark floor with a small step light.
+  {
+    const [x, y] = at(304);
+    c.rect(x, y, TILE, TILE, 0x241016);
+    c.rect(x, y + 14, TILE, 2, 0x140a0d);
+    c.rect(x + 6, y + 13, 4, 1, 0xffd166);
+  }
+  // 305 popcorn machine: a glass box full of popcorn (collides).
+  {
+    const [x, y] = at(305);
+    c.box(x + 1, y, 14, 4, 0xd00000, OUTLINE);
+    c.rect(x + 3, y + 1, 10, 2, 0xffd166);
+    c.box(x + 1, y + 4, 14, 9, 0xd8f3ff, OUTLINE);
+    c.rect(x + 2, y + 7, 12, 5, 0xfff3b0);
+    for (let k = 0; k < 6; k++) c.set(x + 3 + k * 2, y + 6 + (k % 2), 0xffe066);
+    c.box(x + 1, y + 13, 14, 3, 0xd00000, OUTLINE);
+  }
+  // 306 candy counter: a glass counter of combos with a menu strip (collides).
+  {
+    const [x, y] = at(306);
+    c.box(x, y + 4, TILE, 12, 0x2b2d42, OUTLINE);
+    c.rect(x, y, TILE, 4, 0xffd166);
+    c.rect(x + 2, y + 1, 3, 2, 0xd00000);
+    c.rect(x + 7, y + 1, 3, 2, 0x118ab2);
+    c.rect(x + 1, y + 6, 14, 4, 0xd8f3ff);
+    c.rect(x + 3, y + 7, 2, 2, 0xffd166);
+    c.rect(x + 8, y + 7, 2, 2, 0xef476f);
+  }
+  // 307 showtime board: a black digital board with amber rows (collides).
+  {
+    const [x, y] = at(307);
+    c.box(x, y + 1, TILE, 13, 0x0b0b12, 0x495057);
+    for (let r = 0; r < 4; r++) {
+      c.rect(x + 2, y + 3 + r * 3, 6, 1, 0xffb703);
+      c.rect(x + 10, y + 3 + r * 3, 4, 1, 0xfb8500);
+    }
+  }
+  // 308 full-length mirror on a stand (collides).
+  {
+    const [x, y] = at(308);
+    c.box(x + 4, y, 8, 14, 0xc9a227, OUTLINE);
+    c.rect(x + 5, y + 1, 6, 12, 0xcfe8f3);
+    for (let i = 0; i < 3; i++) c.set(x + 6 + i, y + 5 - i, W);
+    c.rect(x + 3, y + 14, 10, 2, OUTLINE);
+  }
+  // 309 SALE standee: red board on a foot (collides).
+  {
+    const [x, y] = at(309);
+    c.box(x + 3, y + 1, 10, 10, 0xd00000, OUTLINE);
+    c.rect(x + 5, y + 4, 6, 1, W);
+    c.rect(x + 5, y + 6, 6, 1, W);
+    c.rect(x + 7, y + 11, 2, 3, OUTLINE);
+    c.rect(x + 4, y + 14, 8, 2, OUTLINE);
+  }
+  // 310 a stack of shopping bags (collides).
+  {
+    const [x, y] = at(310);
+    c.box(x + 2, y + 6, 6, 9, 0xffd166, OUTLINE);
+    c.box(x + 7, y + 4, 7, 11, 0xef476f, OUTLINE);
+    c.rect(x + 4, y + 4, 2, 2, OUTLINE);
+    c.rect(x + 9, y + 2, 3, 2, OUTLINE);
+  }
+  // 311 toy shelf: a ball, blocks and a teddy (collides).
+  {
+    const [x, y] = at(311);
+    c.box(x, y, TILE, TILE, 0xfff1e6, OUTLINE);
+    c.rect(x + 1, y + 7, 14, 1, 0xb08968);
+    c.box(x + 2, y + 2, 4, 4, 0x118ab2, OUTLINE);
+    c.box(x + 9, y + 1, 5, 5, 0xef476f, OUTLINE);
+    c.box(x + 3, y + 9, 5, 6, 0x9c6644, OUTLINE);
+    c.rect(x + 10, y + 10, 3, 3, 0x06d6a0);
+  }
+  // 312 TV wall: three screens showing colour bars (collides).
+  {
+    const [x, y] = at(312);
+    c.rect(x, y, TILE, TILE, 0xdee2e6);
+    for (let k = 0; k < 3; k++) {
+      c.box(x + 1, y + 1 + k * 5, 14, 4, 0x111111, OUTLINE);
+      for (let b = 0; b < 4; b++) c.rect(x + 2 + b * 3, y + 2 + k * 5, 3, 2, shirts[(b + k) % shirts.length]);
+    }
+  }
+  // 313 perfume shelf: glass shelves of bottles (collides).
+  {
+    const [x, y] = at(313);
+    c.box(x, y, TILE, TILE, 0xf1f3f5, OUTLINE);
+    const glass = [0xffc8dd, 0xbde0fe, 0xffd166, 0xcdb4db];
+    for (let r = 0; r < 2; r++) {
+      c.rect(x + 1, y + 7 + r * 7, 14, 1, 0xadb5bd);
+      for (let k = 0; k < 4; k++) c.box(x + 2 + k * 3, y + 3 + r * 7, 2, 4, glass[(k + r) % 4], 0x6c757d);
+    }
+  }
+  // 314 hall door: padded double doors (a door).
+  {
+    const [x, y] = at(314);
+    c.box(x, y, TILE, TILE, 0x3c0d1a, OUTLINE);
+    c.rect(x + 1, y + 1, 6, 14, 0x6a040f);
+    c.rect(x + 9, y + 1, 6, 14, 0x6a040f);
+    for (let k = 0; k < 3; k++) {
+      c.set(x + 4, y + 4 + k * 4, 0xc9a227);
+      c.set(x + 12, y + 4 + k * 4, 0xc9a227);
+    }
+  }
+  // 315 empty rack: a bare rail with hangers (a dying shop) (collides).
+  {
+    const [x, y] = at(315);
+    c.rect(x + 1, y + 2, 14, 1, 0x8d99ae);
+    c.rect(x + 1, y + 2, 1, 13, 0x6c757d);
+    c.rect(x + 14, y + 2, 1, 13, 0x6c757d);
+    for (let k = 0; k < 3; k++) c.rect(x + 4 + k * 3, y + 3, 1, 2, 0x6c757d);
+    c.rect(x, y + 15, TILE, 1, OUTLINE);
+  }
+  // 316 a display under a dust sheet (collides).
+  {
+    const [x, y] = at(316);
+    c.box(x + 1, y + 3, 14, 12, 0xd6ccc2, 0x9c8f80);
+    c.rect(x + 3, y + 5, 3, 1, 0xbcb0a2);
+    c.rect(x + 8, y + 9, 5, 1, 0xbcb0a2);
+    c.rect(x + 1, y + 15, 14, 1, 0x8c8270);
+  }
+  // 317 projector beam: pale light across the dark floor (walkable overlay).
+  {
+    const [x, y] = at(317);
+    for (let i = 0; i < TILE; i += 2) for (let j = (i / 2) % 2; j < TILE; j += 4) c.set(x + j, y + i, 0x6c6f8a);
+  }
+  // 318 aisle runner: carpet with a gold edge (walkable).
+  {
+    const [x, y] = at(318);
+    c.rect(x, y, TILE, TILE, 0x5c1028);
+    c.rect(x + 1, y, 1, TILE, 0xc9a227);
+    c.rect(x + 14, y, 1, TILE, 0xc9a227);
+  }
+  // 319 dark hall floor.
+  {
+    const [x, y] = at(319);
+    c.rect(x, y, TILE, TILE, 0x241016);
+    speckle(c, x, y, 0x2e1620, 0.1, 319);
+  }
+}
+
 // Tileset: 4 columns; ids 0-11 are indoor, 12-63 outdoor, 64 onward furniture for generated interiors. Tile ids (0-based) are listed in docs/art-pipeline.md.
 // Brick courses with staggered joints, for walls that show their bricks.
 function bricks(c, x, y, base, joint, seed) {
@@ -3539,6 +3817,7 @@ function tileset() {
   mallTiles(c, at);
   seasonTiles(c, at);
   transportTiles(c, at);
+  mallShopTiles(c, at);
   return c;
 }
 

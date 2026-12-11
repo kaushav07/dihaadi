@@ -150,7 +150,26 @@ Mall tiles (ids 272-287):
 | 278 | shop fascia band    | 286 | kiosk cart \*         |
 | 279 | shutter, TO LET     | 287 | box office \*         |
 
-Ids 288-319 are reserved for other work and blank here.
+Mall shop and cinema tiles (ids 288-319), tileset 320 tiles / 1280px tall:
+
+| id  | tile              | id  | tile               |
+| --- | ----------------- | --- | ------------------ |
+| 288 | clothes rack \*   | 304 | aisle step         |
+| 289 | shoe wall \*      | 305 | popcorn machine \* |
+| 290 | gadget table \*   | 306 | candy counter \*   |
+| 291 | beauty counter \* | 307 | showtime board \*  |
+| 292 | bookshelf \*      | 308 | mirror \*          |
+| 293 | trial room \*     | 309 | SALE standee \*    |
+| 294 | till \*           | 310 | shopping bags \*   |
+| 295 | shop floor, wood  | 311 | toy shelf \*       |
+| 296 | shop floor, white | 312 | TV wall \*         |
+| 297 | cinema carpet     | 313 | perfume shelf \*   |
+| 298 | cinema seat       | 314 | hall door          |
+| 299 | seat, taken       | 315 | empty rack \*      |
+| 300 | recliner          | 316 | dust sheet \*      |
+| 301 | screen \*         | 317 | projector beam     |
+| 302 | hall wall \*      | 318 | aisle runner       |
+| 303 | EXIT sign \*      | 319 | hall floor         |
 
 Seasons, festivals and street events (ids 320-351), tileset 352 tiles / 1408px tall:
 

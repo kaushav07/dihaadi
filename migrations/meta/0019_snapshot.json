@@ -2,7 +2,7 @@
   "version": "6",
   "dialect": "sqlite",
   "id": "2e14d97d-10cc-4bac-81c4-6c929debf1aa",
-  "prevId": "f0246c3d-07c4-416e-8ac0-7af35ec2973d",
+  "prevId": "f9701b51-ba73-4ce0-bde9-9f53b2e0ddb2",
   "tables": {
     "attendance": {
       "name": "attendance",
@@ -2565,6 +2565,103 @@
           "name": "work_completions_player_id_item_id_pk"
         }
       },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "cinema_tickets": {
+      "name": "cinema_tickets",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "player_id": {
+          "name": "player_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "mall_id": {
+          "name": "mall_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "show_id": {
+          "name": "show_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "seat": {
+          "name": "seat",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "price": {
+          "name": "price",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "bought_at": {
+          "name": "bought_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "watched_at": {
+          "name": "watched_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cinema_tickets_seat": {
+          "name": "cinema_tickets_seat",
+          "columns": [
+            "mall_id",
+            "show_id",
+            "seat"
+          ],
+          "isUnique": true
+        },
+        "cinema_tickets_player": {
+          "name": "cinema_tickets_player",
+          "columns": [
+            "player_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cinema_tickets_player_id_lives_player_id_fk": {
+          "name": "cinema_tickets_player_id_lives_player_id_fk",
+          "tableFrom": "cinema_tickets",
+          "tableTo": "lives",
+          "columnsFrom": [
+            "player_id"
+          ],
+          "columnsTo": [
+            "player_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}
     }

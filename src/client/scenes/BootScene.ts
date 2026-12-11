@@ -1,8 +1,12 @@
 import Phaser from "phaser";
+import { ticketToUse } from "../../shared/cinema";
 import { HOME } from "../../shared/travel";
+import { generateZone } from "../../shared/world/zone";
 import { ASSETS } from "../game/assets";
 import { TILE_SIZE } from "../game/constants";
-import { fetchLocation } from "../net/api";
+import { fetchCinema, fetchLocation } from "../net/api";
+import type { HallData } from "./CinemaHallScene";
+import type { MallRoomData } from "./MallShopScene";
 import { neighbourhoodFor, type StreetData, type VenueData, type ZoneData } from "./StreetScene";
 
 export class BootScene extends Phaser.Scene {
@@ -63,7 +67,20 @@ export class BootScene extends Phaser.Scene {
         const zone = params.get("zone");
         if (zone) {
           const gate = neighbourhoodFor(data)?.hood.doors.findIndex((d) => d.zone === zone) ?? -1;
-          this.scene.start("zone", { street: { ...data, door: gate }, zone } satisfies ZoneData);
+          const into: ZoneData = { street: { ...data, door: gate }, zone };
+          // `&shop=H%26M` in a mall walks on into that shop.
+          const shop = params.get("shop");
+          const inner = shop ? (generateZone(zone)?.doors.findIndex((d) => d.shop === shop) ?? -1) : -1;
+          if (inner >= 0) {
+            this.scene.start("mallshop", { zone: into, door: inner } satisfies MallRoomData);
+            return;
+          }
+          // `&hall=1` in a mall goes into the audi, if the Player holds a ticket whose doors are open.
+          if (params.has("hall")) {
+            void this.toHall(into);
+            return;
+          }
+          this.scene.start("zone", into);
           return;
         }
         const door = Number(params.get("door"));
@@ -83,5 +100,24 @@ export class BootScene extends Phaser.Scene {
         else this.scene.start("street", { place: view.place } satisfies StreetData);
       })
       .catch(() => this.scene.start("home"));
+  }
+
+  /** Dev: straight into a mall's cinema hall with the Player's open ticket, else into the mall. */
+  private async toHall(into: ZoneData): Promise<void> {
+    const listing = await fetchCinema(into.zone).catch(() => null);
+    const use = listing ? ticketToUse(listing.tickets, listing.shows, listing.now) : null;
+    const door = generateZone(into.zone)?.doors.findIndex((d) => d.target === "hall") ?? -1;
+    if (!listing || !use?.open || door < 0) {
+      this.scene.start("zone", into);
+      return;
+    }
+    this.scene.start("hall", {
+      zone: into,
+      door,
+      mallId: listing.mall.id,
+      ticket: use.ticket,
+      show: use.show,
+      offset: listing.now - Date.now(),
+    } satisfies HallData);
   }
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   bagThing,
+  buyLift,
   catalog,
   isEdible,
   menuAt,
@@ -72,6 +73,21 @@ describe("shop catalog", () => {
     expect(isEdible({ kind: "drink" })).toBe(true);
     expect(bagThing("zwiggy:momos")?.bhookh).toBeGreaterThanOrEqual(25);
     expect(bagThing("zwiggy:caviar")).toBeUndefined();
+  });
+
+  it("gives new clothes a small lift when bought, and food none until eaten", () => {
+    const shirt = shopItem("brand-shirt");
+    expect(shirt && buyLift(shirt)).toBeGreaterThan(0);
+    expect(shirt && buyLift(shirt)).toBeLessThanOrEqual(10);
+    const popcorn = shopItem("popcorn-salted");
+    expect(popcorn && buyLift(popcorn)).toBe(0);
+  });
+
+  it("sells popcorn, Pepsi and nachos at the multiplex snack counter at multiplex prices", () => {
+    const menu = menuAt("mall:v3s-mall/Cinepolis Snacks", { outlets: [], atHub: false });
+    expect(menu?.items.map((i) => i.id)).toEqual(["popcorn-salted", "popcorn-caramel", "cinema-pepsi", "nachos-combo"]);
+    for (const item of menu?.items ?? []) expect(item.price).toBeGreaterThanOrEqual(250);
+    expect(menuAt("mall:v3s-mall/Cinepolis Box Office", { outlets: [], atHub: false })?.items).toEqual([]);
   });
 
   it("prices a Zeptoh basket with fees", () => {

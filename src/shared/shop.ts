@@ -16,6 +16,14 @@ export function shopItem(id: string): ShopItem | undefined {
   return byId.get(id);
 }
 
+/**
+ * The lift a new thing gives when it is bought (new clothes, a new lipstick): its `energy`, for
+ * goods only. Food and drink give theirs when eaten.
+ */
+export function buyLift(item: Pick<ShopItem, "kind" | "energy">): number {
+  return item.kind === "goods" ? Math.max(0, item.energy) : 0;
+}
+
 /** Things to eat or drink, or a show to watch, all had on the spot; goods only go in the bag. */
 export function isEdible(item: Pick<ShopItem, "kind">): boolean {
   return item.kind !== "goods";
@@ -68,8 +76,9 @@ const MALL_MENUS: Record<MallShopCategory, readonly string[]> = {
   bar: catalog.kinds.bar ?? [],
   food: catalog.kinds.qsr ?? [],
   cafe: catalog.kinds.cafe ?? [],
-  multiplex: ["movie-show", "popcorn", "cinema-coke"],
-  snacks: ["popcorn", "mall-nachos", "cinema-coke"],
+  // Tickets are sold by the cinema's own counter (shared/cinema.ts), seat by seat.
+  multiplex: [],
+  snacks: ["popcorn-salted", "popcorn-caramel", "cinema-pepsi", "nachos-combo"],
 };
 
 /** The hours a mall shop keeps: the cinema's, a bar's, or the mall's. */

@@ -81,8 +81,11 @@ function rideTiles(ride: BridgeEvents["ride:started"]): [number, number] {
 export type StreetData = { place: Place; areaId?: string | null; door?: number };
 /** What the venue scene needs: the street outside, with `door` the street door that was used. */
 export type VenueData = { street: StreetData & { door: number } };
-/** What the zone scene needs: the street outside, with `door` the gate used, and the Zone's id. */
-export type ZoneData = { street: StreetData & { door: number }; zone: string };
+/**
+ * What the zone scene needs: the street outside, with `door` the gate used, and the Zone's id.
+ * `inner` is the Zone's own door to come out in front of (back from a mall shop or the cinema).
+ */
+export type ZoneData = { street: StreetData & { door: number }; zone: string; inner?: number };
 
 /** Milliseconds for one NPC step; people in the street amble. */
 const NPC_STEP_MS = 260;

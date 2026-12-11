@@ -381,3 +381,8 @@ export function openMallShops(mall: Mall): MallShop[] {
 export function mallShopId(mallId: string, shop: string): string {
   return `mall:${mallId}/${shop}`;
 }
+
+/** The box office's shop id, `cinema:<mall id>`: it opens the cinema's own counter, not a menu. */
+export function cinemaShopId(mallId: string): string {
+  return `cinema:${mallId}`;
+}

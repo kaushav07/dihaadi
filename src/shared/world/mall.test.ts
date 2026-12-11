@@ -57,12 +57,20 @@ describe("generateMall", () => {
     expect(map.npcs.filter((n) => n.lineSetId === "zone.mall-shopper")).toHaveLength(0);
   });
 
-  it("puts someone who sells at every open shop, and nobody at a shutter", () => {
+  it("opens a door into every open shop, keeps counters at the food court and cinema, and none at a shutter", () => {
     for (const mall of malls) {
       const map = generateMall(mall);
+      const open = openMallShops(mall);
+      const fronts = open.filter((s) => !["food", "cafe", "multiplex", "snacks"].includes(s.category));
+      const doors = map.doors.filter((d) => d.target === "shop").map((d) => d.shop);
+      expect(new Set(doors), mall.id).toEqual(new Set(fronts.map((s) => s.name)));
       const sellers = map.npcs.map((n) => shopForNpc(n)).filter((s): s is string => s !== null);
-      const open = openMallShops(mall).map((s) => `mall:${mall.id}/${s.name}`);
-      expect(new Set(sellers), mall.id).toEqual(new Set(open));
+      const counters = open
+        .filter((s) => !fronts.includes(s))
+        .map((s) => (s.category === "multiplex" ? `cinema:${mall.id}` : `mall:${mall.id}/${s.name}`));
+      expect(new Set(sellers), mall.id).toEqual(new Set(counters));
+      const hall = map.doors.some((d) => d.target === "hall");
+      expect(hall, mall.id).toBe(Boolean(mall.multiplex) && mall.status !== "dead");
     }
   });
 });
@@ -90,11 +98,15 @@ describe("mallPlan", () => {
         if (shop.name === "Big Bazaar") expect(shop.open, mall.id).toBe(false);
   });
 
-  it("sells real catalog items at every open counter", async () => {
+  it("sells real catalog items at every open counter (the box office sells seats instead)", async () => {
     const { mallMenuIds } = await import("../shop");
     for (const mall of malls)
       for (const shop of openMallShops(mall)) {
         const ids = mallMenuIds(shop);
+        if (shop.category === "multiplex") {
+          expect(ids).toEqual([]);
+          continue;
+        }
         expect(ids.length, `${mall.id} ${shop.name}`).toBeGreaterThan(0);
         for (const id of ids) expect(shopItem(id), id).toBeDefined();
       }

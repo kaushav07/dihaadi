@@ -22,7 +22,7 @@ export type GridTile = { x: number; y: number };
  * Where a door leads: the Player's Home, an office tower, the station interior, an Outlet,
  * a Zone's gate (a market or landmark), or (inside a building or Zone) back out to the street.
  */
-export type DoorTarget = "home" | "interior" | "station" | "outlet" | "exit" | "zone" | "metro";
+export type DoorTarget = "home" | "interior" | "station" | "outlet" | "exit" | "zone" | "metro" | "shop" | "hall";
 /**
  * `outlet` is the index into the neighbourhood's `outlets` when the target is "outlet".
  * Doors face down (the Player walks up into them) unless `facing` is "up", as an exit in
@@ -37,6 +37,8 @@ export type StreetDoor = {
   facing?: "up";
   zone?: string;
   metro?: string;
+  /** A mall shop's name, when the target is "shop" (its door in a mall). */
+  shop?: string;
 };
 /**
  * A person standing in the street. `lineSetId` is "<theme>.<character>" in data/world/npc-lines.json.

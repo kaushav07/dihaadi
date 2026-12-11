@@ -425,7 +425,57 @@ export const T = {
   kiosk: 286,
   /** Overlay: the cinema box office window. */
   boxOffice: 287,
-  // Ids 288-319 belong to other work (blank in this tileset).
+  /** Mall shops (solid): a rail of shirts, a wall of shoes, a gadget table, a glass beauty counter. */
+  shopRack: 288,
+  shoeWall: 289,
+  gadgetDisplay: 290,
+  beautyCounter: 291,
+  /** Solid: a tall bookshelf of coloured spines. */
+  mallBookshelf: 292,
+  /** Solid: a trial room with its curtain drawn. */
+  trialRoom: 293,
+  /** Solid: the checkout counter with a card machine. */
+  till: 294,
+  /** Shop floors: light wood planks and glossy white. */
+  shopFloorWood: 295,
+  shopFloorWhite: 296,
+  /** The cinema lobby's maroon carpet. */
+  cinemaCarpet: 297,
+  /** Cinema seats from behind: empty, someone in it, a recliner. */
+  cinemaSeat: 298,
+  cinemaSeatTaken: 299,
+  recliner: 300,
+  /** Solid: the silver screen. */
+  screen: 301,
+  /** Solid: the hall's dark padded wall. */
+  hallWall: 302,
+  /** Solid: the glowing EXIT sign. */
+  exitSign: 303,
+  /** The hall's dark floor with a step light. */
+  aisleStep: 304,
+  /** Solid: the popcorn machine and the candy counter. */
+  popcornMachine: 305,
+  candyCounter: 306,
+  /** Solid: the digital showtime board. */
+  showtimeBoard: 307,
+  /** Solid: a full-length mirror, a SALE standee, a pile of shopping bags. */
+  mirror: 308,
+  saleSign: 309,
+  shoppingBags: 310,
+  /** Solid: a toy shelf, a wall of TVs, a perfume shelf. */
+  toyShelf: 311,
+  tvWall: 312,
+  perfumeShelf: 313,
+  /** The hall's padded double door. */
+  hallDoor: 314,
+  /** Solid: a bare rail (a dying shop) and a display under a dust sheet. */
+  emptyRack: 315,
+  dustSheet: 316,
+  /** Walkable overlay: the projector's light across the floor. */
+  projectorBeam: 317,
+  /** Walkable: the aisle runner and the dark hall floor. */
+  aisleRunner: 318,
+  hallFloor: 319,
   /** Overlay you walk on: a rain puddle on a waterlogged road. */
   puddle: 320,
   /** Overlay you walk on: a puddle with rings from the rain. */

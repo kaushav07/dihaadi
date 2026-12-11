@@ -1,5 +1,5 @@
 import type { Mall } from "../schema/world";
-import { type MallShop, type MallShopCategory, mallPlan, mallShopId } from "./mall-shops";
+import { cinemaShopId, type MallShop, type MallShopCategory, mallPlan, mallShopId } from "./mall-shops";
 import { Builder, type GridTile, randomFreeIn, reachableFrom } from "./neighbourhood";
 import { type Rng, seededRng } from "./random";
 import { NPC_SPRITES, T } from "./tiles";
@@ -254,12 +254,10 @@ function shopBand(
       b.sign(x, y, text);
     }
     labels.push({ x: shop.x, y, w: shop.w, text: shop.open ? shop.name : `${shop.name} (closed)` });
+    // An open shop's glass door leads inside, where the cashier sells (mall-rooms.ts).
     if (shop.open) {
-      b.npc(door, y + 2, rng.pick(STAFF), "zone.mall-salesman", false, "down");
-      const keeper = b.npcs[b.npcs.length - 1] as (typeof b.npcs)[number];
-      keeper.name = shop.name;
-      keeper.lines = [pick(rng, shop.category), `${shop.name} mein swagat hai! ${mall.quip}`];
-      keeper.shop = mallShopId(mall.id, shop.name);
+      b.doors.push({ tile: { x: door, y: y + 1 }, target: "shop", label: shop.name, shop: shop.name });
+      b.reserve(door, y + 2);
     }
   }
   // Pillars between neighbouring fronts; the passage at the end stays open.
@@ -390,6 +388,18 @@ function cinema(
     b.sign(px, y + 1, rng.pick(POSTERS));
   }
   b.sign(box, y + 1, cin.open ? "Box office. Recliner, gold, ya 'front row neck pain'." : "Box office. Shutter down.");
+  // The way into the halls, between the counters: the usher checks tickets.
+  const hall = Math.floor((x0 + x1) / 2);
+  b.solid(hall, y + 1, cin.open ? T.hallDoor : T.shutter);
+  b.sign(
+    hall,
+    y + 1,
+    cin.open ? "Audi entry. Ticket dikhao, bag dikhao, popcorn mat chhupao." : "Audi band. Andar sirf andhera.",
+  );
+  if (cin.open) {
+    b.doors.push({ tile: { x: hall, y: y + 1 }, target: "hall", label: `${cin.name} Audis` });
+    b.reserve(hall, y + 2);
+  }
   b.sign(snacks, y + 1, cin.open ? "Popcorn counter. Price ki baat mat karo." : "Popcorn ki khushboo abhi bhi hai.");
   if (!cin.open) return;
   for (const [x, shop] of [
@@ -400,7 +410,8 @@ function cinema(
     const keeper = b.npcs[b.npcs.length - 1] as (typeof b.npcs)[number];
     keeper.name = shop.name;
     keeper.lines = [pick(rng, shop.category)];
-    keeper.shop = mallShopId(mall.id, shop.name);
+    // The box office sells seats at its own counter (shared/cinema.ts); the snack counter its menu.
+    keeper.shop = shop.category === "multiplex" ? cinemaShopId(mall.id) : mallShopId(mall.id, shop.name);
   }
   // A queue for the next show, in the row below the counters' staff, with gaps.
   for (let x = box + 2; x < box + 7; x += 2)

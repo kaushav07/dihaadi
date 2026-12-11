@@ -103,20 +103,43 @@ describe("/api/shop", () => {
     expect(await balance(cookie)).toBe(12000);
   });
 
-  it("sells a movie at a mall whose gate is on the Player's street, watched there and then", async () => {
+  it("sells multiplex snacks at a mall whose gate is on the Player's street, eaten there and then", async () => {
     const cookie = await withLife();
     now = gameToReal({ year: 2027, month: 3, day: 5, hour: 15, minute: 0 });
-    const res = await call(cookie, "POST", "/shop/buy", { shop: "mall:v3s-mall/PVR Box Office", itemId: "movie-show" });
+    const res = await call(cookie, "POST", "/shop/buy", {
+      shop: "mall:v3s-mall/Cinepolis Snacks",
+      itemId: "popcorn-caramel",
+    });
     expect(res.status).toBe(201);
-    const body = (await res.json()) as { ate: boolean; needs: { energy: number }; bankBalance: number };
+    const body = (await res.json()) as { ate: boolean; needs: { bhookh: number }; bankBalance: number };
     expect(body.ate).toBe(true);
-    expect(body.bankBalance).toBeLessThan(12000);
+    expect(body.bankBalance).toBe(12000 - (shopItem("popcorn-caramel")?.price ?? 0));
     expect((await state(cookie)).bag).toEqual([]);
     const far = await call(cookie, "POST", "/shop/buy", {
-      shop: "mall:select-citywalk/PVR Box Office",
-      itemId: "movie-show",
+      shop: "mall:select-citywalk/PVR Snacks",
+      itemId: "popcorn-salted",
     });
     expect(far.status).toBe(404);
+    // Tickets are sold seat by seat at the cinema's counter, not as a snack.
+    const ticket = await call(cookie, "POST", "/shop/buy", {
+      shop: "mall:v3s-mall/Cinepolis Box Office",
+      itemId: "movie-show",
+    });
+    expect(ticket.status).toBe(400);
+  });
+
+  it("bags new clothes from a mall shop and gives a small lift, in one go", async () => {
+    const cookie = await withLife();
+    now = gameToReal({ year: 2027, month: 3, day: 5, hour: 15, minute: 0 });
+    const before = (await state(cookie)).needs.energy;
+    const res = await call(cookie, "POST", "/shop/buy", { shop: "mall:v3s-mall/Van Heusen", itemId: "brand-shirt" });
+    expect(res.status).toBe(201);
+    const body = (await res.json()) as { ate: boolean; needs: { energy: number } };
+    expect(body.ate).toBe(false);
+    expect(body.needs.energy).toBe(Math.min(100, before + (shopItem("brand-shirt")?.energy ?? 0)));
+    const after = await state(cookie);
+    expect(after.bag.map((b) => b.itemId)).toEqual(["brand-shirt"]);
+    expect(after.needs.energy).toBe(body.needs.energy);
   });
 
   it("puts takeaway and goods in the bag, and eats from it later", async () => {
