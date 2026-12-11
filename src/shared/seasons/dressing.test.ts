@@ -63,6 +63,17 @@ describe("dressStreet", () => {
     expect(count(plain.deco, T.stringLights)).toBe(0);
   });
 
+  it("closes the road near Kartavya Path on Republic Day", () => {
+    const cs = { kind: "station", id: "central-secretariat" } as const;
+    const csKey = "station:central-secretariat";
+    const base = generateStreet(cs);
+    const rday = worldDay(csKey, previewDate("2027-01-26T10:00") as number, { event: "none" });
+    const dressed = dressStreet(base, rday, csKey);
+    expect(count(dressed.deco, T.barricade)).toBe(3);
+    expect(dressed.npcs.some((n) => n.event === "road-closed")).toBe(true);
+    expect(count(dressStreet(street, at("2027-01-26T10:00", { event: "none" }), key).deco, T.barricade)).toBe(0);
+  });
+
   it("lights a bonfire on winter evenings only", () => {
     expect(count(dressStreet(street, at("2027-01-20T20:00", { event: "none" }), key).deco, T.bonfire)).toBe(1);
     expect(count(dressStreet(street, at("2027-01-20T13:00", { event: "none" }), key).deco, T.bonfire)).toBe(0);

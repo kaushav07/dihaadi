@@ -246,6 +246,25 @@ export function dressStreet<M extends WalkMap>(map: M, day: WorldDay, placeKey: 
       if (row) for (const t of row) d.paint(t, T.ghat);
     }
     if (big === "langar") placeNear(d, spawn, [T.festivalStall]);
+    if (big === "tiranga") {
+      // Republic Day near Kartavya Path: the road beyond is closed.
+      const row = d.row(spawn, 4);
+      if (row) {
+        row.slice(1).forEach((t) => d.place(t, T.barricade));
+        d.stand(row[0] as GridTile, {
+          sprite: NPC_SPRITES.guard,
+          lineSetId: "festival.road-closed",
+          wander: false,
+          facing: "down",
+          name: "Delhi Police",
+          lines: [
+            "Aage Kartavya Path ki taraf road band hai, parade ke liye. Metro le lo, beta.",
+            "Pass hai? Toh gate number 4 se. Nahi hai? Toh TV pe dekho, wahan best view hai.",
+          ],
+          event: "road-closed",
+        });
+      }
+    }
   }
 
   // A waterlogged stretch of road.
