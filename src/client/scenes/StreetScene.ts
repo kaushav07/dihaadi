@@ -11,6 +11,7 @@ import type { WorldDay } from "../../shared/seasons/today";
 import { WEATHER_INFO } from "../../shared/seasons/weather";
 import { shopForNpc } from "../../shared/shop";
 import { friendsHere } from "../../shared/social/friends";
+import { streetFriends } from "../../shared/social/office";
 import type { Place } from "../../shared/travel";
 import { type AnimalAct, actLine, animalOf, isCreature } from "../../shared/world/animals";
 import { brandStyle } from "../../shared/world/brands";
@@ -144,7 +145,8 @@ export function streetName(place: StreetPlace): string {
   return ncrMap.stations.find((s) => s.id === place.id)?.name ?? place.id;
 }
 
-function npcFrame(sheet: number, dir: Direction, frame: number): number {
+/** A frame of an NPC sheet: which person, facing which way, which step. */
+export function npcFrame(sheet: number, dir: Direction, frame: number): number {
   return AVATAR_ROWS.indexOf(dir) * NPC_SHEET_COLUMNS + sheet * 3 + frame;
 }
 
@@ -287,7 +289,7 @@ export class StreetScene extends Phaser.Scene {
   protected hour = 12;
   protected avatar!: Phaser.GameObjects.Sprite;
   private tile: GridTile = { x: 0, y: 0 };
-  private facing: Direction = "down";
+  protected facing: Direction = "down";
   private moving = false;
   /** The tile being left during a step. */
   private fromTile: GridTile | null = null;
@@ -587,6 +589,12 @@ export class StreetScene extends Phaser.Scene {
   }
 
   // ---- Map ----
+
+  /** Swaps a tile on the overlay (furniture) layer once the map is drawn, keeping it solid. */
+  protected setDecoTile(x: number, y: number, id: number): void {
+    this.decoLayer?.putTileAt(id, x, y);
+    this.hood.collide[y * this.hood.width + x] = true;
+  }
 
   private drawMap(): void {
     const n = this.hood;
@@ -1416,12 +1424,12 @@ export class StreetScene extends Phaser.Scene {
   /** The recurring friends who are in this street at this hour. */
   private friendsNow(place: { kind: "area" | "hub" | "station"; id: string }) {
     const t = realToGame(Date.now());
-    return friendsHere({
-      place: `${place.kind}:${place.id}`,
-      homeAreaId: this.data_.areaId ?? "",
-      hour: this.hour,
-      weekday: t.weekday,
-    }).map((f) => ({ friendId: f.id, name: f.name, sprite: f.sprite }));
+    const key = `${place.kind}:${place.id}`;
+    // The office buddy is inside at the office's chai point, not out here.
+    return streetFriends(
+      friendsHere({ place: key, homeAreaId: this.data_.areaId ?? "", hour: this.hour, weekday: t.weekday }),
+      key,
+    ).map((f) => ({ friendId: f.id, name: f.name, sprite: f.sprite }));
   }
 
   /** A friend turns to the Player and the UI opens what they can do together; the street waits. */

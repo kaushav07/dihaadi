@@ -162,6 +162,13 @@
       "when": 1797031720479,
       "tag": "0024_needs_seen_card_spends",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1797031720999,
+      "tag": "0026_linkedout_titles",
+      "breakpoints": true
     }
   ]
 }

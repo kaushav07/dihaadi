@@ -2,6 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import {
   AISLE_AFTER,
   SEAT_CLASS_NAME,
+  SEAT_POLL_MS,
   SEAT_ROWS,
   SEATS_PER_ROW,
   type ShowView,
@@ -35,6 +36,13 @@ export const CINEMA_PREFIX = "cinema:";
 /** The price of a seat at a show, by its class. */
 export function seatPrice(show: ShowView, seat: string): number {
   return show.prices[seatClass(seat)];
+}
+
+/** The picked seat, or null if someone else has bought it (or its show is gone) since. */
+export function keepPick(listing: Pick<CinemaListing, "shows">, showId: string | null, seat: string | null) {
+  if (!showId || !seat) return seat;
+  const show = listing.shows.find((s) => s.id === showId);
+  return show && !show.taken.includes(seat) ? seat : null;
 }
 
 /**
@@ -71,6 +79,29 @@ export function CinemaCounter({ bridge, balance }: { bridge: Bridge; balance: nu
       }),
     [bridge],
   );
+
+  // While the counter is open, the seat map follows other Players' bookings every few seconds.
+  const live = { showId, seat };
+  useEffect(() => {
+    if (!mallId) return;
+    let stopped = false;
+    const id = setInterval(() => {
+      if (document.hidden) return;
+      void fetchCinema(mallId).then((l) => {
+        if (stopped || !l) return;
+        setListing(l);
+        const kept = keepPick(l, live.showId, live.seat);
+        if (kept !== live.seat) {
+          setSeat(kept);
+          setError(ERRORS.seat_taken ?? null);
+        }
+      });
+    }, SEAT_POLL_MS);
+    return () => {
+      stopped = true;
+      clearInterval(id);
+    };
+  }, [mallId, showId, seat]);
 
   if (!mallId) return null;
 

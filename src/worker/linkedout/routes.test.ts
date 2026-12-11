@@ -5,7 +5,7 @@ import { gameDateKey } from "../../shared/jobs/game-time";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
-import { jobs, playerAchievements } from "../db/schema";
+import { jobs, playerAchievements, socialClaims } from "../db/schema";
 import { createTestDb } from "../db/test-db";
 
 const BASE = "https://dihaadi.test";
@@ -112,6 +112,8 @@ describe("GET /me", () => {
       relationship: null,
       openToWork: false,
       headline: { text: "Fresher | Open to opportunities", templateId: null, values: {} },
+      title: null,
+      titles: [],
       scripted: null,
       currentJob: null,
       tenure: { totalDays: 0, months: 0, label: "Fresher", byCompany: {} },
@@ -189,6 +191,34 @@ describe("PATCH /me", () => {
   });
 });
 
+describe("PUT /me/title", () => {
+  it("shows a Dilli Diary badge title on the profile once its reward is claimed", async () => {
+    const asha = await signIn("Asha");
+    const ravi = await signIn("Ravi");
+    await createLife(asha);
+    expect((await api(asha, "PUT", "/me/title", { badgeId: "mall-hopper" })).status).toBe(409);
+    expect((await api(asha, "PUT", "/me/title", { badgeId: "no-such-badge" })).status).toBe(404);
+    expect((await api(asha, "PUT", "/me/title", { badgeId: 7 })).status).toBe(400);
+
+    await db
+      .insert(socialClaims)
+      .values({ playerId: "p1", claimId: "badge:mall-hopper", reward: 300, claimedAt: new Date(NOW) });
+    const mine = (await (await api(asha, "GET", "/me")).json()) as { titles: { badgeId: string; text: string }[] };
+    expect(mine.titles).toEqual([{ badgeId: "mall-hopper", text: "Mall Hopper" }]);
+
+    const res = await api(asha, "PUT", "/me/title", { badgeId: "mall-hopper" });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ title: { badgeId: "mall-hopper", text: "Mall Hopper" } });
+    // Others see it too, but not the list to choose from.
+    const seen = (await (await api(ravi, "GET", "/players/p1")).json()) as Record<string, unknown>;
+    expect(seen.title).toEqual({ badgeId: "mall-hopper", text: "Mall Hopper" });
+    expect(seen.titles).toBeUndefined();
+
+    const cleared = await api(asha, "PUT", "/me/title", { badgeId: null });
+    expect(await cleared.json()).toMatchObject({ title: null });
+  });
+});
+
 describe("GET /players/:id", () => {
   it("shows another Player's profile", async () => {
     const asha = await signIn("Asha");
@@ -220,6 +250,7 @@ describe("GET /players/:id", () => {
         "scripted",
         "skills",
         "tenure",
+        "title",
       ].sort(),
     );
   });

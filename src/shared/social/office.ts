@@ -1,0 +1,47 @@
+import { T } from "../world/tiles";
+import { type Friend, type FriendId, friendsHere } from "./friends";
+
+/** Friends who keep to the office in work hours: they sit at its chai point, not out in the street. */
+export const OFFICE_FRIENDS: readonly FriendId[] = ["ritika"];
+
+type Tile = { x: number; y: number };
+
+/** The friends in a hub's street now: everyone who is here except those inside at the office. */
+export function streetFriends(friends: readonly Friend[], place: string): Friend[] {
+  return place.startsWith("hub:") ? friends.filter((f) => !OFFICE_FRIENDS.includes(f.id)) : [...friends];
+}
+
+/** The friends inside a hub's office at this hour and weekday, office buddies first. */
+export function officeFriends(hubId: string, hour: number, weekday: number): Friend[] {
+  const here = friendsHere({ place: `hub:${hubId}`, homeAreaId: "", hour, weekday });
+  const rank = (f: Friend) => (OFFICE_FRIENDS.includes(f.id) ? 0 : 1);
+  return here.sort((a, b) => rank(a) - rank(b));
+}
+
+export type ChaiPoint = {
+  /** Furniture (tileset ids) to put down, solid. */
+  furniture: { id: number; tile: Tile }[];
+  /** Where each friend sits, on a stool or a chair, facing the room. */
+  seats: { friendId: FriendId; tile: Tile; seat: number }[];
+};
+
+/**
+ * The office's chai point, laid out from the spawn tile (the room's bottom middle, by the door):
+ * a coffee machine, the chai counter and a water cooler along the bottom wall to the right, and a
+ * stool or a chair in front of it for each friend there, office buddy at the counter.
+ */
+export function chaiPoint(spawn: Tile, friends: readonly FriendId[]): ChaiPoint {
+  const row = spawn.y + 1;
+  const furniture = [
+    { id: T.coffeeMachine, tile: { x: spawn.x + 6, y: row } },
+    { id: T.chaiCounter, tile: { x: spawn.x + 7, y: row } },
+    { id: T.waterCooler, tile: { x: spawn.x + 8, y: row } },
+  ];
+  const spots = [spawn.x + 7, spawn.x + 5, spawn.x + 8];
+  const seats = friends.slice(0, spots.length).map((friendId, i) => ({
+    friendId,
+    tile: { x: spots[i] as number, y: spawn.y },
+    seat: i === 0 ? T.addaStool : T.addaChair,
+  }));
+  return { furniture, seats };
+}

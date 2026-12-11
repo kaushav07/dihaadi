@@ -17,6 +17,7 @@ import {
   metroRideMinutes,
   nextTrains,
   originDepartures,
+  stationsRidden,
   stopsAhead,
   validRecharge,
 } from "./metro-rules";
@@ -89,6 +90,20 @@ describe("timetable", () => {
     expect(headingBetween(yellow, a, "not-on-line")).toBeNull();
     expect(hopsBetween(yellow, a, c)).toBe(2);
     expect(stopsAhead(yellow, b, "down")).toEqual([a]);
+  });
+
+  it("lists every station a ride calls at or passes, both ends included", () => {
+    const yellow = line("yellow");
+    const [a, b, c] = yellow.stations as [string, string, string];
+    expect(stationsRidden(yellow, a, c)).toEqual([a, b, c]);
+    expect(stationsRidden(yellow, c, a)).toEqual([c, b, a]);
+    expect(stationsRidden(yellow, a, "not-on-line")).toEqual([]);
+    expect(stationsRidden(line("blue-branch"), "laxmi-nagar", "karkarduma")).toEqual([
+      "laxmi-nagar",
+      "nirman-vihar",
+      "preet-vihar",
+      "karkarduma",
+    ]);
   });
 
   it("reads the World Clock as a minute of the day", () => {

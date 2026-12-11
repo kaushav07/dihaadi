@@ -1,18 +1,23 @@
 import type Phaser from "phaser";
 import {
+  canBook,
   canFinish,
+  SEAT_POLL_MS,
   type Show,
   type ShowView,
   screenAt,
+  seatsToFill,
   showById,
   showClock,
   type TicketView,
 } from "../../shared/cinema";
+import { hallLocationId } from "../../shared/presence/rooms";
 import { generateCinemaHall } from "../../shared/world/mall-rooms";
 import type { StreetDoor } from "../../shared/world/neighbourhood";
+import { T } from "../../shared/world/tiles";
 import { malls } from "../../shared/world/zones";
 import { TILE_SIZE, UI_TOP } from "../game/constants";
-import { finishFilm } from "../net/api";
+import { fetchCinema, finishFilm } from "../net/api";
 import { setNeeds } from "../shop-state";
 import { toast } from "../toasts";
 import { type MallRoomData, MallRoomScene } from "./MallShopScene";
@@ -38,6 +43,10 @@ export class CinemaHallScene extends MallRoomScene {
   private claiming = false;
   private claimed = false;
   private nextTick = 0;
+  /** Every seat as drawn now (shifted with the room), and which are shown with someone in them. */
+  private seats: Record<string, { x: number; y: number }> = {};
+  private shown = new Set<string>();
+  private nextPoll = 0;
 
   constructor() {
     super("hall");
@@ -50,6 +59,7 @@ export class CinemaHallScene extends MallRoomScene {
     this.claiming = false;
     this.claimed = false;
     this.nextTick = 0;
+    this.nextPoll = 0;
   }
 
   protected buildMap(): Arrival | null {
@@ -60,6 +70,7 @@ export class CinemaHallScene extends MallRoomScene {
       return null;
     }
     this.show = show;
+    this.presenceId = hallLocationId(mall.id, show.id);
     const mine = this.hall.ticket.seat;
     const taken = new Set(this.hall.show.taken.filter((s) => s !== mine));
     const hall = generateCinemaHall(mall, show.audi, taken, mine);
@@ -68,6 +79,8 @@ export class CinemaHallScene extends MallRoomScene {
     this.hood = venue;
     const seat = hall.seats[mine];
     this.seat = seat ? shift(seat) : { x: -1, y: -1 };
+    this.seats = Object.fromEntries(Object.entries(hall.seats).map(([id, t]) => [id, shift(t)]));
+    this.shown = taken;
     return { banner: `${show.movie.title} · Seat ${mine}` };
   }
 
@@ -117,9 +130,28 @@ export class CinemaHallScene extends MallRoomScene {
   update(time: number): void {
     super.update(time);
     this.placeScreen();
+    if (time >= this.nextPoll) {
+      this.nextPoll = time + SEAT_POLL_MS;
+      this.pollSeats();
+    }
     if (time < this.nextTick) return;
     this.nextTick = time + 500;
     this.tick();
+  }
+
+  /** While the box office still sells this show, late bookers fill their seats as they buy. */
+  private pollSeats(): void {
+    if (!this.show || !canBook(this.show, this.now()) || document.hidden) return;
+    void fetchCinema(this.hall.mallId).then((listing) => {
+      const show = listing?.shows.find((s) => s.id === this.show.id);
+      if (!show || !this.scene.isActive()) return;
+      for (const id of seatsToFill(this.shown, show.taken, this.hall.ticket.seat)) {
+        const at = this.seats[id];
+        if (!at) continue;
+        this.shown.add(id);
+        this.setDecoTile(at.x, at.y, T.cinemaSeatTaken);
+      }
+    });
   }
 
   /** Moves the film along with the World Clock; sitting down and staying to the end. */

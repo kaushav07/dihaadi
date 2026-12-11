@@ -1949,6 +1949,1066 @@
       "bhookh": 0,
       "energy": 0,
       "minutes": 0
+    },
+    {
+      "id": "mall-shirt",
+      "name": "Formal Shirt",
+      "emoji": "👔",
+      "price": 1499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 5,
+      "minutes": 0
+    },
+    {
+      "id": "mall-tshirt",
+      "name": "Graphic T-shirt",
+      "emoji": "👕",
+      "price": 799,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 3,
+      "minutes": 0
+    },
+    {
+      "id": "mall-polo",
+      "name": "Polo T-shirt",
+      "emoji": "👕",
+      "price": 1299,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 4,
+      "minutes": 0
+    },
+    {
+      "id": "mall-chinos",
+      "name": "Chinos",
+      "emoji": "👖",
+      "price": 1799,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 4,
+      "minutes": 0
+    },
+    {
+      "id": "mall-jacket",
+      "name": "Denim Jacket",
+      "emoji": "🧥",
+      "price": 2999,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 6,
+      "minutes": 0
+    },
+    {
+      "id": "mall-hoodie",
+      "name": "Hoodie",
+      "emoji": "🧥",
+      "price": 1999,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 5,
+      "minutes": 0
+    },
+    {
+      "id": "mall-top",
+      "name": "Women's Top",
+      "emoji": "👚",
+      "price": 999,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 3,
+      "minutes": 0
+    },
+    {
+      "id": "mall-blazer",
+      "name": "Blazer (for the appraisal meeting)",
+      "emoji": "🧥",
+      "price": 4999,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 7,
+      "minutes": 0
+    },
+    {
+      "id": "mall-kurta",
+      "name": "Cotton Kurta",
+      "emoji": "👘",
+      "price": 1299,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 5,
+      "minutes": 0
+    },
+    {
+      "id": "mall-kurta-set",
+      "name": "Kurta Set with Dupatta",
+      "emoji": "👘",
+      "price": 2499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 6,
+      "minutes": 0
+    },
+    {
+      "id": "mall-nehru-jacket",
+      "name": "Nehru Jacket",
+      "emoji": "🧥",
+      "price": 2999,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 6,
+      "minutes": 0
+    },
+    {
+      "id": "mall-saree",
+      "name": "Saree",
+      "emoji": "🥻",
+      "price": 3499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 6,
+      "minutes": 0
+    },
+    {
+      "id": "mall-sherwani",
+      "name": "Sherwani (shaadi season)",
+      "emoji": "🤵",
+      "price": 14999,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 8,
+      "minutes": 0
+    },
+    {
+      "id": "mall-bedsheet",
+      "name": "Double Bedsheet",
+      "emoji": "🛏️",
+      "price": 1299,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "mall-towel",
+      "name": "Bath Towel",
+      "emoji": "🧺",
+      "price": 499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 1,
+      "minutes": 0
+    },
+    {
+      "id": "mall-handbag",
+      "name": "Handbag",
+      "emoji": "👜",
+      "price": 1999,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 4,
+      "minutes": 0
+    },
+    {
+      "id": "mall-wallet",
+      "name": "Leather Wallet",
+      "emoji": "👛",
+      "price": 999,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "mall-belt",
+      "name": "Leather Belt",
+      "emoji": "➰",
+      "price": 899,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "mall-formal-shoes",
+      "name": "Formal Shoes",
+      "emoji": "👞",
+      "price": 2499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 4,
+      "minutes": 0
+    },
+    {
+      "id": "mall-sandals",
+      "name": "Sandals",
+      "emoji": "🩴",
+      "price": 1299,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "mall-flip-flops",
+      "name": "Flip-flops",
+      "emoji": "🩴",
+      "price": 399,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 1,
+      "minutes": 0
+    },
+    {
+      "id": "mall-heels",
+      "name": "Block Heels",
+      "emoji": "👠",
+      "price": 1799,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 4,
+      "minutes": 0
+    },
+    {
+      "id": "mall-loafers",
+      "name": "Loafers",
+      "emoji": "👞",
+      "price": 2199,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 4,
+      "minutes": 0
+    },
+    {
+      "id": "mall-running-shoes",
+      "name": "Running Shoes",
+      "emoji": "👟",
+      "price": 2999,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 5,
+      "minutes": 0
+    },
+    {
+      "id": "mall-track-pants",
+      "name": "Track Pants",
+      "emoji": "👖",
+      "price": 1299,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 3,
+      "minutes": 0
+    },
+    {
+      "id": "mall-dryfit",
+      "name": "Dri-fit T-shirt",
+      "emoji": "🎽",
+      "price": 699,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 3,
+      "minutes": 0
+    },
+    {
+      "id": "mall-yoga-mat",
+      "name": "Yoga Mat",
+      "emoji": "🧘",
+      "price": 999,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "mall-racquet",
+      "name": "Badminton Racquet",
+      "emoji": "🏸",
+      "price": 1499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "mall-gym-bag",
+      "name": "Gym Bag",
+      "emoji": "🎒",
+      "price": 1199,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "mall-football",
+      "name": "Football",
+      "emoji": "⚽",
+      "price": 899,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "mall-smartwatch",
+      "name": "Smartwatch",
+      "emoji": "⌚",
+      "price": 2999,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 3,
+      "minutes": 0
+    },
+    {
+      "id": "mall-charger",
+      "name": "Fast Charger (65W)",
+      "emoji": "🔌",
+      "price": 1499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "mall-speaker",
+      "name": "Bluetooth Speaker",
+      "emoji": "🔊",
+      "price": 1999,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "mall-headphones",
+      "name": "Over-ear Headphones",
+      "emoji": "🎧",
+      "price": 3499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 3,
+      "minutes": 0
+    },
+    {
+      "id": "mall-trimmer",
+      "name": "Beard Trimmer",
+      "emoji": "🪒",
+      "price": 1499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "mall-pendrive",
+      "name": "Pen Drive (64 GB)",
+      "emoji": "💾",
+      "price": 499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "mall-cable",
+      "name": "USB-C Cable",
+      "emoji": "🔌",
+      "price": 399,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "mall-specs",
+      "name": "Spectacles (frame + lenses)",
+      "emoji": "👓",
+      "price": 2500,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 3,
+      "minutes": 0
+    },
+    {
+      "id": "mall-blu-glasses",
+      "name": "Blu-cut Computer Glasses",
+      "emoji": "👓",
+      "price": 1500,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "mall-contacts",
+      "name": "Contact Lenses (monthly pair)",
+      "emoji": "👁️",
+      "price": 900,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 1,
+      "minutes": 0
+    },
+    {
+      "id": "mall-analog-watch",
+      "name": "Analog Watch",
+      "emoji": "⌚",
+      "price": 1995,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 3,
+      "minutes": 0
+    },
+    {
+      "id": "mall-watch-strap",
+      "name": "Watch Strap",
+      "emoji": "⌚",
+      "price": 499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 1,
+      "minutes": 0
+    },
+    {
+      "id": "mall-kajal",
+      "name": "Kajal",
+      "emoji": "✏️",
+      "price": 299,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 1,
+      "minutes": 0
+    },
+    {
+      "id": "mall-foundation",
+      "name": "Foundation",
+      "emoji": "🧴",
+      "price": 999,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "mall-face-wash",
+      "name": "Face Wash",
+      "emoji": "🧼",
+      "price": 349,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 1,
+      "minutes": 0
+    },
+    {
+      "id": "mall-sunscreen",
+      "name": "Sunscreen SPF 50",
+      "emoji": "🧴",
+      "price": 599,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 1,
+      "minutes": 0
+    },
+    {
+      "id": "mall-body-lotion",
+      "name": "Body Lotion",
+      "emoji": "🧴",
+      "price": 499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 1,
+      "minutes": 0
+    },
+    {
+      "id": "mall-nail-paint",
+      "name": "Nail Paint",
+      "emoji": "💅",
+      "price": 249,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 1,
+      "minutes": 0
+    },
+    {
+      "id": "mall-deo",
+      "name": "Deodorant",
+      "emoji": "🧴",
+      "price": 299,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 1,
+      "minutes": 0
+    },
+    {
+      "id": "mall-hair-serum",
+      "name": "Hair Serum",
+      "emoji": "💆",
+      "price": 549,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 1,
+      "minutes": 0
+    },
+    {
+      "id": "mall-blocks",
+      "name": "Building Blocks Set",
+      "emoji": "🧱",
+      "price": 2499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 3,
+      "minutes": 0
+    },
+    {
+      "id": "mall-rc-car",
+      "name": "Remote Control Car",
+      "emoji": "🏎️",
+      "price": 1999,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 3,
+      "minutes": 0
+    },
+    {
+      "id": "mall-board-game",
+      "name": "Board Game",
+      "emoji": "🎲",
+      "price": 1299,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "mall-puzzle",
+      "name": "1000-piece Puzzle",
+      "emoji": "🧩",
+      "price": 899,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "mall-doll",
+      "name": "Doll",
+      "emoji": "🪆",
+      "price": 1499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "mall-mug",
+      "name": "Quirky Coffee Mug",
+      "emoji": "☕",
+      "price": 499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 1,
+      "minutes": 0
+    },
+    {
+      "id": "mall-photo-frame",
+      "name": "Photo Frame",
+      "emoji": "🖼️",
+      "price": 699,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 1,
+      "minutes": 0
+    },
+    {
+      "id": "mall-keychain",
+      "name": "Keychain",
+      "emoji": "🔑",
+      "price": 199,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 1,
+      "minutes": 0
+    },
+    {
+      "id": "mall-candle",
+      "name": "Scented Candle",
+      "emoji": "🕯️",
+      "price": 599,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 1,
+      "minutes": 0
+    },
+    {
+      "id": "mall-hamper",
+      "name": "Gift Hamper",
+      "emoji": "🎁",
+      "price": 1499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "mall-hardcover",
+      "name": "Bestseller Hardcover",
+      "emoji": "📘",
+      "price": 699,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 3,
+      "minutes": 0
+    },
+    {
+      "id": "mall-self-help",
+      "name": "Self-help Book (you need it)",
+      "emoji": "📗",
+      "price": 399,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "mall-comic",
+      "name": "Amar Chitra Katha Comic",
+      "emoji": "📙",
+      "price": 150,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 1,
+      "minutes": 0
+    },
+    {
+      "id": "mall-exam-guide",
+      "name": "Competitive Exam Guide",
+      "emoji": "📚",
+      "price": 650,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "mall-planner",
+      "name": "2027 Planner Diary",
+      "emoji": "📔",
+      "price": 449,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 1,
+      "minutes": 0
+    },
+    {
+      "id": "mall-pens",
+      "name": "Gel Pen Set",
+      "emoji": "🖊️",
+      "price": 120,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "mall-rice",
+      "name": "Basmati Rice (5 kg)",
+      "emoji": "🍚",
+      "price": 549,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "mall-oil",
+      "name": "Sunflower Oil (1 L)",
+      "emoji": "🫗",
+      "price": 165,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "mall-detergent",
+      "name": "Detergent (1 kg)",
+      "emoji": "🧺",
+      "price": 220,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "mall-toothpaste",
+      "name": "Toothpaste (150 g)",
+      "emoji": "🪥",
+      "price": 110,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "mall-shampoo",
+      "name": "Shampoo (340 ml)",
+      "emoji": "🧴",
+      "price": 299,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "mall-lux-wallet",
+      "name": "Designer Wallet",
+      "emoji": "👛",
+      "price": 38000,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 5,
+      "minutes": 0
+    },
+    {
+      "id": "mall-lux-belt",
+      "name": "Designer Belt",
+      "emoji": "➰",
+      "price": 42000,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 5,
+      "minutes": 0
+    },
+    {
+      "id": "mall-lux-scarf",
+      "name": "Silk Scarf",
+      "emoji": "🧣",
+      "price": 32000,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 5,
+      "minutes": 0
+    },
+    {
+      "id": "bowling",
+      "name": "Bowling (one game)",
+      "emoji": "🎳",
+      "price": 450,
+      "kind": "show",
+      "bhookh": 0,
+      "energy": 6,
+      "minutes": 30
+    },
+    {
+      "id": "vr-ride",
+      "name": "VR Ride",
+      "emoji": "🥽",
+      "price": 350,
+      "kind": "show",
+      "bhookh": 0,
+      "energy": 4,
+      "minutes": 15
+    },
+    {
+      "id": "levis-511",
+      "name": "Levi's 511 Slim Jeans",
+      "emoji": "👖",
+      "price": 3299,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 5,
+      "minutes": 0
+    },
+    {
+      "id": "uniqlo-airism",
+      "name": "Uniqlo AIRism T-shirt",
+      "emoji": "👕",
+      "price": 990,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 3,
+      "minutes": 0
+    },
+    {
+      "id": "uniqlo-down",
+      "name": "Uniqlo Ultra Light Down Jacket",
+      "emoji": "🧥",
+      "price": 5990,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 6,
+      "minutes": 0
+    },
+    {
+      "id": "zara-blazer",
+      "name": "Zara Oversized Blazer",
+      "emoji": "🧥",
+      "price": 5990,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 6,
+      "minutes": 0
+    },
+    {
+      "id": "zara-dress",
+      "name": "Zara Satin Dress",
+      "emoji": "👗",
+      "price": 3990,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 5,
+      "minutes": 0
+    },
+    {
+      "id": "hm-tee-pack",
+      "name": "H&M Basic Tee (2-pack)",
+      "emoji": "👕",
+      "price": 799,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 3,
+      "minutes": 0
+    },
+    {
+      "id": "hm-joggers",
+      "name": "H&M Joggers",
+      "emoji": "👖",
+      "price": 1499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 3,
+      "minutes": 0
+    },
+    {
+      "id": "mango-top",
+      "name": "Mango Linen Top",
+      "emoji": "👚",
+      "price": 2590,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 4,
+      "minutes": 0
+    },
+    {
+      "id": "ms-shirt",
+      "name": "M&S Easy Iron Shirt",
+      "emoji": "👔",
+      "price": 2299,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 5,
+      "minutes": 0
+    },
+    {
+      "id": "manyavar-kurta",
+      "name": "Manyavar Kurta Pyjama Set",
+      "emoji": "👘",
+      "price": 4999,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 7,
+      "minutes": 0
+    },
+    {
+      "id": "westside-kurta",
+      "name": "Westside Printed Kurta",
+      "emoji": "👘",
+      "price": 1299,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 4,
+      "minutes": 0
+    },
+    {
+      "id": "max-tee",
+      "name": "Max Basics T-shirt",
+      "emoji": "👕",
+      "price": 399,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "pantaloons-shirt",
+      "name": "Pantaloons Casual Shirt",
+      "emoji": "👔",
+      "price": 999,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 3,
+      "minutes": 0
+    },
+    {
+      "id": "lifestyle-sneakers",
+      "name": "Lifestyle Ginger Sneakers",
+      "emoji": "👟",
+      "price": 1799,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 4,
+      "minutes": 0
+    },
+    {
+      "id": "shoppersstop-perfume",
+      "name": "Shoppers Stop Stop Perfume",
+      "emoji": "🧴",
+      "price": 999,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 3,
+      "minutes": 0
+    },
+    {
+      "id": "puma-smash",
+      "name": "Puma Smash Sneakers",
+      "emoji": "👟",
+      "price": 3999,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 6,
+      "minutes": 0
+    },
+    {
+      "id": "adidas-runner",
+      "name": "Adidas Running Shoes",
+      "emoji": "👟",
+      "price": 6999,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 6,
+      "minutes": 0
+    },
+    {
+      "id": "nike-airmax",
+      "name": "Nike Air Max",
+      "emoji": "👟",
+      "price": 10995,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 7,
+      "minutes": 0
+    },
+    {
+      "id": "decathlon-kalenji",
+      "name": "Decathlon Kalenji Running Shoes",
+      "emoji": "👟",
+      "price": 2499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 5,
+      "minutes": 0
+    },
+    {
+      "id": "decathlon-mat",
+      "name": "Decathlon Yoga Mat",
+      "emoji": "🧘",
+      "price": 799,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "croma-powerbank",
+      "name": "Croma Power Bank (10000 mAh)",
+      "emoji": "🔋",
+      "price": 899,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "croma-tws",
+      "name": "Croma TWS Earbuds",
+      "emoji": "🎧",
+      "price": 1299,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 1,
+      "minutes": 0
+    },
+    {
+      "id": "lenskart-blu",
+      "name": "Lenskart Blu Screen Glasses",
+      "emoji": "👓",
+      "price": 1500,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "hamleys-teddy",
+      "name": "Hamleys Teddy Bear",
+      "emoji": "🧸",
+      "price": 1999,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 3,
+      "minutes": 0
+    },
+    {
+      "id": "nykaa-lipstick",
+      "name": "Nykaa Matte Lipstick",
+      "emoji": "💄",
+      "price": 499,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "sephora-liner",
+      "name": "Sephora Collection Eyeliner",
+      "emoji": "✏️",
+      "price": 1050,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "armani-tee",
+      "name": "Armani Exchange T-shirt",
+      "emoji": "👕",
+      "price": 5490,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 5,
+      "minutes": 0
+    },
+    {
+      "id": "burberry-scarf",
+      "name": "Burberry Check Scarf",
+      "emoji": "🧣",
+      "price": 45000,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 6,
+      "minutes": 0
+    },
+    {
+      "id": "gucci-cardcase",
+      "name": "Gucci Card Case",
+      "emoji": "👛",
+      "price": 32000,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 6,
+      "minutes": 0
+    },
+    {
+      "id": "lv-keyring",
+      "name": "Louis Vuitton Key Holder",
+      "emoji": "🔑",
+      "price": 28000,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 6,
+      "minutes": 0
     }
   ],
   "brands": {
@@ -2092,5 +3152,32 @@
     "ors",
     "dolo",
     "band-aid"
-  ]
+  ],
+  "mallBrands": {
+    "levis": ["levis-511"],
+    "uniqlo": ["uniqlo-airism", "uniqlo-down"],
+    "zara": ["zara-blazer", "zara-dress"],
+    "hm": ["hm-tee-pack", "hm-joggers"],
+    "mango": ["mango-top"],
+    "marksspencer": ["ms-shirt"],
+    "manyavar": ["manyavar-kurta"],
+    "westside": ["westside-kurta"],
+    "max": ["max-tee"],
+    "pantaloons": ["pantaloons-shirt"],
+    "lifestyle": ["lifestyle-sneakers"],
+    "shoppersstop": ["shoppersstop-perfume"],
+    "puma": ["puma-smash"],
+    "adidas": ["adidas-runner"],
+    "nike": ["nike-airmax"],
+    "decathlon": ["decathlon-kalenji", "decathlon-mat"],
+    "croma": ["croma-powerbank", "croma-tws"],
+    "lenskart": ["lenskart-blu"],
+    "hamleys": ["hamleys-teddy"],
+    "nykaa": ["nykaa-lipstick"],
+    "sephora": ["sephora-liner"],
+    "armani": ["armani-tee"],
+    "burberry": ["burberry-scarf"],
+    "gucci": ["gucci-cardcase"],
+    "louisvuitton": ["lv-keyring"]
+  }
 }
