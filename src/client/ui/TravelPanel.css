@@ -137,3 +137,8 @@
     animation: none;
   }
 }
+.travel-stats small {
+  display: block;
+  color: #16a374;
+  font-size: 11px;
+}
