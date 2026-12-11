@@ -469,7 +469,7 @@ export class StreetScene extends Phaser.Scene {
 
   update(time: number): void {
     this.updateWalkers(time);
-    for (const [w, mark] of this.questMarks) mark.setPosition(w.sprite.x, w.sprite.y - TILE_SIZE + 1);
+    for (const [w, mark] of this.questMarks) mark.setPosition(w.sprite.x, w.sprite.y - 9);
     if (this.moving || this.leaving) return;
     const pressed = this.interactKeys.some((k) => Phaser.Input.Keyboard.JustDown(k));
     if (this.panelOpen || this.dialogueOpen) {
@@ -584,6 +584,7 @@ export class StreetScene extends Phaser.Scene {
 
   /** One step: "moved" (or through a door), "blocked" by a wall, or "wait" for someone mid-step. */
   private step(dir: Direction): "moved" | "blocked" | "wait" {
+    const turning = this.facing !== dir;
     this.facing = dir;
     const d = DELTAS[dir];
     const target = { x: this.tile.x + d.x, y: this.tile.y + d.y };
@@ -597,7 +598,8 @@ export class StreetScene extends Phaser.Scene {
       return "blocked";
     }
     const inWay = this.walkerAt(target);
-    if (inWay && !this.makeWay(inWay, d)) {
+    // Turning toward someone only faces them (to talk); pressing on into them makes them move.
+    if (inWay && (turning || !this.makeWay(inWay, d))) {
       this.idle();
       return "wait";
     }
@@ -1083,7 +1085,7 @@ export class StreetScene extends Phaser.Scene {
     for (const w of this.walkers) {
       if (!w.npc.quest) continue;
       const mark = this.add
-        .text(w.sprite.x, w.sprite.y - TILE_SIZE + 1, "!", {
+        .text(w.sprite.x, w.sprite.y - 9, "!", {
           fontFamily: "system-ui, sans-serif",
           fontSize: "11px",
           fontStyle: "900",
