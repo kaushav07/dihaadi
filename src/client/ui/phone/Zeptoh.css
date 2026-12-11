@@ -1,0 +1,120 @@
+.zp {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  color: #1a1238;
+}
+.zp-banner {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #7a2cff, #c13cff);
+  color: #fff;
+}
+.zp-banner small {
+  opacity: 0.85;
+  font-size: 11px;
+}
+.zp-coming {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #efe4ff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.zp-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.zp-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px;
+  background: #fff;
+  border: 2px solid #e6dcf5;
+  border-radius: 10px;
+}
+.zp-emoji {
+  font-size: 22px;
+}
+.zp-name {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.zp-price {
+  font-size: 12px;
+  font-weight: 900;
+}
+#ui .zp-add,
+#ui .zp-qty button,
+#ui .zp-pay {
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+#ui .zp-add {
+  align-self: stretch;
+  padding: 4px;
+  border: 2px solid #7a2cff;
+  border-radius: 8px;
+  background: #fff;
+  color: #7a2cff;
+  font-size: 12px;
+}
+.zp-qty {
+  align-self: stretch;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2px;
+  border-radius: 8px;
+  background: #7a2cff;
+  color: #fff;
+  font-weight: 900;
+  font-size: 12px;
+}
+#ui .zp-qty button {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 14px;
+  padding: 0 8px;
+}
+.zp-cart {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #1a1238;
+  color: #fff;
+  font-size: 12px;
+}
+.zp-cart small {
+  display: block;
+  color: #ffd34d;
+}
+#ui .zp-pay {
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: #2fbf71;
+  color: #fff;
+  font-size: 14px;
+}
+.zp-error {
+  margin: 0;
+  color: #ff9a9a;
+}
