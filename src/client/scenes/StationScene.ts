@@ -432,6 +432,8 @@ export class StationScene extends StreetScene {
   }
 
   private async gateOut(door: StreetDoor): Promise<void> {
+    // A token is paid for at the counter: the gate only takes it back, plus any excess fare.
+    const byToken = this.metro?.inside?.media === "token";
     this.busy = true;
     const r = await tapOut();
     this.busy = false;
@@ -447,7 +449,13 @@ export class StationScene extends StreetScene {
     }
     this.metro = r.state;
     setInsideHint(false);
-    if (r.charged > 0 || r.state.card) {
+    if (byToken) {
+      toast(
+        r.charged > 0 ? `Token jama · excess fare ₹${r.charged}, bank se` : "Token jama. Safar poora!",
+        "gold",
+        "🚇",
+      );
+    } else if (r.charged > 0 || r.state.card) {
       const left = r.state.card && this.metro.inside === null ? ` · card ₹${r.state.card.balance}` : "";
       toast(`Kiraya ₹${r.charged}${left}`, "gold", "🚇");
     }
