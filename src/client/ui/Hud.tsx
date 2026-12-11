@@ -23,13 +23,18 @@ export function NeedsPill({ needs, onOpen }: { needs: Needs; onOpen?: () => void
   const bar = (icon: string, label: string, value: number) => (
     <span class={value < LOW_NEED ? "needs-row needs-low" : "needs-row"} title={`${label}: ${value}/100`}>
       <span aria-hidden="true">{icon}</span>
-      <span class="needs-bar" role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
+      <span class="needs-bar" aria-hidden="true">
         <span class="needs-fill" style={{ width: `${value}%` }} />
       </span>
     </span>
   );
   return (
-    <button type="button" class="pill needs-pill" onClick={onOpen} aria-label="Bhookh and Energy (open Jhola)">
+    <button
+      type="button"
+      class="pill needs-pill"
+      onClick={onOpen}
+      aria-label={`Bhookh ${needs.bhookh}, Energy ${needs.energy} (open Jhola)`}
+    >
       {bar("🍛", "Bhookh", needs.bhookh)}
       {bar("⚡", "Energy", needs.energy)}
     </button>
