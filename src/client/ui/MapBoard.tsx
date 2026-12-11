@@ -749,23 +749,30 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
                   .filter((i) => !visited.has(i.cityId))
                   .map((i) => (
                     <g key={i.cityId} class={revealing === i.cityId ? "mb-fog-city mb-blow" : "mb-fog-city"}>
-                      {i.fog.map((f, k) => (
-                        <circle
-                          key={k}
-                          cx={f.x}
-                          cy={f.y}
-                          r={f.r}
-                          style={{
-                            "--i": String(k),
-                            "--dx": `${((f.x - i.centre.x) * 0.9).toFixed(1)}px`,
-                            "--dy": `${((f.y - i.centre.y) * 0.9).toFixed(1)}px`,
-                          }}
-                        />
-                      ))}
-                      <g transform={`translate(${i.centre.x} ${i.centre.y})`}>
-                        <text class="mb-fog-text" text-anchor="middle">
-                          ? Abhi nahi gaye
-                        </text>
+                      {/* One opaque cloud shape, faded as a whole, so puffs never stack into blobs. */}
+                      <g class="mb-fog-bank">
+                        <path d={i.path} class="mb-fog-fill" />
+                        {i.fog.map((f, k) => (
+                          <circle
+                            key={k}
+                            cx={f.x}
+                            cy={f.y}
+                            r={f.r}
+                            style={{
+                              "--i": String(k % 12),
+                              "--dx": `${((f.x - i.centre.x) * 0.5).toFixed(1)}px`,
+                              "--dy": `${((f.y - i.centre.y) * 0.5).toFixed(1)}px`,
+                            }}
+                          />
+                        ))}
+                      </g>
+                      <g transform={`translate(${i.lock.x} ${i.lock.y})`}>
+                        <g class="mb-lock">
+                          <rect x={-52} y={-13} width={104} height={22} rx={11} />
+                          <text text-anchor="middle" y={3}>
+                            🔒 Abhi nahi gaye
+                          </text>
+                        </g>
                       </g>
                     </g>
                   ))}

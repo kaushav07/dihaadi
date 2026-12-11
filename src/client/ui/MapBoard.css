@@ -360,24 +360,41 @@
 }
 
 /* ---- Fog of war ---- */
-.mb-fog-city circle {
+/* A cloud bank over each unvisited island: its own shape plus a scalloped rim, in one layer. */
+.mb-fog-bank {
+  opacity: 0.9;
+}
+.mb-fog-bank path,
+.mb-fog-bank circle {
   fill: color-mix(in srgb, #eef0ff, #2a2f5a calc(var(--n) * 50%));
-  opacity: 0.86;
+}
+.mb-fog-bank circle {
   transform-box: fill-box;
   transform-origin: center;
 }
-.mb-fog-text {
+/* The lock label keeps one readable size on screen at any zoom. */
+.mb-lock {
+  transform: scale(var(--ls, 1));
+}
+.mb-lock rect {
+  fill: #fff8ea;
+  stroke: #6a6f9a;
+  stroke-width: 2;
+}
+.mb-lock text {
   font:
-    400 15px var(--font-display, "Lilita One"),
+    400 13px var(--font-display, "Lilita One"),
     sans-serif;
-  fill: #6a6f9a;
-  transform: scale(var(--cl, 1));
+  fill: #4a4f7a;
+}
+.mb-blow .mb-fog-bank {
+  animation: mb-fade 0.9s ease-out 0.3s forwards;
 }
 .mb-blow circle {
   animation: mb-blow 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
   animation-delay: calc(var(--i) * 30ms);
 }
-.mb-blow text {
+.mb-blow .mb-lock {
   animation: mb-fade 0.4s ease-out forwards;
 }
 @keyframes mb-blow {
