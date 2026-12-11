@@ -4,7 +4,8 @@ import { addMood, type MoodRecord } from "./family";
 /**
  * What mood does. There is one mood, the 0-100 value in the economy document (family calls,
  * moving house, boss events and street fun all move it). It changes work gently: from
- * {@link MOOD_HIGH} up a task goes 5% better, at {@link MOOD_LOW} or under 5% worse.
+ * {@link MOOD_HIGH} up a task goes 5% better and Energy drains 10% slower; at {@link MOOD_LOW} or
+ * under, 5% worse and 10% faster.
  */
 export const MOOD_HIGH = 80;
 export const MOOD_LOW = 35;
@@ -14,6 +15,14 @@ export const MOOD_WORK_BONUS = 0.05;
 export function moodWorkFactor(mood: number): number {
   if (mood >= MOOD_HIGH) return 1 + MOOD_WORK_BONUS;
   if (mood <= MOOD_LOW) return 1 - MOOD_WORK_BONUS;
+  return 1;
+}
+
+/** How much faster Energy drains: 0.9 in a great mood, 1.1 in a low one, else 1. */
+export const MOOD_ENERGY_EFFECT = 0.1;
+export function moodEnergyFactor(mood: number): number {
+  if (mood >= MOOD_HIGH) return 1 - MOOD_ENERGY_EFFECT;
+  if (mood <= MOOD_LOW) return 1 + MOOD_ENERGY_EFFECT;
   return 1;
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MOOD_REST, moodAt } from "./family";
-import { joinEvent, moodBadge, moodWorkFactor, withMood } from "./mood";
+import { joinEvent, moodBadge, moodEnergyFactor, moodWorkFactor, withMood } from "./mood";
 
 describe("mood effects", () => {
   it("nudges work by 5% either way, and not at all in between", () => {
@@ -33,5 +33,11 @@ describe("joining a street event", () => {
   it("does nothing for events that are not fun to join", () => {
     expect(joinEvent(null, {}, "dharna", "2027-2-1", now)).toBeNull();
     expect(joinEvent(null, {}, "vip-convoy", "2027-2-1", now)).toBeNull();
+  });
+
+  it("slows Energy drain in a great mood and speeds it in a low one", () => {
+    expect(moodEnergyFactor(90)).toBe(0.9);
+    expect(moodEnergyFactor(MOOD_REST)).toBe(1);
+    expect(moodEnergyFactor(20)).toBe(1.1);
   });
 });
