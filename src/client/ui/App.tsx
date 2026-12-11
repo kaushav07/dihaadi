@@ -1,6 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { apiFetch } from "../api";
 import type { Bridge } from "../bridge";
+import { onEconomyBalance } from "../net/economy";
 import { useShop } from "../shop-state";
 import { AnimalMenu } from "./AnimalMenu";
 import { AccountActions, type Auth, SignInSplash, useAuth } from "./AuthPanel";
@@ -103,6 +104,15 @@ function Playing(props: {
   const phoneLife = usePhoneLife(bridge, life, name);
   const shop = useShop();
   useQuestState();
+
+  // The economy settles money on its own (rent, bills, Mummy-Papa's send-off): re-read the Life when it differs.
+  useEffect(
+    () =>
+      onEconomyBalance((balance) => {
+        if (balance !== life.bankBalance) bridge.emit("life:changed", undefined);
+      }),
+    [bridge, life.bankBalance],
+  );
 
   // The laptop at Home opens LinkedOut on the laptop, not the phone.
   useEffect(
