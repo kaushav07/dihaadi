@@ -1,11 +1,10 @@
 import { useEffect, useState } from "preact/hooks";
 import { gameMinutesBetween } from "../../../shared/clock";
 import { ncrMap } from "../../../shared/map";
-import { rideDestinations } from "../../../shared/ride";
 import { type Place, placeKey } from "../../../shared/travel";
 import {
   CHALLANS,
-  driveKm,
+  driveDestinations,
   driveMinutes,
   fuelNeeded,
   HELMET_PRICE,
@@ -102,7 +101,7 @@ export function Gaadi({ bridge, areaId, close }: { bridge: Bridge; areaId: strin
   }
 
   const unpaid = view.challans.filter((c) => c.paidAt === null);
-  const places = here && !here.busy ? rideDestinations(ncrMap, here.place, areaId, "ubar") : [];
+  const places = here && !here.busy ? driveDestinations(ncrMap, here.place, areaId) : [];
   return (
     <div class="ub">
       <section class="ub-confirm">
@@ -185,7 +184,7 @@ export function Gaadi({ bridge, areaId, close }: { bridge: Bridge; areaId: strin
       {here?.busy && <p class="ub-wait">{transportError("in_transit")}</p>}
       <ul class="ub-list">
         {places.map((d) => {
-          const km = driveKm(ncrMap, here?.place ?? d.place, d.place, areaId) ?? d.km;
+          const km = d.km;
           const enough = v.fuel >= fuelNeeded(v.model, km);
           return (
             <li key={placeKey(d.place)}>
