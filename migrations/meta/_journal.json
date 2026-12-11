@@ -155,6 +155,13 @@
       "when": 1797024996289,
       "tag": "0023_vehicle_price",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1797032746837,
+      "tag": "0025_rrts_qr_vehicles",
+      "breakpoints": true
     }
   ]
 }
