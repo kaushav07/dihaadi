@@ -10,6 +10,8 @@ export const PHONE_APPS = [
   "zwiggy",
   "zeptoh",
   "ubar",
+  "oldx",
+  "gaadi",
   "jhola",
   "zwiggy-partner",
   "zeptoh-rider",
@@ -85,6 +87,18 @@ export const APP_LOOKS: Record<PhoneApp, AppLook> = {
     colours: ["#4b4b5c", "#121218"],
     path: "M3 16v-5l3-5h9l4 5h2v5zM7 19.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 19.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4M6.5 11h12",
     header: "#121218",
+  },
+  oldx: {
+    label: "OldX",
+    colours: ["#7fe3d8", "#0d6e66"],
+    path: "M4 9h16v10H4zM8 9V6h8v3M9 13l2 2 4-4",
+    header: "#0d6e66",
+  },
+  gaadi: {
+    label: "Gaadi",
+    colours: ["#ff9a76", "#b23a12"],
+    path: "M5 17a2.5 2.5 0 1 0 0 .1M19 17a2.5 2.5 0 1 0 0 .1M7.5 17h9M9 17l2-6h5l3 6M12 11V7h3",
+    header: "#a8340f",
   },
   zeptoh: {
     label: "Zeptoh",

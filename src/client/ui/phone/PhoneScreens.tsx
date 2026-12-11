@@ -5,10 +5,12 @@ import { Laptop } from "../Laptop";
 import { type Life, LifeSummary } from "../LifePanel";
 import { BATTERY, CARRIER, type PhoneApp } from "./apps";
 import { CalendarApp } from "./CalendarApp";
+import { Gaadi } from "./Gaadi";
 import { GigPartner } from "./GigPartner";
 import { Instaglam } from "./Instaglam";
 import { Jhola } from "./Jhola";
 import { KaamChalu } from "./KaamChalu";
+import { OldX } from "./OldX";
 import { Ubar } from "./Ubar";
 import type { PhoneLife } from "./usePhoneLife";
 import { WhatsUpp } from "./WhatsUpp";
@@ -52,6 +54,10 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
       return <Zwiggy bridge={deps.bridge} />;
     case "ubar":
       return <Ubar bridge={deps.bridge} areaId={deps.life.areaId} close={deps.close} />;
+    case "oldx":
+      return <OldX bridge={deps.bridge} />;
+    case "gaadi":
+      return <Gaadi bridge={deps.bridge} areaId={deps.life.areaId} close={deps.close} />;
     case "zeptoh":
       return <Zeptoh bridge={deps.bridge} />;
     case "jhola":
