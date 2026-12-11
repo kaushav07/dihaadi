@@ -1395,7 +1395,7 @@ export class StreetScene extends Phaser.Scene {
     this.idle();
     const arrive = () => goTo(this, "street", { place: ride.to, areaId: ride.areaId } satisfies StreetData);
     toast(RIDE_TOASTS[ride.mode], "gold", "📯");
-    const parked = this.hailed === null ? undefined : this.autos[this.hailed];
+    const parked = ride.mode !== "auto" || this.hailed === null ? undefined : this.autos[this.hailed];
     if (reducedMotion() || this.fitsWholeMap()) {
       arrive();
       return;
