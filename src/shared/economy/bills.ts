@@ -48,6 +48,7 @@ export const TARIFFS: Readonly<Record<string, Tariff>> = {
   noida: UP,
   "greater-noida": UP,
   ghaziabad: UP,
+  meerut: UP,
   gurugram: HARYANA,
   faridabad: HARYANA,
 };

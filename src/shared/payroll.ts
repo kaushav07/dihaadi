@@ -169,6 +169,7 @@ export const ROOM_RENT: Readonly<Record<string, number>> = {
   noida: 9_000,
   "greater-noida": 7_000,
   ghaziabad: 7_000,
+  meerut: 6_000,
   faridabad: 7_000,
 };
 export const DEFAULT_ROOM_RENT = 9_000;
