@@ -4,7 +4,7 @@ import { districtOf } from "./district";
 import { outletsFor } from "./outlets";
 import { type Rng, seededRng } from "./random";
 import { NPC_SPRITES, T } from "./tiles";
-import { districtLayout } from "./town";
+import { districtLayout, restyleMarket } from "./town";
 
 /**
  * The outdoor neighbourhood around a place (ADR 0007), generated from the place's id so
@@ -1061,6 +1061,7 @@ export function generateNeighbourhood(place: StreetPlace, opts: NeighbourhoodOpt
     const plan = planMarket(outlets, b.width, mrng);
     b.extendDown(plan.bands * MARKET_UNIT - 1, mrng);
     market(b, plan, spawn);
+    restyleMarket(b, district, NEIGHBOURHOOD_HEIGHT, seededRng(`${place.kind}:${place.id}:paint`));
     bands = plan.bands;
   }
   moreLife(b, theme, spawn, bands, seededRng(`${place.kind}:${place.id}:people`));
