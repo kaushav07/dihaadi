@@ -1,5 +1,5 @@
 {
-  "$comment": "Second-hand vehicles, fuel, papers and challans in NCR. Rupees; fuel prices are per litre (petrol) or kg (CNG), 8 Dec 2026. Sources: .claude/notes/world-research/transport.md. 'estimate' marks what no source pinned down.",
+  "$comment": "Second-hand vehicles, fuel, papers and challans in NCR. Rupees; fuel prices are per litre (petrol) or kg (CNG), 8 Dec 2026. Sources: .claude/notes/world-research/transport.md. 'estimate' marks what no source pinned down. Parking lot fees by zone are per visit (estimate from MCD/NDMC ₹10/hr 2W, ₹20/hr car and mall flat rates).",
   "models": {
     "activa": {
       "name": "Honda Activa 5G",
@@ -10,7 +10,6 @@
       "price": 38000,
       "insurance": 714,
       "puc": 80,
-      "parking": 20,
       "years": [2017, 2019]
     },
     "splendor": {
@@ -22,7 +21,6 @@
       "price": 34000,
       "insurance": 714,
       "puc": 80,
-      "parking": 20,
       "years": [2018, 2020]
     },
     "alto": {
@@ -34,7 +32,6 @@
       "price": 160000,
       "insurance": 2094,
       "puc": 110,
-      "parking": 50,
       "years": [2015, 2017]
     },
     "wagonr": {
@@ -46,8 +43,23 @@
       "price": 290000,
       "insurance": 2094,
       "puc": 110,
-      "parking": 50,
       "years": [2016, 2018]
+    }
+  },
+  "parkingRates": {
+    "two-wheeler": {
+      "home": 0,
+      "standard": 20,
+      "market": 30,
+      "mall": 40,
+      "cp": 30
+    },
+    "car": {
+      "home": 0,
+      "standard": 50,
+      "market": 80,
+      "mall": 100,
+      "cp": 80
     }
   },
   "fuelPrices": {
@@ -71,12 +83,35 @@
     }
   },
   "challans": {
-    "no-helmet": { "amount": 1000, "law": "MV Act s.194D", "label": "Riding without a helmet" },
-    "red-light": { "amount": 5000, "law": "MV Act s.184", "label": "Jumping a red light" },
-    "puc-expired": { "amount": 10000, "law": "MV Act s.190(2)", "label": "No valid PUC certificate" },
-    "no-insurance": { "amount": 2000, "law": "MV Act s.196", "label": "No valid insurance" },
-    "no-parking": { "amount": 500, "law": "MV Act s.177", "label": "Parked in a no-parking zone" }
+    "no-helmet": {
+      "amount": 1000,
+      "law": "MV Act s.194D",
+      "label": "Riding without a helmet"
+    },
+    "red-light": {
+      "amount": 5000,
+      "law": "MV Act s.184",
+      "label": "Jumping a red light"
+    },
+    "puc-expired": {
+      "amount": 10000,
+      "law": "MV Act s.190(2)",
+      "label": "No valid PUC certificate"
+    },
+    "no-insurance": {
+      "amount": 2000,
+      "law": "MV Act s.196",
+      "label": "No valid insurance"
+    },
+    "no-parking": {
+      "amount": 500,
+      "law": "MV Act s.177",
+      "label": "Parked in a no-parking zone"
+    }
   },
   "helmetPrice": 899,
-  "validityDays": { "puc": 365, "insurance": 365 }
+  "validityDays": {
+    "puc": 365,
+    "insurance": 365
+  }
 }

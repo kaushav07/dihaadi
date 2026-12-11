@@ -232,7 +232,7 @@ export function vehicleRoutes(deps: SessionDeps) {
     if (km > DRIVE_RANGE_KM) return c.json({ error: "too_far" }, 400);
     const fuel = fuelNeeded(vehicle.model, km);
     if (vehicle.fuel < fuel) return c.json({ error: "low_fuel", need: fuel, have: vehicle.fuel }, 409);
-    const fee = parkingFee(vehicle.model, parking);
+    const fee = parkingFee(vehicle.model, parking, to);
     if (life.bankBalance < fee) return c.json({ error: "insufficient_funds", price: fee }, 402);
     const { day, hour } = gameDay(now);
     const offences = driveChallans({

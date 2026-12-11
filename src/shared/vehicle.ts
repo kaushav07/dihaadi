@@ -2,6 +2,7 @@ import { z } from "zod";
 import data from "../../data/transport/vehicles.json";
 import { realToGame } from "./clock";
 import { type Destination, mapPoint, rideKm } from "./ride";
+import { parkingZone } from "./parking";
 import type { NcrMap } from "./schema/map";
 import { type Place, placeKey } from "./travel";
 import { seededRng } from "./world/random";
@@ -30,12 +31,20 @@ const Model = z.object({
   price: z.number().int().positive(),
   insurance: z.number().int().positive(),
   puc: z.number().int().positive(),
-  parking: z.number().int().positive(),
   years: z.tuple([z.number().int(), z.number().int()]),
 });
 export type ModelSpec = z.infer<typeof Model>;
+const Rates = z.object({
+  home: z.number().int().min(0),
+  standard: z.number().int().positive(),
+  market: z.number().int().positive(),
+  mall: z.number().int().positive(),
+  cp: z.number().int().positive(),
+});
 const Facts = z.object({
   models: z.record(VehicleModelSchema, Model),
+  /** A paid lot's fee for one visit, by vehicle kind and the place's parking zone. */
+  parkingRates: z.object({ "two-wheeler": Rates, car: Rates }),
   fuelPrices: z.object({ petrol: z.record(z.string(), z.number()), cng: z.record(z.string(), z.number()) }),
   challans: z.record(OffenceSchema, z.object({ amount: z.number().int(), law: z.string(), label: z.string() })),
   helmetPrice: z.number().int().positive(),
@@ -152,8 +161,9 @@ export function driveMinutes(model: VehicleModel, km: number): number {
   return MODELS[model].kind === "two-wheeler" ? Math.round(2 + km * 2.4) : Math.round(3 + km * 3);
 }
 
-export function parkingFee(model: VehicleModel, parking: Parking): number {
-  return parking === "lot" ? MODELS[model].parking : 0;
+/** The lot fee for parking at `to`: dearer at markets, malls and CP, free at Home; the street is free. */
+export function parkingFee(model: VehicleModel, parking: Parking, to: Place): number {
+  return parking === "lot" ? vehicleFacts.parkingRates[MODELS[model].kind][parkingZone(to)] : 0;
 }
 
 /** Chances of being stopped for each offence on one drive. */

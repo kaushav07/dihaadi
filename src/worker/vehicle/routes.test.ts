@@ -133,7 +133,8 @@ describe("running a vehicle", () => {
     };
     expect(body.fuelUsed).toBeGreaterThan(0);
     expect(body.trip.arrivesAt).toBeGreaterThan(now);
-    expect(await bank(cookie)).toBe(before - MODELS.activa.parking);
+    // ITO's lot charges the plain two-wheeler rate.
+    expect(await bank(cookie)).toBe(before - 20);
     const after = (await db.select().from(vehicles).get())?.fuel;
     expect(after).toBe(tankMilli("activa") - body.fuelUsed);
     expect(await db.select().from(challans).all()).toHaveLength(body.challans.length);

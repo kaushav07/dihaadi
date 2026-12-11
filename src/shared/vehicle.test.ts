@@ -58,9 +58,17 @@ describe("own vehicle", () => {
     expect(fuelNeeded("wagonr", 14)).toBe(500);
   });
 
-  it("charges parking at lots only", () => {
-    expect(parkingFee("alto", "lot")).toBe(MODELS.alto.parking);
-    expect(parkingFee("alto", "street")).toBe(0);
+  it("charges parking at lots only, dearer at malls, markets and CP, free at Home", () => {
+    const plain = { kind: "station", id: "shadipur" } as const;
+    const cp = { kind: "hub", id: "connaught-place" } as const;
+    const mall = { kind: "station", id: "saket" } as const;
+    const market = { kind: "station", id: "sarojini-nagar" } as const;
+    expect(parkingFee("alto", "lot", plain)).toBe(50);
+    expect(parkingFee("alto", "lot", cp)).toBe(80);
+    expect(parkingFee("alto", "lot", mall)).toBe(100);
+    expect(parkingFee("activa", "lot", market)).toBe(30);
+    expect(parkingFee("alto", "lot", { kind: "home" })).toBe(0);
+    expect(parkingFee("alto", "street", cp)).toBe(0);
   });
 
   it("issues only the challans that apply, the same way for the same drive", () => {
