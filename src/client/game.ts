@@ -4,6 +4,7 @@ import { BootScene } from "./scenes/BootScene";
 import { HomeScene } from "./scenes/HomeScene";
 import { InteriorScene } from "./scenes/InteriorScene";
 import { MapScene } from "./scenes/MapScene";
+import { StationScene } from "./scenes/StationScene";
 import type { StreetData } from "./scenes/StreetScene";
 import { StreetScene } from "./scenes/StreetScene";
 import { goTo } from "./scenes/transition";
@@ -19,7 +20,7 @@ export function startGame(parent: HTMLElement, bridge: Bridge): Phaser.Game {
     roundPixels: true,
     physics: { default: "arcade", arcade: { debug: false } },
     scale: { mode: Phaser.Scale.RESIZE, width: "100%", height: "100%" },
-    scene: [BootScene, HomeScene, MapScene, InteriorScene, StreetScene, VenueScene, ZoneScene],
+    scene: [BootScene, HomeScene, MapScene, InteriorScene, StreetScene, VenueScene, ZoneScene, StationScene],
   });
   game.registry.set("bridge", bridge);
   // A Ubar booked from Home, the map or a station hall: no street to drive off from, so go

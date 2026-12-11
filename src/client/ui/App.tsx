@@ -10,6 +10,8 @@ import { APP_TITLES, Laptop, type LaptopApp } from "./Laptop";
 import { type Life, LifeSummary, StartLifeCard, useLife } from "./LifePanel";
 import { MapBoard } from "./MapBoard";
 import { useUnreadCount } from "./Messages";
+import { MetroPanels } from "./MetroPanels";
+import { MetroQuick } from "./MetroQuick";
 import { Panel } from "./Panel";
 import type { PhoneApp } from "./phone/apps";
 import { Phone } from "./phone/Phone";
@@ -124,8 +126,11 @@ function Playing(props: {
   const onTab = (tab: Tab) => {
     const app = PHONE_TABS[tab];
     if (app) openPhone(app);
-    else if (tab === "world") open(null);
-    else if (tab === "map") {
+    else if (tab === "world") {
+      open(null);
+      // On the map, Duniya means going back to where the Player is standing.
+      if (scene === "map") bridge.emit("nav:world", undefined);
+    } else if (tab === "map") {
       open(null);
       bridge.emit("nav:map", undefined);
     }
@@ -181,6 +186,8 @@ function Playing(props: {
         </Phone>
       )}
       <AutoRide bridge={bridge} areaId={life.areaId} />
+      <MetroPanels bridge={bridge} />
+      <MetroQuick bridge={bridge} />
     </>
   );
 }

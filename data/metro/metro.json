@@ -1,0 +1,89 @@
+{
+  "$comment": "Real Delhi Metro facts the game runs on. Times are 24h 'HH:MM' on the World Clock; headways in minutes. Researched Dec 2026; see sources. 'estimate' marks a figure no source pinned down.",
+  "peakHours": [{ "from": "08:00", "to": "12:00" }, { "from": "17:00", "to": "21:00" }],
+  "lines": {
+    "red": { "peak": 3.35, "offPeak": 4, "sunday": 5, "first": "05:30", "last": "23:00", "sundayFirst": "05:30" },
+    "yellow": { "peak": 2.5, "offPeak": 3.5, "sunday": 4, "first": "05:45", "last": "23:00", "sundayFirst": "05:50" },
+    "blue": { "peak": 2.8, "offPeak": 3.5, "sunday": 4.25, "first": "06:00", "last": "23:00", "sundayFirst": "06:00" },
+    "blue-branch": {
+      "peak": 5.5,
+      "offPeak": 7,
+      "sunday": 8.5,
+      "first": "06:00",
+      "last": "23:00",
+      "sundayFirst": "06:00"
+    },
+    "green": { "peak": 4.2, "offPeak": 5.2, "sunday": 5.7, "first": "06:00", "last": "23:00", "sundayFirst": "08:00" },
+    "green-branch": {
+      "peak": 8.4,
+      "offPeak": 10.4,
+      "sunday": 11.4,
+      "first": "06:00",
+      "last": "23:00",
+      "sundayFirst": "08:00",
+      "estimate": "branch runs every other Green Line train"
+    },
+    "violet": {
+      "peak": 3.4,
+      "offPeak": 4.75,
+      "sunday": 5.2,
+      "first": "05:40",
+      "last": "23:00",
+      "sundayFirst": "07:05"
+    },
+    "pink": { "peak": 6.5, "offPeak": 7, "sunday": 8.2, "first": "06:00", "last": "23:00", "sundayFirst": "08:00" },
+    "magenta": { "peak": 5.2, "offPeak": 7.1, "sunday": 8, "first": "05:40", "last": "23:00", "sundayFirst": "08:00" },
+    "magenta-north": {
+      "peak": 5.2,
+      "offPeak": 7.1,
+      "sunday": 8,
+      "first": "06:00",
+      "last": "23:00",
+      "sundayFirst": "08:00",
+      "estimate": "new section, assumed to run with the Magenta Line"
+    },
+    "grey": { "peak": 7.5, "offPeak": 12, "sunday": 12, "first": "06:00", "last": "23:00", "sundayFirst": "08:00" },
+    "airport-express": {
+      "peak": 10,
+      "offPeak": 10,
+      "sunday": 10,
+      "first": "04:45",
+      "last": "23:30",
+      "sundayFirst": "04:45"
+    },
+    "aqua": { "peak": 7.5, "offPeak": 10, "sunday": 10, "first": "06:00", "last": "22:00", "sundayFirst": "08:00" },
+    "rapid-metro": {
+      "peak": 4,
+      "offPeak": 8,
+      "sunday": 8,
+      "first": "06:00",
+      "last": "23:00",
+      "sundayFirst": "06:00",
+      "estimate": "no current Rapid Metro Gurugram timetable found"
+    }
+  },
+  "card": {
+    "deposit": 50,
+    "minInitialValue": 100,
+    "minRecharge": 100,
+    "rechargeStep": 50,
+    "maxBalance": 3000,
+    "minEntryBalance": 11,
+    "discount": 0.1,
+    "offPeakExtraDiscount": 0.1
+  },
+  "token": {
+    "entryWithinMinutes": 60,
+    "sameStationExitMinutes": 20
+  },
+  "sources": [
+    "Headways: https://www.agatetravel.com/india/delhi/metro-frequency.html (DMRC-style table, undated). Pink Line is 6.5 min at weekday peak and 7 off-peak; the ~8 min figure is Sunday's.",
+    "First and last trains: https://www.agatetravel.com/india/delhi/metro-timings.html ; Aqua: https://nmrcnoida.com/Passenger-Information/Metro-Rail/Train-Timings",
+    "Airport Express every 10 min: https://www.business-standard.com/article/pti-stories/now-get-train-every-10-mins-at-peak-hour-on-airport-metro-line-116",
+    "Fares since 25 Aug 2025 (11/21/32/43/54/64) and the smart card's 10% + 10% off-peak: https://www.freepressjournal.in/business/delhi-metro-fares-revised-after-8-years-new-rates-up-to-64-20-discount-still-available",
+    "Card Rs 150 = Rs 50 deposit + Rs 100 value, recharge limits, token time limits: https://yometro.com/delhi-metro-fare",
+    "Maximum card balance Rs 3,000: https://cms.phonepe.com/en/myhelp/switch-inhouse-merchants/delhi-metro/what-maximum-recharge-amount-delhi-metro-smart-card",
+    "Minimum balance to enter = the minimum fare (now Rs 11): https://yometro.com/delhi-metro-fare",
+    "Tokens being phased out for QR tickets (May 2023): https://www.business-standard.com/india-news/delhi-metro-launches-qr-code-based-tickets-for-travel-on-all-lines"
+  ]
+}

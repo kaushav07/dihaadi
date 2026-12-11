@@ -19,6 +19,7 @@ import {
   screenToWorld,
   settled,
   sizes,
+  tierWithHysteresis,
   type Viewport,
   worldToScreen,
   zoomAt,
@@ -27,6 +28,7 @@ import { buildChoice } from "../map/choice";
 import { placeCity } from "../map/cities";
 import { nightness } from "../map/daynight";
 import { bounds, type Point, polyline, seeded } from "../map/geometry";
+import { bucketScale, type LabelItem, labelBucket, placeLabels } from "../map/labels";
 import { type BoardModel, buildBoard } from "../map/model";
 import { pickNearest } from "../map/pick";
 import { along, type RouteShape, routeShape } from "../map/route";
@@ -65,7 +67,18 @@ type Live = {
   followPausedUntil: number;
   ride: { key: string; shape: RouteShape; hopped: number; puffAt: number; arrived: boolean } | null;
   last: number;
+  /** The label tier shown (0 cities, 1 and 2 more names), kept with hysteresis. */
+  tier: 0 | 1 | 2;
+  /** The zoom bucket the labels were last laid out for (NaN: lay them out again). */
+  labelBucket: number;
 };
+
+let cachedPins: Point[] | null = null;
+/** Every station and hub pin, kept clear of labels. */
+function pinPoints(): Point[] {
+  cachedPins ??= [...getBoard().stations, ...getBoard().hubs];
+  return cachedPins;
+}
 
 function placeOf(p: Place, homeAreaId: string | null): Point | null {
   return placePoint(p, homeAreaId);
@@ -105,6 +118,13 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
   homeRef.current = homeAreaId;
   const visitedRef = useRef(visited);
   visitedRef.current = visited;
+  const selectedRef = useRef("");
+  selectedRef.current = selected ? placeKey(selected) : "";
+  // Re-lay the labels when fog lifts, the Player moves or picks a place.
+  useEffect(() => {
+    live.current.labelBucket = Number.NaN;
+    live.current.applied = null;
+  }, [visited, view, selected]);
 
   const live = useRef<Live>({
     cam: { x: 500, y: 400, s: 1 },
@@ -119,6 +139,8 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
     followPausedUntil: 0,
     ride: null,
     last: 0,
+    tier: 0,
+    labelBucket: Number.NaN,
   });
 
   // ---- Loading the Player ----
@@ -208,7 +230,58 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
       st.setProperty("--lw", z.line.toFixed(3));
       st.setProperty("--lm", z.landmark.toFixed(3));
       st.setProperty("--cl", z.city.toFixed(3));
-      s0.setAttribute("class", `mb-svg tier${z.tier}`);
+      const tier = tierWithHysteresis(c.s, L.tier);
+      if (tier !== L.tier || !s0.classList.contains(`tier${tier}`)) {
+        L.tier = tier;
+        s0.setAttribute("class", `mb-svg tier${tier}`);
+      }
+    }
+    const bucket = labelBucket(c.s);
+    if (bucket !== L.labelBucket) {
+      L.labelBucket = bucket;
+      layoutLabels(bucketScale(bucket));
+    }
+  }
+
+  /**
+   * Shows the names that fit at this zoom without touching (see map/labels): where the Player
+   * is and the picked place first, then interchanges and hubs, then the rest. Names in cities
+   * still under fog stay hidden.
+   */
+  function layoutLabels(scale: number) {
+    const el = svg.current;
+    if (!el) return;
+    const nodes = el.querySelectorAll<SVGGElement>("[data-lab]");
+    const v = viewRef.current;
+    const fogged = (cityId: string) => !!v && !visitedRef.current.has(cityId);
+    const hereKey = v && !v.trip ? placeKey(v.place) : "";
+    const selKey = selectedRef.current;
+    const items: LabelItem[] = [];
+    for (const st of board.stations) {
+      if (fogged(st.cityId)) continue;
+      const key = `station:${st.id}`;
+      const lines = ncrMap.lines.filter((l) => l.stations.includes(st.id)).length;
+      const priority = (key === hereKey ? 100 : 0) + (key === selKey ? 90 : 0) + (st.interchange ? 10 + lines : 1);
+      items.push({ id: key, x: st.x, y: st.y, text: st.name, priority });
+    }
+    for (const h of board.hubs) {
+      if (fogged(h.cityId) || board.stations.some((st) => st.name === h.name)) continue;
+      const key = `hub:${h.id}`;
+      const priority = (key === hereKey ? 100 : 0) + (key === selKey ? 90 : 0) + 8;
+      items.push({ id: key, x: h.x, y: h.y, text: h.name, priority });
+    }
+    const placed = placeLabels(items, scale, pinPoints());
+    for (const node of nodes) {
+      const spot = placed.get(node.dataset.lab ?? "");
+      const text = node.firstElementChild;
+      if (!spot || !text) {
+        node.setAttribute("display", "none");
+        continue;
+      }
+      node.removeAttribute("display");
+      text.setAttribute("x", String(spot.dx));
+      text.setAttribute("y", String(spot.dy));
+      text.setAttribute("text-anchor", spot.anchor);
     }
   }
 
@@ -676,23 +749,30 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
                   .filter((i) => !visited.has(i.cityId))
                   .map((i) => (
                     <g key={i.cityId} class={revealing === i.cityId ? "mb-fog-city mb-blow" : "mb-fog-city"}>
-                      {i.fog.map((f, k) => (
-                        <circle
-                          key={k}
-                          cx={f.x}
-                          cy={f.y}
-                          r={f.r}
-                          style={{
-                            "--i": String(k),
-                            "--dx": `${((f.x - i.centre.x) * 0.9).toFixed(1)}px`,
-                            "--dy": `${((f.y - i.centre.y) * 0.9).toFixed(1)}px`,
-                          }}
-                        />
-                      ))}
-                      <g transform={`translate(${i.centre.x} ${i.centre.y})`}>
-                        <text class="mb-fog-text" text-anchor="middle">
-                          ? Abhi nahi gaye
-                        </text>
+                      {/* One opaque cloud shape, faded as a whole, so puffs never stack into blobs. */}
+                      <g class="mb-fog-bank">
+                        <path d={i.path} class="mb-fog-fill" />
+                        {i.fog.map((f, k) => (
+                          <circle
+                            key={k}
+                            cx={f.x}
+                            cy={f.y}
+                            r={f.r}
+                            style={{
+                              "--i": String(k % 12),
+                              "--dx": `${((f.x - i.centre.x) * 0.5).toFixed(1)}px`,
+                              "--dy": `${((f.y - i.centre.y) * 0.5).toFixed(1)}px`,
+                            }}
+                          />
+                        ))}
+                      </g>
+                      <g transform={`translate(${i.lock.x} ${i.lock.y})`}>
+                        <g class="mb-lock">
+                          <rect x={-52} y={-13} width={104} height={22} rx={11} />
+                          <text text-anchor="middle" y={3}>
+                            🔒 Abhi nahi gaye
+                          </text>
+                        </g>
                       </g>
                     </g>
                   ))}
@@ -869,13 +949,19 @@ function StaticBoard({ board, reduce }: { board: BoardModel; reduce: boolean }) 
   );
 }
 
-/** Station, hub and Home names; which show depends on the zoom tier (see `sizes`). */
+/** Station, hub and Home names; which show is worked out per zoom by `layoutLabels`. */
 function Labels({ board, homeAt }: { board: BoardModel; homeAt: Point | null }) {
   return useMemo(
     () => (
       <g class="mb-labels">
         {board.stations.map((s) => (
-          <g key={s.id} transform={`translate(${s.x} ${s.y})`} class={s.interchange ? "mb-lab t1" : "mb-lab t2"}>
+          <g
+            key={s.id}
+            data-lab={`station:${s.id}`}
+            display="none"
+            transform={`translate(${s.x} ${s.y})`}
+            class="mb-lab mb-lab-st"
+          >
             <text x={9} y={-5}>
               {s.name}
             </text>
@@ -885,7 +971,13 @@ function Labels({ board, homeAt }: { board: BoardModel; homeAt: Point | null }) 
         {board.hubs
           .filter((h) => !board.stations.some((s) => s.name === h.name))
           .map((h) => (
-            <g key={h.id} transform={`translate(${h.x} ${h.y})`} class="mb-lab t2 mb-lab-hub">
+            <g
+              key={h.id}
+              data-lab={`hub:${h.id}`}
+              display="none"
+              transform={`translate(${h.x} ${h.y})`}
+              class="mb-lab mb-lab-st mb-lab-hub"
+            >
               <text x={9} y={12}>
                 {h.name}
               </text>

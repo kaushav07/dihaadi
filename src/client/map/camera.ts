@@ -106,3 +106,16 @@ export function sizes(s: number): {
     tier: s >= 2.6 ? 2 : s >= 1.25 ? 1 : 0,
   };
 }
+
+/**
+ * The label tier for scale `s`, sticking with `prev` until the scale is clearly past a
+ * threshold (5% either way), so a camera settling right on a threshold does not flicker
+ * names on and off.
+ */
+export function tierWithHysteresis(s: number, prev: 0 | 1 | 2): 0 | 1 | 2 {
+  const next = sizes(s).tier;
+  if (next === prev) return prev;
+  const band = 0.05;
+  if (next > prev) return sizes(s / (1 + band)).tier > prev ? next : prev;
+  return sizes(s * (1 + band)).tier < prev ? next : prev;
+}

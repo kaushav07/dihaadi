@@ -18,11 +18,12 @@ export type GridTile = { x: number; y: number };
  * Where a door leads: the Player's Home, an office tower, the station interior, an Outlet,
  * a Zone's gate (a market or landmark), or (inside a building or Zone) back out to the street.
  */
-export type DoorTarget = "home" | "interior" | "station" | "outlet" | "exit" | "zone";
+export type DoorTarget = "home" | "interior" | "station" | "outlet" | "exit" | "zone" | "metro";
 /**
  * `outlet` is the index into the neighbourhood's `outlets` when the target is "outlet".
  * Doors face down (the Player walks up into them) unless `facing` is "up", as an exit in
- * a room's bottom wall is. `zone` is the Zone id when the target is "zone".
+ * a room's bottom wall is. `zone` is the Zone id when the target is "zone". `metro` names a
+ * fixture inside a metro station when the target is "metro" (see shared/world/station.ts).
  */
 export type StreetDoor = {
   tile: GridTile;
@@ -31,6 +32,7 @@ export type StreetDoor = {
   outlet?: number;
   facing?: "up";
   zone?: string;
+  metro?: string;
 };
 /**
  * A person standing in the street. `lineSetId` is "<theme>.<character>" in data/world/npc-lines.json.

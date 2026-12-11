@@ -16,11 +16,33 @@ describe("buildBoard", () => {
     for (const h of board.hubs) expect(insidePolygon(h, outline.get(h.cityId) ?? []), h.id).toBe(true);
   });
 
+  it("keeps a strait of sea between neighbouring islands", () => {
+    for (const a of board.islands)
+      for (const b of board.islands) {
+        if (a === b) continue;
+        const inside = a.outline.filter((p) => insidePolygon(p, b.outline));
+        expect(inside, `${a.cityId} coast inside ${b.cityId}`).toEqual([]);
+        // Coasts never touch; where stations allow, a full strait of sea runs between.
+        const gap = Math.min(...a.outline.flatMap((p) => b.outline.map((q) => Math.hypot(p.x - q.x, p.y - q.y))));
+        expect(gap, `${a.cityId} to ${b.cityId}`).toBeGreaterThan(2);
+      }
+  });
+
   it("scatters trees and fog on the land", () => {
     for (const island of board.islands) {
       expect(island.trees.length).toBeGreaterThan(0);
       expect(island.fog.length).toBeGreaterThanOrEqual(3);
       for (const t of island.trees) expect(insidePolygon(t, island.outline)).toBe(true);
+    }
+  });
+
+  it("rims the fog along the coast with one lock label on the land", () => {
+    for (const island of board.islands) {
+      expect(insidePolygon(island.lock, island.outline), island.cityId).toBe(true);
+      for (const f of island.fog) {
+        const coast = Math.min(...island.outline.map((p) => Math.hypot(p.x - f.x, p.y - f.y)));
+        expect(coast, island.cityId).toBeLessThan(f.r);
+      }
     }
   });
 

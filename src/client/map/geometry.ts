@@ -31,7 +31,13 @@ export function centroid(points: Point[]): Point {
  * vertices, one per ray, so the shape follows the city's metro arms instead of a plain circle.
  * `smoothing` averages each ray with its neighbours so the coast is not jagged.
  */
-export function islandOutline(points: Point[], margin: number, minSteps = 72, smoothing = 2): Point[] {
+export function islandOutline(
+  points: Point[],
+  margin: number,
+  minSteps = 72,
+  smoothing = 2,
+  keepAway?: { points: Point[]; gap: number },
+): Point[] {
   const c = centroid(points);
   const discs = [{ x: c.x, y: c.y }, ...points];
   // Enough rays that even the farthest disc is crossed by a few of them.
@@ -64,10 +70,69 @@ export function islandOutline(points: Point[], margin: number, minSteps = 72, sm
       return Math.max(v, (prev + v * 2 + next) / 4);
     });
   }
+  if (keepAway && keepAway.points.length > 0) r = clipRays(r, c, points, keepAway.points, keepAway.gap);
   return r.map((len, i) => {
     const a = (i / steps) * Math.PI * 2;
     return { x: c.x + Math.cos(a) * len, y: c.y + Math.sin(a) * len };
   });
+}
+
+/**
+ * Pulls each ray in until its end is at least `gap` nearer the island's own places than any
+ * foreign one, so neighbouring islands (Delhi, Noida, Ghaziabad) meet at a strait of sea
+ * instead of overlapping: the coast follows the bisector between the two cities' stations.
+ * Then smooths by shrinking only, so the trim stays a trim.
+ */
+/** Map units of land always kept round a city's own station, even on a crowded border. */
+const HUG = 5;
+
+function clipRays(radii: number[], c: Point, own: Point[], foreign: Point[], gap: number): number[] {
+  const steps = radii.length;
+  const far = Math.max(...radii) + gap;
+  const near = foreign.filter((f) => Math.hypot(f.x - c.x, f.y - c.y) < far * 2);
+  if (near.length === 0) return radii;
+  const nearest = (p: Point, list: Point[]) => Math.min(...list.map((q) => Math.hypot(q.x - p.x, q.y - p.y)));
+  const ok = (len: number, ux: number, uy: number) => {
+    const p = { x: c.x + ux * len, y: c.y + uy * len };
+    return nearest(p, near) - nearest(p, own) >= gap;
+  };
+  // However tight the border, a ray always reaches HUG past any own station it passes near.
+  const floor = radii.map((len, i) => {
+    const a = (i / steps) * Math.PI * 2;
+    const ux = Math.cos(a);
+    const uy = Math.sin(a);
+    let f = 0;
+    for (const p of own) {
+      const along = (p.x - c.x) * ux + (p.y - c.y) * uy;
+      const across = (p.x - c.x) * uy - (p.y - c.y) * ux;
+      if (Math.abs(across) < HUG) f = Math.max(f, along + Math.sqrt(HUG * HUG - across * across));
+    }
+    return Math.min(len, f);
+  });
+  let r = radii.map((len, i) => {
+    const a = (i / steps) * Math.PI * 2;
+    const ux = Math.cos(a);
+    const uy = Math.sin(a);
+    if (ok(len, ux, uy)) return len;
+    // Largest length that keeps the gap, by bisection (the gap shrinks outward along a ray).
+    let lo = 0;
+    let hi = len;
+    if (!ok(lo, ux, uy)) return len * 0.3;
+    for (let k = 0; k < 14; k++) {
+      const mid = (lo + hi) / 2;
+      if (ok(mid, ux, uy)) lo = mid;
+      else hi = mid;
+    }
+    return lo;
+  });
+  for (let pass = 0; pass < 2; pass++) {
+    r = r.map((v, i) => {
+      const prev = r[(i - 1 + steps) % steps] as number;
+      const next = r[(i + 1) % steps] as number;
+      return Math.min(v, (prev + v * 2 + next) / 4 + 2);
+    });
+  }
+  return r.map((v, i) => Math.max(v, floor[i] as number));
 }
 
 /** Ray casting: is the point inside the polygon? */
