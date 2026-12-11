@@ -16,6 +16,7 @@ import {
   clampToBox,
   fitBox,
   frame,
+  homeMarkPx,
   screenToWorld,
   settled,
   sizeStep,
@@ -275,7 +276,9 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
       const priority = (key === hereKey ? 100 : 0) + (key === selKey ? 90 : 0) + 8;
       items.push({ id: key, x: h.x, y: h.y, text: h.name, priority });
     }
-    const placed = placeLabels(items, scale, pinPoints());
+    const homeAt = placeOf(HOME, homeRef.current);
+    const keepOut = homeAt ? [{ ...homeAt, ...homeMarkPx(scale) }] : [];
+    const placed = placeLabels(items, scale, pinPoints(), keepOut);
     for (const node of nodes) {
       const spot = placed.get(node.dataset.lab ?? "");
       const text = node.firstElementChild;
