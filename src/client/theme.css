@@ -838,3 +838,49 @@ body {
     bottom: 96px;
   }
 }
+
+/* ---------- Needs (Bhookh and Energy) in the HUD ---------- */
+#ui .needs-pill {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 2px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+.needs-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  line-height: 1;
+}
+.needs-bar {
+  position: relative;
+  width: 44px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.15);
+  overflow: hidden;
+}
+.needs-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #6ee37a, #2fbf71);
+  transition: width 600ms var(--ease-out, ease-out);
+}
+.needs-low .needs-fill {
+  background: linear-gradient(90deg, #ff8fb3, #e84a8a);
+  animation: needs-pulse 1.2s ease-in-out infinite;
+}
+@keyframes needs-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (max-width: 520px) {
+  .needs-bar {
+    width: 30px;
+  }
+}

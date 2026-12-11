@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { realToGame } from "../../shared/clock";
+import { LOW_NEED, type Needs } from "../../shared/needs";
 import { countUp, floatText, flyCoins, formatRupees, shake } from "../juice";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -17,7 +18,37 @@ export function gameClockLabel(realMs: number): string {
  * When the balance goes up, coins fly into the wallet and it counts up; when it goes down,
  * the loss floats off and the wallet shakes.
  */
-export function Hud({ name, balance, onProfile }: { name: string; balance: number | null; onProfile: () => void }) {
+/** Bhookh and Energy as two small bars; a low one turns pink and pulses. Tap to open the bag. */
+export function NeedsPill({ needs, onOpen }: { needs: Needs; onOpen?: () => void }) {
+  const bar = (icon: string, label: string, value: number) => (
+    <span class={value < LOW_NEED ? "needs-row needs-low" : "needs-row"} title={`${label}: ${value}/100`}>
+      <span aria-hidden="true">{icon}</span>
+      <span class="needs-bar" role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
+        <span class="needs-fill" style={{ width: `${value}%` }} />
+      </span>
+    </span>
+  );
+  return (
+    <button type="button" class="pill needs-pill" onClick={onOpen} aria-label="Bhookh and Energy (open Jhola)">
+      {bar("🍛", "Bhookh", needs.bhookh)}
+      {bar("⚡", "Energy", needs.energy)}
+    </button>
+  );
+}
+
+export function Hud({
+  name,
+  balance,
+  onProfile,
+  needs,
+  onNeeds,
+}: {
+  name: string;
+  balance: number | null;
+  onProfile: () => void;
+  needs?: Needs | null;
+  onNeeds?: () => void;
+}) {
   const [now, setNow] = useState(() => Date.now());
   const shown = useRef<number | null>(null);
   const amount = useRef<HTMLSpanElement>(null);
@@ -72,6 +103,7 @@ export function Hud({ name, balance, onProfile }: { name: string; balance: numbe
           <span ref={amount} />
         </div>
       )}
+      {needs && <NeedsPill needs={needs} {...(onNeeds ? { onOpen: onNeeds } : {})} />}
       <div class="pill hud-clock" title="World Clock">
         <span class="pill-icon pill-icon-date" aria-hidden="true">
           ☕
