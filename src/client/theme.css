@@ -331,6 +331,29 @@ body {
 .pill-negative {
   color: #ff8a8a;
 }
+/* The bank balance never shrinks: on a narrow screen "₹12," is worse than no name. */
+#ui .hud > .pill:has(.pill-icon-cash) {
+  flex: none;
+}
+@media (max-width: 520px) {
+  /* On a phone the initial is enough; the full name is in Your Life. */
+  #ui .hud .pill-icon-me + .pill-text {
+    display: none;
+  }
+  /* Time over date, so the clock fits instead of ending in "30 Apr…". */
+  #ui .hud-clock .pill-text {
+    display: flex;
+    flex-direction: column-reverse;
+    font-size: 10px;
+    line-height: 1.1;
+  }
+  #ui .hud-clock .hud-clock-sep {
+    display: none;
+  }
+  #ui .hud {
+    gap: 4px;
+  }
+}
 
 /* ---------- Bottom tab bar ---------- */
 .tabbar {

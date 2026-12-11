@@ -145,9 +145,21 @@ export function Hud({
         <span class="pill-icon pill-icon-date" aria-hidden="true">
           ☕
         </span>
-        <span class="pill-text">{gameClockLabel(now)}</span>
+        <ClockText label={gameClockLabel(now)} />
       </div>
     </div>
+  );
+}
+
+/** "30 Apr 2025 · 12:10" in parts, so a phone can stack the time over the date. */
+function ClockText({ label }: { label: string }) {
+  const [date, time] = label.split(" · ");
+  return (
+    <span class="pill-text">
+      <span>{date}</span>
+      <span class="hud-clock-sep"> · </span>
+      <span>{time}</span>
+    </span>
   );
 }
 
