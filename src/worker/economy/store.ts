@@ -12,6 +12,7 @@ import {
   lives,
   payslips,
   playerEconomy,
+  playerLocations,
   type UpiTxnRow,
   upiTxns,
   workCompletions,
@@ -149,6 +150,37 @@ export function economyStore(db: Db) {
             .where(and(eq(lives.playerId, job.playerId), guard)),
         )
         .onConflictDoNothing();
+    },
+    /**
+     * Away off the NCR Map (LBSNAA, Mussoorie) until `back`: a free trip from where the Player
+     * stands to Home, so every way of travelling sees them in transit until then.
+     */
+    offMap(playerId: string, guard: Guard, from: string, departsAt: number, back: number): BatchItem<"sqlite"> {
+      return db
+        .insert(playerLocations)
+        .select(
+          db
+            .select({
+              playerId: lives.playerId,
+              place: sql`'home'`.as("place"),
+              tripFrom: sql`${from}`.as("trip_from"),
+              departsAt: sql`${departsAt}`.as("departs_at"),
+              arrivesAt: sql`${back}`.as("arrives_at"),
+              fare: sql`0`.as("fare"),
+            })
+            .from(lives)
+            .where(and(eq(lives.playerId, playerId), guard)),
+        )
+        .onConflictDoUpdate({
+          target: playerLocations.playerId,
+          set: {
+            place: sql`excluded.place`,
+            tripFrom: sql`excluded.trip_from`,
+            departsAt: sql`excluded.departs_at`,
+            arrivesAt: sql`excluded.arrives_at`,
+            fare: sql`excluded.fare`,
+          },
+        });
     },
     moveHome(playerId: string, guard: Guard, place: { cityId: string; areaId: string }) {
       return db

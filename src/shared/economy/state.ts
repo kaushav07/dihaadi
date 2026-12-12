@@ -39,7 +39,8 @@ export type NoticeKind =
   | "hustle"
   | "exam";
 
-export type Offer = { companyId: string; level: string; title: string; ctc: number };
+/** A Job offer to join; `roleId` when it is not an engineering band (the civil services). */
+export type Offer = { companyId: string; level: string; title: string; ctc: number; roleId?: string };
 
 export type Career = {
   /** The month the current level started (for promotion tenure). */
