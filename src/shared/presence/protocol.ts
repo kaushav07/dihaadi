@@ -6,6 +6,11 @@ export const WORLD_MAX = 8192;
 export const MAX_PLAYERS_PER_ROOM = 50;
 /** Server ignores a socket's moves arriving faster than this (about 5 per second). */
 export const MIN_MOVE_INTERVAL_MS = 200;
+/**
+ * Most points in one batched path (streets): the turns walked since the last batch. At a step
+ * every 140 ms and a batch every 1.5 s that is about 11 steps, so 16 is room enough.
+ */
+export const MAX_PATH_POINTS = 16;
 /** Display names are short; Players are not given a chat channel. */
 export const MAX_NAME_LENGTH = 24;
 
@@ -37,11 +42,21 @@ export const presentPlayerSchema = z.object({
 });
 export type PresentPlayer = z.infer<typeof presentPlayerSchema>;
 
-/** Client to server. */
-export const clientMessageSchema = z.object({
-  type: z.literal("move"),
-  ...positionSchema.shape,
-});
+export const pointSchema = z.object({ x: z.number().finite(), y: z.number().finite() });
+export type Point = z.infer<typeof pointSchema>;
+
+/**
+ * Client to server. `move` is a position (rooms, a few a second); `path` is the points walked since
+ * the last batch, oldest first, sent at most every second or two while moving (streets).
+ */
+export const clientMessageSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("move"), ...positionSchema.shape }),
+  z.object({
+    type: z.literal("path"),
+    points: z.array(pointSchema).min(1).max(MAX_PATH_POINTS),
+    facing: facingSchema,
+  }),
+]);
 export type ClientMessage = z.infer<typeof clientMessageSchema>;
 
 export const errorCodeSchema = z.enum(["room_full", "replaced", "bad_message"]);
@@ -56,6 +71,12 @@ export const serverMessageSchema = z.discriminatedUnion("type", [
   }),
   z.object({ type: z.literal("join"), player: presentPlayerSchema }),
   z.object({ type: z.literal("move"), id: z.string(), ...positionSchema.shape }),
+  z.object({
+    type: z.literal("path"),
+    id: z.string(),
+    points: z.array(pointSchema).min(1).max(MAX_PATH_POINTS),
+    facing: facingSchema,
+  }),
   z.object({ type: z.literal("leave"), id: z.string() }),
   z.object({ type: z.literal("error"), code: errorCodeSchema }),
 ]);

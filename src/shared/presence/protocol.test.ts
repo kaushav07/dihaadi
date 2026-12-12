@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { clampPosition, locationIdSchema, parseClientMessage, parseServerMessage, WORLD_MAX } from "./protocol";
+import {
+  clampPosition,
+  locationIdSchema,
+  MAX_PATH_POINTS,
+  parseClientMessage,
+  parseServerMessage,
+  WORLD_MAX,
+} from "./protocol";
 
 describe("presence protocol", () => {
   it("accepts a valid move", () => {
@@ -48,5 +55,28 @@ describe("presence protocol", () => {
     expect(locationIdSchema.safeParse("toggle-hq").success).toBe(true);
     expect(locationIdSchema.safeParse("Toggle_HQ").success).toBe(false);
     expect(locationIdSchema.safeParse("a--b").success).toBe(false);
+  });
+
+  it("accepts a batched path of points with the facing at its end", () => {
+    const msg = parseClientMessage('{"type":"path","points":[{"x":8,"y":8},{"x":24,"y":8}],"facing":"right"}');
+    expect(msg).toEqual({
+      type: "path",
+      points: [
+        { x: 8, y: 8 },
+        { x: 24, y: 8 },
+      ],
+      facing: "right",
+    });
+  });
+
+  it("rejects an empty path, or one longer than a batch may be", () => {
+    expect(parseClientMessage('{"type":"path","points":[],"facing":"up"}')).toBeNull();
+    const long = Array.from({ length: MAX_PATH_POINTS + 1 }, (_, i) => ({ x: i, y: 0 }));
+    expect(parseClientMessage(JSON.stringify({ type: "path", points: long, facing: "up" }))).toBeNull();
+  });
+
+  it("relays a path to the others", () => {
+    const msg = { type: "path", id: "p1", points: [{ x: 1, y: 2 }], facing: "down" };
+    expect(parseServerMessage(JSON.stringify(msg))).toEqual(msg);
   });
 });
