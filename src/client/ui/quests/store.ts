@@ -1,29 +1,19 @@
 import { useEffect, useState } from "preact/hooks";
 import { type QuestPlace, type QuestStatus, questGiversAt } from "../../../shared/quests/engine";
 import { questById } from "../../../shared/quests/quests";
-import { fetchQuests, type SideQuestState } from "../../net/api";
+import { fetchQuests, questAct, type SideQuestState } from "../../net/api";
 
 /** What the client knows of today's side quests, shared by the quest panel, the phone app and the game. */
 type State = {
   loaded: boolean;
   day: string | null;
   rows: Record<string, SideQuestState>;
-  /** Act objective progress by quest id, for today. */
+  /** Act objective progress by quest id, for today, as the server counted it. */
   progress: Record<string, number>;
 };
 
 let state: State = { loaded: false, day: null, rows: {}, progress: {} };
 const listeners = new Set<() => void>();
-
-const progressKey = (day: string) => `dihaadi.quest-progress.${day}`;
-
-function loadProgress(day: string): Record<string, number> {
-  try {
-    return JSON.parse(sessionStorage.getItem(progressKey(day)) ?? "{}") as Record<string, number>;
-  } catch {
-    return {};
-  }
-}
 
 function set(next: State) {
   state = next;
@@ -39,32 +29,23 @@ export function questStatus(id: string): QuestStatus {
   return state.rows[id]?.status ?? "none";
 }
 
-/** Loads today's quests from the server. The day rolling over clears act progress. */
+/** Loads today's quests, and their act progress, from the server. */
 export async function refreshQuests(): Promise<void> {
   const today = await fetchQuests();
   if (!today) return;
   const rows: Record<string, SideQuestState> = {};
-  for (const q of today.quests) rows[q.questId] = q;
-  set({
-    loaded: true,
-    day: today.day,
-    rows,
-    progress: state.day === today.day ? state.progress : loadProgress(today.day),
-  });
+  const progress: Record<string, number> = {};
+  for (const q of today.quests) {
+    rows[q.questId] = q;
+    if (q.progress > 0) progress[q.questId] = q.progress;
+  }
+  set({ loaded: true, day: today.day, rows, progress });
 }
 
-/** Counts one act toward a quest; returns the new count. */
-export function addProgress(questId: string): number {
-  const count = (state.progress[questId] ?? 0) + 1;
-  const progress = { ...state.progress, [questId]: count };
-  if (state.day) {
-    try {
-      sessionStorage.setItem(progressKey(state.day), JSON.stringify(progress));
-    } catch {
-      // Private mode: progress lives in memory only.
-    }
-  }
-  set({ ...state, progress });
+/** Counts one act toward a quest on the server (so a reload keeps it); the new count, or null if it did not count. */
+export async function addProgress(questId: string, act: string, animal: string): Promise<number | null> {
+  const count = await questAct(questId, act, animal);
+  if (count !== null) set({ ...state, progress: { ...state.progress, [questId]: count } });
   return count;
 }
 

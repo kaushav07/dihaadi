@@ -109,14 +109,17 @@ export function Quests({ bridge }: { bridge: Bridge }) {
       bridge.on("world:act", ({ act, animal }) => {
         for (const q of quests) {
           if (questStatus(q.id) !== "accepted" || !actCounts(q.objective, act, animal)) continue;
-          const count = addProgress(q.id);
-          if (q.objective.kind !== "act") continue;
-          if (count < q.objective.count) {
-            toast(`${q.title}: ${count}/${q.objective.count}`, "blue", "🐾");
-            continue;
-          }
-          void handIn(bridge, q, { count }).then((r) => {
-            if (r.ok) toast(`${q.title}: ho gaya! +₹${r.reward}`, "green", "✅");
+          const o = q.objective;
+          if (o.kind !== "act") continue;
+          void addProgress(q.id, act, animal).then((count) => {
+            if (count === null) return;
+            if (count < o.count) {
+              toast(`${q.title}: ${count}/${o.count}`, "blue", "🐾");
+              return;
+            }
+            void handIn(bridge, q, { count }).then((r) => {
+              if (r.ok) toast(`${q.title}: ho gaya! +₹${r.reward}`, "green", "✅");
+            });
           });
         }
       }),

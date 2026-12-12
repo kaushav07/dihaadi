@@ -192,6 +192,8 @@ export type SideQuestState = {
   acceptedAt: number;
   doneAt: number | null;
   reward: number;
+  /** Act objectives: acts counted by the server today. */
+  progress: number;
 };
 
 export type QuestsToday = { day: string; hour: number; now: number; quests: SideQuestState[] };
@@ -211,6 +213,12 @@ export async function acceptQuest(id: string): Promise<{ ok: true } | { ok: fals
 export type QuestProof = { score?: number; count?: number; choice?: number };
 
 export type QuestCompleted = { ok: true; reward: number; line: string | null; bankBalance: number };
+
+/** Counts one act (pet, feed, shoo an animal) towards an act quest; the server keeps the count. */
+export async function questAct(id: string, act: string, animal: string): Promise<number | null> {
+  const { res, body } = await postJson(`/api/quests/${id}/act`, { act, animal });
+  return res.ok ? (body as { progress: number }).progress : null;
+}
 
 /** Hands in what the Player did; the server checks it and pays the reward once. */
 export async function completeQuest(
