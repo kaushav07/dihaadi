@@ -50,6 +50,7 @@ import { addMonths } from "../../shared/economy/months";
 import { moodBadge, moodWorkFactor } from "../../shared/economy/mood";
 import { powerAt } from "../../shared/economy/power";
 import { type EconomyState, holdingOf, netWorth, PURCHASES } from "../../shared/economy/state";
+import { horrorView } from "../../shared/horror/rules";
 import { gameMonthKey, gameMonthOf } from "../../shared/jobs/game-time";
 import type { JobRow } from "../db/schema";
 import { homeLifeView } from "./home-life-view";
@@ -277,6 +278,7 @@ export function economyView(input: {
       } satisfies FamilyNews,
     },
     ...homeLifeView(input.playerId, state, now),
+    horror: horrorView(state.horror, now),
     inbox: state.inbox,
     /** Mol-bhaav: bachat against the hawkers' first quotes, deals struck, the best one. */
     bazaar: state.bazaar,
