@@ -110,6 +110,7 @@ import { needsNow } from "../shop/needs-now";
 import { needsWrite } from "../shop/store";
 import { cricketRoutes } from "./cricket-routes";
 import { flatRoutes } from "./flat-routes";
+import { horrorRoutes } from "./horror-routes";
 import { kitchenRoutes } from "./kitchen-routes";
 import { rishteRoutes } from "./rishte";
 import { rtoRoutes } from "./rto-routes";
@@ -1221,6 +1222,7 @@ export function economyRoutes(deps: SessionDeps) {
   kitchenRoutes(change);
   cricketRoutes(change);
   rtoRoutes(app, change, deps.now);
+  horrorRoutes(change, deps.random);
 
   return app;
 }

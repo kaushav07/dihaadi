@@ -260,10 +260,13 @@ describe("POST /items/:id/complete", () => {
 
   it("keeps each Player's completions their own, even when item ids line up", async () => {
     const asha = await worker();
-    const item = await firstOpen(asha.cookie);
     const ravi = await signIn("Ravi");
     await createLife(ravi.cookie);
     await giveJob(ravi.id);
+    // Rosters are seeded per Player, so pick an item that is open for both.
+    const raviOpen = new Set((await items(ravi.cookie)).filter((i) => i.status === "open").map((i) => i.id));
+    const item = (await items(asha.cookie)).find((i) => i.status === "open" && raviOpen.has(i.id));
+    if (!item) throw new Error("no item open for both Players");
     expect((await api(ravi.cookie, "POST", `/items/${item.id}/complete`, { approachId: "by-the-book" })).status).toBe(
       200,
     );

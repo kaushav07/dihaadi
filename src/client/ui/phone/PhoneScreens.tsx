@@ -23,6 +23,7 @@ import { OldX } from "./OldX";
 import { Padhai } from "./Padhai";
 import { PassportApp } from "./PassportApp";
 import { PhonePaisa } from "./PhonePaisa";
+import { RaatKiDilli } from "./RaatKiDilli";
 import { Rasoi } from "./Rasoi";
 import { Rishte } from "./Rishte";
 import { Taiyari } from "./Taiyari";
@@ -80,6 +81,8 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
       return <Padhai bridge={deps.bridge} />;
     case "passport":
       return <PassportApp />;
+    case "raat":
+      return <RaatKiDilli bridge={deps.bridge} />;
     case "ugao":
       return <Ugao bridge={deps.bridge} />;
     case "jugaad":

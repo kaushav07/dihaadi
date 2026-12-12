@@ -11,7 +11,7 @@ import {
   type Workday,
   workdaysBetween,
 } from "./attendance";
-import { gameToReal, startOfGameMonth } from "./clock";
+import { gameToReal, REAL_DAY_MS, startOfGameMonth } from "./clock";
 import type { WorkSchedule } from "./schema/companies";
 
 const general = { name: "General", start: "10:00", end: "19:00" };
@@ -117,12 +117,15 @@ describe("workdaysBetween", () => {
 
   it("puts a night shift on the real day it starts, across IST midnight", () => {
     const days = workdaysBetween(night, JAN, FEB, 0);
-    // Game 2027-01-24 21:30 is exactly 2027-01-01T18:30Z, which is IST midnight.
-    const sun = days.find((d) => d.date === "2027-01-24");
-    expect(sun?.startsAt).toBe(Date.UTC(2027, 0, 1, 18, 30));
-    expect(sun?.realDay).toBe("2027-01-02");
-    expect(days.find((d) => d.date === "2027-01-22")?.realDay).toBe("2027-01-01");
-    expect(days.find((d) => d.date === "2027-01-23")).toBeUndefined();
+    // IST midnight falls inside this real day, so one night shift is the first on the next real day.
+    const midnight = istDayStart(istDateKey(JAN + REAL_DAY_MS - 1));
+    expect(midnight).toBeGreaterThan(JAN);
+    const idx = days.findIndex((d) => d.startsAt >= midnight);
+    expect(idx).toBeGreaterThan(0);
+    expect(days[idx - 1]?.realDay).toBe(istDateKey(midnight - 1));
+    expect(days[idx]?.realDay).toBe(istDateKey(midnight));
+    expect(days[idx]?.realDay).not.toBe(days[idx - 1]?.realDay);
+    for (const d of days) expect(d.realDay).toBe(istDateKey(d.startsAt));
   });
 });
 

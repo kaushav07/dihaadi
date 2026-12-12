@@ -20,14 +20,14 @@ const E = WORLD_EPOCH_REAL_MS;
 const MIN = 60_000;
 
 describe("epoch", () => {
-  it("starts at 2027-01-01 00:00 on a Friday", () => {
+  it("starts at 2026-01-01 00:00 on a Thursday", () => {
     expect(realToGame(E)).toEqual({
-      year: 2027,
+      year: 2026,
       month: 1,
       day: 1,
       hour: 0,
       minute: 0,
-      weekday: 5,
+      weekday: 4,
     });
   });
 });
@@ -37,7 +37,7 @@ describe("rollovers", () => {
     const dayMs = Math.ceil(REAL_DAY_MS / 31);
     expect(realToGame(E + dayMs - 1).day).toBe(1);
     expect(realToGame(E + dayMs).day).toBe(2);
-    expect(realToGame(E + dayMs).weekday).toBe(6);
+    expect(realToGame(E + dayMs).weekday).toBe(5);
   });
 
   it("rolls the month every real day", () => {
@@ -56,12 +56,12 @@ describe("rollovers", () => {
 
   it("rolls the year after 12 real days", () => {
     expect(realToGame(E + 12 * REAL_DAY_MS - 1)).toMatchObject({
-      year: 2027,
+      year: 2026,
       month: 12,
       day: 31,
     });
     expect(realToGame(E + 12 * REAL_DAY_MS)).toMatchObject({
-      year: 2028,
+      year: 2027,
       month: 1,
       day: 1,
     });
@@ -90,7 +90,7 @@ describe("rollovers", () => {
 
   it("handles instants before the epoch", () => {
     expect(realToGame(E - 1)).toMatchObject({
-      year: 2026,
+      year: 2025,
       month: 12,
       day: 31,
       hour: 23,
@@ -198,18 +198,18 @@ describe("addGameMinutes", () => {
 
 describe("gameMinutesBetween", () => {
   it("undoes addGameMinutes, across month boundaries too", () => {
-    const start = Date.UTC(2027, 0, 1, 23, 0);
+    const start = E + 23 * MIN;
     for (const minutes of [0, 90, 24 * 60, 40 * 24 * 60]) {
       expect(gameMinutesBetween(start, addGameMinutes(start, minutes))).toBe(minutes);
     }
   });
 
   it("is 0 backwards", () => {
-    expect(gameMinutesBetween(Date.UTC(2027, 0, 2), Date.UTC(2027, 0, 1))).toBe(0);
+    expect(gameMinutesBetween(E + REAL_DAY_MS, E)).toBe(0);
   });
 
   it("counts a real day as a whole game month", () => {
     // January has 31 days: one real day is 31 game days.
-    expect(gameMinutesBetween(Date.UTC(2027, 0, 1), Date.UTC(2027, 0, 2))).toBe(31 * 24 * 60);
+    expect(gameMinutesBetween(E, E + REAL_DAY_MS)).toBe(31 * 24 * 60);
   });
 });

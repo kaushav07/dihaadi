@@ -6,7 +6,12 @@ import { checkSession, cookieOptions, hashSessionToken, isHttps, SESSION_COOKIE 
 import { authStore } from "./store";
 
 /** What session lookup needs from the outside world. */
-export type SessionDeps = { db: (env: Env) => Db; now: () => number };
+export type SessionDeps = {
+  db: (env: Env) => Db;
+  now: () => number;
+  /** A uniform [0,1) roll for chance the client must not know (the Worker uses crypto; tests inject one). */
+  random?: () => number;
+};
 
 type C = Context<{ Bindings: Env; Variables?: never }> | Context<{ Bindings: Env; Variables: { playerId: string } }>;
 
