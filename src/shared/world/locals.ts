@@ -67,7 +67,7 @@ const BY_PLACE: Readonly<Record<string, readonly LocalKind[]>> = {
   "tagore-garden": ["punjabi-aunty"],
   "ramesh-nagar": ["punjabi-aunty"],
   "kirti-nagar": ["gym-bro"],
-  "janakpuri": ["punjabi-aunty", "gym-bro"],
+  janakpuri: ["punjabi-aunty", "gym-bro"],
   "janakpuri-east": ["punjabi-aunty"],
   "janakpuri-west": ["punjabi-aunty"],
   "paschim-vihar": ["gym-bro", "punjabi-aunty"],
