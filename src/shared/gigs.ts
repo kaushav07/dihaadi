@@ -5,6 +5,14 @@ import { rideKm, rideMinutes } from "./ride";
 import type { NcrMap } from "./schema/map";
 import type { Outlet } from "./schema/world";
 import { type Place, placeKey } from "./travel";
+import {
+  DRIVE_ROAD_FACTOR,
+  driveMinutes,
+  MODELS,
+  type VehicleKind,
+  type VehicleModel,
+  type VehicleState,
+} from "./vehicle";
 import { outletsFor } from "./world/outlets";
 import { seededRng } from "./world/random";
 
@@ -237,4 +245,71 @@ export type GigStats = {
 
 export function averageRating(sum: number, count: number): number | null {
   return count === 0 ? null : Math.round((sum / count) * 10) / 10;
+}
+
+// ---- Wheels: how the partner gets around on a gig ----
+
+/** The kind of vehicle an app's gigs are done on: Ubar is a cab, the rest go on two wheels. */
+export function gigVehicleKind(app: GigApp): VehicleKind {
+  return app === "ubar-driver" ? "car" : "two-wheeler";
+}
+
+/**
+ * Rupees a day to rent a vehicle for ride gigs, as the fleet owners and EV rental hubs charge
+ * partners in NCR: an electric scooter for Rapidoo, a CNG WagonR for Ubar.
+ */
+export const GIG_RENTAL_FEE: Record<VehicleKind, number> = { "two-wheeler": 180, car: 700 };
+
+/**
+ * What the partner rides on a gig:
+ * - their own scooter, bike or car from the vehicle system (not one the towing crane has);
+ * - a company e-bike, which delivery apps hand out at the hub for free;
+ * - a vehicle rented for the day (ride apps only), `paid` once the day's rent is in.
+ */
+export type GigWheels =
+  | { kind: "own"; vehicleId: string; model: VehicleModel }
+  | { kind: "company-ebike" }
+  | { kind: "rental"; vehicle: VehicleKind; fee: number; paid: boolean };
+
+export function gigWheels(
+  app: GigApp,
+  vehicles: readonly Pick<VehicleState, "id" | "model" | "impoundedAt">[],
+  rentedToday: boolean,
+): GigWheels {
+  const kind = gigVehicleKind(app);
+  const own = vehicles.find((v) => v.impoundedAt === null && MODELS[v.model].kind === kind);
+  if (own) return { kind: "own", vehicleId: own.id, model: own.model };
+  if (GIG_APPS[app].kind === "delivery") return { kind: "company-ebike" };
+  return { kind: "rental", vehicle: kind, fee: GIG_RENTAL_FEE[kind], paid: rentedToday };
+}
+
+/** Whether the partner can take gigs on these wheels now (a rental needs the day's rent paid). */
+export function wheelsReady(wheels: GigWheels): boolean {
+  return wheels.kind !== "rental" || wheels.paid;
+}
+
+/** Road kilometres for a gig leg: the straight line times the road factor, as when driving. */
+export function gigLegKm(straightKm: number): number {
+  return Math.round(straightKm * DRIVE_ROAD_FACTOR * 10) / 10;
+}
+
+/**
+ * World Clock minutes for a gig leg: on your own vehicle as when driving it; a company e-bike
+ * tops out at 25 km/h and is a little slower; a rented scooter or cab like any of its kind.
+ * There is no fare: getting there is part of the job.
+ */
+export function gigLegMinutes(wheels: GigWheels, km: number): number {
+  switch (wheels.kind) {
+    case "own":
+      return driveMinutes(wheels.model, km);
+    case "company-ebike":
+      return Math.round(3 + km * 2.8);
+    case "rental":
+      return driveMinutes(wheels.vehicle === "car" ? "wagonr" : "activa", km);
+  }
+}
+
+/** Where the partner is headed next on an accepted gig. */
+export function gigTarget(gig: Pick<ActiveGig, "status" | "pickup" | "drop">): Place {
+  return gig.status === "to_pickup" ? gig.pickup : gig.drop;
 }
