@@ -133,6 +133,30 @@ export const DISHES: readonly Dish[] = [
     at: [],
   },
   { id: "cutting-chai", dish: "Cutting chai", emoji: "🫖", spot: "Gali ki tapri", shop: "street:chai", at: [] },
+  {
+    id: "tilla-momos",
+    dish: "Momos aur laphing",
+    emoji: "🥟",
+    spot: "Majnu ka Tilla ke thele",
+    shop: "vendor:Momo Wala",
+    at: ["vidhan-sabha"],
+  },
+  {
+    id: "bengali-chaat",
+    dish: "Papdi chaat",
+    emoji: "🥗",
+    spot: "Bengali Market ke thele",
+    shop: "vendor:Chaat Wala",
+    at: ["mandi-house"],
+  },
+  {
+    id: "jama-kebab",
+    dish: "Mutton seekh kebab",
+    emoji: "🍢",
+    spot: "Shahjahani Kabab Ghar, Jama Masjid",
+    shop: "outlet:Shahjahani Kabab Ghar",
+    at: [],
+  },
 ];
 
 const dishes = new Map(DISHES.map((d) => [d.id, d]));
