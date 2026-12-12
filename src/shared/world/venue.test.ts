@@ -4,6 +4,7 @@ import { ncrMap } from "../map";
 import { outletKindSchema } from "../schema/world";
 import { doorFront, generateNeighbourhood, reachableFrom } from "./neighbourhood";
 import { npcCharacter } from "./npc-lines";
+import { OFFICE_THEMES } from "./office-theme";
 import { outlets } from "./outlets";
 import { T } from "./tiles";
 import { generateVenue, type OfficeVenue, officeStyle, type Venue } from "./venue";
@@ -99,7 +100,13 @@ describe("generateVenue", () => {
       const hub = generateNeighbourhood({ kind: "hub", id: h.id }, { name: h.name, outlets: [] });
       for (const d of hub.doors.filter((door) => door.target === "interior")) {
         const company = companies.find((c) => c.name === d.label && c.officeHubId === h.id);
-        const spec: OfficeVenue = { kind: "office", label: d.label, ...(company ? { company: company.id } : {}) };
+        const spec: OfficeVenue = {
+          kind: "office",
+          label: d.label,
+          hub: h.id,
+          city: h.cityId,
+          ...(company ? { company: company.id } : {}),
+        };
         const v = generateVenue(spec);
         expectPlayable(v, `${h.id}: ${d.label} (${v.style})`);
       }
@@ -208,6 +215,95 @@ describe("generateVenue", () => {
       expect((zomatoe as Venue).ground).toContain(T.carpetRed);
       expect((delight as Venue).ground).toContain(T.marble);
       expect(has(delight as Venue, T.boxes)).toBe(true);
+    });
+  });
+
+  describe("office buildings", () => {
+    const has = (v: Venue, tile: number) => v.deco.includes(tile) || v.build.includes(tile) || v.ground.includes(tile);
+    const tower = (hub: string, city: string, label = "Tower A", company?: string) =>
+      generateVenue({ kind: "office", label, hub, city, ...(company ? { company } : {}) });
+    const glass = tower("cyber-city", "gurugram", "Cyber City Tower A");
+    const itpark = tower("noida-sector-62", "noida", "Infosus", "infosus");
+    const heritage = tower("connaught-place", "delhi", "Delight & Touché", "delight");
+    const startup = tower("okhla-industrial-area", "delhi", "Zomatoe", "zomatoe");
+    const all = [glass, itpark, heritage, startup];
+
+    it("builds a different office for each kind of hub", () => {
+      expect(all.map((v) => v.office?.theme)).toEqual(["glass", "itpark", "heritage", "startup"]);
+      expect(new Set(all.map((v) => JSON.stringify(v.deco))).size).toBe(4);
+    });
+
+    it("gives Gurugram open plan, standing desks, a coffee machine and a cafeteria", () => {
+      for (const tile of [T.standingDesk, T.coffeeMachine, T.cafeteriaTable, T.officeWindow])
+        expect(has(glass, tile), `tile ${tile}`).toBe(true);
+      expect(has(glass, T.cubicle)).toBe(false);
+    });
+
+    it("gives Sector 62 cubicles, a chai pantry and a server room door", () => {
+      for (const tile of [T.cubicle, T.chaiVending, T.chaiCounter, T.serverDoor])
+        expect(has(itpark, tile), `tile ${tile}`).toBe(true);
+    });
+
+    it("gives Connaught Place old desks, arched windows and a balcony on the colonnade", () => {
+      for (const tile of [T.oldDesk, T.archWindow, T.balconyRailing, T.colonnadeView, T.terrazzo])
+        expect(has(heritage, tile), `tile ${tile}`).toBe(true);
+      expect(has(heritage, T.officeWindow)).toBe(false);
+      expect(heritage.npcs.map((n) => n.lineSetId)).toContain("office.canteen");
+    });
+
+    it("gives an Okhla startup bean bags and a ping-pong table", () => {
+      for (const tile of [T.beanBag, T.pingPongLeft, T.pingPongRight, T.neonBrick])
+        expect(has(startup, tile), `tile ${tile}`).toBe(true);
+    });
+
+    it("keeps the punch machine, chai point and pantry in every building, reachable", () => {
+      const themes = new Set<string>();
+      for (const h of ncrMap.hubs) {
+        const v = tower(h.id, h.cityId, `${h.name} Tower B`);
+        const o = v.office;
+        if (!o) throw new Error("no office spots");
+        themes.add(o.theme);
+        const reach = reachableFrom(v, v.spawn);
+        const beside = (t: { x: number; y: number }) =>
+          [
+            [0, 1],
+            [0, -1],
+            [1, 0],
+            [-1, 0],
+          ].some(([dx, dy]) => reach.has(at(v, { x: t.x + (dx as number), y: t.y + (dy as number) })));
+        expect(v.deco[at(v, o.punch)], h.id).toBe(T.biometric);
+        expect(beside(o.punch), `${h.id}: punch`).toBe(true);
+        expect(beside(o.eventTable), `${h.id}: pantry table`).toBe(true);
+        expect(o.pantry.length, h.id).toBe(4);
+        expect(o.friendSeats, h.id).toHaveLength(3);
+        for (const seat of o.friendSeats) {
+          expect(v.collide[at(v, seat)], `${h.id}: seat blocked`).toBe(false);
+          expect(reach.has(at(v, seat)), `${h.id}: seat cut off`).toBe(true);
+          expect(
+            v.npcs.some((n) => n.tile.x === seat.x && n.tile.y === seat.y),
+            `${h.id}: someone in a friend's seat`,
+          ).toBe(false);
+        }
+        expect(o.desk).toBeNull();
+      }
+      expect([...themes].sort()).toEqual([...OFFICE_THEMES].sort());
+    });
+
+    it("gives a Company's tower the Player's desk, by the work floor's aisle", () => {
+      for (const v of all.filter((x) => x !== glass)) {
+        const desk = v.office?.desk;
+        if (!desk) throw new Error(`${v.title}: no desk`);
+        expect(v.deco[at(v, desk)]).toBe(T.myDesk);
+        const reach = reachableFrom(v, v.spawn);
+        expect(
+          reach.has(at(v, { x: desk.x - 1, y: desk.y })) || reach.has(at(v, { x: desk.x + 1, y: desk.y })),
+          v.title,
+        ).toBe(true);
+      }
+    });
+
+    it("is the same building every time", () => {
+      expect(tower("connaught-place", "delhi", "Delight & Touché", "delight")).toEqual(heritage);
     });
   });
 });

@@ -577,7 +577,7 @@ export const T = {
   /** Overlay: an old teak desk with a green blotter (a Connaught Place office). */
   oldDesk: 595,
   /** Solid: CP's white colonnade, seen from the balcony (on the bottom wall). */
-  colonnade: 596,
+  colonnadeView: 596,
   /** Overlay: a wrought-iron balcony railing. */
   balconyRailing: 597,
   /** Solid: a tall arched window in a heritage wall. */
