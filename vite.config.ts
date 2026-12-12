@@ -35,4 +35,12 @@ function preloadGame(): Plugin {
 
 export default defineConfig({
   plugins: [preact(), cloudflare(), preloadGame()],
+  build: {
+    rolldownOptions: {
+      output: {
+        // Phaser changes far less often than the game's own code: its own file stays cached across deploys.
+        codeSplitting: { groups: [{ name: "phaser", test: /node_modules[\\/]phaser[\\/]/ }] },
+      },
+    },
+  },
 });
