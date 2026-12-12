@@ -2,7 +2,7 @@ import type { BadgeView, Dish } from "../../shared/social/collections";
 import type { ActionError, FriendAction, FriendId } from "../../shared/social/friends";
 import type { FriendThread } from "../../shared/social/inbox";
 import type { LoanStatus } from "../../shared/social/loan";
-import type { Plan } from "../../shared/social/plans";
+import type { Plan, PlanStatus, PlanTemplate } from "../../shared/social/plans";
 import type { Chapter, StoryFacts, StoryHome } from "../../shared/social/story";
 import { apiFetch } from "../api";
 
@@ -38,7 +38,7 @@ export type FriendView = {
 export type FriendsState = {
   day: string;
   friends: FriendView[];
-  plans: (Plan & { status: "none" | "accepted" | "done"; open: boolean })[];
+  plans: (Plan & { status: PlanStatus; open: boolean })[];
   loan: {
     status?: LoanStatus;
     reminders?: number;
@@ -54,6 +54,18 @@ export const fetchFriends = () => get<FriendsState>("/api/friends");
 export const friendAct = (id: FriendId, action: FriendAction) => post(`/api/friends/${id}/${action}`);
 export const acceptPlan = (planId: string) => post(`/api/friends/plans/${encodeURIComponent(planId)}/accept`);
 export const keepPlan = (planId: string) => post(`/api/friends/plans/${encodeURIComponent(planId)}/keep`);
+export const skipPlan = (planId: string) => post(`/api/friends/plans/${encodeURIComponent(planId)}/skip`);
+
+/** What keeping a plan answers: the outing to play. */
+export type Outing = {
+  planId: string;
+  line: string;
+  scene: PlanTemplate["scene"];
+  bill: PlanTemplate["bill"] & { total: number; share: number };
+  points: number;
+  mood: { delta: number; value: number };
+  bankBalance: number;
+};
 export const lendLoan = () => post("/api/friends/loan/lend");
 export const declineLoan = () => post("/api/friends/loan/decline");
 export const remindLoan = () => post("/api/friends/loan/remind");
