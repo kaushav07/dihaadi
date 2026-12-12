@@ -246,7 +246,7 @@ function AlightSheet({
       {hasPremium(alight.lineId) && (
         <label class="travel-note metro-premium">
           <input type="checkbox" checked={premium} onChange={(e) => setPremium(e.currentTarget.checked)} /> Premium
-          coach (recliner seats, vending machine). Fare ka aadha aur, bank se, abhi.
+          coach (recliner seats, vending machine). Standard se jitna zyada, utna bank se, abhi.
         </label>
       )}
       <div class="metro-stops">
