@@ -3079,7 +3079,14 @@
     "sagarratna": ["idli-sambar", "masala-dosa", "filter-coffee"],
     "saravanabhavan": ["sb-masala-dosa", "sb-meals", "filter-coffee"],
     "bluetokai": ["bt-latte", "cold-brew", "brownie"],
-    "paranthewaligali": ["aloo-parantha", "gobhi-parantha", "mooli-parantha", "paneer-parantha", "rabri-parantha", "lassi"],
+    "paranthewaligali": [
+      "aloo-parantha",
+      "gobhi-parantha",
+      "mooli-parantha",
+      "paneer-parantha",
+      "rabri-parantha",
+      "lassi"
+    ],
     "karims": ["mutton-burra", "chicken-korma", "seekh-paratha", "sheermal"],
     "motimahal": ["butter-chicken-half", "dal-makhani", "butter-naan"],
     "biryaniblues": ["chicken-biryani", "veg-biryani", "thums-up"],
