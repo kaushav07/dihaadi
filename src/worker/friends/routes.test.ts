@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { gameToReal } from "../../shared/clock";
+import { BAIL_POINTS, outingShare, planById, SKIP_POINTS } from "../../shared/social/plans";
 import { friendships } from "../db/schema";
 import { at, socialKit } from "./test-kit";
 
@@ -106,10 +108,109 @@ describe("/api/friends", () => {
       k.clock.now = at(plan.hours.from + 1, plan.date.day);
       expect((await k.call("POST", `/friends/plans/${plan.planId}/keep`)).body).toMatchObject({ error: "wrong_place" });
       await k.moveTo(plan.places[0] as string);
+      // Bring the economy up to date first (allowances, bills), so only the outing moves money.
+      await k.call("GET", "/economy");
+      const before = await k.balance();
       const kept = await k.call("POST", `/friends/plans/${plan.planId}/keep`);
       expect(kept.status).toBe(200);
-      expect(kept.body.points).toBe(8);
+      const template = planById(plan.planId);
+      if (!template) throw new Error("no template");
+      expect(kept.body.points).toBe(template.points);
+      expect(kept.body.scene).toEqual(template.scene);
+      expect(await k.balance()).toBe(before - outingShare(template));
       expect((await k.call("POST", `/friends/plans/${plan.planId}/keep`)).status).toBe(409);
+      // Charged once only.
+      expect(await k.balance()).toBe(before - outingShare(template));
+    });
+
+    /** A Life knowing all three friends, on the Saturday of a weekend with Ritika's Hauz Khas evening on offer. */
+    async function hauzKhasWeekend() {
+      const k = socialKit();
+      await k.withLife();
+      const id = await k.playerId();
+      for (const friendId of ["bunty", "ritika", "sameer"])
+        await k.db.insert(friendships).values({ playerId: id, friendId, points: 10, daily: {} });
+      // Find a weekend offering it (offers rotate by the week).
+      for (let week = 0; week < 52; week++) {
+        const day = 10 + week * 7;
+        k.clock.now = gameToReal({ year: 2027, month: 4, day, hour: 12, minute: 0 });
+        const plans = (await k.call("GET", "/friends")).body.plans as { planId: string; id: string }[];
+        const hkv = plans.find((p) => p.id === "hauz-khas");
+        if (hkv) {
+          const plan = planById(hkv.planId);
+          if (!plan) throw new Error("no plan");
+          return { k, plan, id };
+        }
+      }
+      throw new Error("Hauz Khas never offered");
+    }
+
+    it("plays the Hauz Khas outing: the bill split UPI-style, mood and Friendship up", async () => {
+      const { k, plan, id } = await hauzKhasWeekend();
+      expect((await k.call("POST", `/friends/plans/${plan.planId}/accept`)).status).toBe(201);
+      k.clock.now = gameToReal({ ...plan.date, hour: 18, minute: 0 });
+      await k.moveTo("station:hauz-khas");
+      // Ritika is there, waiting.
+      const friends = (await k.call("GET", "/friends")).body.friends as { id: string; here: boolean }[];
+      expect(friends.find((f) => f.id === "ritika")?.here).toBe(true);
+      const moodBefore = ((await k.call("GET", "/economy/mood")).body.mood as { value: number }).value;
+      await k.call("GET", "/economy");
+      const before = await k.balance();
+      const kept = await k.call("POST", `/friends/plans/${plan.planId}/keep`);
+      expect(kept.status).toBe(200);
+      expect(kept.body.bill).toMatchObject({ total: 900, share: 450 });
+      expect(await k.balance()).toBe(before - 450);
+      const moodAfter = ((await k.call("GET", "/economy/mood")).body.mood as { value: number }).value;
+      expect(moodAfter).toBeGreaterThan(moodBefore);
+      const row = (await k.db.select().from(friendships)).find((r) => r.playerId === id && r.friendId === "ritika");
+      expect(row?.points).toBe(10 + plan.points);
+      const upi = (await k.call("GET", "/economy/upi")).body.txns as { amount: number; note: string }[];
+      expect(upi[0]).toMatchObject({ amount: -450, note: "UPI to Ritika: Hauz Khas Village (aadha-aadha)" });
+    });
+
+    it("needs the Player's share in the bank, and changes nothing without it", async () => {
+      const { k, plan, id } = await hauzKhasWeekend();
+      await k.call("POST", `/friends/plans/${plan.planId}/accept`);
+      k.clock.now = gameToReal({ ...plan.date, hour: 18, minute: 0 });
+      await k.moveTo("station:hauz-khas");
+      await k.call("GET", "/economy");
+      await k.setBalance(100);
+      const res = await k.call("POST", `/friends/plans/${plan.planId}/keep`);
+      expect(res.status).toBe(402);
+      expect(res.body).toMatchObject({ error: "insufficient_funds", price: 450 });
+      expect(await k.balance()).toBe(100);
+      const row = (await k.db.select().from(friendships)).find((r) => r.playerId === id && r.friendId === "ritika");
+      expect(row?.points).toBe(10);
+    });
+
+    it("costs a little Friendship to say no, more to back out", async () => {
+      const { k, plan, id } = await hauzKhasWeekend();
+      const ritika = async () =>
+        (await k.db.select().from(friendships)).find((r) => r.playerId === id && r.friendId === "ritika")?.points;
+      const no = await k.call("POST", `/friends/plans/${plan.planId}/skip`);
+      expect(no.status).toBe(200);
+      expect(no.body).toMatchObject({ status: "skipped", points: -SKIP_POINTS });
+      expect(await ritika()).toBe(10 - SKIP_POINTS);
+      expect((await k.call("POST", `/friends/plans/${plan.planId}/skip`)).body).toMatchObject({
+        error: "already_answered",
+      });
+      expect((await k.call("POST", `/friends/plans/${plan.planId}/accept`)).status).toBe(409);
+      const plans = (await k.call("GET", "/friends")).body.plans as { planId: string; status: string }[];
+      expect(plans.find((p) => p.planId === plan.planId)?.status).toBe("skipped");
+    });
+
+    it("backing out of an accepted plan costs more, and the outing is off", async () => {
+      const { k, plan, id } = await hauzKhasWeekend();
+      await k.call("POST", `/friends/plans/${plan.planId}/accept`);
+      const bail = await k.call("POST", `/friends/plans/${plan.planId}/skip`);
+      expect(bail.body).toMatchObject({ status: "skipped", points: -BAIL_POINTS });
+      const row = (await k.db.select().from(friendships)).find((r) => r.playerId === id && r.friendId === "ritika");
+      expect(row?.points).toBe(10 - BAIL_POINTS);
+      k.clock.now = gameToReal({ ...plan.date, hour: 18, minute: 0 });
+      await k.moveTo("station:hauz-khas");
+      expect((await k.call("POST", `/friends/plans/${plan.planId}/keep`)).body).toMatchObject({
+        error: "not_accepted",
+      });
     });
 
     it("refuses plans nobody offered", async () => {
