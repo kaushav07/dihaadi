@@ -4,8 +4,9 @@ import { DATING_START, type DatingState } from "../social/dating";
 import type { Rsvp } from "../social/weddings";
 import { monthBills } from "./bills";
 import { type Appraisal, appraise, CAREER_LADDER, type ReviewInput } from "./career";
+import { type CivilState, civilOffer, SERVICES } from "./civil-services";
 import { type Card, cardOwed, statement } from "./credit-card";
-import { type Exams, LIBRARY, NEW_EXAMS, settleExam, TRACKS } from "./exams";
+import { type Exams, LIBRARY, NEW_EXAMS, serviceFor, settleExam, TRACKS } from "./exams";
 import { FAMILY_START, type FamilyState, type MoodRecord } from "./family";
 import type { VisitState } from "./family-visit";
 import { type FundId, fundById, fundNav, holdingValue, unitsFor } from "./funds";
@@ -102,6 +103,8 @@ export type EconomyState = {
   hustles: Hustles;
   /** UPSC and CAT prep, coaching, attempts and results. */
   exams: Exams;
+  /** After a UPSC selection: the offer of appointment, LBSNAA and the posting. */
+  civil: CivilState | null;
   card: Card | null;
   career: Career;
   /** Office life: the manager's mood, punches, WFH, lunches, Secret Santa, events. */
@@ -133,6 +136,7 @@ export function newEconomy(): EconomyState {
     gold: null,
     hustles: NEW_HUSTLES,
     exams: NEW_EXAMS,
+    civil: null,
     card: null,
     career: {
       levelSince: null,
@@ -412,6 +416,14 @@ export function settleMonth(input: EconomyState, ctx: SettleContext): Settled {
     const r = settleExam(track, state.exams[track], ctx.playerId, ctx.month);
     if (r.text) say("exam", r.text);
     state = { ...state, exams: { ...state.exams, [track]: r.track } };
+    if (track === "upsc" && r.result?.cleared && r.result.rank) {
+      const service = serviceFor(r.result.rank);
+      state = { ...state, civil: civilOffer(service, r.result.rank, r.result.year) };
+      say(
+        "career",
+        `Offer of appointment: ${SERVICES[service].name}, Pay Level 10. Join from Taiyari, and the Foundation Course at LBSNAA, Mussoorie begins.`,
+      );
+    }
   }
 
   // March ends: April's appraisal letter, with the manager's mood and the self-review in it.

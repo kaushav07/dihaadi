@@ -1,6 +1,7 @@
 import type { MonthKey } from "../pay-day";
 import { seededRng } from "../world/random";
 import { parseMonth } from "./months";
+import type { Service } from "./civil-services";
 
 /**
  * Exam tracks: the UPSC Civil Services (prelims, mains, interview) and the CAT. Coaching in Old
@@ -198,7 +199,7 @@ function hope(playerId: string, year: number): string {
 }
 
 /** The service an All India Rank gets. */
-export function serviceFor(rank: number): string {
+export function serviceFor(rank: number): Service {
   if (rank <= 180) return "IAS";
   if (rank <= 400) return "IPS";
   if (rank <= 600) return "IFS";
