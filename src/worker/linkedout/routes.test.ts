@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { REAL_DAY_MS } from "../../shared/clock";
+import { REAL_DAY_MS, WORLD_EPOCH_REAL_MS } from "../../shared/clock";
 import { companies } from "../../shared/companies";
 import { gameDateKey } from "../../shared/jobs/game-time";
 import { createApp } from "../app";
@@ -14,7 +14,7 @@ const json = { "content-type": "application/json" };
 let db: Db;
 let app: ReturnType<typeof createApp>;
 const env = { DEV_LOGIN: "1" } as unknown as Env;
-const NOW = Date.UTC(2026, 0, 1);
+const NOW = WORLD_EPOCH_REAL_MS;
 
 beforeEach(() => {
   db = createTestDb();
