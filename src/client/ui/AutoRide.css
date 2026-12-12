@@ -152,6 +152,14 @@
   font-size: 20px;
   animation: auto-idle 400ms ease-in-out infinite alternate;
 }
+/* A note among the choices (no vehicle, last bus gone, the pink-ticket line) takes a row of its
+   own and reads as a line, not a wobbling cell beside a stretched button. */
+.auto-ride-choices > .auto-ride-wait {
+  grid-column: 1 / -1;
+  font-weight: 800;
+  font-size: 15px;
+  animation: none;
+}
 @media (max-width: 520px) {
   .auto-ride {
     bottom: 92px;
