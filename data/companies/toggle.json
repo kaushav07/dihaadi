@@ -96,6 +96,23 @@
   ],
   "freshers": [
     {
+      "id": "apprentice-engineer",
+      "title": "Apprentice Software Engineer (1-year contract)",
+      "track": "trainee",
+      "ctcMin": 400000,
+      "ctcMax": 440000,
+      "skills": [
+        {
+          "skillId": "backend",
+          "minLevel": 3
+        },
+        {
+          "skillId": "testing",
+          "minLevel": 2
+        }
+      ]
+    },
+    {
       "id": "ads-support-associate",
       "title": "Ads Support Associate (Chat, Gurugram)",
       "track": "support",
