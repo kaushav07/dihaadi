@@ -24,7 +24,7 @@ import {
   setInsideHint,
   stationName,
 } from "../metro/journey";
-import { boardText, canBoard, DWELL, LEAVE, type TrainPhase, trainPhase } from "../metro/platform";
+import { boardRow, boardText, canBoard, DWELL, LEAVE, type TrainPhase, trainPhase } from "../metro/platform";
 import { travelTo } from "../net/api";
 import { fetchMetro, metroError, rideTrain, tapIn, tapOut } from "../net/metro";
 import { toast } from "../toasts";
@@ -55,6 +55,8 @@ export function tapOutLine(r: { fare: number; charged: number; state: Pick<Metro
 }
 const SIGN_DARK = { bg: "#1f2a44", fg: "#f4f1de" };
 const BOARD = { bg: "#101418", fg: "#ffb000" };
+/** Signs and boards hang above head height: people (depth 10-11) walk under them, not over. */
+const SIGN_DEPTH = 20;
 
 type Train = {
   heading: Heading;
@@ -215,7 +217,10 @@ export class StationScene extends StreetScene {
         if (d.metro?.startsWith("gate")) this.drawFlaps(d);
       }
       addLabel(this, 10.5 * TILE, s.gateRow * TILE - 10, TILE * 8, "← Entry · Exit →", SIGN_DARK);
-      addLabel(this, 10.5 * TILE, (s.height - 1) * TILE - 2, TILE * 4, "Way out", { bg: "#2e7d32", fg: "#fff" });
+      addLabel(this, 10.5 * TILE, (s.height - 1) * TILE - 2, TILE * 4, "Way out", {
+        bg: "#2e7d32",
+        fg: "#fff",
+      }).setDepth(SIGN_DEPTH);
       // The name sits above the line boards; with the top of the hall cropped it stays under the top bar.
       pinBelowHud(this, [addLabel(this, 10.5 * TILE, 5, TILE * 14, `${stationName(this.sd.stationId)}`, SIGN_DARK)]);
       return;
@@ -234,7 +239,7 @@ export class StationScene extends StreetScene {
       .rectangle((board.x - 3.5) * TILE, (board.y - 1.6) * TILE, TILE * 8, TILE * 1.5, 0x101418)
       .setOrigin(0)
       .setStrokeStyle(1, 0x3a3f4a)
-      .setDepth(7);
+      .setDepth(SIGN_DEPTH);
     (["up", "down"] as const).forEach((heading, i) => {
       const text = this.add
         .text((board.x - 3.3) * TILE, (board.y - 1.5 + i * 0.7) * TILE, "", {
@@ -243,13 +248,13 @@ export class StationScene extends StreetScene {
           color: BOARD.fg,
           resolution: 4 * Math.max(1, window.devicePixelRatio || 1),
         })
-        .setDepth(8);
+        .setDepth(SIGN_DEPTH + 0.1);
       this.boardLabels.push({ heading, text });
     });
   }
 
   private sign(d: StreetDoor, text: string, dx = 0): void {
-    addLabel(this, (d.tile.x + 0.5 + dx) * TILE, d.tile.y * TILE - 4, TILE * 4, text, SIGN_DARK);
+    addLabel(this, (d.tile.x + 0.5 + dx) * TILE, d.tile.y * TILE - 4, TILE * 4, text, SIGN_DARK).setDepth(SIGN_DEPTH);
   }
 
   /** Two red flaps across a gate; they slide back to let the Player through. */
@@ -347,10 +352,8 @@ export class StationScene extends StreetScene {
       const terminus = stationName(heading === "up" ? (line.stations.at(-1) as string) : (line.stations[0] as string));
       const ends = stopIndex(line, this.sd.stationId) === (heading === "up" ? line.stations.length - 1 : 0);
       if (label) {
-        const where = `${heading === "up" ? "▲" : "▼"} ${terminus}`.slice(0, 22).padEnd(23);
-        label.text.setText(
-          ends ? `${where}Terminus` : `${where}${call ? boardText(call, now.minuteOfDay) : this.closedText(line.id)}`,
-        );
+        const status = ends ? "" : call ? boardText(call, now.minuteOfDay) : this.closedText(line.id);
+        label.text.setText(boardRow(heading === "up" ? "▲" : "▼", terminus, status, ends));
       }
       const train = this.trains.find((t) => t.heading === heading);
       if (train) this.moveTrain(train, ends ? { phase: "away" } : trainPhase(call, now.minuteOfDay));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { APPROACH, boardText, canBoard, DWELL, LEAVE, trainPhase } from "./platform";
+import { APPROACH, BOARD_COLUMNS, boardRow, boardText, canBoard, DWELL, LEAVE, trainPhase } from "./platform";
 
 describe("train at the platform", () => {
   const call = { at: 600, inMinutes: 0 };
@@ -19,5 +19,22 @@ describe("train at the platform", () => {
     expect(boardText({ at: 610, inMinutes: 7.2 }, 602.8)).toBe("8 min");
     expect(boardText({ at: 600, inMinutes: 0 }, 601)).toBe("Now boarding");
     expect(boardText(undefined, 601)).toBe("No more trains today");
+  });
+});
+
+describe("boardRow", () => {
+  it("fits a long terminus and the status inside the board", () => {
+    const row = boardRow("▼", "Sarai Kale Khan - Nizamuddin", "Now boarding", false);
+    expect(row.length).toBe(BOARD_COLUMNS);
+    expect(row.endsWith("Now boarding")).toBe(true);
+    expect(row).toContain("…");
+  });
+
+  it("keeps a short name whole", () => {
+    expect(boardRow("▲", "Modipuram", "3 min", false)).toMatch(/^▲ Modipuram +3 min$/);
+  });
+
+  it("says trains end here at the line's end, not the station's own name", () => {
+    expect(boardRow("▲", "New Delhi", "", true)).toBe("▲ Terminus: trains end here");
   });
 });
