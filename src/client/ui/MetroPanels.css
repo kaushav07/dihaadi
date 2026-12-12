@@ -138,3 +138,18 @@
     sans-serif;
   color: #22170b;
 }
+
+/* The Premium coach box is a 24px tap target, and the whole line toggles it. */
+.metro-premium {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+}
+#ui .metro-premium input[type="checkbox"] {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--gold, #ffb703);
+}
