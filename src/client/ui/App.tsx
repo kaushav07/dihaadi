@@ -18,6 +18,7 @@ import { MetroPanels } from "./MetroPanels";
 import { MetroQuick } from "./MetroQuick";
 import { loadOffice, officePost } from "./OfficeLife";
 import { Panel } from "./Panel";
+import { usePassportWatcher } from "./passport/watcher";
 import type { PhoneApp } from "./phone/apps";
 import { FamilyCall } from "./phone/FamilyCall";
 import { Phone } from "./phone/Phone";
@@ -31,6 +32,7 @@ import { type Tab, TabBar } from "./TabBar";
 import { Toasts } from "./Toasts";
 import { TransportSheet } from "./TransportSheet";
 import { TravelPanel } from "./TravelPanel";
+import { TutorialHint } from "./TutorialHint";
 import { WorldResting } from "./WorldResting";
 
 // Opened by the Player, not needed to boot: each loads as its own chunk on first open.
@@ -112,6 +114,7 @@ function Playing(props: {
   const phoneLife = usePhoneLife(bridge, life, name);
   const shop = useShop();
   useQuestState();
+  usePassportWatcher(bridge);
 
   // The game waits for this before its first server call (where the Player is, the Home's things).
   useEffect(() => bridge.emit("life:ready", undefined), [bridge]);
@@ -217,6 +220,7 @@ function Playing(props: {
   return (
     <>
       <CheckIn bridge={bridge} />
+      <TutorialHint onPhone={() => openPhone("home")} />
       {auth.player && <FamilyCall bridge={bridge} playerId={auth.player.id} />}
       <Hud
         name={name}
