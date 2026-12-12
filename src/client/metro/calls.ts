@@ -36,3 +36,19 @@ export function sharedLines(a: string, b: string): string[] {
     .map((l) => l.id)
     .filter((id) => there.has(id));
 }
+
+/**
+ * What the train says on leaving stop `k` of a ride along `stopIds`: the next station, but only
+ * when it is the last one or an interchange (the game's rides are quick; a call at every stop
+ * would never stop talking). Null between stops on foot, or with nothing worth saying.
+ */
+export function rideCall(stopIds: readonly string[], k: number): Announcement | null {
+  const here = stopIds[k];
+  const next = stopIds[k + 1];
+  if (!here || !next) return null;
+  const riding = sharedLines(here, next);
+  if (riding.length === 0) return null;
+  const call = nextStationCall(next, riding);
+  const last = k + 1 === stopIds.length - 1;
+  return last || call.en.includes("Change here") ? call : null;
+}

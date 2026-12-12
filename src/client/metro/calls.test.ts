@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ncrMap } from "../../shared/map";
-import { arrivingCall, nextStationCall, sharedLines } from "./calls";
+import { arrivingCall, nextStationCall, rideCall, sharedLines } from "./calls";
 import { stationName } from "./journey";
 
 const yellow = ncrMap.lines.find((l) => l.id === "yellow");
@@ -31,5 +31,30 @@ describe("metro calls on the real network", () => {
   it("finds the line between two neighbouring stops", () => {
     const [a, b] = yellow?.stations ?? [];
     expect(sharedLines(a as string, b as string)).toContain("yellow");
+  });
+});
+
+describe("calls during a ride", () => {
+  const stops = (yellow?.stations ?? []).slice(0, 6);
+
+  it("calls the last stop of the ride", () => {
+    const a = rideCall(stops, stops.length - 2);
+    expect(a?.en).toContain(`Next station is ${stationName(stops.at(-1) as string)}.`);
+  });
+
+  it("stays quiet between ordinary stops and off the end", () => {
+    const ordinary = stops.findIndex(
+      (_, k) =>
+        k < stops.length - 2 && ncrMap.lines.filter((l) => l.stations.includes(stops[k + 1] as string)).length === 1,
+    );
+    expect(ordinary).toBeGreaterThanOrEqual(0);
+    expect(rideCall(stops, ordinary)).toBeNull();
+    expect(rideCall(stops, stops.length - 1)).toBeNull();
+  });
+
+  it("calls an interchange on the way", () => {
+    const line = yellow?.stations ?? [];
+    const k = line.findIndex((id, i) => i > 0 && id === interchange?.id) - 1;
+    expect(rideCall([...line.slice(0, k + 2), "x", "y"], k)?.en).toContain("Change here for");
   });
 });
