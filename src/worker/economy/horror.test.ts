@@ -1,9 +1,17 @@
 import { describe, expect, it } from "vitest";
+import { SHOW_CHAPTERS } from "../../shared/horror/aakhri-show";
 import { CHAPTERS } from "../../shared/horror/chapters";
 import { economyHarness } from "./harness.test-util";
 
-type HorrorView = { chapter: number; done: boolean; current: { choices: unknown[]; correct?: string } | null };
-const horror = (v: unknown) => (v as { horror: HorrorView }).horror;
+type HorrorView = {
+  id: string;
+  chapter: number;
+  done: boolean;
+  title: string | null;
+  current: { choices: unknown[]; correct?: string } | null;
+};
+const horror = (v: unknown, id = "nauvi") =>
+  (v as { horror: { stories: HorrorView[] } }).horror.stories.find((s) => s.id === id) as HorrorView;
 
 describe("/api/economy/horror/attempt", () => {
   it("is closed in the daytime", async () => {
@@ -27,7 +35,35 @@ describe("/api/economy/horror/attempt", () => {
     }
     const end = await h.view(cookie);
     expect(horror(end).chapter).toBe(0);
-    expect((end as unknown as { horror: { title: string } }).horror.title).toBe("Nauvi Chitthi");
+    expect(horror(end).title).toBe("Nauvi Chitthi");
+  });
+
+  it("completes Aakhri Show with forced rolls, stamps it and keeps story 1 separate", async () => {
+    const h = economyHarness(undefined, () => 0);
+    const cookie = await h.withLife();
+    for (let i = 0; i < 4; i++) {
+      h.at(2027, 2, 10 + i, 23);
+      const r = await h.post(cookie, "/horror/attempt", { story: "aakhri-show", choice: SHOW_CHAPTERS[i]?.correct });
+      expect(r.status).toBe(201);
+    }
+    const end = await h.view(cookie);
+    expect(horror(end, "aakhri-show").title).toBe("Aakhri Show");
+    expect(horror(end, "aakhri-show").chapter).toBe(0);
+    expect(horror(end).chapter).toBe(0);
+    expect(horror(end).title).toBeNull();
+  });
+
+  it("limits each story to one attempt a night separately", async () => {
+    const h = economyHarness(undefined, () => 0);
+    const cookie = await h.withLife();
+    h.at(2027, 2, 10, 23);
+    await h.post(cookie, "/horror/attempt", { choice: CHAPTERS[0]?.correct });
+    const other = await h.post(cookie, "/horror/attempt", { story: "aakhri-show", choice: SHOW_CHAPTERS[0]?.correct });
+    expect(other.status).toBe(201);
+    const again = await h.post(cookie, "/horror/attempt", { story: "aakhri-show", choice: SHOW_CHAPTERS[1]?.correct });
+    expect(again.body.error).toBe("tonight_done");
+    const bad = await h.post(cookie, "/horror/attempt", { story: "nope", choice: "x" });
+    expect(bad.body.error).toBe("no_story");
   });
 
   it("allows one attempt a night and resets on a wrong choice", async () => {

@@ -7,20 +7,23 @@ import "./Economy.css";
 type Result = { outcome: "passed" | "completed" | "wrong" | "unlucky"; text: string };
 
 /**
- * Raat ki Dilli: the Nauvi Chitthi. A night-only text adventure, nine legends of Delhi, one
- * choice a chapter and one chapter a night. Only the night opens it (game 23:00 to 04:00).
+ * Raat ki Dilli. Night-only text adventures, one picked from the story list: the Nauvi Chitthi
+ * (nine legends of Delhi) and the Aakhri Show (four old malls, pure fiction). One choice a
+ * chapter and one chapter a night per story, opened by the night (game 23:00 to 04:00).
  */
 export function RaatKiDilli({ bridge }: { bridge: Bridge }) {
   const v = useEconomy();
   const [busy, setBusy] = useState(false);
   const [last, setLast] = useState<Result | null>(null);
+  const [pick, setPick] = useState("nauvi");
   if (!v) return <p class="phone-soon">Raat ho rahi hai…</p>;
-  const h = v.horror;
+  const stories = v.horror.stories;
+  const h = stories.find((x) => x.id === pick) ?? (stories[0] as (typeof stories)[number]);
 
   async function choose(choice: string) {
     setBusy(true);
     try {
-      const res = await act("/horror/attempt", { choice });
+      const res = await act("/horror/attempt", { choice, story: h.id });
       if (!res.ok) {
         toast(errorText(res.error), "pink", "🌙");
         return;
@@ -28,7 +31,7 @@ export function RaatKiDilli({ bridge }: { bridge: Bridge }) {
       const r = res.view.horrorResult as Result;
       setLast(r);
       bridge.emit("life:changed", undefined);
-      if (r.outcome === "completed") toast(`Nauvi Chitthi poori! Raat ka Raja stamp mila.`, "green", "👑");
+      if (r.outcome === "completed") toast(`${h.name} poori! ${h.stampName} stamp mila.`, "green", "👑");
     } finally {
       setBusy(false);
     }
@@ -37,7 +40,25 @@ export function RaatKiDilli({ bridge }: { bridge: Bridge }) {
   return (
     <div class="ec">
       <div class="ec-card">
-        <strong>Raat ki Dilli: Nauvi Chitthi</strong>
+        {stories.map((x) => (
+          <button
+            key={x.id}
+            type="button"
+            class="ec-btn"
+            aria-pressed={x.id === h.id}
+            style={{ fontWeight: x.id === h.id ? "bold" : "normal" }}
+            onClick={() => {
+              setPick(x.id);
+              setLast(null);
+            }}
+          >
+            {x.name}
+            {x.done ? " (aaj ho chuki)" : ""}
+          </button>
+        ))}
+      </div>
+      <div class="ec-card">
+        <strong>Raat ki Dilli: {h.name}</strong>
         <p>
           Chapter {Math.min(h.chapter + 1, h.total)} of {h.total}. Ek raat, ek kahani. Galti hui toh sab shuru se.
         </p>
