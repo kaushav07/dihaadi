@@ -9,6 +9,7 @@ import {
   whatsuppSchema,
 } from "../../../shared/schema/phone";
 import { scriptedCharacter } from "../../../shared/scripted-characters";
+import { type StoryHome, tellLine } from "../../../shared/social/story";
 
 /** The phone's scripted content, validated. Throws at load if the data is invalid. */
 export const whatsupp = whatsuppSchema.parse(whatsuppData);
@@ -23,6 +24,8 @@ export type ChatContext = {
   atHome: boolean;
   balance: number;
   rent: number;
+  /** The Player's home, so the chats name the real Area and home kind ({area}, {home}, {landlord}). */
+  home: StoryHome;
   /** In-hand on the latest payslip, or null before the first one with money in it. */
   inHand: number | null;
   /** World Clock hour (0-24, fractions allowed), day of the month and days in it. */
@@ -51,16 +54,17 @@ export function conditionsNow(ctx: ChatContext): Set<ChatCondition> {
 const INR = new Intl.NumberFormat("en-IN");
 const rupees = (n: number) => INR.format(n);
 
-/** Fills {name}, {company}, {place}, {rent}, {inhand} and {balance}. */
+/** Fills {name}, {company}, {place}, {rent}, {inhand}, {balance}, then the home's {area}, {home}, {landlord}, {aunty}. */
 export function fillChatText(text: string, ctx: ChatContext): string {
   if (!text.includes("{")) return text;
-  return text
+  const filled = text
     .replaceAll("{name}", ctx.name)
     .replaceAll("{company}", ctx.company ?? "office")
     .replaceAll("{place}", ctx.place)
     .replaceAll("{rent}", rupees(ctx.rent))
     .replaceAll("{inhand}", rupees(ctx.inHand ?? 0))
     .replaceAll("{balance}", rupees(ctx.balance));
+  return tellLine(filled, ctx.home);
 }
 
 const holds = (when: ChatCondition[] | undefined, on: Set<ChatCondition>) => (when ?? []).every((c) => on.has(c));

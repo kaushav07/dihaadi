@@ -2,6 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { daysInMonth, realToGame } from "../../../shared/clock";
 import { roomRent } from "../../../shared/payroll";
 import type { FriendThread } from "../../../shared/social/inbox";
+import { homeOf } from "../../../shared/social/story";
 import { HOME, type Place } from "../../../shared/travel";
 import { hourOf } from "../../../shared/world/hours";
 import { apiFetch } from "../../api";
@@ -102,6 +103,7 @@ export function usePhoneLife(bridge: Bridge, life: Life, name: string) {
     balance: life.bankBalance,
     // The rent actually paid: the Ghar lease once the Player has moved, else the single room's.
     rent: economy?.home.lease?.rent ?? facts.rent ?? roomRent(life.cityId),
+    home: homeOf(life, economy?.home.lease),
     inHand: facts.inHand,
     hour: hourOf(t),
     day: t.day,
