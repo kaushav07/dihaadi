@@ -396,6 +396,15 @@ describe("/api/economy", () => {
     expect(sent.body.balance).toBe(98_000);
   });
 
+  it("the payslips show the leased home's rent, not the single room's", async () => {
+    const cookie = await withLife();
+    const before = (await (await call(cookie, "GET", "/pay")).json()) as { rent: number; leased: boolean };
+    expect(before.leased).toBe(false);
+    await post(cookie, "/home/move", { optionId: "pg-laxmi-nagar" });
+    const after = (await (await call(cookie, "GET", "/pay")).json()) as { rent: number; leased: boolean };
+    expect(after).toMatchObject({ rent: 8_500, leased: true });
+  });
+
   it("the check-in stops charging single-room rent once a lease starts", async () => {
     const cookie = await withLife();
     await post(cookie, "/home/move", { optionId: "pg-laxmi-nagar" });

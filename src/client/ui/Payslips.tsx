@@ -16,6 +16,7 @@ type PayslipView = {
 type PayView = {
   bankBalance: number;
   rent: number;
+  leased: boolean;
   leave: { yearly: LeaveBalance; left: LeaveBalance } | null;
   payslips: PayslipView[];
 };
@@ -42,7 +43,9 @@ export function Payslips() {
         Bank balance: {rupees(pay.bankBalance)}
         {pay.bankBalance < 0 && <span> (overdraft. The landlord has your number and your mother's.)</span>}
       </p>
-      <p class="pay-note">Room rent: {rupees(pay.rent)} a game month, due at month end.</p>
+      <p class="pay-note">
+        {pay.leased ? "Rent" : "Room rent"}: {rupees(pay.rent)} a game month, due at month end.
+      </p>
       {pay.leave ? (
         <table class="pay-table">
           <caption>Leave Balance</caption>
