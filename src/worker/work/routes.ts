@@ -140,7 +140,7 @@ export function workRoutes(deps: SessionDeps) {
         outcome,
         completedAt: new Date(now),
       },
-      skills: grown.levels,
+      gains: grown.gains,
       achievementIds: achievementsEarned({ quality, urgency: item.urgency, completedAt: now }),
     });
     if (!saved) return c.json({ error: "already_done" }, 409);
