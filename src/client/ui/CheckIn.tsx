@@ -35,8 +35,9 @@ export function CheckIn({ bridge }: { bridge: Bridge }) {
         if (!res.ok) return;
         const s = (await res.json()) as CheckInSummary;
         if (worthShowing(s)) setSummary(s);
-        // Pay day and rent changed the bank balance.
-        if (s.settled.length > 0) bridge.emit("life:changed", undefined);
+        // Pay day, rent or anything else check-in settles may have changed the bank balance, and
+        // the first read of the Life can race this one: read it again so the HUD is never stale.
+        bridge.emit("life:changed", undefined);
         for (const m of s.settled) {
           if (m.inHand > 0) toast(`Salary aaya! ${rupees(m.inHand)} in hand`, "green", "₹");
           if (m.rent > 0) toast(`Rent paid: ${rupees(m.rent)}`, "pink", "🏠");
