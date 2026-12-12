@@ -126,6 +126,10 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
         close();
         bridge.emit("eat:start", { emoji: item.emoji, minutes: item.minutes, show: item.kind === "show" });
         toast(`${eatLine(item)} ${gainText(item)}`, "green", item.emoji);
+        if (result.moodLift) {
+          toast(`Lawns pe ice cream, hawa mein gubbare. Mood +${result.moodLift}.`, "gold", "🍦");
+          void refreshEconomy();
+        }
       } else {
         // Something new to wear or use: a small lift, there and then.
         if (result.needs) setNeeds(result.needs);

@@ -124,7 +124,16 @@ export async function fetchShop(): Promise<ShopState | null> {
 }
 
 export type BuyResult =
-  | { ok: true; item: ShopItem; ate: boolean; needs?: Needs; bankBalance: number; ticked?: string[] }
+  | {
+      ok: true;
+      item: ShopItem;
+      ate: boolean;
+      needs?: Needs;
+      bankBalance: number;
+      ticked?: string[];
+      /** Mood points a treat lifted (an ice cream at India Gate), once a game day. */
+      moodLift?: number;
+    }
   | { ok: false; error: string };
 
 /** Buys at the counter of `shop`; eats it here unless `eat` is false (goods always go in the bag). */
