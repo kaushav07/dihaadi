@@ -44,11 +44,16 @@ export function canBoard(p: TrainPhase): boolean {
 }
 
 /** The board's line for one direction: "Arriving", "Now boarding", "3 min", or the night's message. */
-export function boardText(call: Pick<TrainCall, "inMinutes" | "at"> | undefined, minuteNow: number): string {
+export function boardText(
+  call: Pick<TrainCall, "inMinutes" | "at" | "delayed"> | undefined,
+  minuteNow: number,
+): string {
   if (!call) return "No more trains today";
   const p = trainPhase(call, minuteNow);
   if (p.phase === "stopped") return p.doors === "closing" ? "Doors closing" : "Now boarding";
   if (p.phase === "arriving") return "Arriving";
   const mins = Math.ceil(call.inMinutes);
-  return mins <= 1 ? "1 min" : `${mins} min`;
+  // Fog: trains run slow, and the board owns up to it.
+  const late = call.delayed ? " fog" : "";
+  return mins <= 1 ? `1 min${late}` : `${mins} min${late}`;
 }
