@@ -2,7 +2,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import type { Hono } from "hono";
 import { z } from "zod";
-import { ticketPrice, upcomingShows } from "../../shared/cinema";
+import { canBook, pairOfSeats, soldSeats, ticketPrice, upcomingShows } from "../../shared/cinema";
 import { realToGame } from "../../shared/clock";
 import { addMood } from "../../shared/economy/family";
 import {
@@ -66,8 +66,9 @@ import {
 import { placeKey } from "../../shared/travel";
 import { hourOf } from "../../shared/world/hours";
 import { malls, zonesAt } from "../../shared/world/zones";
+import { cinemaStore } from "../cinema/store";
 import type { Db } from "../db";
-import { playerEconomy, playerItems } from "../db/schema";
+import { cinemaTickets, playerEconomy, playerItems } from "../db/schema";
 import { friendStore } from "../friends/store";
 import { needsNow } from "../shop/needs-now";
 import { needsWrite } from "../shop/store";
@@ -95,12 +96,12 @@ function streetOf(ctx: EconomyContext): string | null {
 }
 
 /** A mall with a multiplex on this street, for the movie date. */
-function cinemaHere(street: string): { id: string; chain: string } | null {
+function cinemaHere(street: string): { id: string; chain: string; status: "open" | "dying" | "dead" } | null {
   const [kind, id] = street.split(":") as ["area" | "hub" | "station", string];
   for (const z of zonesAt({ kind, id })) {
     if (z.kind !== "mall") continue;
     const mall = malls.find((m) => m.id === z.id);
-    if (mall?.multiplex && mall.status !== "dead") return { id: mall.id, chain: mall.multiplex };
+    if (mall?.multiplex && mall.status !== "dead") return { id: mall.id, chain: mall.multiplex, status: mall.status };
   }
   return null;
 }
@@ -326,13 +327,22 @@ export function rishteRoutes(
     if (!inHours(base.hours, hourOf(realToGame(now)))) return err("wrong_hour");
     let spot = base;
     let film: string | null = null;
+    let booked: { showId: string; mallId: string; pair: [string, string]; each: number } | null = null;
     if (base.places === "mall") {
       const cinema = cinemaHere(street);
       if (!cinema) return err("wrong_place");
       // Real multiplex prices: two prime seats at this hour, and the date-sized popcorn.
       const t = realToGame(now);
       const seats = 2 * ticketPrice(cinema.chain, "E1", t);
-      film = upcomingShows(cinema.id, now, 1)[0]?.movie.title ?? null;
+      // The date books the next show's seats for real: two side by side, in the hall's own seat map.
+      const show = upcomingShows(cinema.id, now, 5).find((sh) => canBook(sh, now));
+      film = show?.movie.title ?? null;
+      if (show) {
+        const taken = soldSeats(cinema.id, show, cinema.status);
+        for (const r of await cinemaStore(db).taken(cinema.id, [show.id])) taken.add(r.seat);
+        const pair = pairOfSeats(taken);
+        if (pair) booked = { showId: show.id, mallId: cinema.id, pair, each: ticketPrice(cinema.chain, pair[0], t) };
+      }
       spot = {
         ...base,
         bill: [
@@ -354,9 +364,13 @@ export function rishteRoutes(
     return {
       state: s,
       moves: [{ amount: -outcome.pays, note }],
-      extra: (g) => [lift.write(g)],
+      extra: (g) => [
+        lift.write(g),
+        ...(booked ? booked.pair.map((seat, n) => bookSeat(db, playerId, booked, seat, n, now, g)) : []),
+      ],
       result: {
         date: {
+          seats: booked?.pair ?? null,
           spot: spot.id,
           scene: spot.scene,
           film,
@@ -631,6 +645,33 @@ export function rishteRoutes(
       result: { farewell: { ...gifts, happiness } },
     };
   });
+}
+
+/** One of the date's two cinema seats, held in the Player's name (the bill already paid for them). */
+function bookSeat(
+  db: Db,
+  playerId: string,
+  s: { showId: string; mallId: string; each: number },
+  seat: string,
+  n: number,
+  now: number,
+  g: Guard,
+): BatchItem<"sqlite"> {
+  return db.insert(cinemaTickets).select(
+    db
+      .select({
+        id: sqlText(`${playerId}:date:${s.showId}:${n}`, "id"),
+        playerId: sqlText(playerId, "player_id"),
+        mallId: sqlText(s.mallId, "mall_id"),
+        showId: sqlText(s.showId, "show_id"),
+        seat: sqlText(seat, "seat"),
+        price: sqlNum(s.each, "price"),
+        boughtAt: sqlNum(now, "bought_at"),
+        watchedAt: sql<null>`null`.as("watched_at"),
+      })
+      .from(playerEconomy)
+      .where(and(eq(playerEconomy.playerId, playerId), g)),
+  );
 }
 
 const sqlText = (v: string, as: string) => sql<string>`${v}`.as(as);

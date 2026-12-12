@@ -12,6 +12,7 @@ import {
   scoreInterview,
   switchHike,
 } from "../../shared/economy/career";
+import { declineService, joinService } from "../../shared/economy/civil-services";
 import {
   addEmi,
   canSpend,
@@ -98,7 +99,6 @@ import { eat, NEEDS_START, type Needs } from "../../shared/needs";
 import { isStreetEventId } from "../../shared/seasons/events";
 import { worldDay } from "../../shared/seasons/today";
 import type { LocationView } from "../../shared/travel";
-import { declineService, joinService } from "../../shared/economy/civil-services";
 import { placeKey } from "../../shared/travel";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
 import type { Db } from "../db";

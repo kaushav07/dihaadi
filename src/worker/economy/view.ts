@@ -2,6 +2,7 @@ import { realToGame } from "../../shared/clock";
 import { companies } from "../../shared/companies";
 import { isWaterShort, monthBills, tankerCost } from "../../shared/economy/bills";
 import { BOSS_EVENTS, nextRung, RATING_LABELS, rungName } from "../../shared/economy/career";
+import { atLbsnaa, SERVICES } from "../../shared/economy/civil-services";
 import { availableLimit, cardLimit, cardOwed, payableNow } from "../../shared/economy/credit-card";
 import {
   CALENDAR,
@@ -17,7 +18,6 @@ import {
 } from "../../shared/economy/exams";
 import { type FamilyNews, moodAt, moodLabel, REPLIES, ringingAt, SEND_HOME_AMOUNTS } from "../../shared/economy/family";
 import { visitNewsLine } from "../../shared/economy/family-visit";
-import { atLbsnaa, SERVICES } from "../../shared/economy/civil-services";
 import { FUNDS, fundNav, holdingValue, LUMP_MIN } from "../../shared/economy/funds";
 import {
   BUYBACK_SPREAD,
