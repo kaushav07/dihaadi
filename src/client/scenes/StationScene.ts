@@ -13,7 +13,13 @@ import type { MetroState } from "../../shared/metro-trip";
 import { defaultSystem, type GateSystem, gateSystem, systemsAt } from "../../shared/rrts";
 import { placeKey } from "../../shared/travel";
 import type { StreetDoor, StreetNpc } from "../../shared/world/neighbourhood";
-import { generateConcourse, generatePlatform, type StationMap, TRAIN_DOOR_XS } from "../../shared/world/station";
+import {
+  generateConcourse,
+  generatePlatform,
+  type StationMap,
+  stationFixture,
+  TRAIN_DOOR_XS,
+} from "../../shared/world/station";
 import {
   currentJourney,
   endJourney,
@@ -215,13 +221,16 @@ export class StationScene extends StreetScene {
         addLabel(this, (b.tile.x + 0.5) * TILE, b.tile.y * TILE + 8, TILE * 5, ends, SIGN_DARK).setScale(0.6);
       }
       for (const d of s.doors) {
-        if (d.metro === "counter") this.sign(d, "Customer Care");
-        if (d.metro === "tvm" && d.tile.x === 18) this.sign(d, "TVM", 0.5);
-        if (d.metro?.startsWith("gate")) this.drawFlaps(d);
+        const fixture = stationFixture(d.metro);
+        if (fixture === "counter") this.sign(d, d.metro === "rrts:counter" ? "Ticket Office" : "Customer Care");
+        if (fixture === "tvm" && d.tile.x === 18) this.sign(d, d.metro === "rrts:tvm" ? "QR TVM" : "TVM", 0.5);
+        if (fixture === "gate-in" || fixture === "gate-out") this.drawFlaps(d);
       }
       addLabel(this, 10.5 * TILE, s.gateRow * TILE - 10, TILE * 8, "← Entry · Exit →", SIGN_DARK);
       addLabel(this, 10.5 * TILE, (s.height - 1) * TILE - 2, TILE * 4, "Way out", { bg: "#2e7d32", fg: "#fff" });
-      addLabel(this, 10.5 * TILE, 0.5 * TILE, TILE * 14, `${stationName(this.sd.stationId)}`, SIGN_DARK);
+      // The station's name hangs over the left of the gate line: up on the top wall the escalator
+      // board and the top bar hid it.
+      addLabel(this, 3.5 * TILE, s.gateRow * TILE - 10, TILE * 5, `${stationName(this.sd.stationId)}`, SIGN_DARK);
       return;
     }
     const line = this.line;
@@ -267,7 +276,7 @@ export class StationScene extends StreetScene {
       .setOrigin(0, 0)
       .setDepth(9);
     this.add
-      .rectangle(x + (d.metro === "gate-in" ? 2 : 11), d.tile.y * TILE + 1, 3, 3, 0x2dc653)
+      .rectangle(x + (stationFixture(d.metro) === "gate-in" ? 2 : 11), d.tile.y * TILE + 1, 3, 3, 0x2dc653)
       .setOrigin(0)
       .setDepth(9);
     this.flaps.set(d, [left, right]);

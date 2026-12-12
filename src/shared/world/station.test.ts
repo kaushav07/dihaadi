@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { expectPlayable } from "./expect-playable";
 import { doorFront, reachableFrom } from "./neighbourhood";
-import { generateConcourse, generatePlatform } from "./station";
+import { generateConcourse, generatePlatform, stationFixture } from "./station";
 
 const lines = [
   { id: "blue", name: "Blue Line" },
@@ -63,5 +63,16 @@ describe("metro station maps", () => {
     expectPlayable({ ...c, collide, doors: c.doors.filter((d) => !d.metro?.includes("gate")) }, "rrts concourse");
     const metro = generateConcourse("anand-vihar", lines, { interchange: true });
     expect(metro.doors.map((d) => d.metro)).toContain("switch:rrts");
+  });
+});
+
+describe("stationFixture", () => {
+  it("names an RRTS concourse's gates, counter and TVM like the metro's, so they get flaps and signs", () => {
+    const rrts = generateConcourse("meerut-south", [{ id: "namo-bharat", name: "Namo Bharat" }], { system: "rrts" });
+    const named = rrts.doors.map((d) => stationFixture(d.metro)).filter((f) => f !== null);
+    expect(new Set(named)).toEqual(new Set(["counter", "tvm", "gate-in", "gate-out"]));
+    expect(stationFixture("gate-in")).toBe("gate-in");
+    expect(stationFixture("up:namo-bharat")).toBeNull();
+    expect(stationFixture(undefined)).toBeNull();
   });
 });
