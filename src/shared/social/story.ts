@@ -1,3 +1,6 @@
+import { ncrMap } from "../map";
+import { roomRent } from "../payroll";
+
 /**
  * The main story: from a fresher in their first room to a team lead at Cyber City, in eight
  * chapters. Each chapter opens with a short scene and has a goal; the next one opens once the
@@ -201,20 +204,39 @@ export const CHAPTERS: readonly Chapter[] = [
 /** The Player's real home, for the story's words: what it is, where, and the rent. */
 export type StoryHome = { kind: "single-room" | "pg" | "1rk" | "2bhk-share"; areaName: string; rent: number };
 
-const HOME_WORDS: Record<StoryHome["kind"], { home: string; landlord: string }> = {
-  "single-room": { home: "kamra", landlord: "Makaan-maalik Uncle" },
-  pg: { home: "PG", landlord: "PG Aunty" },
-  "1rk": { home: "1RK", landlord: "Makaan-maalik Uncle" },
-  "2bhk-share": { home: "flat", landlord: "Landlord Uncle" },
+/** The words for a Player with no Life yet. */
+export const NO_HOME: StoryHome = { kind: "single-room", areaName: "Dilli", rent: 9_000 };
+
+const HOME_WORDS: Record<StoryHome["kind"], { home: string; landlord: string; aunty: string }> = {
+  "single-room": { home: "kamra", landlord: "Makaan-maalik Uncle", aunty: "Makaan-maalkin Aunty" },
+  pg: { home: "PG", landlord: "PG Aunty", aunty: "PG Aunty" },
+  "1rk": { home: "1RK", landlord: "Makaan-maalik Uncle", aunty: "Neeche wali Aunty" },
+  "2bhk-share": { home: "flat", landlord: "Landlord Uncle", aunty: "Bagal wali Aunty" },
 };
 
-/** Fills {area}, {home}, {landlord} and {rent} from the Player's real home. */
+/**
+ * The home a Life lives in: the Ghar lease once the Player has moved, else the single room in the
+ * Area they chose, at that city's room rent.
+ */
+export function homeOf(
+  life: { areaId: string; cityId: string },
+  lease?: { kind: Exclude<StoryHome["kind"], "single-room">; areaId: string; rent: number } | null,
+): StoryHome {
+  const areaId = lease?.areaId ?? life.areaId;
+  const areaName = ncrMap.areas.find((a) => a.id === areaId)?.name ?? areaId;
+  if (lease) return { kind: lease.kind, areaName, rent: lease.rent };
+  return { kind: "single-room", areaName, rent: roomRent(life.cityId) };
+}
+
+/** Fills {area}, {home}, {landlord}, {aunty} and {rent} from the Player's real home. */
 export function tellLine(text: string, home: StoryHome): string {
+  if (!text.includes("{")) return text;
   const words = HOME_WORDS[home.kind];
   return text
     .replaceAll("{area}", home.areaName)
     .replaceAll("{home}", words.home)
     .replaceAll("{landlord}", words.landlord)
+    .replaceAll("{aunty}", words.aunty)
     .replaceAll("{rent}", `₹${home.rent.toLocaleString("en-IN")}`);
 }
 
