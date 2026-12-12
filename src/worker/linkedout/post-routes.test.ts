@@ -1,7 +1,9 @@
+import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
+import { posts } from "../db/schema";
 import { createTestDb } from "../db/test-db";
 import { FEED_WINDOW_MS, MAX_POSTS_PER_DAY, POST_PAGE_SIZE } from "./post-store";
 
@@ -135,6 +137,41 @@ describe("creating posts", () => {
     // And it rolls: a day later Asha can post again.
     clock += DAY + 1000;
     expect((await post(asha)).status).toBe(201);
+  });
+
+  it("holds the daily limit when other posts land between the check and the write", async () => {
+    const asha = await signIn("Asha");
+    // Simultaneous requests: the limit's worth of Asha's posts arrive just as this one is written.
+    const real = db;
+    let landed = false;
+    db = new Proxy(real, {
+      get(target, prop, receiver) {
+        if (prop !== "insert") return Reflect.get(target, prop, receiver);
+        return (table: typeof posts) => {
+          if (table === posts && !landed) {
+            landed = true;
+            void real
+              .insert(posts)
+              .values(
+                Array.from({ length: MAX_POSTS_PER_DAY }, (_, i) => ({
+                  id: `rival${i}`,
+                  authorId: asha.id,
+                  templateId: "unpopular-opinion",
+                  slotValues: { "hot-take": "wfo" },
+                  createdAt: new Date(clock),
+                })),
+              )
+              .then(() => undefined);
+          }
+          return target.insert(table);
+        };
+      },
+    });
+    const res = await post(asha);
+    db = real;
+    expect(landed).toBe(true);
+    expect(res.status).toBe(429);
+    expect(await db.select().from(posts).where(eq(posts.authorId, asha.id))).toHaveLength(MAX_POSTS_PER_DAY);
   });
 });
 

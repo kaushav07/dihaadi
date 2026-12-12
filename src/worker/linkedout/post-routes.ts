@@ -61,7 +61,9 @@ export function postRoutes(deps: SessionDeps & { newId: () => string }) {
     const now = new Date(deps.now());
     if ((await store.countRecent(me, now)) >= MAX_POSTS_PER_DAY) return c.json({ error: "daily_post_limit" }, 429);
     const id = deps.newId();
-    await store.create({ id, authorId: me, templateId: template.id, values }, now);
+    if (!(await store.create({ id, authorId: me, templateId: template.id, values }, now))) {
+      return c.json({ error: "daily_post_limit" }, 429);
+    }
     const post = await store.get(id, me);
     return post ? c.json(post, 201) : c.json({ error: "not_found" }, 404);
   });
