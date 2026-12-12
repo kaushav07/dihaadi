@@ -21,6 +21,7 @@ import {
   type Dressing,
   type StreetData,
   StreetScene,
+  tileFrame,
   type ZoneData,
 } from "./StreetScene";
 
@@ -129,6 +130,26 @@ export abstract class MallRoomScene extends StreetScene {
       .setDepth(-2);
   }
 
+  /**
+   * Pins the room's name with its plaque: the plaque's tiles are copied over the wall and slide
+   * with the name (and `extra`, an emblem) to just below the top bar when the camera crops the
+   * top wall, so the name is never read off bare floor.
+   */
+  protected pinPlaque(label: Phaser.GameObjects.Text, extra: Phaser.GameObjects.Image[] = []): void {
+    const { plaque } = this.venue;
+    const tiles = Array.from({ length: plaque.w }, (_, i) =>
+      this.add
+        .image(
+          (plaque.x + i + 0.5) * TILE_SIZE,
+          (plaque.y + 0.5) * TILE_SIZE,
+          ASSETS.tileset,
+          tileFrame(this, T.plaque),
+        )
+        .setDepth(label.depth - 0.5),
+    );
+    pinBelowHud(this, [...tiles, label, ...extra]);
+  }
+
   protected enter(door: StreetDoor): void {
     if (door.target === "exit") this.leave("zone", { ...this.room.zone, inner: this.room.door } satisfies ZoneData);
   }
@@ -175,6 +196,6 @@ export class MallShopScene extends MallRoomScene {
       emblem === undefined
         ? null
         : addEmblem(this, text.x - text.displayWidth / 2 - TILE_SIZE / 2 - 1, text.y, emblem, false);
-    pinBelowHud(this, badge ? [text, badge] : [text]);
+    this.pinPlaque(text, badge ? [badge] : []);
   }
 }
