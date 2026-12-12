@@ -215,9 +215,9 @@ describe("milestones", () => {
 });
 
 describe("passport and tutorial", () => {
-  it("start with no stamps, and with the tutorial done for any document that never started it", () => {
+  it("start with no stamps, the tutorial started for a new document and done for an old one", () => {
     expect(newEconomy().passport).toEqual({});
-    expect(newEconomy().tutorial.done).toBe(true);
+    expect(newEconomy().tutorial).toEqual({ step: 0, done: false, skipped: false });
     const old = normalizeEconomy({ ro: true });
     expect(old.passport).toEqual({});
     expect(old.tutorial.done).toBe(true);

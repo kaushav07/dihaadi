@@ -1,6 +1,6 @@
 import type { MonthKey } from "../pay-day";
 import type { Company } from "../schema/companies";
-import { normalizeTutorial, TUTORIAL_DONE, type Tutorial } from "../tutorial";
+import { normalizeTutorial, TUTORIAL_START, type Tutorial } from "../tutorial";
 import { monthBills } from "./bills";
 import { type Appraisal, appraise, CAREER_LADDER, type ReviewInput } from "./career";
 import { type Card, cardOwed, statement } from "./credit-card";
@@ -98,7 +98,10 @@ export type EconomyState = {
   bazaar: Bazaar;
   /** Delhi Passport stamps earned: stamp id → when (real ms). Written once each. */
   passport: Record<string, number>;
-  /** The first-day tutorial. New Lives start it; any other document has it done. */
+  /**
+   * The first-day tutorial. A new document starts it; a document from before it existed has it
+   * done, and so does an old Life whose document is made late (see the tutorial routes).
+   */
   tutorial: Tutorial;
 };
 
@@ -137,7 +140,7 @@ export function newEconomy(): EconomyState {
     milestones: { appraisals: 0, promotions: 0, moves: 0 },
     bazaar: { bachat: 0, deals: 0, best: null },
     passport: {},
-    tutorial: TUTORIAL_DONE,
+    tutorial: TUTORIAL_START,
   };
 }
 
