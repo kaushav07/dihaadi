@@ -15,12 +15,15 @@ import { Ghar } from "./Ghar";
 import { GigPartner } from "./GigPartner";
 import { Instaglam } from "./Instaglam";
 import { Jhola } from "./Jhola";
+import { Jugaad } from "./Jugaad";
 import { KaamChalu } from "./KaamChalu";
 import { KaamDhanda } from "./KaamDhanda";
 import { OldX } from "./OldX";
 import { Padhai } from "./Padhai";
 import { PhonePaisa } from "./PhonePaisa";
+import { Taiyari } from "./Taiyari";
 import { Ubar } from "./Ubar";
+import { Ugao } from "./Ugao";
 import type { PhoneLife } from "./usePhoneLife";
 import { WhatsUpp } from "./WhatsUpp";
 import { Zeptoh } from "./Zeptoh";
@@ -65,6 +68,12 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
       return <KaamDhanda bridge={deps.bridge} />;
     case "padhai":
       return <Padhai bridge={deps.bridge} />;
+    case "ugao":
+      return <Ugao bridge={deps.bridge} />;
+    case "jugaad":
+      return <Jugaad bridge={deps.bridge} />;
+    case "taiyari":
+      return <Taiyari bridge={deps.bridge} />;
     case "zwiggy":
       return <Zwiggy bridge={deps.bridge} />;
     case "ubar":

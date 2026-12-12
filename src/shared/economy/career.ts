@@ -291,15 +291,47 @@ export function applyLevel(level: string | null): LevelId {
   return levelIds.includes(level as LevelId) ? (level as LevelId) : "junior";
 }
 
-/** Four openings a game month, from companies other than your own. */
+/**
+ * A good CAT percentile's extra opening: an MBA-track role one rung up, at a band lifted 25%
+ * (40% from the 97th percentile), that needs only a fair interview, not a stretch one.
+ */
+export const MBA_UPLIFT = { mba: 0.25, top: 0.4 } as const;
+
+function mbaOpening(
+  month: string,
+  pool: readonly Company[],
+  base: LevelId,
+  tier: keyof typeof MBA_UPLIFT,
+): Opening | null {
+  const rng = seededRng(`kaamdhanda:mba:${month}`);
+  const company = pool.length > 0 ? rng.pick(pool) : null;
+  const level = nextRung(base) ?? base;
+  const band = company ? bandOf(company, level) : undefined;
+  if (!company || !band) return null;
+  const lift = 1 + MBA_UPLIFT[tier];
+  return {
+    id: `${month}.mba.${company.id}`,
+    companyId: company.id,
+    companyName: company.name,
+    level,
+    title: tier === "top" ? "Associate Product Manager (MBA track)" : "Management Trainee (MBA track)",
+    ctcMin: roundCtc(band.ctcMin * lift),
+    ctcMax: roundCtc(band.ctcMax * lift),
+    stretch: false,
+  };
+}
+
+/** Four openings a game month, from companies other than your own; a fifth on the MBA track after a good CAT. */
 export function openingsFor(
   month: string,
   companies: readonly Company[],
   current: { companyId: string; level: string } | null,
+  mba: keyof typeof MBA_UPLIFT | null = null,
 ): Opening[] {
   const rng = seededRng(`kaamdhanda:${month}`);
   const pool = companies.filter((c) => c.id !== current?.companyId);
   const base = applyLevel(current?.level ?? null);
+  const extra = mba ? mbaOpening(month, pool, base, mba) : null;
   return rng
     .shuffle(pool)
     .slice(0, 4)
@@ -317,7 +349,8 @@ export function openingsFor(
         ctcMax: band?.ctcMax ?? 0,
         stretch: up !== null,
       };
-    });
+    })
+    .concat(extra ? [extra] : []);
 }
 
 export type Question = { id: string; q: string; options: readonly string[]; answer: number };

@@ -71,6 +71,14 @@ export function learningStore(db: Db) {
       return Object.fromEntries(rows.flatMap((r) => (r.courseId ? [[r.courseId, r.n]] : [])));
     },
 
+    /** The sitting insert for an economy commit: runs only if that commit saved and no sitting is open. */
+    examSitting(sitting: NewSitting, guard: SQL) {
+      return insert(sitting, sql`${guard} and ${noneOpen(sitting.playerId)}`);
+    },
+
+    /** The condition "no sitting is open", for an economy commit's `require`. */
+    noneOpen,
+
     /** Pays the fee (bank or card) and opens the sitting. Returns the new balance, or null if nothing happened. */
     async enrolPaid(pay: Payment, sitting: NewSitting): Promise<number | null> {
       return runPaid(db, pay, [insert(sitting, sql`changes() > 0`)], noneOpen(sitting.playerId));
@@ -92,6 +100,27 @@ export function learningStore(db: Db) {
      * after, or null if it was not due or already closed.
      */
     async finish(sitting: StudySessionRow, now: number): Promise<Record<string, number> | null> {
+      // An exam sitting's prep was added when it started; closing it teaches no Skill.
+      if (sitting.kind === "exam") {
+        const closed = await db
+          .update(studySessions)
+          .set({ doneAt: new Date(now) })
+          .where(
+            and(
+              eq(studySessions.id, sitting.id),
+              isNull(studySessions.doneAt),
+              lte(studySessions.endsAt, new Date(now)),
+            ),
+          )
+          .returning({ id: studySessions.id });
+        if (closed.length === 0) return null;
+        const row = await db
+          .select({ skills: lives.skills })
+          .from(lives)
+          .where(eq(lives.playerId, sitting.playerId))
+          .get();
+        return row?.skills ?? {};
+      }
       const path = `$."${sitting.skillId}"`;
       const cap = Math.min(sitting.upTo, maxLevelOf(sitting.skillId));
       const before = sql`coalesce(json_extract(${lives.skills}, ${path}), 0)`;

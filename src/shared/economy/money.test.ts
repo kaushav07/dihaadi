@@ -16,7 +16,18 @@ import {
   spendOn,
   statement,
 } from "./credit-card";
-import { type Fd, fdBreakValue, fdMaturityMonth, fdMaturityValue, fdValueAt, navOf, sipBuy, sipValue } from "./invest";
+import {
+  FD_RATES,
+  FD_TERMS,
+  type Fd,
+  fdBreakValue,
+  fdMaturityMonth,
+  fdMaturityValue,
+  fdValueAt,
+  navOf,
+  sipBuy,
+  sipValue,
+} from "./invest";
 
 describe("fixed deposits", () => {
   const fd: Fd = { id: "fd1", principal: 100_000, rate: 6.25, term: 12, startMonth: "2027-02" };
@@ -26,6 +37,18 @@ describe("fixed deposits", () => {
     expect(fdMaturityValue(fd)).toBe(Math.round(100_000 * (1 + 0.0625 / 4) ** 4));
     expect(fdValueAt(fd, "2027-02")).toBe(100_000);
     expect(fdValueAt(fd, "2030-01")).toBe(fdMaturityValue(fd));
+  });
+
+  it("offers 2025-style rates from six months to three years", () => {
+    expect(FD_TERMS).toEqual([6, 12, 24, 36]);
+    for (const t of FD_TERMS) {
+      expect(FD_RATES[t]).toBeGreaterThanOrEqual(6.5);
+      expect(FD_RATES[t]).toBeLessThanOrEqual(7.25);
+    }
+    expect(FD_RATES[36]).toBe(7.25);
+    const three: Fd = { ...fd, term: 36, rate: FD_RATES[36] };
+    expect(fdMaturityMonth(three)).toBe("2030-02");
+    expect(fdMaturityValue(three)).toBeGreaterThan(fdMaturityValue(fd));
   });
 
   it("breaking early pays a point less", () => {
@@ -54,13 +77,21 @@ describe("SIP", () => {
     expect(down).toBeGreaterThan(5);
   });
 
+  it("never redeems more than a month's SIP put in, the month it buys", () => {
+    for (let i = 0; i < 48; i++) {
+      const month = `${2027 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, "0")}`;
+      const sip = sipBuy({ monthly: 2_345, units: 0, invested: 0, active: true }, month);
+      expect(sipValue(sip, month)).toBeLessThanOrEqual(2_345);
+    }
+  });
+
   it("buys units at the month's NAV", () => {
     let sip = { monthly: 5_000, units: 0, invested: 0, active: true };
     sip = sipBuy(sip, "2027-01");
     expect(sip.units).toBe(50);
     sip = sipBuy(sip, "2027-02");
     expect(sip.invested).toBe(10_000);
-    expect(sipValue(sip, "2027-02")).toBe(Math.round(sip.units * navOf("2027-02")));
+    expect(sipValue(sip, "2027-02")).toBe(Math.floor(sip.units * navOf("2027-02") + 1e-6));
   });
 });
 

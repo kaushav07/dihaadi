@@ -3,8 +3,12 @@ import type { Company } from "../schema/companies";
 import { monthBills } from "./bills";
 import { type Appraisal, appraise, CAREER_LADDER, type ReviewInput } from "./career";
 import { type Card, cardOwed, statement } from "./credit-card";
+import { type Exams, LIBRARY, NEW_EXAMS, settleExam, TRACKS } from "./exams";
 import { FAMILY_START, type FamilyState, type MoodRecord } from "./family";
+import { type FundId, fundById, fundNav, holdingValue, unitsFor } from "./funds";
+import { type GoldHolding, goldValue } from "./gold";
 import { chargeRent, type Lease, moveOutRefund } from "./housing";
+import { type Hustles, NEW_HUSTLES, settleTuition } from "./hustles";
 import { type Fd, fdMaturityMonth, fdMaturityValue, fdValueAt, type Sip, sipBuy, sipValue } from "./invest";
 import { addMonths, monthsApart, parseMonth } from "./months";
 import { appraisalDrama, appraisalNudge, driftManager, newOfficeLife, type OfficeLife } from "./office-life";
@@ -17,7 +21,19 @@ import { INVERTER_PRICE, RO_PRICE } from "./power";
  */
 
 export type Notice = { id: string; month: MonthKey; kind: NoticeKind; text: string };
-export type NoticeKind = "rent" | "bills" | "sip" | "card" | "fd" | "career" | "family" | "power" | "home";
+export type NoticeKind =
+  | "rent"
+  | "bills"
+  | "sip"
+  | "card"
+  | "fd"
+  | "career"
+  | "family"
+  | "power"
+  | "home"
+  | "invest"
+  | "hustle"
+  | "exam";
 
 export type Offer = { companyId: string; level: string; title: string; ctc: number };
 
@@ -57,7 +73,15 @@ export type EconomyState = {
   ro: boolean;
   gadgets: string[];
   fds: Fd[];
+  /** The Chillar Nifty Index Fund holding (and its SIP), from before there were other funds. */
   sip: Sip | null;
+  /** Holdings (and SIPs) in the other funds. */
+  funds: Partial<Record<Exclude<FundId, "index">, Sip>>;
+  gold: GoldHolding | null;
+  /** Tuition, reels and the weekend stall. */
+  hustles: Hustles;
+  /** UPSC and CAT prep, coaching, attempts and results. */
+  exams: Exams;
   card: Card | null;
   career: Career;
   /** Office life: the manager's mood, punches, WFH, lunches, Secret Santa, events. */
@@ -84,6 +108,10 @@ export function newEconomy(): EconomyState {
     gadgets: [],
     fds: [],
     sip: null,
+    funds: {},
+    gold: null,
+    hustles: NEW_HUSTLES,
+    exams: NEW_EXAMS,
     card: null,
     career: {
       levelSince: null,
@@ -118,6 +146,18 @@ export function normalizeEconomy(raw: Partial<EconomyState> | null | undefined):
     family: { ...base.family, ...raw.family },
     milestones: { ...base.milestones, ...raw.milestones },
     bazaar: { ...base.bazaar, ...raw.bazaar },
+    funds: { ...raw.funds },
+    hustles: {
+      tuition: { ...base.hustles.tuition, ...raw.hustles?.tuition },
+      reels: { ...base.hustles.reels, ...raw.hustles?.reels },
+      stall: { ...base.hustles.stall, ...raw.hustles?.stall },
+    },
+    exams: {
+      ...base.exams,
+      ...raw.exams,
+      upsc: { ...base.exams.upsc, ...raw.exams?.upsc },
+      cat: { ...base.exams.cat, ...raw.exams?.cat },
+    },
   };
 }
 
@@ -159,6 +199,32 @@ export function isStepUp(from: string | null, to: string): boolean {
 export function notify(state: EconomyState, notice: Omit<Notice, "id">): EconomyState {
   const id = `${notice.month}:${notice.kind}:${state.inbox.length}:${notice.text.length}`;
   return { ...state, inbox: [{ ...notice, id }, ...state.inbox].slice(0, INBOX_LIMIT) };
+}
+
+/** A fund's holding: the index fund lives in `sip`, the others in `funds`. */
+export function holdingOf(state: EconomyState, id: FundId): Sip | null {
+  return id === "index" ? state.sip : (state.funds[id] ?? null);
+}
+
+export function withHolding(state: EconomyState, id: FundId, holding: Sip | null): EconomyState {
+  if (id === "index") return { ...state, sip: holding };
+  const funds = { ...state.funds };
+  if (holding) funds[id] = holding;
+  else delete funds[id];
+  return { ...state, funds };
+}
+
+/** Every fund holding the Life has, the index fund first. */
+export function holdings(state: EconomyState): { id: FundId; holding: Sip }[] {
+  const out: { id: FundId; holding: Sip }[] = [];
+  if (state.sip) out.push({ id: "index", holding: state.sip });
+  for (const [id, holding] of Object.entries(state.funds)) if (holding) out.push({ id: id as FundId, holding });
+  return out;
+}
+
+/** Funds and gold, valued at `month`'s prices. */
+export function portfolioValue(state: EconomyState, month: MonthKey): number {
+  return holdings(state).reduce((n, h) => n + holdingValue(h.holding, h.id, month), 0) + goldValue(state.gold, month);
 }
 
 /** A money move: positive in, negative out, with the line the UPI history shows. */
@@ -257,6 +323,33 @@ export function settleMonth(input: EconomyState, ctx: SettleContext): Settled {
       say("sip", "SIP bounced: not enough balance. The fund will try again next month.");
     }
   }
+  // …and the other funds' SIPs, the same way.
+  for (const { id, holding } of holdings(state)) {
+    if (id === "index" || !holding.active) continue;
+    const name = fundById(id)?.name ?? id;
+    if (balance >= holding.monthly) {
+      move(-holding.monthly, `SIP: ${name}`);
+      const units = unitsFor(holding.monthly, fundNav(id, ctx.month));
+      state = withHolding(state, id, {
+        ...holding,
+        units: Math.round((holding.units + units) * 10_000) / 10_000,
+        invested: holding.invested + holding.monthly,
+      });
+    } else {
+      say("sip", `SIP in ${name} bounced: not enough balance. It will try again next month.`);
+    }
+  }
+
+  // The month's returns settle: funds and gold move to next month's prices.
+  const before = portfolioValue(state, ctx.month);
+  if (before > 0) {
+    const after = portfolioValue(state, next);
+    const pct = Math.round(((after - before) / before) * 1000) / 10;
+    say(
+      "invest",
+      `Ugao: funds and gold ${pct >= 0 ? "up" : "down"} ${Math.abs(pct)}% this month, now ${rupees(after)}.${pct < -3 ? " Markets breathe out too. Stay invested." : ""}`,
+    );
+  }
 
   // The card's statement.
   if (state.card) {
@@ -267,6 +360,30 @@ export function settleMonth(input: EconomyState, ctx: SettleContext): Settled {
         "card",
         `Udhaar card bill: ${rupees(s.total)}, minimum ${rupees(s.minDue)}${s.interest > 0 ? `, incl. ${rupees(s.interest)} interest` : ""}${s.lateFee > 0 ? ` and a ${rupees(s.lateFee)} late fee` : ""}.`,
       );
+  }
+
+  // Tuition fees for the month's evening classes, and what the parents decided.
+  const tuition = settleTuition(state.hustles.tuition, ctx.playerId);
+  for (const fee of tuition.fees) move(fee.amount, fee.note);
+  for (const text of tuition.notes) say("hustle", text);
+  state = { ...state, hustles: { ...state.hustles, tuition: tuition.tuition } };
+
+  // The library seat renews for next month, if there is money for it.
+  if (state.exams.library === ctx.month) {
+    if (balance >= LIBRARY.monthly) {
+      move(-LIBRARY.monthly, `${LIBRARY.name}: seat for ${parseMonth(next).month}/${parseMonth(next).year}`);
+      state = { ...state, exams: { ...state.exams, library: next } };
+    } else {
+      say("exam", "Library seat lapsed: the fee bounced. Your locker is waiting when you're ready.");
+      state = { ...state, exams: { ...state.exams, library: null } };
+    }
+  }
+
+  // Exams sat or results out this month.
+  for (const track of TRACKS) {
+    const r = settleExam(track, state.exams[track], ctx.playerId, ctx.month);
+    if (r.text) say("exam", r.text);
+    state = { ...state, exams: { ...state.exams, [track]: r.track } };
   }
 
   // March ends: April's appraisal letter, with the manager's mood and the self-review in it.
@@ -315,6 +432,9 @@ export type NetWorth = {
   bank: number;
   fds: number;
   sip: number;
+  /** The other funds and gold. */
+  funds: number;
+  gold: number;
   deposit: number;
   cardOwed: number;
   rentArrears: number;
@@ -324,6 +444,10 @@ export type NetWorth = {
 export function netWorth(state: EconomyState, bank: number, month: MonthKey): NetWorth {
   const fds = state.fds.reduce((n, fd) => n + fdValueAt(fd, month), 0);
   const sip = state.sip ? sipValue(state.sip, month) : 0;
+  const funds = holdings(state)
+    .filter((h) => h.id !== "index")
+    .reduce((n, h) => n + holdingValue(h.holding, h.id, month), 0);
+  const gold = goldValue(state.gold, month);
   const deposit = state.lease?.deposit ?? 0;
   const owed = state.card ? cardOwed(state.card) : 0;
   const rentArrears = state.lease?.arrears ?? 0;
@@ -331,10 +455,12 @@ export function netWorth(state: EconomyState, bank: number, month: MonthKey): Ne
     bank,
     fds,
     sip,
+    funds,
+    gold,
     deposit,
     cardOwed: owed,
     rentArrears,
-    total: bank + fds + sip + deposit - owed - rentArrears,
+    total: bank + fds + sip + funds + gold + deposit - owed - rentArrears,
   };
 }
 

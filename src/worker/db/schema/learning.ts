@@ -16,8 +16,9 @@ export const studySessions = sqliteTable(
     playerId: text("player_id")
       .notNull()
       .references(() => lives.playerId, { onDelete: "cascade" }),
-    kind: text("kind", { enum: ["course", "self"] }).notNull(),
-    /** A course id, or null for self-study. */
+    /** "exam": a UPSC or CAT sitting; its prep is kept in the economy document, not in the Skills. */
+    kind: text("kind", { enum: ["course", "self", "exam"] }).notNull(),
+    /** A course id, null for self-study, or `track:mode` for an exam sitting. */
     courseId: text("course_id"),
     skillId: text("skill_id").notNull(),
     /** Levels it adds, and the level it can take the Skill to. */

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import { realToGame } from "../../../shared/clock";
-import type { FdTerm } from "../../../shared/economy/invest";
+import { FD_TERMS, type FdTerm } from "../../../shared/economy/invest";
 import type { Bridge } from "../../bridge";
 import { act, errorText, useEconomy } from "../../economy-state";
 import { formatRupees } from "../../juice";
@@ -146,7 +146,7 @@ export function PhonePaisa({ bridge, upiId }: { bridge: Bridge; upiId: string })
                 value={fd.term}
                 onChange={(e) => setFd({ ...fd, term: Number((e.target as HTMLSelectElement).value) as FdTerm })}
               >
-                {([6, 12, 24] as const).map((t) => (
+                {FD_TERMS.map((t) => (
                   <option key={t} value={t}>
                     {t} months · {v.savings.rates[t]}%
                   </option>
@@ -304,6 +304,16 @@ export function PhonePaisa({ bridge, upiId }: { bridge: Bridge; upiId: string })
             <li>
               SIP <span>{formatRupees(v.netWorth.sip)}</span>
             </li>
+            {v.netWorth.funds > 0 && (
+              <li>
+                Other funds (Ugao) <span>{formatRupees(v.netWorth.funds)}</span>
+              </li>
+            )}
+            {v.netWorth.gold > 0 && (
+              <li>
+                Gold <span>{formatRupees(v.netWorth.gold)}</span>
+              </li>
+            )}
             <li>
               Rent deposit <span>{formatRupees(v.netWorth.deposit)}</span>
             </li>
