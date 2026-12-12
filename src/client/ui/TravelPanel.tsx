@@ -32,6 +32,14 @@ export function sheetNote(choice: TravelChoice): string {
 }
 
 /**
+ * The button when the Player is already at the place: Home opens its door, but a hub or a
+ * station opens its street, so "Andar chalo" (go in) would promise a room that is not there.
+ */
+export function enterLabel(place: TravelChoice["place"]): string {
+  return place.kind === "home" ? "Ghar chalo" : "Gali mein chalo";
+}
+
+/**
  * The trip sheet for the place picked on the NCR Map: it springs up from the bottom with the
  * place's lines, what is there, the fare, time and stops, and a button to go.
  */
@@ -146,7 +154,7 @@ export function TravelPanel({ bridge }: { bridge: Bridge }) {
               bridge.emit("map:enter", choice.place);
             }}
           >
-            Andar chalo
+            {enterLabel(choice.place)}
           </button>
         ) : (
           plan &&
