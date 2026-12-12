@@ -20,10 +20,20 @@
     { "level": "junior", "title": "Junior Time Scale Officer (Pay Level 10)", "ctcMin": 1266000, "ctcMax": 1420000 },
     { "level": "mid", "title": "Senior Time Scale Officer (Pay Level 11)", "ctcMin": 1527000, "ctcMax": 1720000 },
     { "level": "senior", "title": "Junior Administrative Grade (Pay Level 12)", "ctcMin": 1778000, "ctcMax": 2000000 },
-    { "level": "lead", "title": "Selection Grade, District Magistrate (Pay Level 13)", "ctcMin": 2673000, "ctcMax": 3000000 },
+    {
+      "level": "lead",
+      "title": "Selection Grade, District Magistrate (Pay Level 13)",
+      "ctcMin": 2673000,
+      "ctcMax": 3000000
+    },
     { "level": "manager", "title": "Joint Secretary (Pay Level 14)", "ctcMin": 3253000, "ctcMax": 3600000 },
     { "level": "director", "title": "Additional Secretary (Pay Level 15)", "ctcMin": 4110000, "ctcMax": 4400000 },
-    { "level": "vp", "title": "Secretary to the Government of India (Pay Level 17)", "ctcMin": 5076000, "ctcMax": 5076000 },
+    {
+      "level": "vp",
+      "title": "Secretary to the Government of India (Pay Level 17)",
+      "ctcMin": 5076000,
+      "ctcMax": 5076000
+    },
     { "level": "ceo", "title": "Cabinet Secretary (Pay Level 18)", "ctcMin": 5640000, "ctcMax": 5640000 }
   ]
 }
