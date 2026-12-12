@@ -492,8 +492,8 @@ export class StationScene extends StreetScene {
   }
 
   private async gateOut(door: StreetDoor): Promise<void> {
-    // A token is paid for at the counter: the gate only takes it back, plus any excess fare.
-    const byToken = this.metro?.inside?.media === "token";
+    // A token or QR is paid for at the counter: the gate only takes it back, plus any excess fare.
+    const media = this.metro?.inside?.media;
     this.busy = true;
     const r = await tapOut(this.concourseSystem);
     this.busy = false;
@@ -509,7 +509,7 @@ export class StationScene extends StreetScene {
     }
     this.metro = r.state;
     setInsideHint(false);
-    const line = tapOutLine({ byToken, charged: r.charged, state: r.state });
+    const line = tapOutLine({ media, charged: r.charged, state: r.state });
     if (line) toast(line, "gold", "🚇");
     this.bridge.emit("life:changed", undefined);
     this.openGate(door, true);
