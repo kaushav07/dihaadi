@@ -66,7 +66,7 @@ const BuyBody = z.object({
 });
 const FdBody = z.object({
   amount: z.number().int().min(FD_MIN).max(10_000_000),
-  term: z.union([z.literal(6), z.literal(12), z.literal(24)]),
+  term: z.union([z.literal(6), z.literal(12), z.literal(24), z.literal(36)]),
 });
 const SipBody = z.object({ monthly: z.number().int().min(0).max(1_000_000) });
 const AmountBody = z.object({ amount: z.number().int().positive().max(10_000_000) });

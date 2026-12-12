@@ -1,6 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import { realToGame } from "../../../shared/clock";
-import type { FdTerm } from "../../../shared/economy/invest";
+import { FD_TERMS, type FdTerm } from "../../../shared/economy/invest";
 import type { Bridge } from "../../bridge";
 import { act, errorText, useEconomy } from "../../economy-state";
 import { formatRupees } from "../../juice";
@@ -139,7 +139,7 @@ export function PhonePaisa({ bridge, upiId }: { bridge: Bridge; upiId: string })
                 value={fd.term}
                 onChange={(e) => setFd({ ...fd, term: Number((e.target as HTMLSelectElement).value) as FdTerm })}
               >
-                {([6, 12, 24] as const).map((t) => (
+                {FD_TERMS.map((t) => (
                   <option key={t} value={t}>
                     {t} months · {v.savings.rates[t]}%
                   </option>
