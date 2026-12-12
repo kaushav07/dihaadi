@@ -257,6 +257,22 @@ describe("milestones", () => {
   });
 });
 
+describe("passport and tutorial", () => {
+  it("start with no stamps, the tutorial started for a new document and done for an old one", () => {
+    expect(newEconomy().passport).toEqual({});
+    expect(newEconomy().tutorial).toEqual({ step: 0, done: false, skipped: false });
+    const old = normalizeEconomy({ ro: true });
+    expect(old.passport).toEqual({});
+    expect(old.tutorial.done).toBe(true);
+  });
+
+  it("keep stamps and tutorial progress", () => {
+    const s = normalizeEconomy({ passport: { "food:parathe": 5 }, tutorial: { step: 3, done: false, skipped: false } });
+    expect(s.passport).toEqual({ "food:parathe": 5 });
+    expect(s.tutorial).toEqual({ step: 3, done: false, skipped: false });
+  });
+});
+
 describe("bazaar bachat", () => {
   it("starts at nothing, also for old documents", () => {
     expect(newEconomy().bazaar).toEqual({ bachat: 0, deals: 0, best: null });

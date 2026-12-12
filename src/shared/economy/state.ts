@@ -4,6 +4,7 @@ import { newRto, type RtoState } from "../rto";
 import type { Company } from "../schema/companies";
 import { DATING_START, type DatingState } from "../social/dating";
 import type { Rsvp } from "../social/weddings";
+import { normalizeTutorial, TUTORIAL_START, type Tutorial } from "../tutorial";
 import { monthBills } from "./bills";
 import { type Appraisal, appraise, CAREER_LADDER, type ReviewInput } from "./career";
 import { type Card, cardOwed, statement } from "./credit-card";
@@ -134,6 +135,13 @@ export type EconomyState = {
   inbox: Notice[];
   milestones: Milestones;
   bazaar: Bazaar;
+  /** Delhi Passport stamps earned: stamp id → when (real ms). Written once each. */
+  passport: Record<string, number>;
+  /**
+   * The first-day tutorial. A new document starts it; a document from before it existed has it
+   * done, and so does an old Life whose document is made late (see the tutorial routes).
+   */
+  tutorial: Tutorial;
   rishte: Rishte;
 };
 
@@ -175,6 +183,8 @@ export function newEconomy(): EconomyState {
     inbox: [],
     milestones: { appraisals: 0, promotions: 0, moves: 0, bigBuys: 0, weddings: 0, visits: 0 },
     bazaar: { bachat: 0, deals: 0, best: null },
+    passport: {},
+    tutorial: TUTORIAL_START,
     rishte: { dating: { ...DATING_START }, weddings: {}, visits: {} },
   };
 }
@@ -195,6 +205,8 @@ export function normalizeEconomy(raw: Partial<EconomyState> | null | undefined):
     rto: { ...base.rto, ...raw.rto },
     milestones: { ...base.milestones, ...raw.milestones },
     bazaar: { ...base.bazaar, ...raw.bazaar },
+    passport: { ...raw.passport },
+    tutorial: normalizeTutorial(raw.tutorial),
     funds: { ...raw.funds },
     hustles: {
       tuition: { ...base.hustles.tuition, ...raw.hustles?.tuition },

@@ -96,7 +96,7 @@ describe("the sound engine", () => {
   it("plays every effect, and none when muted", () => {
     const { ctx, started } = fakeContext();
     const engine = new SoundEngine(ctx, DEFAULT_AUDIO);
-    for (const s of ["tap", "upi", "credit", "door", "step", "chai", "ping", "gig", "chime", "dhol"] as Sfx[])
+    for (const s of ["tap", "upi", "credit", "door", "step", "chai", "ping", "gig", "chime", "stamp", "dhol"] as Sfx[])
       expect(engine.play(s)).toBeGreaterThan(0);
     const played = started();
     engine.apply({ ...DEFAULT_AUDIO, muted: true });

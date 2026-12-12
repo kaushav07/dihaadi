@@ -1,7 +1,7 @@
 import { bell, burst, filter, midi, rand, tone } from "./synth";
 
 /** The game's little sounds. All short and soft. */
-export type Sfx = "tap" | "upi" | "credit" | "door" | "step" | "chai" | "ping" | "gig" | "chime" | "dhol";
+export type Sfx = "tap" | "upi" | "credit" | "door" | "step" | "chai" | "ping" | "gig" | "chime" | "stamp" | "dhol";
 
 let stepPitch = false;
 
@@ -60,5 +60,11 @@ export function playSfx(ctx: AudioContext, out: AudioNode, sfx: Sfx): number {
       // The station chime before an announcement: three soft bells, falling.
       for (const [i, n] of [76, 72, 67].entries()) bell(ctx, out, t + i * 0.42, midi(n), 0.14, 1.4);
       return 1.3;
+    case "stamp":
+      // A Delhi Passport stamp: a soft thud of the rubber stamp, then two small bells rising.
+      tone(ctx, out, t, midi(43), { peak: 0.05, decay: 0.09 });
+      bell(ctx, out, t + 0.1, midi(79), 0.07, 0.9);
+      bell(ctx, out, t + 0.26, midi(84), 0.06, 1.1);
+      return 1;
   }
 }
