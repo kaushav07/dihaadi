@@ -58,6 +58,11 @@
         "type": "juice",
         "label": "Mosambi and sugarcane juice",
         "count": 2
+      },
+      {
+        "type": "tees-100",
+        "label": "Any tee Rs 100, branded tag Rs 300",
+        "count": 8
       }
     ],
     "famousSpots": ["Babu Market covered shops", "Abrol", "Satija", "Old Tree (leather)", "Ankit Leather Emporium"],
@@ -124,6 +129,11 @@
         "type": "tshirts",
         "label": "Graphic tees Rs 200",
         "count": 5
+      },
+      {
+        "type": "jhumkas",
+        "label": "Jhumkas Rs 150 a pair",
+        "count": 5
       }
     ],
     "famousSpots": ["Gujarati stalls near Imperial", "Kashmiri shawl shops", "Cottage Industries Emporium"],
@@ -189,6 +199,11 @@
         "type": "momos",
         "label": "Tibetan momos Rs 80",
         "count": 2
+      },
+      {
+        "type": "tibetan-bags",
+        "label": "Embroidered jholas and sling bags",
+        "count": 4
       }
     ],
     "famousSpots": ["Imperial Hotel end", "Tibetan women with beads"],
@@ -265,6 +280,16 @@
         "type": "bangles",
         "label": "Bangles and bindi",
         "count": 5
+      },
+      {
+        "type": "mehendi",
+        "label": "Mehendi, both hands Rs 300",
+        "count": 4
+      },
+      {
+        "type": "dahi-bhalle",
+        "label": "Dahi bhalle Rs 80",
+        "count": 2
       }
     ],
     "famousSpots": [
@@ -335,6 +360,16 @@
         "type": "kulfi",
         "label": "Falooda kulfi",
         "count": 2
+      },
+      {
+        "type": "wedding-wear",
+        "label": "Bridal lehengas, shaadi season rate",
+        "count": 6
+      },
+      {
+        "type": "sherwani",
+        "label": "Sherwani with safa and stole",
+        "count": 4
       }
     ],
     "famousSpots": ["Ajmal Khan Road", "Bikanervala", "Chicken Biryani shops"],
@@ -400,6 +435,11 @@
         "type": "momos",
         "label": "Momos",
         "count": 2
+      },
+      {
+        "type": "tempered-glass",
+        "label": "Tempered glass lagwa lo Rs 100",
+        "count": 4
       }
     ],
     "famousSpots": ["Phone cover lane", "Repair shops"],
@@ -464,6 +504,21 @@
       {
         "type": "books",
         "label": "Roadside Urdu books",
+        "count": 2
+      },
+      {
+        "type": "jalebi",
+        "label": "Desi ghee jalebi, garam garam",
+        "count": 2
+      },
+      {
+        "type": "parathas",
+        "label": "Paranthe, tawa se seedhe",
+        "count": 2
+      },
+      {
+        "type": "spices",
+        "label": "Khari Baoli masale, wholesale rate",
         "count": 2
       }
     ],
@@ -1503,6 +1558,16 @@
         "type": "momos",
         "label": "Momos",
         "count": 3
+      },
+      {
+        "type": "laptop-repair",
+        "label": "Laptop repair while-u-wait",
+        "count": 5
+      },
+      {
+        "type": "refurbished-laptops",
+        "label": "Refurbished laptops, warranty ke saath",
+        "count": 4
       }
     ],
     "famousSpots": ["Laptop repair shops", "Ground floor towers"],
@@ -2282,6 +2347,11 @@
         "type": "chai",
         "label": "Kulhad chai Rs 15",
         "count": 2
+      },
+      {
+        "type": "kurtis",
+        "label": "Kurtis and kids wear",
+        "count": 4
       }
     ],
     "famousSpots": ["Old Atta Market"],
