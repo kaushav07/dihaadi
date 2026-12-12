@@ -160,8 +160,8 @@ export function vehicleRoutes(deps: SessionDeps) {
       if (!vehicle) return c.json({ error: "no_vehicle" }, 409);
       const spec = MODELS[vehicle.model];
       const price = paper === "puc" ? spec.puc : spec.insurance;
-      // Renewing early adds on to what is left.
-      const from = Math.max(now, paper === "puc" ? vehicle.pucUntil : vehicle.insuredUntil);
+      // Insurance renewed early adds on to what is left; a PUC is a fresh test, valid from today.
+      const from = paper === "puc" ? now : Math.max(now, vehicle.insuredUntil);
       const until = addGameMinutes(from, VALIDITY_DAYS[paper] * DAY);
       const bankBalance = await vehicleStore(db).papers(playerId, paper, price, until);
       if (bankBalance === null) return c.json({ error: "insufficient_funds", price }, 402);
