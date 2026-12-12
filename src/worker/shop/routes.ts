@@ -114,6 +114,7 @@ export function shopRoutes(deps: SessionDeps & { newId: () => string }) {
         .filter((z) => z.kind === "mall")
         .map((z) => z.id),
       sale: saleOn(realToGame(now)),
+      month: realToGame(now).month,
     });
     if (!menu) return c.json({ error: "no_such_shop" }, 404);
     if (menu.kind && !isOpen(menu.kind, hourOf(realToGame(now)))) return c.json({ error: "closed" }, 409);

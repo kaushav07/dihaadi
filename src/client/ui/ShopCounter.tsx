@@ -1,4 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
+import { realToGame } from "../../shared/clock";
 import type { ShopItem } from "../../shared/schema/shop";
 import { buyLift, isEdible, type Menu, menuPreview } from "../../shared/shop";
 import { dishById } from "../../shared/social/collections";
@@ -75,7 +76,8 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
       bridge.on("shop:open", ({ shop, name, greeting }) => {
         // The box office has its own counter (CinemaCounter).
         if (shop.startsWith("cinema:")) return;
-        const menu = menuPreview(shop, outletData, saleNow());
+        // The sabziwala charges this month's mandi rate.
+        const menu = menuPreview(shop, outletData, saleNow(), realToGame(Date.now()).month);
         if (!menu || menu.items.length === 0) {
           bridge.emit("dialogue:closed", undefined);
           return;

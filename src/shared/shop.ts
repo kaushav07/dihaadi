@@ -1,4 +1,5 @@
 import data from "../../data/shop/catalog.json";
+import { cookedThing, GHAR_PREFIX, sabziPrice } from "./cooking";
 import { type ShopItem, shopCatalogSchema } from "./schema/shop";
 import type { Outlet, OutletKind } from "./schema/world";
 import { matchBrandKey } from "./world/brands";
@@ -171,7 +172,18 @@ export type ShopContext = {
   malls?: readonly string[];
   /** A festival sale (`saleOn`): the fraction off goods in Outlets and mall shops. */
   sale?: number;
+  /** The game month (1-12): the sabziwala's prices follow the season. */
+  month?: number;
 };
+
+/** Seasonal sabzi at this month's mandi rate; everything else at its catalog price. */
+function inSeason(list: ShopItem[], month: number | undefined): ShopItem[] {
+  if (month === undefined) return list;
+  return list.map((i) => {
+    const price = sabziPrice(i.id, month);
+    return price === null ? i : { ...i, price };
+  });
+}
 
 /** Goods marked down for a festival sale; food, drink and shows keep their prices. */
 export function onSale(list: ShopItem[], sale: number | undefined): { items: ShopItem[]; sale?: number } {
@@ -218,7 +230,7 @@ export function menuAt(shop: ShopId, here: ShopContext): Menu | null {
   }
   if (kind === "vendor") {
     const ids = catalog.vendors[key];
-    return ids ? { shop, title: key, items: items(ids) } : null;
+    return ids ? { shop, title: key, items: inSeason(items(ids), here.month) } : null;
   }
   return null;
 }
@@ -231,8 +243,9 @@ export function menuPreview(
   shop: ShopId,
   allOutlets: Readonly<Record<string, readonly Outlet[]>>,
   sale = 0,
+  month?: number,
 ): Menu | null {
-  if (!shop.startsWith("outlet:")) return menuAt(shop, { outlets: [], atHub: true, sale });
+  if (!shop.startsWith("outlet:")) return menuAt(shop, { outlets: [], atHub: true, sale, month });
   const name = shop.slice("outlet:".length);
   for (const list of Object.values(allOutlets)) {
     const outlet = list.find((o) => o.name === name);
@@ -266,9 +279,10 @@ export type BagThing = Pick<ShopItem, "name" | "emoji" | "kind" | "bhookh" | "en
 
 /**
  * An item in the bag by id. A Zwiggy dish fills you up by how big it is: about a fifth of its
- * price in Bhookh, at least 25 and at most 70.
+ * price in Bhookh, at least 25 and at most 70. A home-cooked plate (`ghar:`) by how it turned out.
  */
 export function bagThing(itemId: string): BagThing | undefined {
+  if (itemId.startsWith(GHAR_PREFIX)) return cookedThing(itemId);
   if (itemId.startsWith(ZWIGGY_PREFIX)) {
     const dish = zwiggyItem(itemId.slice(ZWIGGY_PREFIX.length));
     if (!dish) return undefined;
