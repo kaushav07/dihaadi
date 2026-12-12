@@ -1,5 +1,6 @@
 import { type Kitchen, newKitchen } from "../cooking";
 import type { MonthKey } from "../pay-day";
+import { type HorrorState, newHorror } from "../horror/rules";
 import { newRto, type RtoState } from "../rto";
 import type { Company } from "../schema/companies";
 import { DATING_START, type DatingState } from "../social/dating";
@@ -136,6 +137,8 @@ export type EconomyState = {
   cricket: CricketState;
   /** The road to a driving licence: learner's licences and the booked driving test. */
   rto: RtoState;
+  /** The night-only side story "Raat ki Dilli": run progress and the night last tried. */
+  horror: HorrorState;
   inbox: Notice[];
   milestones: Milestones;
   bazaar: Bazaar;
@@ -185,6 +188,7 @@ export function newEconomy(): EconomyState {
     kitchen: newKitchen(),
     cricket: { tickets: [], watched: [], attended: [] },
     rto: newRto(),
+    horror: newHorror(),
     inbox: [],
     milestones: { appraisals: 0, promotions: 0, moves: 0, bigBuys: 0, weddings: 0, visits: 0 },
     bazaar: { bachat: 0, deals: 0, best: null },
@@ -208,6 +212,7 @@ export function normalizeEconomy(raw: Partial<EconomyState> | null | undefined):
     kitchen: { ...base.kitchen, ...raw.kitchen },
     cricket: { ...base.cricket, ...raw.cricket },
     rto: { ...base.rto, ...raw.rto },
+    horror: { ...base.horror, ...raw.horror },
     milestones: { ...base.milestones, ...raw.milestones },
     bazaar: { ...base.bazaar, ...raw.bazaar },
     passport: { ...raw.passport },
