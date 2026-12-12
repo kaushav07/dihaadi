@@ -3059,6 +3059,306 @@
       "bhookh": 0,
       "energy": 6,
       "minutes": 0
+    },
+    {
+      "id": "export-top",
+      "name": "Export surplus top",
+      "emoji": "👚",
+      "price": 100,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 4,
+      "minutes": 0
+    },
+    {
+      "id": "export-tee",
+      "name": "Export surplus tee",
+      "emoji": "👕",
+      "price": 150,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 4,
+      "minutes": 0
+    },
+    {
+      "id": "sarojini-jeans",
+      "name": "Ripped jeans (export reject)",
+      "emoji": "👖",
+      "price": 300,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 5,
+      "minutes": 0
+    },
+    {
+      "id": "export-jacket",
+      "name": "Export surplus jacket",
+      "emoji": "🧥",
+      "price": 550,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 5,
+      "minutes": 0
+    },
+    {
+      "id": "wedding-lehenga",
+      "name": "Bridal-season lehenga",
+      "emoji": "👗",
+      "price": 14500,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 12,
+      "minutes": 0
+    },
+    {
+      "id": "sherwani",
+      "name": "Sherwani with stole",
+      "emoji": "🤵",
+      "price": 8500,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 10,
+      "minutes": 0
+    },
+    {
+      "id": "tempered-glass",
+      "name": "Tempered glass, fitted on the spot",
+      "emoji": "📱",
+      "price": 100,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 1,
+      "minutes": 0
+    },
+    {
+      "id": "usb-c-cable",
+      "name": "USB-C fast cable",
+      "emoji": "🔌",
+      "price": 150,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 1,
+      "minutes": 0
+    },
+    {
+      "id": "unstitched-suit",
+      "name": "Unstitched suit set",
+      "emoji": "🧵",
+      "price": 950,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 6,
+      "minutes": 0
+    },
+    {
+      "id": "phulkari-dupatta",
+      "name": "Phulkari dupatta",
+      "emoji": "🧣",
+      "price": 450,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 5,
+      "minutes": 0
+    },
+    {
+      "id": "mehendi-design",
+      "name": "Mehendi on both hands",
+      "emoji": "🌿",
+      "price": 300,
+      "kind": "show",
+      "bhookh": 0,
+      "energy": 6,
+      "minutes": 40
+    },
+    {
+      "id": "dahi-bhalle",
+      "name": "Dahi Bhalle",
+      "emoji": "🥣",
+      "price": 80,
+      "kind": "food",
+      "bhookh": 22,
+      "energy": 3,
+      "minutes": 8
+    },
+    {
+      "id": "raj-kachori",
+      "name": "Raj Kachori",
+      "emoji": "🥙",
+      "price": 110,
+      "kind": "food",
+      "bhookh": 30,
+      "energy": 4,
+      "minutes": 10
+    },
+    {
+      "id": "khari-baoli-masala",
+      "name": "Khari Baoli masala kit",
+      "emoji": "🌶️",
+      "price": 220,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "kaju-250",
+      "name": "Kaju (250 g, wholesale rate)",
+      "emoji": "🥜",
+      "price": 290,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "silver-toe-rings",
+      "name": "Silver bichhiya (pair)",
+      "emoji": "💍",
+      "price": 650,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 4,
+      "minutes": 0
+    },
+    {
+      "id": "silver-payal",
+      "name": "Silver payal (pair)",
+      "emoji": "📿",
+      "price": 4800,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 8,
+      "minutes": 0
+    },
+    {
+      "id": "gota-lace",
+      "name": "Gota patti lace (5 m)",
+      "emoji": "🎀",
+      "price": 160,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "rabri-jalebi",
+      "name": "Jalebi with rabri",
+      "emoji": "🍥",
+      "price": 90,
+      "kind": "food",
+      "bhookh": 16,
+      "energy": 10,
+      "minutes": 6
+    },
+    {
+      "id": "oxidised-set",
+      "name": "Oxidised necklace set",
+      "emoji": "📿",
+      "price": 350,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 4,
+      "minutes": 0
+    },
+    {
+      "id": "tibetan-jhola",
+      "name": "Embroidered jhola",
+      "emoji": "👜",
+      "price": 380,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 4,
+      "minutes": 0
+    },
+    {
+      "id": "prayer-flags",
+      "name": "Prayer flags string",
+      "emoji": "🎏",
+      "price": 150,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 2,
+      "minutes": 0
+    },
+    {
+      "id": "refurb-laptop",
+      "name": "Refurbished laptop (i5, 8 GB)",
+      "emoji": "💻",
+      "price": 18500,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 8,
+      "minutes": 0
+    },
+    {
+      "id": "wireless-mouse",
+      "name": "Wireless mouse",
+      "emoji": "🖱️",
+      "price": 350,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 1,
+      "minutes": 0
+    },
+    {
+      "id": "mech-keyboard",
+      "name": "Mechanical keyboard",
+      "emoji": "⌨️",
+      "price": 1900,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 4,
+      "minutes": 0
+    },
+    {
+      "id": "laptop-service",
+      "name": "Laptop cleaning and servicing",
+      "emoji": "🛠️",
+      "price": 800,
+      "kind": "show",
+      "bhookh": 0,
+      "energy": 3,
+      "minutes": 45
+    },
+    {
+      "id": "atta-kurti",
+      "name": "Printed kurti",
+      "emoji": "👚",
+      "price": 450,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 4,
+      "minutes": 0
+    },
+    {
+      "id": "kids-frock",
+      "name": "Kids' frock",
+      "emoji": "👗",
+      "price": 350,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 3,
+      "minutes": 0
+    },
+    {
+      "id": "galleria-shake",
+      "name": "Thick shake",
+      "emoji": "🥤",
+      "price": 240,
+      "kind": "drink",
+      "bhookh": 10,
+      "energy": 18,
+      "minutes": 10
+    },
+    {
+      "id": "galleria-brownie",
+      "name": "Walnut brownie",
+      "emoji": "🍫",
+      "price": 180,
+      "kind": "food",
+      "bhookh": 14,
+      "energy": 10,
+      "minutes": 6
     }
   ],
   "brands": {
@@ -3191,7 +3491,24 @@
     "Mehendi Wali": ["mehendi", "karva-thali"],
     "Mithai Wala": ["mithai-box", "kaju-katli", "diya-set"],
     "Thekua Wali": ["thekua"],
-    "Prasad Wala": ["patka"]
+    "Prasad Wala": ["patka"],
+    "Export Surplus Wala": ["export-top", "export-tee", "sarojini-jeans", "export-jacket"],
+    "Lehenga Wale": ["wedding-lehenga", "sherwani", "phulkari-dupatta"],
+    "Gaffar Accessories": ["tempered-glass", "usb-c-cable", "phone-cover", "earphones"],
+    "Suit Wale": ["unstitched-suit", "phulkari-dupatta"],
+    "Mehendi Artist": ["mehendi-design", "mehendi"],
+    "Dahi Bhalle Wala": ["dahi-bhalle", "raj-kachori"],
+    "Khari Baoli Masale": ["khari-baoli-masala", "spices", "kaju-250"],
+    "Chandi Wale": ["silver-toe-rings", "silver-payal"],
+    "Kinari Wala": ["gota-lace"],
+    "Paranthe Wala": ["aloo-parantha", "paneer-parantha", "rabri-parantha"],
+    "Jalebi Halwai": ["jalebi", "rabri-jalebi"],
+    "Jhumka Wali": ["jhumke", "oxidised-set"],
+    "Jhola Wala": ["tibetan-jhola", "prayer-flags"],
+    "Laptop Wale": ["refurb-laptop", "wireless-mouse", "mech-keyboard"],
+    "Repair Wala": ["laptop-service", "tempered-glass"],
+    "Kurti Wali": ["atta-kurti", "kids-frock"],
+    "Galleria Cafe": ["galleria-shake", "galleria-brownie"]
   },
   "zeptoh": [
     "toned-milk",
