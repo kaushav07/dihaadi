@@ -3,6 +3,8 @@ import type { Season } from "../../shared/seasons/season";
 import type { WorldDay } from "../../shared/seasons/today";
 import type { Weather } from "../../shared/seasons/weather";
 import { T } from "../../shared/world/tiles";
+import { ASSETS } from "../game/assets";
+import { TILE_SIZE } from "../game/constants";
 import { reducedMotion } from "../juice";
 
 /**
@@ -234,4 +236,13 @@ export function animateDecor(
       repeat: -1,
     });
   });
+}
+
+/** A frame name for one tile of the tileset image, registered on first use, for drawing a tile as an image. */
+export function tileFrame(scene: Phaser.Scene, id: number): string {
+  const texture = scene.textures.get(ASSETS.tileset);
+  const name = `tile-${id}`;
+  if (!texture.has(name))
+    texture.add(name, 0, (id % 4) * TILE_SIZE, Math.floor(id / 4) * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+  return name;
 }
