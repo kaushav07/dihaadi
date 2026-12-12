@@ -3,10 +3,12 @@ import type { Company } from "../schema/companies";
 import { monthBills } from "./bills";
 import { type Appraisal, appraise, CAREER_LADDER, type ReviewInput } from "./career";
 import { type Card, cardOwed, statement } from "./credit-card";
+import { type Exams, LIBRARY, NEW_EXAMS, settleExam, TRACKS } from "./exams";
 import { FAMILY_START, type FamilyState, type MoodRecord } from "./family";
 import { type FundId, fundById, fundNav, holdingValue, unitsFor } from "./funds";
 import { type GoldHolding, goldValue } from "./gold";
 import { chargeRent, type Lease, moveOutRefund } from "./housing";
+import { type Hustles, NEW_HUSTLES, settleTuition } from "./hustles";
 import { type Fd, fdMaturityMonth, fdMaturityValue, fdValueAt, type Sip, sipBuy, sipValue } from "./invest";
 import { addMonths, monthsApart, parseMonth } from "./months";
 import { INVERTER_PRICE, RO_PRICE } from "./power";
@@ -69,6 +71,10 @@ export type EconomyState = {
   /** Holdings (and SIPs) in the other funds. */
   funds: Partial<Record<Exclude<FundId, "index">, Sip>>;
   gold: GoldHolding | null;
+  /** Tuition, reels and the weekend stall. */
+  hustles: Hustles;
+  /** UPSC and CAT prep, coaching, attempts and results. */
+  exams: Exams;
   card: Card | null;
   career: Career;
   family: FamilyState;
@@ -94,6 +100,8 @@ export function newEconomy(): EconomyState {
     sip: null,
     funds: {},
     gold: null,
+    hustles: NEW_HUSTLES,
+    exams: NEW_EXAMS,
     card: null,
     career: {
       levelSince: null,
@@ -125,6 +133,17 @@ export function normalizeEconomy(raw: Partial<EconomyState> | null | undefined):
     family: { ...base.family, ...raw.family },
     milestones: { ...base.milestones, ...raw.milestones },
     funds: { ...raw.funds },
+    hustles: {
+      tuition: { ...base.hustles.tuition, ...raw.hustles?.tuition },
+      reels: { ...base.hustles.reels, ...raw.hustles?.reels },
+      stall: { ...base.hustles.stall, ...raw.hustles?.stall },
+    },
+    exams: {
+      ...base.exams,
+      ...raw.exams,
+      upsc: { ...base.exams.upsc, ...raw.exams?.upsc },
+      cat: { ...base.exams.cat, ...raw.exams?.cat },
+    },
   };
 }
 
@@ -320,6 +339,30 @@ export function settleMonth(input: EconomyState, ctx: SettleContext): Settled {
         "card",
         `Udhaar card bill: ${rupees(s.total)}, minimum ${rupees(s.minDue)}${s.interest > 0 ? `, incl. ${rupees(s.interest)} interest` : ""}${s.lateFee > 0 ? ` and a ${rupees(s.lateFee)} late fee` : ""}.`,
       );
+  }
+
+  // Tuition fees for the month's evening classes, and what the parents decided.
+  const tuition = settleTuition(state.hustles.tuition, ctx.playerId);
+  for (const fee of tuition.fees) move(fee.amount, fee.note);
+  for (const text of tuition.notes) say("hustle", text);
+  state = { ...state, hustles: { ...state.hustles, tuition: tuition.tuition } };
+
+  // The library seat renews for next month, if there is money for it.
+  if (state.exams.library === ctx.month) {
+    if (balance >= LIBRARY.monthly) {
+      move(-LIBRARY.monthly, `${LIBRARY.name}: seat for ${parseMonth(next).month}/${parseMonth(next).year}`);
+      state = { ...state, exams: { ...state.exams, library: next } };
+    } else {
+      say("exam", "Library seat lapsed: the fee bounced. Your locker is waiting when you're ready.");
+      state = { ...state, exams: { ...state.exams, library: null } };
+    }
+  }
+
+  // Exams sat or results out this month.
+  for (const track of TRACKS) {
+    const r = settleExam(track, state.exams[track], ctx.playerId, ctx.month);
+    if (r.text) say("exam", r.text);
+    state = { ...state, exams: { ...state.exams, [track]: r.track } };
   }
 
   // March ends: April's appraisal letter.

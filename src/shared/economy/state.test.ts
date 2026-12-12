@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { companies } from "../companies";
 import { newCard, spend } from "./credit-card";
+import { LIBRARY, NEW_EXAMS } from "./exams";
 import { fundNav, holdingValue } from "./funds";
 import { goldValue } from "./gold";
 import { housingOption, newLease } from "./housing";
+import { NEW_HUSTLES, nextStudent, TUITION } from "./hustles";
 import { fdMaturityValue, navOf } from "./invest";
 import {
   countMilestone,
@@ -194,5 +196,45 @@ describe("fund holdings", () => {
   it("gives old documents an empty fund list", () => {
     expect(normalizeEconomy({ sip: null } as never).funds).toEqual({});
     expect(normalizeEconomy({ sip: null } as never).gold).toBeNull();
+  });
+});
+
+describe("hustles and exams in the month's settlement", () => {
+  it("pays tuition fees with a line per kid", () => {
+    const kid = nextStudent("p1", 0);
+    const state: EconomyState = {
+      ...newEconomy(),
+      hustles: { ...NEW_HUSTLES, tuition: { students: [kid], sessions: TUITION.expected, lastDay: null, taken: 1 } },
+    };
+    const r = settleMonth(state, { ...ctx, month: "2027-03", balance: 0 });
+    expect(r.moves).toEqual([{ amount: kid.fee, note: expect.stringMatching(/^Tuition fee: /) }]);
+    expect(r.state.hustles.tuition.sessions).toBe(0);
+  });
+
+  it("renews the library seat, or lets it lapse when broke", () => {
+    const state: EconomyState = { ...newEconomy(), exams: { ...NEW_EXAMS, library: "2027-03" } };
+    const paid = settleMonth(state, { ...ctx, month: "2027-03", balance: 10_000 });
+    expect(paid.moves[0]?.amount).toBe(-LIBRARY.monthly);
+    expect(paid.state.exams.library).toBe("2027-04");
+    const lapsed = settleMonth(state, { ...ctx, month: "2027-03", balance: 100 });
+    expect(lapsed.moves).toEqual([]);
+    expect(lapsed.state.exams.library).toBeNull();
+  });
+
+  it("sits the UPSC prelims at the end of May", () => {
+    const state: EconomyState = {
+      ...newEconomy(),
+      exams: { ...NEW_EXAMS, upsc: { ...NEW_EXAMS.upsc, prep: 5, attempt: { year: 2027, stage: "registered" } } },
+    };
+    const r = settleMonth(state, { ...ctx, month: "2027-05", balance: 0 });
+    expect(r.state.exams.upsc.attempts).toBe(1);
+    expect(r.state.inbox.some((n) => n.kind === "exam" && n.text.includes("UPSC 2027"))).toBe(true);
+  });
+
+  it("fills hustles and exams into old documents", () => {
+    const old = normalizeEconomy({ hustles: { reels: { followers: 50 } } } as never);
+    expect(old.hustles.reels.followers).toBe(50);
+    expect(old.hustles.tuition.students).toEqual([]);
+    expect(old.exams.cat.prep).toBe(0);
   });
 });
