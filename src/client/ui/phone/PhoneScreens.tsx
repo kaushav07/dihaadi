@@ -20,6 +20,7 @@ import { KaamDhanda } from "./KaamDhanda";
 import { OldX } from "./OldX";
 import { Padhai } from "./Padhai";
 import { PhonePaisa } from "./PhonePaisa";
+import { Rishte } from "./Rishte";
 import { Ubar } from "./Ubar";
 import type { PhoneLife } from "./usePhoneLife";
 import { WhatsUpp } from "./WhatsUpp";
@@ -53,6 +54,8 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
       return <Yaar bridge={deps.bridge} />;
     case "kahaani":
       return <Kahaani bridge={deps.bridge} />;
+    case "rishte":
+      return <Rishte bridge={deps.bridge} homeAreaId={deps.life.areaId} />;
     case "diary":
       return <DilliDiary bridge={deps.bridge} />;
     case "paisa":
