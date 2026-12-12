@@ -16,7 +16,10 @@ const env = { DEV_LOGIN: "1" } as unknown as Env;
  * A test Worker with one Player, for the economy's side tests (investing, hustles, exams): a fresh
  * test DB, a movable World Clock and helpers to post, read the view and stand somewhere.
  */
-export function economyHarness(start = gameToReal({ year: 2027, month: 2, day: 10, hour: 10, minute: 0 })) {
+export function economyHarness(
+  start = gameToReal({ year: 2027, month: 2, day: 10, hour: 10, minute: 0 }),
+  random?: () => number,
+) {
   const db: Db = createTestDb();
   const clock = { now: start };
   let ids = 0;
@@ -26,6 +29,7 @@ export function economyHarness(start = gameToReal({ year: 2027, month: 2, day: 1
     db: () => db,
     oauth: () => null,
     now: () => clock.now,
+    random,
     newId: () => `p${++ids}`,
   });
 
