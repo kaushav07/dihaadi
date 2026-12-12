@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  CHAI_SECONDS,
   CHAI_TARGET,
   canExit,
   chaiScore,
@@ -140,5 +141,40 @@ describe("kite patang", () => {
   it("scores", () => {
     expect(kiteScore({ cut: 5, slack: 0 })).toBe(100);
     expect(kiteScore({ cut: 3, slack: 0 })).toBe(60);
+  });
+});
+
+describe("a run played well reaches its quests' pass marks", () => {
+  // The highest pass mark any kite-patang or chai-rush quest asks for (data/quests/*.json).
+  const PASS = 60;
+
+  it("kite patang: pulling on each crossing (at 20 frames a second) cuts enough kites", () => {
+    for (const seed of ["shahdara-kite-fight-1-0", "sankranti-1-0", "x"]) {
+      let s = startKite(seed);
+      for (let frame = 0; frame < 10_000 && !kiteDone(s); frame++) {
+        s = tickKite(s, 0.05);
+        const rival = s.rivals[s.current];
+        if (rival && inCutZone(rival, s.t)) s = pullKite(s);
+      }
+      expect(kiteDone(s)).toBe(true);
+      expect(kiteScore(s)).toBeGreaterThanOrEqual(PASS);
+    }
+  });
+
+  it("chai rush: serving each order a second after it is seen fills enough cups in the time", () => {
+    for (const seed of ["noida-18-chai-rush-1-0", "cp-chai-rush-1-0", "y"]) {
+      let s = startChai(seed);
+      let busy = 0;
+      for (let t = 0; t < CHAI_SECONDS; t += 0.1) {
+        s = tickChai(s, 0.1);
+        busy -= 0.1;
+        const next = s.queue[0];
+        if (next && busy <= 0) {
+          s = serveChai(s, next.order);
+          busy = 1;
+        }
+      }
+      expect(chaiScore(s)).toBeGreaterThanOrEqual(PASS);
+    }
   });
 });
