@@ -1,9 +1,9 @@
 import { useEffect, useState } from "preact/hooks";
-
 import type { ShopItem } from "../../shared/schema/shop";
 import { buyLift, isEdible, type Menu, menuPreview } from "../../shared/shop";
 import { dishById } from "../../shared/social/collections";
 import { outlets as outletData } from "../../shared/world/outlets";
+import { sfx } from "../audio";
 import type { Bridge } from "../bridge";
 import { refreshEconomy } from "../economy-state";
 import { saleNow } from "../game/world-day";
@@ -13,6 +13,9 @@ import { refreshShop, setNeeds } from "../shop-state";
 import { toast } from "../toasts";
 import { canPay, PayChoice, useCardAvailable } from "./PayChoice";
 import "./ShopCounter.css";
+
+/** A cup of chai (or any tea): poured with a sound. */
+const CHAI = /\bchai\b|\btea\b|☕|🍵/i;
 
 const ERRORS: Record<string, string> = {
   insufficient_funds: "Card declined. UPI declined. Even the shopkeeper's smile declined.",
@@ -122,6 +125,7 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
         if (dish) toast(`Dilli ka Khana: ${dish.dish} ✓ (${dish.spot})`, "gold", dish.emoji);
       }
       if (result.ate) {
+        if (CHAI.test(`${item.name} ${item.emoji}`)) sfx("chai");
         if (result.needs) setNeeds(result.needs);
         close();
         bridge.emit("eat:start", { emoji: item.emoji, minutes: item.minutes, show: item.kind === "show" });
