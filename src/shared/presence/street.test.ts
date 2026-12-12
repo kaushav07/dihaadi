@@ -30,11 +30,11 @@ describe("PathBatcher", () => {
     const b = new PathBatcher();
     b.record({ x: 8, y: 8 }, "down", 0);
     // Walk right along a road, then down: frame by frame.
-    let sent = null;
-    let t = 0;
-    for (let x = 9; x <= 40; x++) sent = b.record({ x, y: 8 }, "right", (t += 16)) ?? sent;
-    for (let y = 9; y <= 24; y++) sent = b.record({ x: 40, y }, "down", (t += 16)) ?? sent;
-    expect(sent).toBeNull(); // under the interval: still collecting
+    const sent = [
+      ...Array.from({ length: 32 }, (_, i) => b.record({ x: 9 + i, y: 8 }, "right", 16 * (i + 1))),
+      ...Array.from({ length: 16 }, (_, i) => b.record({ x: 40, y: 9 + i }, "down", 16 * (33 + i))),
+    ];
+    expect(sent.every((s) => s === null)).toBe(true); // under the interval: still collecting
     expect(b.record({ x: 40, y: 24 }, "down", T)).toEqual({
       points: [
         { x: 40, y: 8 },
