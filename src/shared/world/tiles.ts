@@ -607,6 +607,71 @@ export const T = {
   assemblyPoint: 606,
   /** Overlay: your own desk, name plate and mug. */
   myDesk: 607,
+  // Bazaars by district (feat-bazaar-locals), 624-655. Overlays unless marked ground.
+  /** Sarojini Nagar: a heap of export-surplus clothes on a tarp. */
+  exportHeap: 624,
+  /** Sarojini Nagar: a pegboard of folded tees under a "Rs 100" card. */
+  teeBoard: 625,
+  /** Karol Bagh: a mannequin in a red-and-gold lehenga. */
+  lehengaMannequin: 626,
+  /** Karol Bagh: a rail of sherwanis and achkans. */
+  sherwaniRack: 627,
+  /** Gaffar Market: a wall of phone covers, cables and tempered glass packets. */
+  accessoryWall: 628,
+  /** Lajpat Nagar: bolts of suit fabric and dupattas stacked on a takht. */
+  suitBolts: 629,
+  /** Lajpat Nagar: a mehendi artist's stool, cones and a design book. */
+  mehendiStool: 630,
+  /** Lajpat Nagar: a dahi bhalle thela with its big steel paraat. */
+  dahiBhalleCart: 631,
+  /** Khari Baoli: cones of red chilli, haldi and dhaniya in wide pans. */
+  spiceMounds: 632,
+  /** Khari Baoli: open gunny sacks of dry fruits and nuts. */
+  dryFruitSacks: 633,
+  /** Dariba Kalan: a glass counter of silver payal and rings. */
+  silverCounter: 634,
+  /** Kinari Bazaar: reels of gota, zari and lace hanging in a row. */
+  kinariReels: 635,
+  /** Paranthe Wali Gali: a big iron tawa with parathas. */
+  parathaTawa: 636,
+  /** Chandni Chowk: a jalebi kadhai, the coil going in. */
+  jalebiKadhai: 637,
+  /** Janpath: a board of hanging jhumkas. */
+  jhumkaBoard: 638,
+  /** Janpath / Tibetan Market: a stack of embroidered bags and jholas. */
+  bagStack: 639,
+  /** Tibetan Market: a stall with prayer flags strung over it. */
+  prayerFlagStall: 640,
+  /** Nehru Place: a counter of laptops with price slips. */
+  laptopCounter: 641,
+  /** Nehru Place: a repair bench, an open laptop and a soldering iron. */
+  repairBench: 642,
+  /** Nehru Place: a stack of refurbished laptops and boxed keyboards. */
+  refurbStack: 643,
+  /** Atta Market: a rack of kurtis and kids' clothes. */
+  kurtiRack: 644,
+  /** Galleria: a cafe table under a parasol. */
+  cafeParasol: 645,
+  /** Ground: Old Delhi's worn stone paving. */
+  marketFloorStone: 646,
+  /** Ground: Sarojini's patched brick-and-concrete lanes. */
+  marketFloorBrick: 647,
+  /** Ground: Galleria's clean square tiles. */
+  marketFloorTile: 648,
+  /** A blue tarp awning on bamboo (Sarojini). */
+  awningTarpBlue: 649,
+  /** A maroon-and-gold wedding-shop awning (Karol Bagh). */
+  awningWedding: 650,
+  /** A saffron-striped awning (Chandni Chowk). */
+  awningSaffron: 651,
+  /** A prayer-flag-striped awning (Tibetan Market, Majnu ka Tilla). */
+  awningFlags: 652,
+  /** A porter's thela loaded with sacks (Khari Baoli). */
+  loadedThela: 653,
+  /** A hand-painted "Rs 100 Rs 200 Rs 300" price board on a stand. */
+  priceBoard: 654,
+  /** Sacks stacked at a wholesaler's door. */
+  sackPile: 655,
 } as const;
 
 /**
@@ -640,7 +705,26 @@ export const NPC_SPRITES = {
   pigeon: 21,
   dogBlack: 22,
   dogWalker: 23,
+  // Locals by area (feat-bazaar-locals):
+  /** Cycle-rickshaw wallah: vest, gamchha on the head. Chandni Chowk. */
+  rickshawWallah: 24,
+  /** Palledar (porter): red shirt, a sack on the head. Khari Baoli. */
+  porter: 25,
+  /** UPSC aspirant: kurta, specs, a sheaf of notes. Mukherjee Nagar. */
+  aspirant: 26,
+  /** Coaching-centre pamphlet guy: bright shirt, a stack of flyers. */
+  coachingTout: 27,
+  /** Gym bro: tank top, shaker bottle. West Delhi. */
+  gymBro: 28,
+  /** Punjabi aunty: phulkari dupatta, bright suit. West Delhi. */
+  punjabiAunty: 29,
+  /** Techie: polo, lanyard, laptop backpack. Cyber City, Sector 62. */
+  techie: 30,
+  /** DU student: kurta over jeans, a jhola. North Campus. */
+  duStudent: 31,
+  /** Office folk on a chai break, kulhad in hand. */
+  chaiBreak: 32,
 } as const;
 
 /** How many sheets npcs.png holds. */
-export const NPC_SPRITE_COUNT = 24;
+export const NPC_SPRITE_COUNT = 33;

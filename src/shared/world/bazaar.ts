@@ -1,4 +1,6 @@
 import type { Market, MarketStall } from "../schema/world";
+import { type BazaarStyle, bazaarStyle, type Goods, matchesType, styledGoods } from "./bazaar-style";
+import { LOCAL_SPRITES, localLineSet } from "./locals";
 import { Builder, EMPTY, type GridTile, HOUSE_ROOFS, HOUSE_WALLS, randomFreeIn, reachableFrom } from "./neighbourhood";
 import { type Rng, seededRng } from "./random";
 import { NPC_SPRITES, T } from "./tiles";
@@ -10,9 +12,6 @@ import { exitGate, finish, ZONE_WIDTH, type ZoneLabel, type ZoneMap } from "./zo
  * market's lines, its famous shops along the bottom, and a crowd. Pure and seeded by the
  * market's id.
  */
-
-/** What a kind of stall shows on its table, whether it is a cart, and what its hawker is called. */
-type Goods = { tile: number; cart: boolean; vendor: string };
 
 /** Stall types by the words they start with; the first match wins. */
 const GOODS: [string[], Goods][] = [
@@ -118,8 +117,11 @@ const CRAFTS: Goods = { tile: T.handicraftStall, cart: false, vendor: "Dastkaar"
 /** Stall types that are not stalls: rickshaws and porters crowd the entrance instead. */
 const NOT_STALLS = new Set(["rickshaw", "porters"]);
 
-export function goodsFor(type: string): Goods {
-  for (const [words, goods] of GOODS) if (words.some((w) => type === w || type.startsWith(`${w}-`))) return goods;
+/** What a stall of `type` sells and looks like: the market's own style first, then the plain bazaar's. */
+export function goodsFor(type: string, style: BazaarStyle | null = null): Goods {
+  const own = styledGoods(style, type);
+  if (own) return own;
+  for (const [words, goods] of GOODS) if (matchesType(words, type)) return goods;
   return CRAFTS;
 }
 
@@ -184,13 +186,23 @@ function stallQueueLength(market: Market): number {
   return Math.min(n, MAX_STALLS);
 }
 
-function stallQueue(market: Market, rng: Rng): MarketStall[] {
+function stallQueue(market: Market, rng: Rng, style: BazaarStyle | null): MarketStall[] {
   const items: MarketStall[] = [];
   for (const s of market.stalls) {
     if (NOT_STALLS.has(s.type)) continue;
     for (let n = 0; n < Math.min(s.count, 8); n++) items.push(s);
   }
-  return rng.shuffle(items).slice(0, MAX_STALLS);
+  const shuffled = rng.shuffle(items);
+  const queue = shuffled.slice(0, MAX_STALLS);
+  // A market's signature stalls always make the cut: each takes the place of a plain one.
+  const signature = new Set(style?.signature ?? []);
+  for (const type of signature) {
+    if (queue.some((s) => s.type === type)) continue;
+    const stall = shuffled.find((s) => s.type === type);
+    const at = queue.findLastIndex((s) => !signature.has(s.type));
+    if (stall && at >= 0) queue[at] = stall;
+  }
+  return queue;
 }
 
 /** A hawker's lines: the stall's own price line first, then a few of the market's shouts. */
@@ -200,12 +212,13 @@ function hawkerLines(market: Market, stall: MarketStall, rng: Rng): string[] {
 
 export function generateMarket(market: Market, opts: MarketOptions = {}): ZoneMap {
   const rng = seededRng(`market:${market.id}`);
-  const queue = stallQueue(market, rng);
+  const style = bazaarStyle(market.id);
+  const queue = stallQueue(market, rng, style);
   const pairs = pairsFor(queue.length);
   const height = ENTRANCE_ROWS + pairs * PAIR_ROWS + TAIL_ROWS;
   const W = ZONE_WIDTH;
   const b = new Builder(W, height, rng);
-  b.paint(1, 1, W - 2, height - 2, T.marketFloor);
+  b.paint(1, 1, W - 2, height - 2, style?.floor ?? T.marketFloor);
   const cx = Math.floor(W / 2);
   const labels: ZoneLabel[] = [{ x: cx - 7, y: 0, w: 14, text: market.name }];
 
@@ -229,7 +242,7 @@ export function generateMarket(market: Market, opts: MarketOptions = {}): ZoneMa
   }
   for (const x of [cx - 6, cx - 5, cx + 5, cx + 6]) {
     b.overlay(x, 2, T.crowdBarrier, true);
-    b.sign(x, 2, "Swagat hai! Bhaav zaroor karein, muskura ke.");
+    b.sign(x, 2, style?.welcome ?? "Swagat hai! Bhaav zaroor karein, muskura ke.");
   }
   const rickshaws = market.stalls.some((s) => NOT_STALLS.has(s.type)) ? [2, 3, 4, W - 5, W - 4, W - 3] : [2, W - 3];
   for (const x of rickshaws) {
@@ -251,6 +264,9 @@ export function generateMarket(market: Market, opts: MarketOptions = {}): ZoneMa
     npc.name = goods.vendor;
     npc.lines = hawkerLines(market, stall, rng);
   };
+  const clutter = style?.clutter ?? [];
+  const filler = (): number =>
+    clutter.length > 0 && rng.chance(0.4) ? rng.pick(clutter) : rng.chance(0.5) ? T.tarpRoof : T.boxes;
   let next = 0;
   for (let p = 0; p < pairs; p++) {
     const laneTop = ENTRANCE_ROWS + p * PAIR_ROWS;
@@ -273,15 +289,15 @@ export function generateMarket(market: Market, opts: MarketOptions = {}): ZoneMa
         while (end + 1 <= W - 2 && !gaps.has(end + 1)) end++;
         const stall = queue[next];
         if (!stall) {
-          // Out of stalls: crates and tarps, with the odd opening.
-          if (rng.chance(0.6)) b.overlay(x, row, rng.chance(0.5) ? T.tarpRoof : T.boxes, true);
+          // Out of stalls: crates and tarps (and the market's own clutter), with the odd opening.
+          if (rng.chance(0.6)) b.overlay(x, row, filler(), true);
           x++;
           continue;
         }
-        const goods = goodsFor(stall.type);
+        const goods = goodsFor(stall.type, style);
         const w = goods.cart ? 1 : rng.int(2, 3);
         if (x + w - 1 > end) {
-          for (let xx = x; xx <= end; xx++) b.overlay(xx, row, rng.chance(0.5) ? T.tarpRoof : T.boxes, true);
+          for (let xx = x; xx <= end; xx++) b.overlay(xx, row, filler(), true);
           x = end + 1;
           continue;
         }
@@ -289,7 +305,7 @@ export function generateMarket(market: Market, opts: MarketOptions = {}): ZoneMa
         const text = `${stall.label}. ${rng.pick(SIGN_QUIPS)}`;
         if (goods.cart) b.overlay(x, row, goods.tile, true);
         else {
-          b.overlay(x, row, rng.chance(0.25) ? T.tarpRoof : rng.pick(AWNINGS), true);
+          b.overlay(x, row, rng.chance(0.25) ? T.tarpRoof : rng.pick(style?.awnings ?? AWNINGS), true);
           for (let xx = x + 1; xx < x + w; xx++) b.overlay(xx, row, goods.tile, true);
         }
         for (let xx = x; xx < x + w; xx++) b.sign(xx, row, text);
@@ -337,7 +353,11 @@ export function generateMarket(market: Market, opts: MarketOptions = {}): ZoneMa
   for (let n = 10 + pairs * 4; n > 0; n--) {
     const t = randomFreeIn(b, reach, spawn, 1, height - 2);
     if (!t) continue;
-    if (touristy && rng.chance(0.25)) b.npc(t.x, t.y, NPC_SPRITES.tourist, "zone.tourist", true);
+    const locals = style?.locals ?? [];
+    if (locals.length > 0 && rng.chance(0.2)) {
+      const kind = rng.pick(locals);
+      b.npc(t.x, t.y, LOCAL_SPRITES[kind], localLineSet(kind), true);
+    } else if (touristy && rng.chance(0.25)) b.npc(t.x, t.y, NPC_SPRITES.tourist, "zone.tourist", true);
     else if (rng.chance(0.15)) b.npc(t.x, t.y, NPC_SPRITES.kid, "zone.kid", true);
     else b.npc(t.x, t.y, rng.pick(SHOPPERS), "zone.shopper", true);
   }

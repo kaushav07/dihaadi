@@ -14,15 +14,15 @@ Match `docs/design/art-style-reference.png`: bright, saturated colours, a dark 1
 
 ## Files
 
-| Purpose                                          | Path                                    |
-| ------------------------------------------------ | --------------------------------------- |
-| Tileset image (4 columns, 16px tiles)            | `public/assets/placeholder/tileset.png` |
-| Avatar sheet (3 columns x 4 rows, 16px frames)   | `public/assets/placeholder/avatar.png`  |
-| NPC sheets (twenty avatar-style sheets in a row) | `public/assets/placeholder/npcs.png`    |
-| Brand emblems (8 columns, 16px frames)           | `public/assets/placeholder/emblems.png` |
-| Home room map (Tiled JSON)                       | `public/assets/maps/home-room.json`     |
-| Asset keys                                       | `src/client/game/assets.ts`             |
-| Loading                                          | `src/client/scenes/BootScene.ts`        |
+| Purpose                                                | Path                                    |
+| ------------------------------------------------------ | --------------------------------------- |
+| Tileset image (4 columns, 16px tiles)                  | `public/assets/placeholder/tileset.png` |
+| Avatar sheet (3 columns x 4 rows, 16px frames)         | `public/assets/placeholder/avatar.png`  |
+| NPC sheets (thirty-three avatar-style sheets in a row) | `public/assets/placeholder/npcs.png`    |
+| Brand emblems (8 columns, 16px frames)                 | `public/assets/placeholder/emblems.png` |
+| Home room map (Tiled JSON)                             | `public/assets/maps/home-room.json`     |
+| Asset keys                                             | `src/client/game/assets.ts`             |
+| Loading                                                | `src/client/scenes/BootScene.ts`        |
 
 Tileset tile ids (0-based; Tiled shows the same ids, the JSON stores id + 1). Ids 0-11 are indoor and used by the Tiled rooms; 12-63 are outdoor and used by the generated neighbourhoods (`src/shared/world/tiles.ts` names them). New tiles are always appended, so existing ids never move.
 
@@ -219,9 +219,46 @@ Walking links and India Gate (ids 528-559; 448-527 left for other work), tileset
 | 598 | arched window (wall)      | 606 | fire assembly point board \*  |
 | 599 | biometric attendance \*   | 607 | your desk \*                  |
 
+Bazaars by district, ids 624-655, tileset 656 tiles / 2624px tall:
+
+| Id  | Tile                             |
+| --- | -------------------------------- |
+| 624 | export-surplus clothes heap \*   |
+| 625 | pegboard of tees, Rs 100 card \* |
+| 626 | lehenga mannequin \*             |
+| 627 | sherwani rack \*                 |
+| 628 | phone accessory wall \*          |
+| 629 | suit bolts on a takht \*         |
+| 630 | mehendi stool and cones \*       |
+| 631 | dahi bhalle cart \*              |
+| 632 | spice mounds in pans \*          |
+| 633 | dry fruit sacks \*               |
+| 634 | silver glass counter \*          |
+| 635 | kinari reels \*                  |
+| 636 | paratha tawa \*                  |
+| 637 | jalebi kadhai \*                 |
+| 638 | jhumka board \*                  |
+| 639 | embroidered bag stack \*         |
+| 640 | prayer flag stall \*             |
+| 641 | laptop counter \*                |
+| 642 | repair bench \*                  |
+| 643 | refurb laptop stack \*           |
+| 644 | kurti rack \*                    |
+| 645 | cafe table and parasol \*        |
+| 646 | stone paving (ground)            |
+| 647 | brick lane (ground)              |
+| 648 | square tiles (ground)            |
+| 649 | blue tarp awning \*              |
+| 650 | maroon-gold awning \*            |
+| 651 | saffron awning \*                |
+| 652 | prayer-flag awning \*            |
+| 653 | loaded thela \*                  |
+| 654 | Rs 100 price board \*            |
+| 655 | sack pile \*                     |
+
 \* Overlay tiles: transparent around the object, painted on top of a ground or wall tile.
 
-Avatar sheet rows are down, left, right, up. In each row, frame 0 is the idle pose and frames 1 and 2 are the walk steps. `npcs.png` holds twenty sheets in the same layout side by side, so it is 60 frames wide. The order is in `NPC_SPRITES` (`src/shared/world/tiles.ts`): 0 aunty, 1 uncle, 2 office guy, 3 security guard, 4 student, 5 office woman, 6-7 blank (reserved), 8 hawker, 9 tourist, 10 jogger, 11 priest, 12 peacock, 13 monkey, 14 nilgai, 15 deer, 16 duck, 17 dog, 18 cow, 19 kid. The animal sheets use the same rows and frames, drawn four-legged (or winged) inside 16x16.
+Avatar sheet rows are down, left, right, up. In each row, frame 0 is the idle pose and frames 1 and 2 are the walk steps. `npcs.png` holds thirty-three sheets in the same layout side by side, so it is 99 frames wide. The order is in `NPC_SPRITES` (`src/shared/world/tiles.ts`): 0 aunty, 1 uncle, 2 office guy, 3 security guard, 4 student, 5 office woman, 6-7 blank (reserved), 8 hawker, 9 tourist, 10 jogger, 11 priest, 12 peacock, 13 monkey, 14 nilgai, 15 deer, 16 duck, 17 dog, 18 cow, 19 kid, 20 cat, 21 pigeon, 22 dog2, 23 dog walker, 24 rickshaw wallah, 25 porter, 26 UPSC aspirant, 27 coaching tout, 28 gym bro, 29 Punjabi aunty, 30 techie, 31 DU student, 32 chai break. The animal sheets use the same rows and frames, drawn four-legged (or winged) inside 16x16.
 
 `emblems.png` holds original 16x16 pixel badges that evoke a brand (yellow arches on red, a domino tile, a striped bucket), never a copy of a real logo. Frames follow `data/world/emblems.json`: brands, then the parody Companies, then one icon per Outlet kind, which is what any other Outlet shows. `src/shared/world/emblems.ts` matches names to frames. To add a brand, append its id to `brands` (that shifts the Company and kind frames, which are looked up by id, so nothing else changes) and add a painter in `scripts/placeholder-emblems.mjs`.
 

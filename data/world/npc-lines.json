@@ -745,5 +745,98 @@
         "Food court ki table pe tray chhod ke mat jaana. Ye Europe nahi hai, par phir bhi."
       ]
     }
+  },
+  "local": {
+    "rickshaw-wallah": {
+      "name": "Rickshaw Wale Bhaiya",
+      "lines": [
+        "Fatehpuri? Dariba? Paranthe Wali Gali? Baitho, galli-galli ghuma dunga.",
+        "Pachees saal se yahi galiyan. Google Maps mujhse rasta poochta hai.",
+        "Metro se utre? Ab asli Dilli dekho, aaram se, paidal ki speed pe.",
+        "Chadhai pe thoda dhakka laga dena bas, baaki main sambhal lunga. Mazaak kar raha hoon!",
+        "Ghanta Ghar se Fatehpuri tak, sau rupaye. Raste ki kahaniyan free."
+      ]
+    },
+    "porter": {
+      "name": "Palledar",
+      "lines": [
+        "Bachke, bhaiya! Pachaas kilo mirchi hai sar pe, chheenk aa jayegi.",
+        "Khari Baoli ka har godown jaanta hoon. Kuch bhi dhundhna ho, bolo.",
+        "Subah chaar baje se kaam chalu. Chai ka break toh banta hai, aao pi lo.",
+        "Bojh bhaari hai, dil halka. Side de do, jaldi nikal jaunga.",
+        "Yeh kaju Kerala se aaye hain, yeh kishmish Afghanistan se. Aur main Bihar se!"
+      ]
+    },
+    "aspirant": {
+      "name": "Aspirant",
+      "lines": [
+        "Prelims mein 47 din. Haan, gin ke. Haan, roz.",
+        "Article 21 yaad hai, apna birthday bhool gaya. Balance hai.",
+        "Mummy ko bola hai is baar pakka. Is baar sach mein pakka.",
+        "Batra ki chai aur Hindu ka editorial, isse achha breakfast nahi hota.",
+        "Notes chahiye? Photocopy wale bhaiya ke paas sabke notes hain. Mere bhi.",
+        "Interview mein poochenge 'Mukherjee Nagar kaisa tha?' Main bolunga: ghar."
+      ]
+    },
+    "coaching-tout": {
+      "name": "Coaching Wale Bhaiya",
+      "lines": [
+        "Free demo class! Aaj hi! Kal bhi free hai, par aaj zyada free hai.",
+        "Hamare yahan se 300 selection. Aur jo nahi hue, unhone dosti toh kar li.",
+        "Pamphlet le lo, bhaiya. Garmi mein pankha bhi ban jata hai.",
+        "Test series, current affairs, mentorship. Aur canteen ka rajma, sabse famous.",
+        "Didi, Optional kaunsa? Mat batao, aankhon se pata chal gaya: History."
+      ]
+    },
+    "gym-bro": {
+      "name": "Gym Wala Munda",
+      "lines": [
+        "Paaji, aaj leg day hai. Isliye seedhiyan nahi, lift.",
+        "Protein shake mein lassi mila ke peeta hoon. Desi gains.",
+        "Rajouri ke chhole kulche khaye bina cardio adhoora hai.",
+        "Bhai tu bhi aa ja kal subah. Paanch baje. Theek hai, saat baje.",
+        "Mummy kehti hai 'kitna dubla ho gaya'. Bhai, 85 kilo hoon."
+      ]
+    },
+    "punjabi-aunty": {
+      "name": "Punjabi Aunty",
+      "lines": [
+        "Puttar, kuch khaya? Chehra utra hua hai. Aa, ghar chal, parathe bane hain.",
+        "Shaadi kab hai? Achha nahi bata rahe, koi gal nahi, main pata kar lungi.",
+        "Ye suit Lajpat se liya, poore saadhe saat sau mein. Ek bhi paisa zyada nahi.",
+        "Kitty party mein sabko bata diya, naya munda aaya hai mohalle mein. Tu hi hai.",
+        "Rab di mehar hai, sab chadhdi kalaa mein. Tu bhi khush reh, puttar."
+      ]
+    },
+    "techie": {
+      "name": "Techie",
+      "lines": [
+        "Standup mein bola 'no blockers'. Blocker ye hai ki lift nahi aa rahi.",
+        "Lanyard pehen ke hi so jata hoon ab. Subah time bachta hai.",
+        "Prod pe kuch toot gaya? Nahi? Toh chalo, ek chai ho jaye.",
+        "Cab wale bhaiya ka naam mere manager se zyada yaad hai.",
+        "Weekend pe Sohna road pe trek kiya. Trek matlab traffic."
+      ]
+    },
+    "du-student": {
+      "name": "DU Student",
+      "lines": [
+        "Bunk nahi, 'self-study' kar rahe hain. Kamla Nagar mein. Momos ke saath.",
+        "Hudson Lane ke cafe ka wifi password yaad hai, syllabus nahi.",
+        "Fest mein band aa raha hai! Kaunsa? Pata nahi, par aa raha hai.",
+        "Library mein seat ke liye subah aath baje aana padta hai. Main nau baje aaya.",
+        "Attendance 74 percent. Ek percent ke liye kal pakka jaunga."
+      ]
+    },
+    "chai-break": {
+      "name": "Chai Break Gang",
+      "lines": [
+        "Paanch minute ka break tha. Ab bees minute ho gaye. Koi baat nahi, chai garam hai.",
+        "Appraisal ki baat chai pe hi hoti hai. Meeting mein sirf 'noted'.",
+        "Kulhad wali chai, cutting nahi. Aaj mood achha hai.",
+        "Bhaiya, do aur. Ek doodh patti, ek kadak. Aur haan, biscuit bhi.",
+        "Sabse achhe ideas lift mein ya chai pe aate hain. Lift kharaab hai."
+      ]
+    }
   }
 }

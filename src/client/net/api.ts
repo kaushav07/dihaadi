@@ -1,6 +1,7 @@
 import type { ShowView, TicketView } from "../../shared/cinema";
 import { clockOffset } from "../../shared/clock";
 import type { ActiveGig, GigApp, GigOffer, GigStats, GigWheels } from "../../shared/gigs";
+import type { HaggleMove } from "../../shared/haggle";
 import type { Needs } from "../../shared/needs";
 import type { RideMode, RideQuote } from "../../shared/ride";
 import type { ShopItem } from "../../shared/schema/shop";
@@ -133,12 +134,26 @@ export type BuyResult =
       ticked?: string[];
       /** Mood points a treat lifted (an ice cream at India Gate), once a game day. */
       moodLift?: number;
+      /** A haggle won: what it saved, the bachat so far, and the mood it lifted. */
+      bargain?: { saved: number; bachat: number; mood: number };
     }
   | { ok: false; error: string };
 
-/** Buys at the counter of `shop`; eats it here unless `eat` is false (goods always go in the bag). */
-export async function buyItem(shop: string, itemId: string, eat: boolean, pay: PayVia = "upi"): Promise<BuyResult> {
-  const { res, body } = await postJson("/api/shop/buy", { shop, itemId, eat, pay });
+/** A haggle to buy with: the game day it began and the Player's moves (shared/haggle.ts). */
+export type HaggleBuy = { day: string; moves: HaggleMove[] };
+
+/**
+ * Buys at the counter of `shop`; eats it here unless `eat` is false (goods always go in the bag).
+ * Goods at a street-market stall are priced by `haggle`, replayed on the server.
+ */
+export async function buyItem(
+  shop: string,
+  itemId: string,
+  eat: boolean,
+  pay: PayVia = "upi",
+  haggle?: HaggleBuy,
+): Promise<BuyResult> {
+  const { res, body } = await postJson("/api/shop/buy", { shop, itemId, eat, pay, ...(haggle ? { haggle } : {}) });
   if (!res.ok) return { ok: false, error: errorOf(res, body) };
   return { ok: true, ...(body as Omit<Extract<BuyResult, { ok: true }>, "ok">) };
 }

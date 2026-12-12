@@ -1,6 +1,18 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { addGameMinutes, realToGame } from "../../shared/clock";
+import { haggleLift } from "../../shared/economy/mood";
+import { addBachat } from "../../shared/economy/state";
+import {
+  canHaggle,
+  HAGGLE_MAX_MOVES,
+  haggleDay,
+  haggleDays,
+  haggleMood,
+  haggleResult,
+  haggleSeed,
+  replayHaggle,
+} from "../../shared/haggle";
 import { eat, type Needs, needsAt } from "../../shared/needs";
 import { saleOn } from "../../shared/seasons/festivals";
 import { BAG_LIMIT, bagThing, buyLift, isEdible, menuAt, ZEPTOH, zeptohTotal } from "../../shared/shop";
@@ -16,11 +28,18 @@ import { collectionStore } from "../collections/store";
 import type { Db } from "../db";
 import type { PlayerItemRow } from "../db/schema";
 import { cardRefused, PayVia, paymentFor } from "../economy/payment";
+import { economyStore } from "../economy/store";
 import { treatMood } from "../economy/treat";
 import { lifeStore } from "../life/store";
 import { locationStore } from "../location/store";
 import { needsNow } from "./needs-now";
 import { type NewBagItem, shopStore } from "./store";
+
+const HaggleMoveBody = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("offer"), amount: z.number().int().min(1).max(10_000_000) }),
+  z.object({ kind: z.literal("accept") }),
+  z.object({ kind: z.literal("walk") }),
+]);
 
 const BuyBody = z.object({
   shop: z.string().min(3).max(80),
@@ -29,6 +48,16 @@ const BuyBody = z.object({
   eat: z.boolean().default(true),
   /** UPI from the bank (default), or the Udhaar card if the Player holds one with the limit. */
   pay: PayVia,
+  /**
+   * Goods at a street-market stall are haggled: the game day the haggle began and the Player's
+   * moves. The server replays them for the price. Without one, the hawker's first quote stands.
+   */
+  haggle: z
+    .object({
+      day: z.string().regex(/^\d{4}-\d{1,2}-\d{1,2}$/),
+      moves: z.array(HaggleMoveBody).max(HAGGLE_MAX_MOVES),
+    })
+    .optional(),
 });
 
 const EatBody = z.object({ itemId: z.string().min(1).max(80) });
@@ -117,8 +146,19 @@ export function shopRoutes(deps: SessionDeps & { newId: () => string }) {
     });
     if (!menu) return c.json({ error: "no_such_shop" }, 404);
     if (menu.kind && !isOpen(menu.kind, hourOf(realToGame(now)))) return c.json({ error: "closed" }, 409);
-    const item = menu.items.find((i) => i.id === body.data.itemId);
-    if (!item) return c.json({ error: "not_on_menu" }, 400);
+    const listed = menu.items.find((i) => i.id === body.data.itemId);
+    if (!listed) return c.json({ error: "not_on_menu" }, 400);
+    // Haggled goods cost what the replayed haggle ended at (or his first quote, untouched).
+    let haggled: ReturnType<typeof haggleResult> = null;
+    if (canHaggle(body.data.shop, listed)) {
+      const h = body.data.haggle ?? { day: haggleDay(now), moves: [] };
+      if (!haggleDays(now).includes(h.day)) return c.json({ error: "haggle_expired" }, 409);
+      const end = replayHaggle(listed.price, haggleSeed(body.data.shop, listed.id, h.day), h.moves);
+      haggled =
+        h.moves.length === 0 ? haggleResult({ ...end, status: "deal", price: end.setup.quote }) : haggleResult(end);
+      if (!haggled) return c.json({ error: "no_deal" }, 409);
+    } else if (body.data.haggle) return c.json({ error: "fixed_price" }, 409);
+    const item = haggled ? { ...listed, price: haggled.price } : listed;
     const via = body.data.pay;
     if (via === "upi" && life.bankBalance < item.price) {
       return c.json({ error: "insufficient_funds", price: item.price }, 402);
@@ -154,7 +194,11 @@ export function shopRoutes(deps: SessionDeps & { newId: () => string }) {
       needs ? { needs, now } : undefined,
     );
     if (bankBalance === null) return refused(db, playerId, via, item.price, 1);
-    return c.json({ item, ate: false, bankBalance, now, paidBy: via, ...(needs ? { needs } : {}) }, 201);
+    const bargain = haggled && haggled.saved > 0 ? await countBachat(db, playerId, item.name, haggled, now) : null;
+    return c.json(
+      { item, ate: false, bankBalance, now, paidBy: via, ...(needs ? { needs } : {}), ...(bargain ? { bargain } : {}) },
+      201,
+    );
   });
 
   app.post("/eat", async (c) => {
@@ -205,6 +249,29 @@ export function shopRoutes(deps: SessionDeps & { newId: () => string }) {
     if (bankBalance === null) return refused(db, playerId, via, total, items.length);
     return c.json({ total, arrivesAt, minutes, bankBalance, now, paidBy: via }, 201);
   });
+
+  /**
+   * A haggle won: its bachat in the economy document and, for a good price, a small mood lift.
+   * Best effort after the purchase: a lost race is retried, and a stat is never worth a refund.
+   */
+  async function countBachat(
+    db: Db,
+    playerId: string,
+    name: string,
+    won: NonNullable<ReturnType<typeof haggleResult>>,
+    now: number,
+  ): Promise<{ saved: number; bachat: number; mood: number } | null> {
+    const store = economyStore(db);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const { state, rev } = await store.load(playerId);
+      let next = addBachat(state, name, won.saved);
+      const lift = haggleLift(next.mood, next.moodEvents, haggleMood(won), `${now}`, haggleDay(now), now);
+      if (lift) next = { ...next, mood: lift.mood, moodEvents: lift.log };
+      if ((await store.commit(playerId, rev, next, [])) !== null)
+        return { saved: won.saved, bachat: next.bazaar.bachat, mood: lift?.delta ?? 0 };
+    }
+    return null;
+  }
 
   /** Why a payment took nothing: short of money, or (on the card) a race lost to another spend. */
   function unpaid(via: PayVia, price: number) {

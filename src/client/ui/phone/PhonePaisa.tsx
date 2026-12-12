@@ -4,7 +4,7 @@ import type { FdTerm } from "../../../shared/economy/invest";
 import type { Bridge } from "../../bridge";
 import { act, errorText, useEconomy } from "../../economy-state";
 import { formatRupees } from "../../juice";
-import { fetchUpi, type UpiTxn } from "../../net/economy";
+import { type EconomyView, fetchUpi, type UpiTxn } from "../../net/economy";
 import { toast } from "../../toasts";
 import { Laptop } from "../Laptop";
 import "./Economy.css";
@@ -71,6 +71,13 @@ function History() {
 }
 
 /** PhonePaisa: the UPI passbook, FDs and the SIP, the Udhaar card, net worth and payslips. */
+/** The bazaar bachat under net worth: rupees saved haggling, and the best deal. */
+export function bachatLine(b: EconomyView["bazaar"] | undefined): string {
+  if (!b || b.deals === 0) return "Bazaar bachat: abhi tak zero. Sarojini bula raha hai. 🛍️";
+  const best = b.best ? ` Best: ${b.best.item}, ${formatRupees(b.best.saved)} bachaye.` : "";
+  return `Bazaar bachat: ${formatRupees(b.bachat)} over ${b.deals} ${b.deals === 1 ? "deal" : "deals"} 🤝.${best}`;
+}
+
 export function PhonePaisa({ bridge, upiId }: { bridge: Bridge; upiId: string }) {
   const [tab, setTab] = useState<Tab>("upi");
   const [fd, setFd] = useState({ amount: 10_000, term: 12 as FdTerm });
@@ -313,6 +320,7 @@ export function PhonePaisa({ bridge, upiId }: { bridge: Bridge; upiId: string })
             </li>
           </ul>
           <p class="ec-muted">Sent home so far: {formatRupees(v.family.sentHome)} ❤️</p>
+          <p class="ec-muted">{bachatLine(v.bazaar)}</p>
         </section>
       )}
 

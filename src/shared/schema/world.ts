@@ -18,6 +18,8 @@ export const npcLinesSchema = z.object({
   venue: z.record(idSchema, npcCharacterSchema),
   /** People and animals in markets and at landmarks. */
   zone: z.record(idSchema, npcCharacterSchema),
+  /** People who make one part of the city feel like itself (shared/world/locals.ts). */
+  local: z.record(idSchema, npcCharacterSchema),
 });
 
 export type NpcCharacter = z.infer<typeof npcCharacterSchema>;

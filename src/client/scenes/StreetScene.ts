@@ -16,7 +16,7 @@ import { streetFriends } from "../../shared/social/office";
 import { type Place, placeFromKey, streetKey } from "../../shared/travel";
 import { type AnimalAct, actLine, animalOf, isCreature, namedFor } from "../../shared/world/animals";
 import { brandStyle } from "../../shared/world/brands";
-import { BUMP_LINES, clearDoorways, keepOutTiles, resolveBump, stepOff, stepToward } from "../../shared/world/crowd";
+import { bumpLinesFor, clearDoorways, keepOutTiles, resolveBump, stepOff, stepToward } from "../../shared/world/crowd";
 import { companyEmblem, outletEmblem } from "../../shared/world/emblems";
 import { placeFriends, placeGivers } from "../../shared/world/givers";
 import { closedLine, isLateNight, isOpen } from "../../shared/world/hours";
@@ -1138,7 +1138,8 @@ export class StreetScene extends Phaser.Scene {
   private grumble(w: Walker): void {
     if (isAnimal(w.npc) || this.time.now - this.grumbledAt < 2500 || Math.random() < 0.5) return;
     this.grumbledAt = this.time.now;
-    speechBubble(this, tileCenter(w.tile), BUMP_LINES[Math.floor(Math.random() * BUMP_LINES.length)] ?? "", 1600);
+    const lines = bumpLinesFor(w.npc.lineSetId);
+    speechBubble(this, tileCenter(w.tile), lines[Math.floor(Math.random() * lines.length)] ?? "", 1600);
   }
 
   /**
