@@ -35,6 +35,7 @@ import {
 } from "../../net/transport";
 import { toast } from "../../toasts";
 import { spokenPlace } from "../AutoRide";
+import { RtoSection } from "./Rto";
 import "./Ubar.css";
 
 /** Game days until `until` on the World Clock, for "PUC: 3 days left" (months run at their own speed). */
@@ -88,15 +89,23 @@ export function Gaadi({ bridge, areaId, close }: { bridge: Bridge; areaId: strin
 
   const missing = (["two-wheeler", "car"] as const).filter((k) => !view.licences.includes(k));
   const licenceSection = (
-    <section class="ub-confirm">
-      <h3>Driving licence</h3>
-      <p>
-        {view.licences.length > 0
-          ? view.licences.map((k) => KIND_LABEL[k]).join(", ")
-          : "None yet. Checkpoint pe ₹5,000."}
-      </p>
-      {missing.length > 0 && <p class="ub-wait">Learner's test, 30 din, phir RTO pe driving test.</p>}
-    </section>
+    <>
+      <section class="ub-confirm">
+        <h3>Driving licence</h3>
+        <p>
+          {view.licences.length > 0
+            ? view.licences.map((k) => KIND_LABEL[k]).join(", ")
+            : "None yet. Checkpoint pe ₹5,000."}
+        </p>
+      </section>
+      {missing.length > 0 && (
+        <RtoSection
+          bridge={bridge}
+          held={view.licences}
+          onLicence={() => void fetchVehicle().then((r) => r.ok && setView(r))}
+        />
+      )}
+    </>
   );
 
   const v = view.vehicles.find((x) => x.id === picked) ?? view.vehicles[0];
