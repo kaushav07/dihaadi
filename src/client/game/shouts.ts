@@ -57,6 +57,10 @@ export function speechBubble(scene: Phaser.Scene, at: { x: number; y: number }, 
     })
     .setOrigin(0.5, 1)
     .setDepth(30);
+  // A hawker at the edge of the screen: slide the bubble in so it is not cut off.
+  const view = scene.cameras.main.worldView;
+  const half = text.displayWidth / 2;
+  if (view.width > half * 2) text.x = Phaser.Math.Clamp(text.x, view.x + half, view.right - half);
   scene.tweens.add({
     targets: text,
     y: text.y - 4,
