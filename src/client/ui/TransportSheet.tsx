@@ -206,8 +206,9 @@ export function TransportSheet({ bridge, areaId }: { bridge: Bridge; areaId: str
                 el,
                 () => fuelUp(req),
                 (r) => {
+                  const unit = r.vehicle && MODELS[r.vehicle.model].fuel === "cng" ? "kg" : "L";
                   toast(
-                    `₹${r.rupees} ka ${(r.milli / MILLI).toFixed(2)} daala. Meter zero se shuru tha (dekha?).`,
+                    `₹${r.rupees} ka ${(r.milli / MILLI).toFixed(2)} ${unit} daala. Meter zero se shuru tha (dekha?).`,
                     "green",
                     "⛽",
                   );
