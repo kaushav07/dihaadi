@@ -57,9 +57,12 @@ const Facts = z.object({
   challans: z.record(OffenceSchema, z.object({ amount: z.number().int(), law: z.string(), label: z.string() })),
   helmetPrice: z.number().int().positive(),
   licence: z.object({
-    fee: z.object({ "two-wheeler": z.number().int().positive(), car: z.number().int().positive() }),
+    learnerFee: z.number().int().positive(),
+    drivingFee: z.number().int().positive(),
     questions: z.number().int().positive(),
     passMark: z.number().int().positive(),
+    waitDays: z.number().int().positive(),
+    learnerValidDays: z.number().int().positive(),
   }),
   rcTransferFee: z.object({ "two-wheeler": z.number().int().positive(), car: z.number().int().positive() }),
   towing: z.object({
@@ -384,15 +387,15 @@ export function impoundDue(model: VehicleModel, impoundedAt: number, now: number
   return rates.tow + rates.perDay * Math.max(0, days - vehicleFacts.towing.freeDays);
 }
 
-/** The licence fee for a class: learner's licence, its test, the DL, its smart card and the driving test. */
-export function licenceFee(kind: VehicleKind): number {
-  return vehicleFacts.licence.fee[kind];
-}
+/** The learner's licence: the LL and its online test (₹150 + ₹50). */
+export const LEARNER_FEE = vehicleFacts.licence.learnerFee;
+/** The driving licence: the DL, its smart card and the driving test slot, about ₹1,000. */
+export const DRIVING_FEE = vehicleFacts.licence.drivingFee;
 
 /** One question of the licence test: a road rule and its options; `answer` is the right option's index. */
 export type LicenceQuestion = { id: string; text: string; options: string[]; answer: number };
 
-/** The question bank of the licence test (Sarathi-style road rules and signs). */
+/** The question bank of the learner's licence test (Sarathi-style road rules and signs). */
 export const LICENCE_QUESTIONS: LicenceQuestion[] = [
   {
     id: "red-blink",
@@ -440,6 +443,90 @@ export const LICENCE_QUESTIONS: LicenceQuestion[] = [
     id: "school",
     text: "School zone mein speed?",
     options: ["Kam, bachche ho sakte hain", "Normal", "Tez, jaldi nikal jao"],
+    answer: 0,
+  },
+  {
+    id: "red-octagon",
+    text: "Laal octagon wala sign (STOP) dikha. Aap?",
+    options: ["Slow karke niklo", "Poora ruko, phir dekh ke chalo", "Horn bajao"],
+    answer: 1,
+  },
+  {
+    id: "triangle",
+    text: "Laal border wala ulta triangle sign: matlab?",
+    options: ["Give way: aage wali traffic ko pehle jaane do", "Parking", "Petrol pump aage"],
+    answer: 0,
+  },
+  {
+    id: "circle-p-cross",
+    text: "Gol sign mein 'P' pe laal cross. Matlab?",
+    options: ["Paid parking", "Parking yahan mana hai", "Police station"],
+    answer: 1,
+  },
+  {
+    id: "blue-circle",
+    text: "Neele gol sign mein safed teer seedha upar. Matlab?",
+    options: ["Sirf seedha jaana hai (compulsory ahead)", "One-way khatam", "U-turn allowed"],
+    answer: 0,
+  },
+  {
+    id: "u-turn-cross",
+    text: "U-turn ke teer pe laal cross. Aapko peeche mudna hai.",
+    options: ["Jaldi se mud lo", "Aage jahan allowed ho wahan se mudo", "Reverse karke jao"],
+    answer: 1,
+  },
+  {
+    id: "amber",
+    text: "Signal peela (amber) ho gaya, aap stop line se door ho.",
+    options: ["Speed badha ke niklo", "Rukne ki taiyaari karo", "Horn bajao"],
+    answer: 1,
+  },
+  {
+    id: "helmet",
+    text: "Two-wheeler pe helmet kisko pehenna zaroori hai?",
+    options: ["Sirf chalane wale ko", "Chalane wale aur peeche baithne wale dono ko", "Highway pe hi"],
+    answer: 1,
+  },
+  {
+    id: "seatbelt",
+    text: "Car mein seat belt?",
+    options: ["Sirf driver", "Aage ke dono", "Sab, aage aur peeche"],
+    answer: 2,
+  },
+  {
+    id: "phone",
+    text: "Chalate hue phone pe baat karni hai.",
+    options: ["Speaker pe kar lo", "Side mein rok ke karo", "Ek haath se chala lo"],
+    answer: 1,
+  },
+  {
+    id: "lane-left",
+    text: "Left turn lena hai. Kaunsi lane?",
+    options: ["Right lane", "Beech ki lane", "Left lane, indicator de ke"],
+    answer: 2,
+  },
+  {
+    id: "night-dip",
+    text: "Raat ko saamne se gaadi aa rahi hai. Headlight?",
+    options: ["High beam on rakho", "Dipper (low beam) karo", "Light band kar do"],
+    answer: 1,
+  },
+  {
+    id: "roundabout",
+    text: "Gol chakkar (roundabout) pe pehle kaun jaayega?",
+    options: ["Jo chakkar mein pehle se hai, right se aane wala", "Jo zyada tez hai", "Jo horn bajaye"],
+    answer: 0,
+  },
+  {
+    id: "documents",
+    text: "Gaadi chalate waqt saath kya hona chahiye (DigiLocker bhi chalega)?",
+    options: ["Sirf Aadhaar", "DL, RC, insurance aur PUC", "Kuch nahi"],
+    answer: 1,
+  },
+  {
+    id: "l-plate",
+    text: "Learner's licence pe chala rahe ho. Zaroori kya hai?",
+    options: ["Gaadi pe 'L' board aur saath mein licence wala", "Kuch nahi", "Sirf raat ko chalana"],
     answer: 0,
   },
 ];
