@@ -66,7 +66,8 @@ function schedule() {
 
 /** Re-reads needs and the bag. Call after anything that changes them. */
 export async function refreshShop(): Promise<ShopState | null> {
-  const next = await fetchShop();
+  // A failed read keeps the last needs on the HUD and the refresh loop alive.
+  const next = await fetchShop().catch(() => null);
   if (next) {
     const arrived = next.bag.filter((i) => pending.has(i.id) && i.availableAt <= next.now);
     pending = new Set(next.bag.filter((i) => i.availableAt > next.now).map((i) => i.id));
@@ -74,9 +75,9 @@ export async function refreshShop(): Promise<ShopState | null> {
     const mood = moodOf(next.needs);
     if (mood !== "ok" && mood !== lastMood) toast(LOW_LINES[mood], "pink", mood === "tired" ? "😴" : "🍽️");
     lastMood = mood;
+    state = next;
+    publish();
   }
-  state = next;
-  publish();
   if (listeners.size > 0) schedule();
   return next;
 }
