@@ -258,16 +258,16 @@ Bazaars by district, ids 624-655, tileset 656 tiles / 2624px tall:
 
 Delhi Passport stamps, ids 736-751 (drawn inside the passport book's postmark rings, not in maps), tileset 752 tiles / 3008px tall:
 
-| Id  | Tile                         | Id  | Tile                       |
-| --- | ---------------------------- | --- | -------------------------- |
-| 736 | metro train, head on \*      | 744 | India Gate arch \*         |
-| 737 | buffer stop at line's end \* | 745 | sandstone minaret \*       |
-| 738 | Namo Bharat train \*         | 746 | lotus on water \*          |
-| 739 | steel thali \*               | 747 | Mughal dome \*             |
-| 740 | momos in a steamer \*        | 748 | rupee note \*              |
-| 741 | seekh kebabs \*              | 749 | gold star medal \*         |
-| 742 | paratha with white butter \* | 750 | clay diya \*               |
-| 743 | chaat in a leaf dona \*      | 751 | two friends \*             |
+| Id  | Tile                         | Id  | Tile                 |
+| --- | ---------------------------- | --- | -------------------- |
+| 736 | metro train, head on \*      | 744 | India Gate arch \*   |
+| 737 | buffer stop at line's end \* | 745 | sandstone minaret \* |
+| 738 | Namo Bharat train \*         | 746 | lotus on water \*    |
+| 739 | steel thali \*               | 747 | Mughal dome \*       |
+| 740 | momos in a steamer \*        | 748 | rupee note \*        |
+| 741 | seekh kebabs \*              | 749 | gold star medal \*   |
+| 742 | paratha with white butter \* | 750 | clay diya \*         |
+| 743 | chaat in a leaf dona \*      | 751 | two friends \*       |
 
 \* Overlay tiles: transparent around the object, painted on top of a ground or wall tile.
 
