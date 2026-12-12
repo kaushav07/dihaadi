@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { arrivingAnnouncement, caption, doorSide, nextStationAnnouncement, nextStop } from "./announce";
+import {
+  arrivingAnnouncement,
+  caption,
+  changeFor,
+  doorSide,
+  nextStationAnnouncement,
+  nextStop,
+  spokenLine,
+} from "./announce";
 
 describe("metro announcements", () => {
   it("says the next station the DMRC way, in Hindi then English", () => {
@@ -52,5 +60,17 @@ describe("metro announcements", () => {
     expect(nextStop(stations, "b", "down")).toBe("a");
     expect(nextStop(stations, "c", "up")).toBeNull();
     expect(nextStop(stations, "z", "up")).toBeNull();
+  });
+
+  it("names lines plainly and lists only the ones to change to", () => {
+    expect(spokenLine("Blue Line (Vaishali branch)")).toBe("Blue Line");
+    const here = [
+      { id: "yellow", name: "Yellow Line" },
+      { id: "blue", name: "Blue Line" },
+      { id: "blue-branch", name: "Blue Line (Vaishali branch)" },
+    ];
+    expect(changeFor(here, ["yellow"])).toEqual(["Blue Line"]);
+    expect(changeFor(here, ["blue"])).toEqual(["Yellow Line"]);
+    expect(changeFor(here.slice(0, 1), ["yellow"])).toEqual([]);
   });
 });

@@ -51,3 +51,20 @@ export function nextStop(stations: readonly string[], fromId: string, heading: "
   if (i < 0) return null;
   return stations[heading === "up" ? i + 1 : i - 1] ?? null;
 }
+
+/** A line's name as announced: "Blue Line (Vaishali branch)" is just the Blue Line. */
+export function spokenLine(name: string): string {
+  return name.replace(/\s*\(.*\)\s*$/, "");
+}
+
+/** The lines to change to at a stop: its lines that are not the one being ridden, once each. */
+export function changeFor(linesHere: readonly { id: string; name: string }[], riding: readonly string[]): string[] {
+  const ridingNames = new Set(linesHere.filter((l) => riding.includes(l.id)).map((l) => spokenLine(l.name)));
+  const out: string[] = [];
+  for (const l of linesHere) {
+    const name = spokenLine(l.name);
+    if (riding.includes(l.id) || ridingNames.has(name) || out.includes(name)) continue;
+    out.push(name);
+  }
+  return out;
+}
