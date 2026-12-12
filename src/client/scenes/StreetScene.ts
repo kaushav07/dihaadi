@@ -42,6 +42,7 @@ import { pixelToTile, tileCenter } from "../game/grid";
 import { findPath } from "../game/pathfinding";
 import { placeName } from "../game/places";
 import { speechBubble, startShouts } from "../game/shouts";
+import { registerSign } from "../game/signs";
 import { dayHere } from "../game/world-day";
 import { worldHour } from "../game/world-hour";
 import { coverZoom, streetZoom } from "../game/zoom";
@@ -245,6 +246,7 @@ export function addLabel(
     .setOrigin(0.5)
     .setDepth(6);
   if (label.width > maxWidth) label.setScale(maxWidth / label.width);
+  registerSign(scene, label);
   return label;
 }
 
@@ -267,7 +269,9 @@ export function addEmblem(
       .fillRect(x - 5, y + 7, 2, 5)
       .fillRect(x + 3, y + 7, 2, 5);
   }
-  return scene.add.image(x, y, ASSETS.emblems, frame).setDepth(6.1);
+  const emblem = scene.add.image(x, y, ASSETS.emblems, frame).setDepth(6.1);
+  registerSign(scene, emblem);
+  return emblem;
 }
 
 /**
