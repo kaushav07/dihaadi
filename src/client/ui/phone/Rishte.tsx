@@ -242,16 +242,7 @@ function Dil({ view, run, tell, homeAreaId }: PaneProps) {
             </small>
           </span>
         </div>
-        <div
-          class="rs-meter"
-          role="meter"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={d.affection}
-          aria-label="Affection"
-        >
-          <span style={{ width: `${d.affection}%` }} />
-        </div>
+        <meter class="rs-meter" min={0} max={100} value={d.affection} aria-label="Affection" />
         <small>
           {d.label} · {d.dates} date{d.dates === 1 ? "" : "s"}
         </small>
@@ -585,9 +576,7 @@ function MummyPapa({ view, run, tell, homeAreaId }: PaneProps) {
         <small>
           {v.arrival.name} · {v.arrival.how}
         </small>
-        <div class="rs-meter" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={v.happiness}>
-          <span style={{ width: `${v.happiness}%` }} />
-        </div>
+        <meter class="rs-meter" min={0} max={100} value={v.happiness} aria-label="Mummy-Papa's happiness" />
         <small>Khushi: {v.happiness}/100</small>
       </section>
       {s.done ? (
