@@ -14,6 +14,7 @@ import { defaultSystem, type GateSystem, gateSystem, systemsAt } from "../../sha
 import { placeKey } from "../../shared/travel";
 import type { StreetDoor, StreetNpc } from "../../shared/world/neighbourhood";
 import { generateConcourse, generatePlatform, type StationMap, TRAIN_DOOR_XS } from "../../shared/world/station";
+import { pinBelowHud } from "../game/hud-pin";
 import {
   currentJourney,
   endJourney,
@@ -24,7 +25,7 @@ import {
   setInsideHint,
   stationName,
 } from "../metro/journey";
-import { boardText, canBoard, DWELL, LEAVE, type TrainPhase, trainPhase } from "../metro/platform";
+import { boardRow, boardText, canBoard, DWELL, LEAVE, type TrainPhase, trainPhase } from "../metro/platform";
 import { travelTo } from "../net/api";
 import { fetchMetro, metroError, rideTrain, tapIn, tapOut } from "../net/metro";
 import { toast } from "../toasts";
@@ -45,6 +46,16 @@ export type StationData = {
 };
 
 const TILE = 16;
+
+/**
+ * What the exit gate says: the journey's fare, what was taken, and what is left on the card. A
+ * token's fare was paid at the counter, so only an excess is charged.
+ */
+export function tapOutLine(r: { fare: number; charged: number; state: Pick<MetroState, "card"> }): string {
+  if (r.state.card && r.charged > 0) return `Tap out · Kiraya ₹${r.charged} · card mein ₹${r.state.card.balance}`;
+  if (r.charged > 0) return `Token gaya · Excess fare ₹${r.charged} (safar ₹${r.fare})`;
+  return `Token gaya · Safar ₹${r.fare}, pehle hi diya`;
+}
 const SIGN_DARK = { bg: "#1f2a44", fg: "#f4f1de" };
 const BOARD = { bg: "#101418", fg: "#ffb000" };
 /** Boards and signs hang overhead: above people (depth 10 and up), so nobody standing under one hides it. */
@@ -208,11 +219,11 @@ export class StationScene extends StreetScene {
         if (!line) continue;
         const colour = line.colour;
         const ends = `${stationName(line.stations[0] as string)} ⇄ ${stationName(line.stations.at(-1) as string)}`;
-        addLabel(this, (b.tile.x + 0.5) * TILE, b.tile.y * TILE - 1, TILE * 5, `${line.name} ↑`, {
+        addLabel(this, (b.tile.x + 0.5) * TILE, b.tile.y * TILE, TILE * 5, `${line.name} ↑`, {
           bg: colour,
           fg: "#ffffff",
         });
-        addLabel(this, (b.tile.x + 0.5) * TILE, b.tile.y * TILE + 8, TILE * 5, ends, SIGN_DARK).setScale(0.6);
+        addLabel(this, (b.tile.x + 0.5) * TILE, b.tile.y * TILE + 9, TILE * 5, ends, SIGN_DARK).setScale(0.6);
       }
       for (const d of s.doors) {
         if (d.metro === "counter") this.sign(d, "Customer Care");
@@ -220,17 +231,23 @@ export class StationScene extends StreetScene {
         if (d.metro?.startsWith("gate")) this.drawFlaps(d);
       }
       addLabel(this, 10.5 * TILE, s.gateRow * TILE - 10, TILE * 8, "← Entry · Exit →", SIGN_DARK);
-      addLabel(this, 10.5 * TILE, (s.height - 1) * TILE - 2, TILE * 4, "Way out", { bg: "#2e7d32", fg: "#fff" });
-      addLabel(this, 10.5 * TILE, 0.5 * TILE, TILE * 14, `${stationName(this.sd.stationId)}`, SIGN_DARK);
+      addLabel(this, 10.5 * TILE, (s.height - 1) * TILE - 2, TILE * 4, "Way out", {
+        bg: "#2e7d32",
+        fg: "#fff",
+      }).setDepth(BOARD_DEPTH);
+      // The name sits above the line boards; with the top of the hall cropped it stays under the top bar.
+      pinBelowHud(this, [addLabel(this, 10.5 * TILE, 5, TILE * 14, `${stationName(this.sd.stationId)}`, SIGN_DARK)]);
       return;
     }
     const line = this.line;
     if (!line) return;
     this.drawTracks();
-    addLabel(this, 12 * TILE, 0.5 * TILE, TILE * 16, `${stationName(this.sd.stationId)} · ${line.name}`, {
-      bg: line.colour,
-      fg: "#ffffff",
-    });
+    pinBelowHud(this, [
+      addLabel(this, 12 * TILE, 0.5 * TILE, TILE * 16, `${stationName(this.sd.stationId)} · ${line.name}`, {
+        bg: line.colour,
+        fg: "#ffffff",
+      }),
+    ]);
     const board = s.boards[0]?.tile ?? { x: 12, y: 5 };
     this.add
       .rectangle((board.x - 3.5) * TILE, (board.y - 1.6) * TILE, TILE * 8, TILE * 1.5, 0x101418)
@@ -349,10 +366,8 @@ export class StationScene extends StreetScene {
       const terminus = stationName(heading === "up" ? (line.stations.at(-1) as string) : (line.stations[0] as string));
       const ends = stopIndex(line, this.sd.stationId) === (heading === "up" ? line.stations.length - 1 : 0);
       if (label) {
-        const where = `${heading === "up" ? "▲" : "▼"} ${terminus}`.slice(0, 22).padEnd(23);
-        label.text.setText(
-          ends ? `${where}Terminus` : `${where}${call ? boardText(call, now.minuteOfDay) : this.closedText(line.id)}`,
-        );
+        const status = ends ? "" : call ? boardText(call, now.minuteOfDay) : this.closedText(line.id);
+        label.text.setText(boardRow(heading === "up" ? "▲" : "▼", terminus, status, ends));
       }
       const train = this.trains.find((t) => t.heading === heading);
       if (train) this.moveTrain(train, ends ? { phase: "away" } : trainPhase(call, now.minuteOfDay));

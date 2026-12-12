@@ -36,6 +36,19 @@ export function journeyFare(network: MetroNetwork, entryStationId: string, exitS
   return network.route(entryStationId, exitStationId)?.fare ?? null;
 }
 
+/**
+ * Stations a token bought at `stationId` can go to: those on the lines run by the operators that
+ * serve this station. A DMRC counter does not sell a ride on the Noida Aqua line (NMRC), Rapid
+ * Metro Gurugram or Namo Bharat (NCRTC); a station those serve sells their tokens.
+ */
+export function tokenStationIds(map: Pick<NcrMap, "lines">, stationId: string): Set<string> {
+  const operators = new Set(map.lines.filter((l) => l.stations.includes(stationId)).map((l) => l.operator));
+  const ids = new Set<string>();
+  for (const line of map.lines) if (operators.has(line.operator)) for (const id of line.stations) ids.add(id);
+  ids.delete(stationId);
+  return ids;
+}
+
 /** One step of a journey inside the metro: ride a line one way, or walk across to another station. */
 export type JourneyLeg =
   | { kind: "ride"; lineId: string; from: string; to: string; heading: Heading; stops: number }

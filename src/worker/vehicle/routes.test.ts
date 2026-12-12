@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { addGameMinutes, gameToReal, realToGame } from "../../shared/clock";
-import { fillUp, listingsFor, listingWeek, MODELS, tankMilli } from "../../shared/vehicle";
+import { fillUp, listingsFor, listingWeek, MODELS, tankMilli, VALIDITY_DAYS } from "../../shared/vehicle";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
@@ -118,6 +118,16 @@ describe("running a vehicle", () => {
     expect((await call(cookie, "POST", "/vehicle/helmet")).status).toBe(201);
     expect((await call(cookie, "POST", "/vehicle/helmet")).status).toBe(409);
     expect(await bank(cookie)).toBe(before - MODELS.activa.puc - MODELS.activa.insurance - 899);
+  });
+
+  it("dates a renewed PUC from the test, not from the old certificate", async () => {
+    const { cookie } = await rich();
+    await buy(cookie, "activa");
+    type Garage = { vehicles: { pucUntil: number }[] };
+    const first = (await (await call(cookie, "POST", "/vehicle/puc")).json()) as Garage;
+    const again = (await (await call(cookie, "POST", "/vehicle/puc")).json()) as Garage;
+    expect(again.vehicles[0]?.pucUntil).toBe(first.vehicles[0]?.pucUntil);
+    expect(again.vehicles[0]?.pucUntil).toBe(addGameMinutes(now, VALIDITY_DAYS.puc * 24 * 60));
   });
 
   it("drives across town: burns fuel, pays the lot, arrives later", async () => {

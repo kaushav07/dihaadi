@@ -20,6 +20,7 @@ import {
   licenceFee,
   licenceTest,
   listingsFor,
+  listingsLeft,
   listingWeek,
   MODELS,
   parkingFee,
@@ -208,5 +209,22 @@ describe("driveDestinations", () => {
     expect(list.some((d) => d.place.kind === "home")).toBe(true);
     expect(list.filter((d) => d.place.kind === "station").length).toBeLessThanOrEqual(DRIVE_MAX_STATIONS);
     expect(list.some((d) => d.place.kind === "hub" && d.place.id === "connaught-place")).toBe(false);
+  });
+});
+
+describe("listingsLeft", () => {
+  const week = "2025-5-0";
+  const all = listingsFor(week);
+  const first = all[0] as (typeof all)[number];
+
+  it("drops the listing the Player bought this week", () => {
+    const left = listingsLeft(all, week, [{ model: first.model, year: first.year, boughtWeek: week }]);
+    expect(left.some((l) => l.id === first.id)).toBe(false);
+    expect(left.length).toBeLessThan(all.length);
+  });
+
+  it("keeps every listing for a gaadi bought another week, or none owned", () => {
+    expect(listingsLeft(all, week, [{ model: first.model, year: first.year, boughtWeek: "2025-4-3" }])).toEqual(all);
+    expect(listingsLeft(all, week, [])).toEqual(all);
   });
 });

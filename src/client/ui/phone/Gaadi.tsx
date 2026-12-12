@@ -18,7 +18,7 @@ import {
   tankMilli,
   type VehicleKind,
 } from "../../../shared/vehicle";
-import type { Bridge } from "../../bridge";
+import { arriveBy, type Bridge } from "../../bridge";
 import { formatRupees } from "../../juice";
 import { fetchLocation } from "../../net/api";
 import {
@@ -204,7 +204,13 @@ export function Gaadi({ bridge, areaId, close }: { bridge: Bridge; areaId: strin
       for (const c of r.challans)
         toast(`Challan! ${CHALLANS[c.offence].label}: ${formatRupees(c.amount)}`, "pink", "🚨");
       if (r.towed) toast("Wapas aaye toh gaadi gayab. Crane le gayi! Gaadi app se pound se chhudao.", "pink", "🏗️");
-      bridge.emit("ride:started", { to: r.place, mode: "drive", areaId, vehicle: MODELS[v.model].kind });
+      bridge.emit("ride:started", {
+        to: r.place,
+        mode: "drive",
+        areaId,
+        vehicle: MODELS[v.model].kind,
+        arriveBy: arriveBy(r),
+      });
       close();
     } finally {
       setBusy(false);

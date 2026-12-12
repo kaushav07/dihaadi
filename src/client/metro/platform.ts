@@ -64,3 +64,18 @@ export function boardText(
   const late = call.delayed ? " fog" : "";
   return mins <= 1 ? `1 min${late}` : `${mins} min${late}`;
 }
+
+/** Characters across one row of the platform board (6px monospace on an 8-tile board). */
+export const BOARD_COLUMNS = 32;
+
+/**
+ * One row of the platform board: the arrow and where the train goes on the left, its status on
+ * the right, all inside the board. A long name is cut with an ellipsis, never mid-word into the
+ * status. At the line's end the row says trains end here, not the station's own name.
+ */
+export function boardRow(arrow: string, terminus: string, status: string, endsHere: boolean): string {
+  if (endsHere) return `${arrow} Terminus: trains end here`.slice(0, BOARD_COLUMNS);
+  const room = BOARD_COLUMNS - status.length - arrow.length - 2;
+  const name = terminus.length <= room ? terminus : `${terminus.slice(0, Math.max(1, room - 1)).trimEnd()}…`;
+  return `${arrow} ${name}`.padEnd(BOARD_COLUMNS - status.length) + status;
+}

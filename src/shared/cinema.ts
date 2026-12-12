@@ -357,6 +357,14 @@ export type ShowView = {
 
 export type TicketView = { id: string; showId: string; seat: string; price: number; watched: boolean };
 
+/** A show's time on the box office board, with "kal" when it starts on the next game day. */
+export function showWhen(startsAt: number, now: number): string {
+  const a = realToGame(startsAt);
+  const b = realToGame(now);
+  const sameDay = a.year === b.year && a.month === b.month && a.day === b.day;
+  return sameDay ? showClock(startsAt) : `Kal ${showClock(startsAt)}`;
+}
+
 /** A World Clock time for a ticket or a board: "19:45". */
 export function showClock(realMs: number): string {
   const t = realToGame(realMs);

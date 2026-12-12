@@ -442,7 +442,8 @@ body {
   display: grid;
   gap: 6px;
   pointer-events: none;
-  z-index: 5;
+  /* Above the phone (7): a purchase made in a phone app is confirmed where it can be read. */
+  z-index: 8;
 }
 #ui .toast {
   pointer-events: auto;

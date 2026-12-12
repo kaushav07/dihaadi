@@ -11,6 +11,7 @@ import { generateZone } from "../../shared/world/zone";
 import { malls } from "../../shared/world/zones";
 import { ASSETS } from "../game/assets";
 import { TILE_SIZE, UI_BOTTOM, UI_TOP } from "../game/constants";
+import { pinBelowHud } from "../game/hud-pin";
 import { RoomPresence } from "../game/room-presence";
 import { roomFit } from "../game/zoom";
 import {
@@ -170,7 +171,10 @@ export class MallShopScene extends MallRoomScene {
       brandStyle(this.shopName, "mall"),
     );
     const emblem = outletEmblem(this.shopName, "mall");
-    if (emblem !== undefined)
-      addEmblem(this, text.x - text.displayWidth / 2 - TILE_SIZE / 2 - 1, text.y, emblem, false);
+    const badge =
+      emblem === undefined
+        ? null
+        : addEmblem(this, text.x - text.displayWidth / 2 - TILE_SIZE / 2 - 1, text.y, emblem, false);
+    pinBelowHud(this, badge ? [text, badge] : [text]);
   }
 }

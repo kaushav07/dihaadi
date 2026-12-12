@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "preact/hooks";
 import { ncrMap } from "../../shared/map";
 import { hasPremium, premiumFare, tableFare } from "../../shared/metro-fares";
 import { CARD, cardFare, gameMoment, type Heading, isPeak, stopsAhead, validRecharge } from "../../shared/metro-rules";
-import { journeyFare, type MetroState } from "../../shared/metro-trip";
+import { journeyFare, type MetroState, tokenStationIds } from "../../shared/metro-trip";
 import { qrFare, RRTS_LINE } from "../../shared/rrts";
 import type { Bridge } from "../bridge";
 import { currentJourney, lineOf, network, stationName } from "../metro/journey";
@@ -16,6 +16,15 @@ const RECHARGES = [100, 200, 500, 1000];
 
 type Counter = { stationId: string; machine: "counter" | "tvm" | "qr" };
 type Alight = { stationId: string; lineId: string; heading: Heading };
+
+/** The counter's header line: the card's balance and the token held, either, both or neither. */
+export function metroHeader(cardBalance: number | null, hasToken: boolean): string {
+  const parts = [
+    ...(cardBalance === null ? [] : [`Smart Card: ${rupees(cardBalance)}`]),
+    ...(hasToken ? ["Token: aapke paas hai"] : []),
+  ];
+  return parts.length > 0 ? parts.join(" · ") : "Na card, na token";
+}
 
 /** Stations by name, for the token's destination list. */
 const STATIONS = [...ncrMap.stations].sort((a, b) => a.name.localeCompare(b.name));
@@ -87,9 +96,10 @@ function CounterSheet({ bridge, counter, onClose }: { bridge: Bridge; counter: C
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const journey = currentJourney();
+  const sellable = useMemo(() => tokenStationIds(ncrMap, here), [here]);
   const [dest, setDest] = useState(() => {
     const j = journey?.finalStationId;
-    return j && j !== here ? j : (STATIONS.find((s) => s.id !== here)?.id ?? "");
+    return j && sellable.has(j) ? j : (STATIONS.find((s) => sellable.has(s.id))?.id ?? "");
   });
   const [value, setValue] = useState(CARD_VALUES[0] as number);
 
@@ -133,8 +143,7 @@ function CounterSheet({ bridge, counter, onClose }: { bridge: Bridge; counter: C
       </button>
       <h2>{title}</h2>
       <p class="travel-note">
-        {stationName(here)} ·{" "}
-        {card ? `Smart Card: ${rupees(card.balance)}` : state?.token ? "Token: aapke paas hai" : "Na card, na token"}
+        {stationName(here)} · {metroHeader(card?.balance ?? null, Boolean(state?.token))}
       </p>
 
       {!state?.inside && (
@@ -143,7 +152,7 @@ function CounterSheet({ bridge, counter, onClose }: { bridge: Bridge; counter: C
           <label class="metro-row">
             Kahan tak?
             <select value={dest} onChange={(e) => setDest((e.target as HTMLSelectElement).value)}>
-              {STATIONS.filter((s) => s.id !== here).map((s) => (
+              {STATIONS.filter((s) => sellable.has(s.id)).map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
                 </option>

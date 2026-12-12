@@ -32,7 +32,8 @@ export function OldX({ bridge }: { bridge: Bridge }) {
       }
       bridge.emit("life:changed", undefined);
       toast(`${MODELS[l.model].name} ab aapki! ${formatRupees(l.price)} gaye. Gaadi app mein dekho.`, "gold", "🔑");
-      setView((v) => (v ? { ...v, ...garageOf(r) } : v));
+      // The gaadi just bought leaves the listings: it is parked outside now.
+      setView((v) => (v ? { ...v, ...garageOf(r), listings: v.listings.filter((x) => x.id !== l.id) } : v));
       setPicked(null);
     } finally {
       setBusy(false);
