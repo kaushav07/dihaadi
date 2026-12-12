@@ -50,5 +50,10 @@ export function boardText(call: Pick<TrainCall, "inMinutes" | "at"> | undefined,
   if (p.phase === "stopped") return p.doors === "closing" ? "Doors closing" : "Now boarding";
   if (p.phase === "arriving") return "Arriving";
   const mins = Math.ceil(call.inMinutes);
+  // Overnight the next train is hours off: "153 min" reads oddly, the clock time does not.
+  if (mins > 60) {
+    const at = ((Math.round(call.at) % 1440) + 1440) % 1440;
+    return `First ${String(Math.floor(at / 60)).padStart(2, "0")}:${String(at % 60).padStart(2, "0")}`;
+  }
   return mins <= 1 ? "1 min" : `${mins} min`;
 }
