@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { type FamilyCall as Call, REPLIES, ringingAt } from "../../../shared/economy/family";
+import { type FamilyCall as Call, familyCallLine, REPLIES, ringingAt } from "../../../shared/economy/family";
 import type { Bridge } from "../../bridge";
 import { act, errorText, useEconomy } from "../../economy-state";
 import { toast } from "../../toasts";
@@ -15,7 +15,10 @@ export function FamilyCall({ bridge, playerId }: { bridge: Bridge; playerId: str
   const [picked, setPicked] = useState(false);
   const [done, setDone] = useState<string | null>(null);
   // The server remembers the last call answered or declined, so a reload does not ring it again.
-  const answered = useEconomy()?.family.lastCallId ?? null;
+  const economy = useEconomy();
+  const answered = economy?.family.lastCallId ?? null;
+  // A visit being planned, or someone special: the family's news changes what they say.
+  const news = economy?.family.news ?? null;
 
   useEffect(() => {
     const tick = () => setCall(ringingAt(playerId, Date.now()));
@@ -57,7 +60,7 @@ export function FamilyCall({ bridge, playerId }: { bridge: Bridge; playerId: str
       </div>
       {picked ? (
         <>
-          <p class="ec-call-line">"{call.line}"</p>
+          <p class="ec-call-line">"{familyCallLine(call, news)}"</p>
           {REPLIES.map((r) => (
             <button key={r.id} type="button" class="ec-ghost" onClick={() => void reply(r.id)}>
               {r.text}

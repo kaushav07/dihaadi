@@ -190,7 +190,14 @@ describe("state document", () => {
 
 describe("milestones", () => {
   it("start at zero and count up", () => {
-    expect(milestonesOf(newEconomy())).toEqual({ appraisals: 0, promotions: 0, moves: 0 });
+    expect(milestonesOf(newEconomy())).toEqual({
+      appraisals: 0,
+      promotions: 0,
+      moves: 0,
+      bigBuys: 0,
+      weddings: 0,
+      visits: 0,
+    });
     expect(milestonesOf(countMilestone(newEconomy(), "moves")).moves).toBe(1);
   });
 
@@ -202,8 +209,18 @@ describe("milestones", () => {
 
   it("read older documents' lease and last appraisal as one each", () => {
     const old = normalizeEconomy({ lease: newLease(flat, "2027-01") });
-    expect(old.milestones).toEqual({ appraisals: 0, promotions: 0, moves: 0 });
+    expect(old.milestones).toEqual({ appraisals: 0, promotions: 0, moves: 0, bigBuys: 0, weddings: 0, visits: 0 });
     expect(milestonesOf(old).moves).toBe(1);
+  });
+
+  it("gives older documents the new milestones and an empty rishte", () => {
+    const old = normalizeEconomy({ milestones: { appraisals: 2, promotions: 1, moves: 1 } } as never);
+    expect(old.milestones).toMatchObject({ appraisals: 2, bigBuys: 0, weddings: 0, visits: 0 });
+    expect(old.rishte.dating).toMatchObject({ optIn: false, status: "single", affection: 0 });
+    expect(old.rishte.weddings).toEqual({});
+    const half = normalizeEconomy({ rishte: { dating: { optIn: true } } } as never);
+    expect(half.rishte.dating).toMatchObject({ optIn: true, status: "single", spots: [] });
+    expect(half.rishte.visits).toEqual({});
   });
 
   it("call a switch to a higher rung a step up", () => {

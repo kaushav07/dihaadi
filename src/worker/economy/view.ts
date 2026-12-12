@@ -15,7 +15,8 @@ import {
   type TRACKS,
   UPSC_MAX_ATTEMPTS,
 } from "../../shared/economy/exams";
-import { moodAt, moodLabel, REPLIES, ringingAt, SEND_HOME_AMOUNTS } from "../../shared/economy/family";
+import { type FamilyNews, moodAt, moodLabel, REPLIES, ringingAt, SEND_HOME_AMOUNTS } from "../../shared/economy/family";
+import { visitNewsLine } from "../../shared/economy/family-visit";
 import { FUNDS, fundNav, holdingValue, LUMP_MIN } from "../../shared/economy/funds";
 import {
   BUYBACK_SPREAD,
@@ -178,6 +179,8 @@ export function economyView(input: {
   now: number;
   /** Where the Player stands (a place key), or null while travelling. */
   place?: string | null;
+  /** When the Life began (real ms), so a family visit is only announced after it. */
+  lifeStarted?: number;
 }) {
   const { state, balance, job, now } = input;
   const month = gameMonthKey(gameMonthOf(now));
@@ -257,6 +260,11 @@ export function economyView(input: {
       missedStreak: state.family.missedStreak,
       sentHome: state.family.sentHome,
       amounts: SEND_HOME_AMOUNTS,
+      /** What the calls bring up: someone special, or a visit being planned (see familyCallLine). */
+      news: {
+        dating: state.rishte.dating.status,
+        visitLine: input.lifeStarted === undefined ? null : visitNewsLine(input.playerId, now, input.lifeStarted),
+      } satisfies FamilyNews,
     },
     inbox: state.inbox,
     /** Mol-bhaav: bachat against the hawkers' first quotes, deals struck, the best one. */

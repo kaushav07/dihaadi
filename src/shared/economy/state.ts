@@ -1,10 +1,13 @@
 import type { MonthKey } from "../pay-day";
 import type { Company } from "../schema/companies";
+import { DATING_START, type DatingState } from "../social/dating";
+import type { Rsvp } from "../social/weddings";
 import { monthBills } from "./bills";
 import { type Appraisal, appraise, CAREER_LADDER, type ReviewInput } from "./career";
 import { type Card, cardOwed, statement } from "./credit-card";
 import { type Exams, LIBRARY, NEW_EXAMS, settleExam, TRACKS } from "./exams";
 import { FAMILY_START, type FamilyState, type MoodRecord } from "./family";
+import type { VisitState } from "./family-visit";
 import { type FundId, fundById, fundNav, holdingValue, unitsFor } from "./funds";
 import { type GoldHolding, goldValue } from "./gold";
 import { chargeRent, type Lease, moveOutRefund } from "./housing";
@@ -61,8 +64,25 @@ export type Career = {
  */
 export type Bazaar = { bachat: number; deals: number; best: { item: string; saved: number } | null };
 
-/** Life events counted for the story: appraisals had, promotions won, homes moved into. */
-export type Milestones = { appraisals: number; promotions: number; moves: number };
+/**
+ * Life events counted for the story: appraisals had, promotions won, homes moved into, big buys on
+ * EMI, weddings attended and family visits hosted.
+ */
+export type Milestones = {
+  appraisals: number;
+  promotions: number;
+  moves: number;
+  bigBuys: number;
+  weddings: number;
+  visits: number;
+};
+
+/** Rishte: dating, wedding invites answered (by invite id) and family visits (by visit id). */
+export type Rishte = {
+  dating: DatingState;
+  weddings: Record<string, Rsvp>;
+  visits: Record<string, VisitState>;
+};
 
 export type EconomyState = {
   /** The last game month settled (bills, rent, SIP, card); null until the first. */
@@ -95,6 +115,7 @@ export type EconomyState = {
   inbox: Notice[];
   milestones: Milestones;
   bazaar: Bazaar;
+  rishte: Rishte;
 };
 
 export const INBOX_LIMIT = 30;
@@ -129,8 +150,9 @@ export function newEconomy(): EconomyState {
     moodEvents: {},
     tankerMonth: null,
     inbox: [],
-    milestones: { appraisals: 0, promotions: 0, moves: 0 },
+    milestones: { appraisals: 0, promotions: 0, moves: 0, bigBuys: 0, weddings: 0, visits: 0 },
     bazaar: { bachat: 0, deals: 0, best: null },
+    rishte: { dating: { ...DATING_START }, weddings: {}, visits: {} },
   };
 }
 
@@ -158,6 +180,11 @@ export function normalizeEconomy(raw: Partial<EconomyState> | null | undefined):
       upsc: { ...base.exams.upsc, ...raw.exams?.upsc },
       cat: { ...base.exams.cat, ...raw.exams?.cat },
     },
+    rishte: {
+      ...base.rishte,
+      ...raw.rishte,
+      dating: { ...base.rishte.dating, ...raw.rishte?.dating },
+    },
   };
 }
 
@@ -181,6 +208,7 @@ export function milestonesOf(state: EconomyState): Milestones {
   const m = state.milestones;
   const last = state.career.lastAppraisal;
   return {
+    ...m,
     appraisals: Math.max(m.appraisals, last ? 1 : 0),
     promotions: Math.max(m.promotions, last?.promotedTo ? 1 : 0),
     moves: Math.max(m.moves, state.lease ? 1 : 0),

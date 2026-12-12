@@ -1801,6 +1801,26 @@
       "minutes": 3
     },
     {
+      "id": "ghar-ka-achaar",
+      "name": "Mummy ka aam ka achaar",
+      "emoji": "🫙",
+      "price": 250,
+      "kind": "food",
+      "bhookh": 10,
+      "energy": 4,
+      "minutes": 2
+    },
+    {
+      "id": "mummy-ke-ladoo",
+      "name": "Mummy ke besan ke ladoo",
+      "emoji": "🟡",
+      "price": 300,
+      "kind": "food",
+      "bhookh": 15,
+      "energy": 8,
+      "minutes": 3
+    },
+    {
       "id": "til-ladoo",
       "name": "Til ke ladoo",
       "emoji": "🟤",
