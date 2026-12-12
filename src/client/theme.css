@@ -195,8 +195,8 @@ body {
   text-shadow: 0 3px 0 var(--line);
 }
 #ui .panel-close {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   font-size: 22px;
   line-height: 1;
@@ -989,5 +989,29 @@ body {
   #ui button.ig-like {
     min-width: 40px;
     min-height: 40px;
+  }
+}
+
+/* Landscape phones: a short screen keeps the tab bar to one slim row (icon beside its name). */
+@media (max-height: 500px) and (orientation: landscape) {
+  .tabbar {
+    bottom: 4px;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 16px;
+  }
+  #ui .tab {
+    grid-auto-flow: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 4px 6px;
+  }
+  #ui .tab svg {
+    width: 20px;
+    height: 20px;
+  }
+  #ui .tab[aria-current="true"] {
+    transform: translateY(-3px);
   }
 }
