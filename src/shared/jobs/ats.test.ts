@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { realToGame, startOfGameMonth } from "../clock";
-import { ATS_DELAY_GAME_DAYS, atsDecidesAt, atsDecision, KEYWORD_REJECTION_CHANCE, meetsJd, offerExpiresAt } from "./ats";
+import {
+  ATS_DELAY_GAME_DAYS,
+  atsDecidesAt,
+  atsDecision,
+  KEYWORD_REJECTION_CHANCE,
+  meetsJd,
+  offerExpiresAt,
+} from "./ats";
 import type { Jd } from "./postings";
 
 const jd: Jd = {
