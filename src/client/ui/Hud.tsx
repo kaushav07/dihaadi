@@ -131,7 +131,11 @@ export function Hud({
         <span class="pill-text">{name}</span>
       </button>
       {balance !== null && (
-        <div class={balance < 0 ? "pill hud-wallet pill-negative" : "pill hud-wallet"} ref={wallet} title="Bank balance">
+        <div
+          class={balance < 0 ? "pill hud-wallet pill-negative" : "pill hud-wallet"}
+          ref={wallet}
+          title="Bank balance"
+        >
           <span class="pill-icon pill-icon-cash" ref={icon} aria-hidden="true">
             ₹
           </span>
