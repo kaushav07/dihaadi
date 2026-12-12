@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ncrMap } from "../../shared/map";
 import { insidePolygon } from "./geometry";
-import { buildBoard } from "./model";
+import { buildBoard, clashes } from "./model";
 
 describe("buildBoard", () => {
   const board = buildBoard(ncrMap);
@@ -61,6 +61,12 @@ describe("buildBoard", () => {
       const room = Math.min(...others.map((s) => Math.hypot(s.x - island.label.x, s.y - island.label.y)));
       expect(room, island.cityId).toBeGreaterThan(20);
     }
+  });
+
+  it("never puts two city names on top of each other", () => {
+    const names = board.islands.map((i) => ({ id: i.cityId, ...i.label, halfWidth: i.name.length * 8 }));
+    for (const a of names)
+      for (const b of names) if (a.id < b.id) expect(clashes(a, b), `${a.id} / ${b.id}`).toBe(false);
   });
 
   it("is the same every time", () => {
