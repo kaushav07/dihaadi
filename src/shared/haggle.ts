@@ -1,3 +1,4 @@
+import { realToGame } from "./clock";
 import type { ShopItem } from "./schema/shop";
 import type { ShopId } from "./shop";
 import { seededRng } from "./world/random";
@@ -232,4 +233,18 @@ export function canHaggle(shop: ShopId, item: Pick<ShopItem, "kind">): boolean {
 /** The seed of a haggle over `itemId` at `shop` on game day `day` (`y-m-d`): one temperament a day. */
 export function haggleSeed(shop: ShopId, itemId: string, day: string): string {
   return `${shop}|${itemId}|${day}`;
+}
+
+/** A haggle may finish this long (real ms) after the game day it started on turned over. */
+export const HAGGLE_GRACE_MS = 10 * 60_000;
+
+/** The game day (`y-m-d`) of a real time, for {@link haggleSeed}. */
+export function haggleDay(realMs: number): string {
+  const d = realToGame(realMs);
+  return `${d.year}-${d.month}-${d.day}`;
+}
+
+/** The game days a haggle may have started on, as seen at real time `now`. */
+export function haggleDays(now: number): string[] {
+  return [...new Set([haggleDay(now), haggleDay(now - HAGGLE_GRACE_MS)])];
 }
