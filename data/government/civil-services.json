@@ -1,0 +1,39 @@
+{
+  "id": "civil-services",
+  "name": "Government of India",
+  "parodyOf": "Government of India (All India and Central Services)",
+  "tagline": "Satyameva Jayate. Files move, slowly but surely.",
+  "officeHubId": "ito",
+  "workSchedule": {
+    "weekOff": { "kind": "fixed", "days": ["sat", "sun"] },
+    "shifts": [{ "name": "Office hours", "start": "09:00", "end": "17:30" }],
+    "shiftRotation": "none",
+    "breaks": [{ "name": "Lunch", "start": "13:30", "minutes": 30 }],
+    "wfhDays": []
+  },
+  "leaveBalance": { "casual": 8, "sick": 20, "earned": 30 },
+  "noticePeriodDays": 90,
+  "variablePayPercent": 0,
+  "freshers": [],
+  "levels": [
+    { "level": "intern", "title": "Officer Trainee, LBSNAA (Pay Level 10)", "ctcMin": 1266000, "ctcMax": 1266000 },
+    { "level": "junior", "title": "Junior Time Scale Officer (Pay Level 10)", "ctcMin": 1266000, "ctcMax": 1420000 },
+    { "level": "mid", "title": "Senior Time Scale Officer (Pay Level 11)", "ctcMin": 1527000, "ctcMax": 1720000 },
+    { "level": "senior", "title": "Junior Administrative Grade (Pay Level 12)", "ctcMin": 1778000, "ctcMax": 2000000 },
+    {
+      "level": "lead",
+      "title": "Selection Grade, District Magistrate (Pay Level 13)",
+      "ctcMin": 2673000,
+      "ctcMax": 3000000
+    },
+    { "level": "manager", "title": "Joint Secretary (Pay Level 14)", "ctcMin": 3253000, "ctcMax": 3600000 },
+    { "level": "director", "title": "Additional Secretary (Pay Level 15)", "ctcMin": 4110000, "ctcMax": 4400000 },
+    {
+      "level": "vp",
+      "title": "Secretary to the Government of India (Pay Level 17)",
+      "ctcMin": 5076000,
+      "ctcMax": 5076000
+    },
+    { "level": "ceo", "title": "Cabinet Secretary (Pay Level 18)", "ctcMin": 5640000, "ctcMax": 5640000 }
+  ]
+}

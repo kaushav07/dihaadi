@@ -116,6 +116,15 @@ export function friendStore(db: Db) {
       return rows;
     },
 
+    /** The plans said yes to and not yet kept. */
+    async acceptedPlans(playerId: string): Promise<string[]> {
+      const rows = await db
+        .select({ planId: friendPlans.planId })
+        .from(friendPlans)
+        .where(and(eq(friendPlans.playerId, playerId), eq(friendPlans.status, "accepted")));
+      return rows.map((r) => r.planId);
+    },
+
     /** Says yes to a plan. False if already accepted. */
     async acceptPlan(playerId: string, planId: string, now: number): Promise<boolean> {
       const rows = await db

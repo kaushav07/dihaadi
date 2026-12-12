@@ -2,6 +2,7 @@ import { realToGame } from "../../shared/clock";
 import { companies } from "../../shared/companies";
 import { isWaterShort, monthBills, tankerCost } from "../../shared/economy/bills";
 import { BOSS_EVENTS, nextRung, RATING_LABELS, rungName } from "../../shared/economy/career";
+import { atLbsnaa, SERVICES } from "../../shared/economy/civil-services";
 import { availableLimit, cardLimit, cardOwed, payableNow } from "../../shared/economy/credit-card";
 import {
   CALENDAR,
@@ -222,6 +223,14 @@ export function economyView(input: {
     invest: investView(state, now),
     hustles: hustlesView(state, now, input.place ?? null),
     exams: examsView(state, now, input.place ?? null),
+    civil: state.civil
+      ? {
+          ...state.civil,
+          serviceName: SERVICES[state.civil.service].name,
+          next: SERVICES[state.civil.service].next,
+          atLbsnaa: atLbsnaa(state.civil, now),
+        }
+      : null,
     card: state.card
       ? {
           ...state.card,

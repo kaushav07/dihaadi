@@ -356,3 +356,20 @@ describe("hustles and exams in the month's settlement", () => {
     expect(old.exams.cat.prep).toBe(0);
   });
 });
+
+describe("clearing the UPSC", () => {
+  it("brings an offer of appointment for the rank's service", () => {
+    const state: EconomyState = {
+      ...newEconomy(),
+      exams: { ...NEW_EXAMS, upsc: { ...NEW_EXAMS.upsc, prep: 200, attempt: { year: 2027, stage: "mains" } } },
+    };
+    const r = settleMonth(state, { ...ctx, month: "2027-12", balance: 0 });
+    expect(r.state.civil).toMatchObject({ stage: "offer", year: 2027 });
+    expect(r.state.civil?.rank).toBe(r.state.exams.upsc.best);
+    expect(r.state.inbox.some((n) => n.text.includes("Offer of appointment"))).toBe(true);
+  });
+
+  it("starts old documents with no offer", () => {
+    expect(normalizeEconomy({}).civil).toBeNull();
+  });
+});

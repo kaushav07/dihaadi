@@ -1,5 +1,6 @@
 import type { MonthKey } from "../pay-day";
 import { seededRng } from "../world/random";
+import type { Service } from "./civil-services";
 import { parseMonth } from "./months";
 
 /**
@@ -198,7 +199,7 @@ function hope(playerId: string, year: number): string {
 }
 
 /** The service an All India Rank gets. */
-export function serviceFor(rank: number): string {
+export function serviceFor(rank: number): Service {
   if (rank <= 180) return "IAS";
   if (rank <= 400) return "IPS";
   if (rank <= 600) return "IFS";

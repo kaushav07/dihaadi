@@ -2,7 +2,7 @@ import type { SQL } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 import { addGameMinutes, realToGame } from "../../shared/clock";
-import { companies } from "../../shared/companies";
+import { companies, employerById } from "../../shared/companies";
 import { tankerCost } from "../../shared/economy/bills";
 import {
   BOSS_EVENTS,
@@ -12,6 +12,7 @@ import {
   scoreInterview,
   switchHike,
 } from "../../shared/economy/career";
+import { declineService, joinService } from "../../shared/economy/civil-services";
 import {
   addEmi,
   canSpend,
@@ -1054,6 +1055,57 @@ export function economyRoutes(deps: SessionDeps) {
         { month, kind: "career", text: `Joined ${company.name} as ${offer.title}.` },
       ),
       extra: (g) => [economyStore(db).startJob(g, job)],
+    };
+  });
+
+  // ---- Civil services: the offer of appointment ----
+
+  change("/civil/join", null, ({ state, ctx, now, month, playerId, db }) => {
+    const j = joinService(state.civil, now);
+    const company = employerById(j?.offer.companyId ?? "");
+    if (!j || !company) return { error: "no_offer", status: 409 };
+    const job = {
+      playerId,
+      companyId: company.id,
+      roleId: j.offer.roleId,
+      level: j.offer.level,
+      title: j.offer.title,
+      ctc: j.offer.ctc,
+      workSchedule: company.workSchedule,
+      startedAt: new Date(now),
+      startedGameDate: gameDateKey(now),
+    };
+    const from = placeKey(ctx.here.place);
+    const ending = ctx.job;
+    return {
+      state: notify(
+        {
+          ...state,
+          civil: j.civil,
+          career: { ...state.career, offer: null, notice: null, boss: null, levelSince: month, goodwill: 0 },
+        },
+        {
+          month,
+          kind: "career",
+          text: `Joined the ${j.civil.service} as a probationer. Off to LBSNAA, Mussoorie for the Foundation Course.`,
+        },
+      ),
+      extra: (g) => [
+        ...(ending ? economyStore(db).endJob(playerId, g, ending, new Date(now)) : []),
+        economyStore(db).startJob(g, job),
+        economyStore(db).offMap(playerId, g, from, now, j.civil.trainingUntil ?? now),
+      ],
+    };
+  });
+
+  change("/civil/decline", null, ({ state, month }) => {
+    const civil = declineService(state.civil);
+    if (!civil) return { error: "no_offer", status: 409 };
+    return {
+      state: notify(
+        { ...state, civil },
+        { month, kind: "career", text: "Declined the offer of appointment. The private job stays." },
+      ),
     };
   });
 

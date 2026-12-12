@@ -5,7 +5,7 @@ import { visitsInYear } from "../../shared/economy/family-visit";
 import { newEconomy } from "../../shared/economy/state";
 import { dateBill, dateSpotById } from "../../shared/social/dating";
 import { ATTEND_POINTS, invitesAround, NO_SHOW_POINTS, OUTFIT_RENT, ordinal } from "../../shared/social/weddings";
-import { friendships, playerEconomy, playerItems } from "../db/schema";
+import { cinemaTickets, friendships, playerEconomy, playerItems } from "../db/schema";
 import { socialKit } from "../friends/test-kit";
 
 const when = (d: { year: number; month: number; day: number }, hour: number) => gameToReal({ ...d, hour, minute: 0 });
@@ -27,6 +27,28 @@ async function economy(k: ReturnType<typeof socialKit>) {
     .get();
   return row?.state ?? newEconomy();
 }
+
+describe("/api/economy/rishte: movie date", () => {
+  it("books two side-by-side seats at the multiplex", async () => {
+    const k = socialKit();
+    await k.withLife();
+    const id = await k.playerId();
+    await k.db.insert(friendships).values({ playerId: id, friendId: "ritika", points: 15, daily: {} });
+    await k.call("POST", "/economy/rishte/dating/opt-in", { on: true });
+    await k.call("POST", "/economy/rishte/dating/meet", { matchId: "meher" });
+    await k.moveTo("station:nirman-vihar");
+    const went = await k.call("POST", "/economy/rishte/dating/date", {
+      spotId: "mall-movie",
+      answers: [0, 0],
+      bill: "split",
+    });
+    expect(went.status).toBe(201);
+    const pair = (went.body.date as { seats: string[] }).seats;
+    expect(pair).toHaveLength(2);
+    const rows = await k.db.select().from(cinemaTickets).where(eq(cinemaTickets.playerId, id));
+    expect(rows.map((r) => r.seat).sort()).toEqual([...pair].sort());
+  });
+});
 
 describe("/api/economy/rishte: dating", () => {
   it("needs an opt-in and a real introduction before anyone is met", async () => {
