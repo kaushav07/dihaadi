@@ -297,6 +297,16 @@ export function PhonePaisa({ bridge, upiId }: { bridge: Bridge; upiId: string })
             <li>
               SIP <span>{formatRupees(v.netWorth.sip)}</span>
             </li>
+            {v.netWorth.funds > 0 && (
+              <li>
+                Other funds (Ugao) <span>{formatRupees(v.netWorth.funds)}</span>
+              </li>
+            )}
+            {v.netWorth.gold > 0 && (
+              <li>
+                Gold <span>{formatRupees(v.netWorth.gold)}</span>
+              </li>
+            )}
             <li>
               Rent deposit <span>{formatRupees(v.netWorth.deposit)}</span>
             </li>
