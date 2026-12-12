@@ -3,9 +3,10 @@ import { ncrMap } from "../../shared/map";
 import { hasPremium, premiumFare, tableFare } from "../../shared/metro-fares";
 import { CARD, cardFare, gameMoment, type Heading, isPeak, stopsAhead, validRecharge } from "../../shared/metro-rules";
 import { journeyFare, type MetroState, tokenStationIds } from "../../shared/metro-trip";
-import { qrFare, RRTS_LINE } from "../../shared/rrts";
+import { qrFare, RRTS_LINE, rrtsStationHere } from "../../shared/rrts";
 import type { Bridge } from "../bridge";
 import { currentJourney, lineOf, network, stationName } from "../metro/journey";
+import { fetchLocation } from "../net/api";
 import { buyCard, buyQr, buyToken, fetchMetro, type MetroResult, metroError, rechargeCard } from "../net/metro";
 import { toast } from "../toasts";
 import "./MetroPanels.css";
@@ -255,7 +256,7 @@ function AlightSheet({
       {hasPremium(alight.lineId) && (
         <label class="travel-note metro-premium">
           <input type="checkbox" checked={premium} onChange={(e) => setPremium(e.currentTarget.checked)} /> Premium
-          coach (recliner seats, vending machine). Fare ka aadha aur, bank se, abhi.
+          coach (recliner seats, vending machine). Standard se jitna zyada, utna bank se, abhi.
         </label>
       )}
       <div class="metro-stops">
@@ -285,10 +286,13 @@ export function QrSheet({
   bridge,
   fromStationId,
   onClose,
+  inPhone = false,
 }: {
   bridge: Bridge;
   fromStationId: string | null;
   onClose: () => void;
+  /** Drawn as a phone app's screen (the Rapid QR app) rather than a sheet over the game. */
+  inPhone?: boolean;
 }) {
   const [state, setState] = useState<MetroState | null>(null);
   const [from, setFrom] = useState(fromStationId ?? RRTS_STATIONS[0] ?? "");
@@ -299,7 +303,15 @@ export function QrSheet({
 
   useEffect(() => {
     void fetchMetro().then(setState);
-  }, []);
+    if (fromStationId) return;
+    // On the phone, start from the Namo Bharat station the Player stands at, if any.
+    void fetchLocation().then((r) => {
+      const at = rrtsStationHere(r?.location);
+      if (!at) return;
+      setFrom(at);
+      setTo((t) => (t === at ? (RRTS_STATIONS.find((s) => s !== at) ?? t) : t));
+    });
+  }, [fromStationId]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -327,11 +339,13 @@ export function QrSheet({
     }
   }
 
-  return (
-    <div class="travel-panel metro-sheet" role="dialog" aria-label="Namo Bharat QR ticket">
-      <button type="button" class="travel-close" aria-label="Close" onClick={onClose}>
-        ×
-      </button>
+  const body = (
+    <>
+      {!inPhone && (
+        <button type="button" class="travel-close" aria-label="Close" onClick={onClose}>
+          ×
+        </button>
+      )}
       <h2>Namo Bharat QR ticket</h2>
       <p class="travel-note">
         {state?.qr
@@ -370,6 +384,15 @@ export function QrSheet({
         </button>
       </section>
       {error && <p class="travel-error">{error}</p>}
+    </>
+  );
+  return inPhone ? (
+    <section class="metro-app" aria-label="Namo Bharat QR ticket">
+      {body}
+    </section>
+  ) : (
+    <div class="travel-panel metro-sheet" role="dialog" aria-label="Namo Bharat QR ticket">
+      {body}
     </div>
   );
 }

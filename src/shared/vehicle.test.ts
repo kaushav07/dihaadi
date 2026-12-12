@@ -28,6 +28,7 @@ import {
   rcTransferFee,
   resaleQuote,
   tankMilli,
+  unsoldListings,
 } from "./vehicle";
 
 describe("own vehicle", () => {
@@ -226,5 +227,16 @@ describe("listingsLeft", () => {
   it("keeps every listing for a gaadi bought another week, or none owned", () => {
     expect(listingsLeft(all, week, [{ model: first.model, year: first.year, boughtWeek: "2025-4-3" }])).toEqual(all);
     expect(listingsLeft(all, week, [])).toEqual(all);
+  });
+});
+
+describe("unsoldListings", () => {
+  it("drops the ads the Player already bought from, so OldX does not offer them again", () => {
+    const listings = listingsFor("2025-5-0");
+    const bought = listings[1];
+    if (!bought) throw new Error("no listing");
+    const left = unsoldListings(listings, [{ id: `player-1:${bought.id}` }]);
+    expect(left).toHaveLength(listings.length - 1);
+    expect(left.some((l) => l.id === bought.id)).toBe(false);
   });
 });

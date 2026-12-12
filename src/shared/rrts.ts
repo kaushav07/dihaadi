@@ -32,6 +32,12 @@ export function isRrtsStation(stationId: string): boolean {
   return systemsAt(stationId).includes("rrts");
 }
 
+/** The Namo Bharat station a Player stands at (not mid-trip), where a phone QR ticket starts by default. */
+export function rrtsStationHere(location: { place: { kind: string; id?: string }; trip: unknown } | null | undefined) {
+  const place = location && !location.trip ? location.place : null;
+  return place?.kind === "station" && place.id && isRrtsStation(place.id) ? place.id : null;
+}
+
 /** A QR ticket's price between two RRTS stations: the standard fare, or the premium coach's. */
 export function qrFare(from: string, to: string, premium: boolean): number | null {
   return premium ? premiumFare(RRTS_LINE, from, to) : tableFare(RRTS_LINE, from, to);

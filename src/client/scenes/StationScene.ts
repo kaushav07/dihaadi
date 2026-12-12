@@ -1,20 +1,19 @@
 import Phaser from "phaser";
 import { ncrMap } from "../../shared/map";
-import {
-  clockText,
-  gameMoment,
-  type Heading,
-  inService,
-  nextTrains,
-  originDepartures,
-  stopIndex,
-} from "../../shared/metro-rules";
+import { clockText, type Heading, inService, nextTrains, originDepartures, stopIndex } from "../../shared/metro-rules";
 import type { MetroState } from "../../shared/metro-trip";
 import { defaultSystem, type GateSystem, gateSystem, systemsAt } from "../../shared/rrts";
 import { placeKey } from "../../shared/travel";
 import type { StreetDoor, StreetNpc } from "../../shared/world/neighbourhood";
-import { generateConcourse, generatePlatform, type StationMap, TRAIN_DOOR_XS } from "../../shared/world/station";
+import {
+  generateConcourse,
+  generatePlatform,
+  type StationMap,
+  stationFixture,
+  TRAIN_DOOR_XS,
+} from "../../shared/world/station";
 import { pinBelowHud } from "../game/hud-pin";
+import { metroMoment } from "../game/world-day";
 import {
   currentJourney,
   endJourney,
@@ -135,7 +134,7 @@ export class StationScene extends StreetScene {
 
   /** Station life: commuters by day; after the last train only the guard and the counter stay. */
   protected peopleNow(): StreetNpc[] {
-    const open = linesAt(this.sd.stationId).some((l) => inService(l, this.sd.stationId, gameMoment(Date.now())));
+    const open = linesAt(this.sd.stationId).some((l) => inService(l, this.sd.stationId, metroMoment()));
     return open ? this.hood.npcs : this.hood.npcs.filter((n) => !n.wander && !n.lineSetId.endsWith("commuter"));
   }
 
@@ -218,9 +217,10 @@ export class StationScene extends StreetScene {
         addLabel(this, (b.tile.x + 0.5) * TILE, b.tile.y * TILE + 9, TILE * 5, ends, SIGN_DARK).setScale(0.6);
       }
       for (const d of s.doors) {
-        if (d.metro === "counter") this.sign(d, "Customer Care");
-        if (d.metro === "tvm" && d.tile.x === 18) this.sign(d, "TVM", 0.5);
-        if (d.metro?.startsWith("gate")) this.drawFlaps(d);
+        const fixture = stationFixture(d.metro);
+        if (fixture === "counter") this.sign(d, d.metro === "rrts:counter" ? "Ticket Office" : "Customer Care");
+        if (fixture === "tvm" && d.tile.x === 18) this.sign(d, d.metro === "rrts:tvm" ? "QR TVM" : "TVM", 0.5);
+        if (fixture === "gate-in" || fixture === "gate-out") this.drawFlaps(d);
       }
       addLabel(this, 10.5 * TILE, s.gateRow * TILE - 10, TILE * 8, "← Entry · Exit →", SIGN_DARK);
       addLabel(this, 10.5 * TILE, (s.height - 1) * TILE - 2, TILE * 4, "Way out", {
@@ -276,7 +276,7 @@ export class StationScene extends StreetScene {
       .setOrigin(0, 0)
       .setDepth(9);
     this.add
-      .rectangle(x + (d.metro === "gate-in" ? 2 : 11), d.tile.y * TILE + 1, 3, 3, 0x2dc653)
+      .rectangle(x + (stationFixture(d.metro) === "gate-in" ? 2 : 11), d.tile.y * TILE + 1, 3, 3, 0x2dc653)
       .setOrigin(0)
       .setDepth(9);
     this.flaps.set(d, [left, right]);
@@ -350,7 +350,7 @@ export class StationScene extends StreetScene {
   private tick(): void {
     const line = this.line;
     if (this.station.level !== "platform" || !line) return;
-    const now = gameMoment(Date.now());
+    const now = metroMoment();
     for (const heading of ["up", "down"] as const) {
       const calls = nextTrains(line, this.sd.stationId, heading, now, 1, DWELL + LEAVE);
       const call = calls[0];
@@ -368,7 +368,7 @@ export class StationScene extends StreetScene {
 
   /** After the last train: when the first one runs (today's if it is still early, else tomorrow's). */
   private closedText(lineId: string): string {
-    const now = gameMoment(Date.now());
+    const now = metroMoment();
     const today = originDepartures(lineId, now.weekday)[0];
     const first =
       today !== undefined && now.minuteOfDay < today ? today : originDepartures(lineId, (now.weekday + 1) % 7)[0];
@@ -441,7 +441,7 @@ export class StationScene extends StreetScene {
 
   private async gateIn(door: StreetDoor): Promise<void> {
     const here = this.sd.stationId;
-    const now = gameMoment(Date.now());
+    const now = metroMoment();
     const system = this.concourseSystem;
     if (!linesAt(here).some((l) => gateSystem(l.id) === system && inService(l, here, now))) {
       this.say("Guard", ["Station band hai bhai. Last train ja chuki. Subah aana."]);
@@ -555,7 +555,7 @@ export class StationScene extends StreetScene {
     const train = this.trains.find((t) => t.heading === heading);
     if (!train || !canBoard(train.phase)) {
       const line = this.line;
-      const call = line ? nextTrains(line, this.sd.stationId, heading, gameMoment(Date.now()), 1)[0] : undefined;
+      const call = line ? nextTrains(line, this.sd.stationId, heading, metroMoment(), 1)[0] : undefined;
       this.say("", [
         call
           ? `Train abhi nahi hai. Agli ${Math.max(1, Math.ceil(call.inMinutes))} min mein. Peeli line ke peeche raho!`

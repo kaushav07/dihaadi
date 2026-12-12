@@ -156,6 +156,7 @@
 }
 .ub-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 #ui .ub-book {

@@ -3,7 +3,7 @@ import { hourOf } from "../world/hours";
 import { isStreetEventId, STREET_EVENTS, type StreetEvent, type StreetEventId, streetEventAt } from "./events";
 import { FESTIVALS, type FestivalDay, type FestivalId, festivalsOn, isFestivalId } from "./festivals";
 import { isSeason, type Season, seasonOf } from "./season";
-import { type GameDay, isWaterlogged, isWeather, type Weather, weatherAt } from "./weather";
+import { autoFareSurcharge, type GameDay, isWaterlogged, isWeather, type Weather, weatherAt } from "./weather";
 
 /**
  * A preview of another day, for trying things out (dev URLs): `?date=2026-11-01T19:00` jumps the
@@ -84,4 +84,12 @@ export function worldDay(placeKey: string | null, realMs: number, preview: Previ
   const forcedRain = preview.weather === "rain" || (preview.season === "monsoon" && weather === "rain");
   const waterlogged = placeKey !== null && (forcedRain || isWaterlogged(placeKey, day, h));
   return { day, hour: h, season, weather, festivals, event, waterlogged };
+}
+
+/**
+ * The weather's surcharge on a ride hailed in this street today (rain, a waterlogged road): what
+ * `rideSurcharge` gives for the real World Clock, and what a dev preview's rain shows too.
+ */
+export function daySurcharge(day: Pick<WorldDay, "weather" | "waterlogged">): number {
+  return autoFareSurcharge(day.weather, day.waterlogged);
 }

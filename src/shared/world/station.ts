@@ -18,6 +18,14 @@ import { NPC_SPRITES, T } from "./tiles";
  * At an interchange each concourse has a passage to the other: `switch:rrts` or `switch:dmrc`.
  */
 
+/** A concourse fixture whichever system's it is: `rrts:gate-in` and `gate-in` are both an entry gate. */
+export type StationFixture = "counter" | "tvm" | "gate-in" | "gate-out";
+
+export function stationFixture(metro: string | undefined): StationFixture | null {
+  const name = metro?.startsWith("rrts:") ? metro.slice("rrts:".length) : metro;
+  return name === "counter" || name === "tvm" || name === "gate-in" || name === "gate-out" ? name : null;
+}
+
 /** Which concourse to build: whose gates, and whether the other system's concourse is next door. */
 export type ConcourseOptions = { system?: "dmrc" | "rrts"; interchange?: boolean };
 

@@ -21,9 +21,9 @@ import {
   type Dressing,
   type StreetData,
   StreetScene,
-  tileFrame,
   type ZoneData,
 } from "./StreetScene";
+import { tileFrame } from "./season-fx";
 
 /** What a room inside a mall needs: the mall Zone to go back to, and the door used in it. */
 export type MallRoomData = { zone: ZoneData; door: number };

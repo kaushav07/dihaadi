@@ -50,7 +50,7 @@ import { joinStreetEvent } from "../net/economy";
 import { toast } from "../toasts";
 import { questStatus } from "../ui/quests/store";
 import { AVATAR_ROWS } from "./RoomScene";
-import { animateDecor, decorMotion, drawSeasonFx, holiColours } from "./season-fx";
+import { animateDecor, decorMotion, drawSeasonFx, holiColours, tileFrame } from "./season-fx";
 import { goTo } from "./transition";
 
 /**
@@ -246,15 +246,6 @@ export function addLabel(
     .setDepth(6);
   if (label.width > maxWidth) label.setScale(maxWidth / label.width);
   return label;
-}
-
-/** A frame name for one tile of the tileset image, registered on first use, for drawing a tile as an image. */
-export function tileFrame(scene: Phaser.Scene, id: number): string {
-  const texture = scene.textures.get(ASSETS.tileset);
-  const name = `tile-${id}`;
-  if (!texture.has(name))
-    texture.add(name, 0, (id % 4) * TILE_SIZE, Math.floor(id / 4) * TILE_SIZE, TILE_SIZE, TILE_SIZE);
-  return name;
 }
 
 /**

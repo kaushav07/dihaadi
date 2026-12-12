@@ -1,11 +1,10 @@
 import { useEffect, useState } from "preact/hooks";
-import { realToGame } from "../../../shared/clock";
 import { ncrMap } from "../../../shared/map";
 import { type Destination, type RideQuote, rideDestinations, rideQuote } from "../../../shared/ride";
-import { rideSurcharge } from "../../../shared/seasons/weather";
+import { daySurcharge } from "../../../shared/seasons/today";
 import { type Place, placeKey } from "../../../shared/travel";
-import { hourOf } from "../../../shared/world/hours";
 import type { Bridge } from "../../bridge";
+import { dayHere } from "../../game/world-day";
 import { formatRupees } from "../../juice";
 import { fetchLocation, quoteRide } from "../../net/api";
 import { toast } from "../../toasts";
@@ -45,11 +44,12 @@ export function Ubar({ bridge, areaId, close }: { bridge: Bridge; areaId: string
   if (!here) return <p class="ub-wait">Finding you… (GPS accuracy: 2 km)</p>;
   if (here.busy) return <p class="ub-wait">{ERRORS.in_transit}</p>;
 
-  const t = realToGame(Date.now());
-  const hour = hourOf(t);
-  // Rain (and a waterlogged street here) puts the price up, as the server's quote will.
+  // Rain (and a waterlogged street here) puts the price up, as the server's quote will; a dev
+  // preview's weather (`?season=monsoon&weather=rain`) shows in the estimates too.
   const street = here.place.kind === "home" ? `area:${areaId}` : placeKey(here.place);
-  const weather = rideSurcharge(street, t, hour);
+  const day = dayHere(street);
+  const hour = day.hour;
+  const weather = daySurcharge(day);
   const list: Destination[] = rideDestinations(ncrMap, here.place, areaId, "ubar");
   const driver = DRIVERS[Math.floor(Date.now() / 600_000) % DRIVERS.length] ?? DRIVERS[0];
 
@@ -125,7 +125,7 @@ export function Ubar({ bridge, areaId, close }: { bridge: Bridge; areaId: string
         </section>
       ) : (
         <>
-          <h3 class="ub-where">Where to?</h3>
+          <h3 class="ub-where">Where to? {weather > 1 && <span class="ub-surge">{weather}x rain fare</span>}</h3>
           {error && <p class="ub-error">{error}</p>}
           <ul class="ub-list">
             {list.map((d, i) => {

@@ -35,6 +35,10 @@ describe("festival calendar", () => {
     expect(ids({ year: 2027, month: 3, day: 22 })).toContain("holi");
     expect(ids({ year: 2027, month: 10, day: 29 })).toContain("diwali");
     expect(ids({ year: 2027, month: 10, day: 9 })).toContain("dussehra");
+    // Dussehra is also Durga Puja's last day; the day is Dussehra's (the HUD and greeting take the first).
+    expect(ids({ year: 2027, month: 10, day: 9 })[0]).toBe("dussehra");
+    expect(ids({ year: 2034, month: 10, day: 22 })[0]).toBe("dussehra");
+    expect(ids({ year: 2034, month: 10, day: 20 })[0]).toBe("navratri");
     expect(ids({ year: 2027, month: 10, day: 5 })).toEqual(expect.arrayContaining(["navratri", "durga-puja"]));
     expect(ids({ year: 2027, month: 10, day: 31 })).toContain("bhai-dooj");
     expect(ids({ year: 2026, month: 11, day: 8 })).toContain("diwali");
