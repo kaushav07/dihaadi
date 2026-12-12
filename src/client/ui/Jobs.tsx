@@ -88,8 +88,8 @@ function Jd({ jd }: { jd: JdView }) {
   return (
     <div class="lo-jd">
       <p>
-        {jd.roleName} · {jd.title} <span class="lo-muted">({jd.fresher ? "fresher" : jd.level})</span> · CTC{" "}
-        {formatCtc(jd.ctc)}
+        {jd.fresher ? "" : `${jd.roleName} · `}
+        {jd.title} <span class="lo-muted">({jd.fresher ? "fresher" : jd.level})</span> · CTC {formatCtc(jd.ctc)}
       </p>
       <p class="lo-muted">{needsLine(jd)}</p>
       <p class="lo-muted">{jd.blurb}</p>
