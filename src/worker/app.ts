@@ -18,6 +18,7 @@ import { linkedoutRoutes } from "./linkedout/routes";
 import { locationRoutes } from "./location/routes";
 import { metroRoutes } from "./metro/routes";
 import { officeRoutes } from "./office/routes";
+import { passportRoutes } from "./passport/routes";
 import { payRoutes } from "./pay/routes";
 import { questRoutes } from "./quests/routes";
 import { rideRoutes } from "./ride/routes";
@@ -102,6 +103,7 @@ export function createApp(deps: Deps) {
   app.route("/work", workRoutes(deps));
   app.route("/economy", economyRoutes(deps));
   app.route("/office", officeRoutes(deps));
+  app.route("/passport", passportRoutes(deps));
 
   // Live Players at a location (office or metro station) over a WebSocket.
   app.get("/presence/:locationId", async (c) => {
