@@ -56,6 +56,16 @@ describe("friends", () => {
     expect(friendsHere(ctx("home", 20)).map((f) => f.id)).toEqual(["bunty", "sameer", "ramesh"]);
   });
 
+  it("finds a friend at their weekend outing's place, in its window", () => {
+    // Saturday evening, Ritika is by the lake at Hauz Khas; on a Wednesday she is not.
+    expect(friendIsHere(ritika, ctx("station:hauz-khas", 18, 6))).toBe(true);
+    expect(friendIsHere(ritika, ctx("station:hauz-khas", 18))).toBe(false);
+    // Sunday morning, Bunty is up early for Paranthe Wali Gali.
+    expect(friendIsHere(bunty, ctx("station:chandni-chowk", 9, 0))).toBe(true);
+    expect(friendsHere(ctx("station:majnu-ka-tilla", 15, 6))).toEqual([]);
+    expect(friendsHere(ctx("station:vidhan-sabha", 15, 6)).map((f) => f.id)).toEqual(["bunty"]);
+  });
+
   it("allows each action once a day, and help once a week", () => {
     const today = { dayKey: "2027-4-8", weekKey: weekKeyOf({ year: 2027, month: 4, day: 8 }) };
     const none = { daily: {}, helpedWeek: null };

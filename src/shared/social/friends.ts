@@ -1,6 +1,7 @@
 import { ncrMap } from "../map";
 import { NPC_SPRITES } from "../world/tiles";
 import type { FriendId } from "./friend-ids";
+import { onOutingHere } from "./plan-data";
 
 /**
  * Friends: four recurring people with a Friendship level that rises as the Player meets them,
@@ -210,8 +211,10 @@ export function cityOfPlace(key: string): string | null {
   return null;
 }
 
-/** Whether the friend is at this place at this time. */
+/** Whether the friend is at this place at this time: their usual haunts, or a weekend outing's place. */
 export function friendIsHere(friend: Friend, ctx: MeetContext): boolean {
+  // On a weekend outing they are out at its place, whatever their usual haunts.
+  if (onOutingHere(friend.id, ctx)) return true;
   if (!inHours(friend.hours, ctx.hour)) return false;
   if (friend.weekdaysOnly && (ctx.weekday === 0 || ctx.weekday === 6)) return false;
   const home = ctx.place === "home" || ctx.place === `area:${ctx.homeAreaId}`;
