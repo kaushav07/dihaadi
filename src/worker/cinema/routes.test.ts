@@ -191,15 +191,24 @@ describe("cinema", () => {
     const show = showById("v3s-mall", SHOW);
     if (!show) throw new Error("no show");
 
+    now = show.doorsAt;
+    const atDoors = (await (await call(cookie, "GET", "/shop")).json()) as { needs: { energy: number } };
     now = addGameMinutes(show.startsAt, 60);
     const early = await call(cookie, "POST", "/cinema/watch", { ticketId: ticket.id });
     expect(early.status).toBe(409);
 
+    // Sitting there with the game open: the HUD keeps reading needs, so none of the film is "away".
+    for (let t = show.doorsAt; t < show.endsAt; t = addGameMinutes(t, 20)) {
+      now = t;
+      await call(cookie, "GET", "/shop");
+    }
     now = show.endsAt;
     const done = await call(cookie, "POST", "/cinema/watch", { ticketId: ticket.id });
     expect(done.status).toBe(200);
     const body = (await done.json()) as { needs: { energy: number }; movie: string };
     expect(body.movie).toBe(show.movie.title);
+    // A film is a rest: more Energy than at the doors, whatever the running time drained.
+    expect(body.needs.energy).toBeGreaterThan(atDoors.needs.energy);
     const shop = (await (await call(cookie, "GET", "/shop")).json()) as { needs: { energy: number } };
     expect(shop.needs.energy).toBe(body.needs.energy);
 
