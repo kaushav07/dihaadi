@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { companies } from "../companies";
 import { newCard, spend } from "./credit-card";
 import { LIBRARY, NEW_EXAMS } from "./exams";
+import { newFlat } from "./flatmates";
 import { fundNav, holdingValue } from "./funds";
 import { goldValue } from "./gold";
 import { housingOption, newLease } from "./housing";
@@ -41,6 +42,31 @@ describe("settling a month", () => {
     ]);
     expect(r.moves.at(-1)?.amount).toBe(-11_000);
     expect(r.state.settledThrough).toBe("2027-01");
+  });
+
+  it("splits a shared flat's bijli on UPI with the flatmate who pays the board", () => {
+    const share = housingOption("3bhk-noida-50");
+    if (!share) throw new Error("missing");
+    const lease = newLease(share, "2027-01");
+    const state = { ...newEconomy(), lease, flat: newFlat(lease, "p1", 0) };
+    const payer = state.flat.mates[0]?.name ?? "?";
+    const r = settleMonth(state, { ...ctx, month: "2027-01", balance: 50_000 });
+    expect(r.moves[0]?.note).toMatch(new RegExp(`^Bijli split to ${payer} on UPI \\(1/3`));
+    expect(r.moves.at(-1)?.note).toBe("Rent share to landlord (2/2027)");
+    expect(r.state.inbox.some((n) => n.text.startsWith(`PhonePaisa: ${payer}`))).toBe(true);
+  });
+
+  it("fills in the new parts of an old document", () => {
+    const old = { ...newEconomy() } as Partial<EconomyState>;
+    delete old.kitchen;
+    delete old.flat;
+    delete old.rto;
+    delete old.cricket;
+    const n = normalizeEconomy(old);
+    expect(n.kitchen).toEqual({ pantry: {}, xp: 0, cooked: 0 });
+    expect(n.flat).toBeNull();
+    expect(n.rto).toEqual({ learners: [], slot: null, attempts: 0 });
+    expect(n.cricket.tickets).toEqual([]);
   });
 
   it("a Delhi winter bill is zero and says thanks to the scheme", () => {

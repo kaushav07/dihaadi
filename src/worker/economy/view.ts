@@ -52,6 +52,7 @@ import { powerAt } from "../../shared/economy/power";
 import { type EconomyState, holdingOf, netWorth, PURCHASES } from "../../shared/economy/state";
 import { gameMonthKey, gameMonthOf } from "../../shared/jobs/game-time";
 import type { JobRow } from "../db/schema";
+import { homeLifeView } from "./home-life-view";
 
 /** Whether a tanker is needed: a flat (not a PG) while water is short (April to July), not booked this month. */
 export function tankerDue(state: EconomyState, month: string): boolean {
@@ -275,6 +276,7 @@ export function economyView(input: {
         visitLine: input.lifeStarted === undefined ? null : visitNewsLine(input.playerId, now, input.lifeStarted),
       } satisfies FamilyNews,
     },
+    ...homeLifeView(input.playerId, state, now),
     inbox: state.inbox,
     /** Mol-bhaav: bachat against the hawkers' first quotes, deals struck, the best one. */
     bazaar: state.bazaar,

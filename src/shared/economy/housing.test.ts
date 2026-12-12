@@ -1,15 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { ncrMap } from "../map";
+import { monthBills } from "./bills";
 import {
   chargeRent,
   HOUSING_OPTIONS,
   housingOption,
+  isSharedFlat,
   moveInCost,
   moveOutRefund,
   newLease,
   renewedRent,
   renewsIn,
   rentStatus,
+  sharersOf,
 } from "./housing";
 import { addMonths, monthsApart } from "./months";
 
@@ -97,5 +100,17 @@ describe("moving out", () => {
   it("a PG returns the whole deposit", () => {
     if (!pg) throw new Error("missing");
     expect(moveOutRefund(newLease(pg, "2027-01"), "2028-01").refund).toBe(pg.rent);
+  });
+});
+
+describe("shared 3BHKs", () => {
+  it("are on offer, and split the bills three ways", () => {
+    const three = HOUSING_OPTIONS.filter((o) => o.kind === "3bhk-share");
+    expect(three.length).toBeGreaterThanOrEqual(2);
+    expect(isSharedFlat("3bhk-share")).toBe(true);
+    expect(isSharedFlat("1rk")).toBe(false);
+    expect(sharersOf("3bhk-share")).toBe(3);
+    const bill = monthBills({ kind: "3bhk-share", cityId: "noida" }, "2027-06", { inverter: false, ro: false });
+    expect(bill.electricity?.share).toBe(Math.round((bill.electricity?.net ?? 0) / 3));
   });
 });

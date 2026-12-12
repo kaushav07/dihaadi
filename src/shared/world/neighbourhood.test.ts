@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ncrMap } from "../map";
+import { shopForNpc } from "../shop";
 import {
   doorFront,
   generateNeighbourhood,
@@ -167,5 +168,16 @@ describe("generateNeighbourhood", () => {
     const lookers = n.npcs.filter((p) => p.lineSetId === "venue.shopper" && !p.wander);
     expect(lookers.length).toBeGreaterThan(0);
     for (const p of lookers) expect(p.facing).toBe("up");
+  });
+});
+
+describe("the mohalla's regulars", () => {
+  it("puts a Sabzi Wala with a thela and the gully cricket kids in a colony street", () => {
+    for (const id of ["laxmi-nagar", "noida-sector-50", "gurugram-dlf-phase-3"]) {
+      const street = generateNeighbourhood({ kind: "area", id }, { isHomeArea: true });
+      const sabzi = street.npcs.find((n) => n.lineSetId === "residential.sabziwala");
+      expect(sabzi && shopForNpc(sabzi)).toBe("vendor:Sabzi Wala");
+      expect(street.npcs.some((n) => n.lineSetId === "residential.gully-kids")).toBe(true);
+    }
   });
 });
