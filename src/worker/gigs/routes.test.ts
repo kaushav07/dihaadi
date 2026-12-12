@@ -250,6 +250,20 @@ describe("/api/gigs", () => {
     expect((await call(cookie, "POST", "/gigs/online", { app: "ubar-driver" })).status).toBe(409);
   });
 
+  it("rents the scooter and the car separately: the cheap one does not cover the other", async () => {
+    const cookie = await withLife();
+    await teleport({ kind: "station", id: "rajiv-chowk" });
+    expect((await call(cookie, "POST", "/gigs/online", { app: "rapidoo", rent: true })).status).toBe(200);
+    await call(cookie, "POST", "/gigs/offline");
+    const view = (await (await call(cookie, "GET", "/gigs")).json()) as { wheels: Record<string, unknown> };
+    expect(view.wheels["ubar-driver"]).toMatchObject({ kind: "rental", paid: false });
+    const car = await call(cookie, "POST", "/gigs/online", { app: "ubar-driver" });
+    expect(car.status).toBe(409);
+    expect(await car.json()).toMatchObject({ error: "needs_vehicle", vehicle: "car" });
+    const rented = await call(cookie, "POST", "/gigs/online", { app: "ubar-driver", rent: true });
+    expect(await rented.json()).toMatchObject({ bankBalance: 12000 - 180 - 700 });
+  });
+
   it("refuses the rent without the money for it", async () => {
     const cookie = await withLife();
     await db.run("update lives set bank_balance = 100");

@@ -110,7 +110,8 @@ describe("cinema", () => {
       price: 100,
       boughtAt: new Date(now - (1000 - i) * 60_000),
     }));
-    await db.insert(cinemaTickets).values(old);
+    // A few rows at a time: D1 binds at most 100 values a query.
+    for (let i = 0; i < old.length; i += 10) await db.insert(cinemaTickets).values(old.slice(i, i + 10));
     const { tickets } = await listing(cookie);
     expect(tickets).toHaveLength(TICKETS_LIMIT);
     expect(tickets.at(-1)?.id).toBe(`old-${old.length - 1}`);

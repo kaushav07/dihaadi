@@ -15,6 +15,9 @@ const MIGRATIONS = join(import.meta.dirname, "../../../migrations");
 export function createTestDb(): Db {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec("PRAGMA foreign_keys = ON");
+  // D1's own limits, so a query that only works on stock SQLite fails here too.
+  sqlite.limits.compoundSelect = 5;
+  sqlite.limits.variableNumber = 100;
   const files = readdirSync(MIGRATIONS).filter((f) => f.endsWith(".sql"));
   for (const file of files.sort()) sqlite.exec(readFileSync(join(MIGRATIONS, file), "utf8"));
 

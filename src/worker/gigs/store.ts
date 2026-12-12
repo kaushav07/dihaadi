@@ -34,13 +34,15 @@ export function gigStore(db: Db) {
 
     /**
      * Pays the day's rent on a ride-gig vehicle as one atomic batch: the bank is charged only if it
-     * covers `fee` and today's rent is not paid yet; the day is written only if the charge went
-     * through (`changes()`). Returns the new balance, or null if nothing happened.
+     * covers `fee` and today's rent on this kind of vehicle is not paid yet; the day and vehicle are
+     * written only if the charge went through (`changes()`). Returns the new balance, or null if
+     * nothing happened.
      */
-    async payRental(playerId: string, fee: number, day: string): Promise<number | null> {
+    async payRental(playerId: string, fee: number, day: string, vehicle: string): Promise<number | null> {
       await db.insert(gigPartners).values({ playerId }).onConflictDoNothing();
       const notYet = sql`not exists (select 1 from ${gigPartners}
-        where ${gigPartners.playerId} = ${playerId} and ${gigPartners.rentalDay} = ${day})`;
+        where ${gigPartners.playerId} = ${playerId} and ${gigPartners.rentalDay} = ${day}
+        and ${gigPartners.rentalVehicle} = ${vehicle})`;
       const charge = db
         .update(lives)
         .set({ bankBalance: sql`${lives.bankBalance} - ${fee}`, txnNote: "Gig vehicle rent (1 day)" })
@@ -48,7 +50,7 @@ export function gigStore(db: Db) {
         .returning({ bankBalance: lives.bankBalance });
       const record = db
         .update(gigPartners)
-        .set({ rentalDay: day })
+        .set({ rentalDay: day, rentalVehicle: vehicle })
         .where(and(eq(gigPartners.playerId, playerId), sql`changes() > 0`));
       const [paid] = (await db.batch([charge, record])) as [{ bankBalance: number }[], unknown];
       return paid[0]?.bankBalance ?? null;
