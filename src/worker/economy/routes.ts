@@ -39,6 +39,9 @@ import {
   addMood,
   answerCall,
   callBack,
+  FREE_REPLY_ID,
+  FREE_REPLY_MAX,
+  FREE_REPLY_MOOD,
   missCall,
   moodAt,
   REPLIES,
@@ -151,7 +154,10 @@ const InterviewBody = z.object({
   openingId: z.string().min(1).max(80),
   answers: z.array(z.number().int().min(0).max(5)).max(10),
 });
-const ReplyBody = z.object({ reply: z.string().min(1).max(20) });
+const ReplyBody = z.object({
+  reply: z.string().min(1).max(20),
+  text: z.string().trim().min(1).max(FREE_REPLY_MAX).optional(),
+});
 const MoodEventBody = z.object({ event: z.string().min(1).max(20) });
 const AnimalBody = z.object({
   animal: z.enum(["dog", "cat", "cow", "pigeon", "monkey"]),
@@ -1115,7 +1121,13 @@ export function economyRoutes(deps: SessionDeps) {
   change("/family/answer", ReplyBody, ({ body, state, playerId, now, month }) => {
     const call = ringingAt(playerId, now);
     if (!call) return { error: "no_call", status: 409 };
-    const reply = REPLIES.find((r) => r.id === (body as z.infer<typeof ReplyBody>).reply);
+    const b = body as z.infer<typeof ReplyBody>;
+    const reply =
+      b.reply === FREE_REPLY_ID
+        ? b.text
+          ? { text: b.text, mood: FREE_REPLY_MOOD }
+          : undefined
+        : REPLIES.find((r) => r.id === b.reply);
     if (!reply) return { error: "bad_reply", status: 409 };
     const r = answerCall(state.family, call.id, reply.mood);
     if (r.mood === 0) return { error: "already_answered", status: 409 };
