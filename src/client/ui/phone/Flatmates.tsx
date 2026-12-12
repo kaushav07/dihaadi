@@ -62,7 +62,7 @@ export function Flatmates({ bridge, flat }: { bridge: Bridge; flat: NonNullable<
       </ul>
 
       {flat.today && (
-        <div class="ec-option">
+        <div class="ec-option ec-choices">
           <p>{flat.today.text}</p>
           {flat.today.choices.map((c) => (
             <button

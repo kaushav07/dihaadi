@@ -263,3 +263,21 @@
     transform: rotate(2deg);
   }
 }
+/* A row that wraps on a narrow phone: a long select and its button stack instead of overflowing. */
+.ec-wrap {
+  flex-wrap: wrap;
+}
+.ec-wrap select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 28px;
+}
+/* The day's choices in the flat: one per line, easy to tap. */
+.ec-choices {
+  display: grid;
+  gap: 6px;
+}
+.ec-choices button {
+  min-height: 32px;
+  text-align: left;
+}

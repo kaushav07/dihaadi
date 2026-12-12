@@ -92,7 +92,7 @@ export function Chauka({ bridge }: { bridge: Bridge }) {
             <p>
               LIVE: <strong>{live.home}</strong> vs <strong>{live.away}</strong> at {live.ground}
             </p>
-            <div class="ec-row">
+            <div class="ec-row ec-wrap">
               <button
                 type="button"
                 disabled={busy || live.watched}
@@ -171,7 +171,7 @@ export function Chauka({ bridge }: { bridge: Bridge }) {
                 {m.stage === "league" ? `Match ${m.no}` : m.stage.replace("-", " ")} · {m.ground}
               </small>
               {m.atDelhi && !owned && (
-                <div class="ec-row">
+                <div class="ec-row ec-wrap">
                   <select
                     value={pick}
                     onChange={(e) => setStand({ ...stand, [m.id]: (e.target as HTMLSelectElement).value })}
