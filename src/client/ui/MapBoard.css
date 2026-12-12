@@ -427,9 +427,10 @@
 }
 
 /* ---- Screen-space overlay ---- */
+/* Bottom left: the phone button stands at the bottom right. */
 .mb-recentre {
   position: absolute;
-  right: 14px;
+  left: 14px;
   bottom: 112px;
   width: 52px;
   height: 52px;
