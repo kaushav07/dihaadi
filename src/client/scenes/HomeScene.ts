@@ -3,10 +3,10 @@ import { homeFurniture } from "../../shared/economy/home-layout";
 import { isSummer } from "../../shared/economy/months";
 import { isPowerCut } from "../../shared/economy/power";
 import { HOME } from "../../shared/travel";
-import { onEconomy } from "../economy-state";
+import { onEconomy, refreshOnOpen } from "../economy-state";
 import { ASSETS } from "../game/assets";
 import { fetchLife } from "../net/api";
-import { type EconomyView, fetchEconomy } from "../net/economy";
+import type { EconomyView } from "../net/economy";
 import { RoomScene } from "./RoomScene";
 import type { StreetData } from "./StreetScene";
 import { goTo } from "./transition";
@@ -46,7 +46,7 @@ export class HomeScene extends RoomScene {
   }
 
   private async furnish(): Promise<void> {
-    const view = await fetchEconomy().catch(() => null);
+    const view = await refreshOnOpen();
     if (!view || !this.scene.isActive()) return;
     this.placeFor(view);
     this.watchPower(view);
