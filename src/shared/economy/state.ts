@@ -1,5 +1,6 @@
 import type { MonthKey } from "../pay-day";
 import type { Company } from "../schema/companies";
+import { normalizeTutorial, TUTORIAL_DONE, type Tutorial } from "../tutorial";
 import { monthBills } from "./bills";
 import { type Appraisal, appraise, CAREER_LADDER, type ReviewInput } from "./career";
 import { type Card, cardOwed, statement } from "./credit-card";
@@ -95,6 +96,10 @@ export type EconomyState = {
   inbox: Notice[];
   milestones: Milestones;
   bazaar: Bazaar;
+  /** Delhi Passport stamps earned: stamp id → when (real ms). Written once each. */
+  passport: Record<string, number>;
+  /** The first-day tutorial. New Lives start it; any other document has it done. */
+  tutorial: Tutorial;
 };
 
 export const INBOX_LIMIT = 30;
@@ -131,6 +136,8 @@ export function newEconomy(): EconomyState {
     inbox: [],
     milestones: { appraisals: 0, promotions: 0, moves: 0 },
     bazaar: { bachat: 0, deals: 0, best: null },
+    passport: {},
+    tutorial: TUTORIAL_DONE,
   };
 }
 
@@ -146,6 +153,8 @@ export function normalizeEconomy(raw: Partial<EconomyState> | null | undefined):
     family: { ...base.family, ...raw.family },
     milestones: { ...base.milestones, ...raw.milestones },
     bazaar: { ...base.bazaar, ...raw.bazaar },
+    passport: { ...raw.passport },
+    tutorial: normalizeTutorial(raw.tutorial),
     funds: { ...raw.funds },
     hustles: {
       tuition: { ...base.hustles.tuition, ...raw.hustles?.tuition },
