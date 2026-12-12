@@ -303,6 +303,8 @@ export class StreetScene extends Phaser.Scene {
   /** Remaining tiles of a click/tap-to-move route, and what to do at the end of it. */
   private route: GridTile[] = [];
   private onArrive: (() => void) | null = null;
+  /** Someone tapped to talk to: they wait, facing the Player, until the Player arrives or goes elsewhere. */
+  private waitingFor: Walker | null = null;
   /** Doors, gates and the tiles in front of them: nobody idles there. */
   private keepOut = new Set<number>();
   /** When someone last grumbled at being pushed past, so it stays occasional. */
@@ -850,6 +852,9 @@ export class StreetScene extends Phaser.Scene {
     if (this.panelOpen || this.dialogueOpen || this.leaving) return;
     const world = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
     let target = pixelToTile(world.x, world.y);
+    // Someone mid-step is going to where they are stepping: walk up to that.
+    const tapped = this.walkerAt(target);
+    if (tapped) target = { ...tapped.tile };
     // Staff behind a counter: walk up to the counter in front of them instead.
     const staff = this.walkerAt(target);
     const below = { x: target.x, y: target.y + 1 };
@@ -883,6 +888,8 @@ export class StreetScene extends Phaser.Scene {
     if (!path) return;
     this.route = path;
     this.onArrive = arrive;
+    // Whoever was tapped holds still for the Player, so a wanderer is still there on arrival.
+    this.waitingFor = tapped && !door ? tapped : null;
     if (!this.moving && path.length === 0) this.finishRoute();
   }
 
@@ -898,6 +905,7 @@ export class StreetScene extends Phaser.Scene {
   private cancelRoute(): void {
     this.route = [];
     this.onArrive = null;
+    this.waitingFor = null;
   }
 
   private finishRoute(): void {
@@ -1062,7 +1070,12 @@ export class StreetScene extends Phaser.Scene {
     // Everyone holds still while someone is talking, GBA style.
     if (this.dialogueOpen) return;
     for (const w of this.walkers) {
-      if (w.from || w.talking || time < w.nextAt) continue;
+      if (w.from || w.talking) continue;
+      if (w === this.waitingFor && w.fleeing === 0 && !w.lying) {
+        this.faceThePlayer(w);
+        continue;
+      }
+      if (time < w.nextAt) continue;
       w.nextAt = time + 900 + Math.random() * 2200;
       const can = (t: GridTile) => this.canStand(t);
       if (this.keepOut.has(this.key(w.tile))) {
@@ -1109,6 +1122,14 @@ export class StreetScene extends Phaser.Scene {
       if (strays || !this.canStand(target)) continue;
       this.walkerStep(w, dir, target);
     }
+  }
+
+  /** Someone waiting to be talked to turns toward the Player as they come up. */
+  private faceThePlayer(w: Walker): void {
+    const dir = directionFromVelocity(this.tile.x - w.tile.x, this.tile.y - w.tile.y, w.facing);
+    if (w.facing === dir) return;
+    w.facing = dir;
+    w.sprite.setFrame(npcFrame(w.npc.sprite, dir, 0));
   }
 
   /** A pet keeps a step behind its owner. */
