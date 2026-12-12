@@ -3,6 +3,7 @@ import type { Livery } from "../../shared/bus";
 import { MS_PER_GAME_MINUTE, realToGame } from "../../shared/clock";
 import { companies } from "../../shared/companies";
 import { ncrMap } from "../../shared/map";
+import { streetLocationId } from "../../shared/presence/street";
 import { questGiversAt } from "../../shared/quests/engine";
 import { dressIndoors, dressStreet, dressZone, isPuddle } from "../../shared/seasons/dressing";
 import { BARAAT_DANCE } from "../../shared/seasons/events";
@@ -43,6 +44,7 @@ import { findPath } from "../game/pathfinding";
 import { placeName } from "../game/places";
 import { speechBubble, startShouts } from "../game/shouts";
 import { registerSign } from "../game/signs";
+import { StreetPresence } from "../game/street-presence";
 import { dayHere } from "../game/world-day";
 import { worldHour } from "../game/world-hour";
 import { coverZoom, streetZoom } from "../game/zoom";
@@ -340,6 +342,8 @@ export class StreetScene extends Phaser.Scene {
     d: Phaser.Input.Keyboard.Key;
   };
   private interactKeys!: Phaser.Input.Keyboard.Key[];
+  /** Other Players out here, live; null indoors. */
+  private streetPresence: StreetPresence | null = null;
 
   constructor(key = "street") {
     super(key);
@@ -419,6 +423,16 @@ export class StreetScene extends Phaser.Scene {
     return place ? { place, zone: null } : null;
   }
 
+  /**
+   * The presence location of this street or open-air Zone, where other Players show up walking;
+   * null indoors (shops, stations and venues have their own rooms or none).
+   */
+  protected streetPresenceId(): string | null {
+    if (this.dressing() === "indoors") return null;
+    const where = this.worldPlace();
+    return where ? streetLocationId(where.place, where.zone) : null;
+  }
+
   /** Whatever shows round the map when the screen is bigger than it. Streets show the plain void. */
   protected drawBackdrop(): void {}
 
@@ -437,6 +451,8 @@ export class StreetScene extends Phaser.Scene {
   }
 
   create(): void {
+    // The scene object is reused: last visit's connection is gone with its shutdown.
+    this.streetPresence = null;
     this.hour = worldHour();
     const arrival = this.buildMap();
     if (!arrival) return;
@@ -497,6 +513,11 @@ export class StreetScene extends Phaser.Scene {
       repeat: -1,
       ease: "Sine.easeInOut",
     });
+
+    const presenceId = this.streetPresenceId();
+    this.streetPresence = presenceId
+      ? new StreetPresence(this, presenceId, (y) => this.depthFor(Math.floor(y / TILE_SIZE)))
+      : null;
 
     this.spawnWalkers();
     this.drawAdda();
@@ -574,7 +595,8 @@ export class StreetScene extends Phaser.Scene {
       toast(`${SEASON_INFO.summer.blurb} (${WEATHER_INFO.heat.name})`, "gold", WEATHER_INFO.heat.emoji);
   }
 
-  update(time: number): void {
+  update(time: number, delta = 16): void {
+    this.streetPresence?.update(delta, this.avatar.x, this.avatar.y, this.facing);
     this.updateWalkers(time);
     for (const [w, mark] of this.questMarks) mark.setPosition(w.sprite.x, w.sprite.y - 9);
     if (this.moving || this.leaving) return;
