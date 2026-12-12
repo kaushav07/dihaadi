@@ -25,7 +25,8 @@ export function seasonLabel(day: Pick<WorldDay, "season" | "weather" | "festival
   const season = SEASON_INFO[day.season];
   const weather = WEATHER_INFO[day.weather];
   const festival = day.festivals[0]?.festival;
-  const icons = `${season.emoji}${weather.emoji}${festival ? festival.emoji : ""}${mood ? mood.emoji : ""}`;
+  const iconList = [season.emoji, weather.emoji, festival?.emoji, mood?.emoji].filter((e): e is string => !!e);
+  const icons = iconList.join("");
   const text = festival ? festival.name : season.name;
   const title = [
     `${season.name}: ${season.blurb}`,
@@ -33,7 +34,7 @@ export function seasonLabel(day: Pick<WorldDay, "season" | "weather" | "festival
     ...day.festivals.map((f) => `${f.festival.emoji} ${f.festival.name}`),
     ...(mood ? [`Mood: ${mood.label} (${mood.value}/100, work ${mood.value >= 50 ? "+5%" : "−5%"})`] : []),
   ].join("\n");
-  return { icons, text, title };
+  return { icons, iconList, text, title };
 }
 
 /**
@@ -158,10 +159,14 @@ export function Hud({
 
 /** "30 Apr 2025 · 12:10" in parts, so a phone can stack the time over the date. */
 function ClockText({ label }: { label: string }) {
-  const [date, time] = label.split(" · ");
+  const [date = "", time] = label.split(" · ");
+  const year = date.slice(date.lastIndexOf(" "));
   return (
     <span class="pill-text">
-      <span>{date}</span>
+      <span>
+        {date.slice(0, -year.length)}
+        <span class="hud-clock-year">{year}</span>
+      </span>
       <span class="hud-clock-sep"> · </span>
       <span>{time}</span>
     </span>
@@ -170,11 +175,13 @@ function ClockText({ label }: { label: string }) {
 
 /** The season, the weather and today's festival, next to the clock. */
 function SeasonPill({ now }: { now: number }) {
-  const { icons, text, title } = seasonLabel(dayHere(null, now), moodNow(now));
+  const { iconList, text, title } = seasonLabel(dayHere(null, now), moodNow(now));
   return (
     <div class="pill hud-season" title={title} role="status" aria-label={title}>
       <span class="pill-icon hud-season-icons" aria-hidden="true">
-        {icons}
+        {iconList.map((icon, i) => (
+          <span key={i}>{icon}</span>
+        ))}
       </span>
       <span class="pill-text">{text}</span>
     </div>

@@ -893,7 +893,7 @@ body {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
 }
 .needs-bar {
@@ -928,6 +928,7 @@ body {
 
 /* ---------- Season, weather and festival in the HUD ---------- */
 #ui .hud-season .hud-season-icons {
+  display: flex;
   width: auto;
   padding: 0 4px;
   background: transparent;
@@ -937,5 +938,37 @@ body {
 @media (max-width: 520px) {
   #ui .hud-season .pill-text {
     display: none;
+  }
+  /* Up to four icons (season, weather, festival, mood) in a 2x2 block that stays inside its pill. */
+  #ui .hud-season {
+    flex: none;
+    padding: 3px 6px;
+  }
+  #ui .hud-season .hud-season-icons {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 0 1px;
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0;
+    font-size: 11px;
+    line-height: 1.15;
+    letter-spacing: 0;
+  }
+  /* The clock is the clock: on a phone it drops the cup and the year so the time always fits, at 12px. */
+  #ui .hud-clock {
+    padding: 3px 10px;
+  }
+  #ui .hud-clock .pill-icon-date,
+  #ui .hud-clock .hud-clock-year {
+    display: none;
+  }
+  #ui .hud-clock .pill-text {
+    font-size: 12px;
+  }
+  #ui .needs-pill {
+    flex: none;
+    padding: 3px 8px;
   }
 }
