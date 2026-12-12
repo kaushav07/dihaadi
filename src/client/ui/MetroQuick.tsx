@@ -137,7 +137,10 @@ export function MetroQuick({ bridge }: { bridge: Bridge }) {
       const until = addGameMinutes(Date.now(), Math.min(call.inMinutes, 0.5)) - Date.now();
       await sleep(Math.max(150, until));
     }
-    show(`${line.name}: doors opening`, `Board! ${stationName(leg.to)} tak, ${leg.stops} stations`);
+    show(
+      `${line.name}: doors opening`,
+      `Board! ${stationName(leg.to)} tak, ${leg.stops} ${leg.stops === 1 ? "station" : "stations"}`,
+    );
     await sleep(900);
     const ride = await rideTrain(line.id, leg.to);
     if (!ride.ok) return stop(metroError(ride.error), stationId);
