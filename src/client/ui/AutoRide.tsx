@@ -3,7 +3,7 @@ import { autoDrivers, driverLine, driverName, outcomeLines } from "../../shared/
 import { ncrMap } from "../../shared/map";
 import { type Destination, MAX_HAGGLES, type RideQuote, rideDestinations } from "../../shared/ride";
 import { type Place, placeKey } from "../../shared/travel";
-import type { Bridge } from "../bridge";
+import { arriveBy, type Bridge } from "../bridge";
 import { placeName } from "../game/places";
 import { bump } from "../juice";
 import { bookRide, fetchLocation, quoteRide } from "../net/api";
@@ -37,7 +37,7 @@ export async function rideNow(
   const result = await bookRide(req);
   if (!result.ok) return { error: result.error, ...(result.quote ? { quote: result.quote } : {}) };
   bridge.emit("life:changed", undefined);
-  bridge.emit("ride:started", { to: result.place, mode: req.mode, areaId });
+  bridge.emit("ride:started", { to: result.place, mode: req.mode, areaId, arriveBy: arriveBy(result) });
   return null;
 }
 

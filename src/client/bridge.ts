@@ -77,6 +77,11 @@ export type BridgeEvents = {
     areaId: string;
     livery?: Livery;
     vehicle?: "two-wheeler" | "car";
+    /**
+     * When (this browser's `Date.now()`) the server says the trip ends; see `arriveBy`. The
+     * destination's street waits for it, since the server refuses most actions mid-trip.
+     */
+    arriveBy?: number;
   };
   /**
    * Game to UI: the Player walked up to a bus stop, an e-rickshaw stand or a petrol pump. The
@@ -129,6 +134,23 @@ export type BridgeEvents = {
 type Handler<T> = (payload: T) => void;
 
 /** A tiny typed event bus. One instance is created in main.tsx and handed to both sides. */
+/** Slack for rounding and the request's way back, so the street never opens a moment early. */
+const ARRIVAL_SLACK_MS = 400;
+
+/**
+ * This browser's time at which a trip the server just started ends. Uses the gap between the
+ * server's `now` and `trip.arrivesAt`, so a clock that runs fast or slow here does not matter.
+ */
+export function arriveBy(started: { trip: { arrivesAt: number }; now: number }, localNow = Date.now()): number {
+  return localNow + Math.max(0, started.trip.arrivesAt - started.now) + ARRIVAL_SLACK_MS;
+}
+
+/** What the Player hears while the trip is still on the road after the ride animation ends. */
+export function onTheWayLine(waitMs: number, msPerGameMinute: number): string {
+  const minutes = Math.max(1, Math.round(waitMs / msPerGameMinute));
+  return `Raaste mein… ${minutes} min aur. (Jam hai, horn se khulega nahi.)`;
+}
+
 export type Bridge = {
   on<K extends keyof BridgeEvents>(event: K, handler: Handler<BridgeEvents[K]>): () => void;
   emit<K extends keyof BridgeEvents>(event: K, payload: BridgeEvents[K]): void;

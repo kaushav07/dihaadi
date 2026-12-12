@@ -14,7 +14,7 @@ import {
   parkingFee,
   tankMilli,
 } from "../../../shared/vehicle";
-import type { Bridge } from "../../bridge";
+import { arriveBy, type Bridge } from "../../bridge";
 import { formatRupees } from "../../juice";
 import { fetchLocation } from "../../net/api";
 import {
@@ -95,7 +95,13 @@ export function Gaadi({ bridge, areaId, close }: { bridge: Bridge; areaId: strin
       bridge.emit("life:changed", undefined);
       for (const c of r.challans)
         toast(`Challan! ${CHALLANS[c.offence].label}: ${formatRupees(c.amount)}`, "pink", "🚨");
-      bridge.emit("ride:started", { to: r.place, mode: "drive", areaId, vehicle: MODELS[v.model].kind });
+      bridge.emit("ride:started", {
+        to: r.place,
+        mode: "drive",
+        areaId,
+        vehicle: MODELS[v.model].kind,
+        arriveBy: arriveBy(r),
+      });
       close();
     } finally {
       setBusy(false);

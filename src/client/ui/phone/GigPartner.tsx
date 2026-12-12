@@ -2,7 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { starsLabel } from "../../../shared/gig-rating";
 import { type ActiveGig, GIG_APPS, type GigApp, type GigOffer, gigLines, type settleGig } from "../../../shared/gigs";
 import type { Place } from "../../../shared/travel";
-import type { Bridge } from "../../bridge";
+import { arriveBy, type Bridge } from "../../bridge";
 import { placeName } from "../../game/places";
 import { burst, formatRupees } from "../../juice";
 import { fetchGigs, type GigView, gigStep } from "../../net/api";
@@ -127,7 +127,13 @@ export function GigPartner(props: { bridge: Bridge; app: GigApp; areaId: string;
     const r = await step("drive", {}, el);
     if (!r) return;
     setNote(pick(gigLines.rideLines, active.id));
-    bridge.emit("ride:started", { to: r.place as Place, mode: app === "ubar-driver" ? "ubar" : "auto", areaId });
+    const trip = r.trip as { arrivesAt: number } | undefined;
+    bridge.emit("ride:started", {
+      to: r.place as Place,
+      mode: app === "ubar-driver" ? "ubar" : "auto",
+      areaId,
+      ...(trip && typeof r.now === "number" ? { arriveBy: arriveBy({ trip, now: r.now }) } : {}),
+    });
     close();
   }
 

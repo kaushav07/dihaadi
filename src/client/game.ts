@@ -1,5 +1,6 @@
 import Phaser from "phaser";
-import type { Bridge } from "./bridge";
+import { MS_PER_GAME_MINUTE } from "../shared/clock";
+import { type Bridge, onTheWayLine } from "./bridge";
 import { BootScene } from "./scenes/BootScene";
 import { CinemaHallScene } from "./scenes/CinemaHallScene";
 import { HomeScene } from "./scenes/HomeScene";
@@ -12,6 +13,7 @@ import { StreetScene } from "./scenes/StreetScene";
 import { goTo } from "./scenes/transition";
 import { VenueScene } from "./scenes/VenueScene";
 import { ZoneScene } from "./scenes/ZoneScene";
+import { toast } from "./toasts";
 
 export function startGame(parent: HTMLElement, bridge: Bridge): Phaser.Game {
   const game = new Phaser.Game({
@@ -40,8 +42,17 @@ export function startGame(parent: HTMLElement, bridge: Bridge): Phaser.Game {
   // straight to the destination's street. Streets and venues play their own ride.
   bridge.on("ride:started", (ride) => {
     if (game.scene.isActive("street") || game.scene.isActive("venue")) return;
-    const from = game.scene.getScenes(true)[0];
-    if (from) goTo(from, "street", { place: ride.to, areaId: ride.areaId } satisfies StreetData);
+    const go = () => {
+      const from = game.scene.getScenes(true)[0];
+      if (from) goTo(from, "street", { place: ride.to, areaId: ride.areaId } satisfies StreetData);
+    };
+    // Wait for the server's arrival time, or the street would answer "in transit".
+    const wait = (ride.arriveBy ?? 0) - Date.now();
+    if (wait <= 0) go();
+    else {
+      toast(onTheWayLine(wait, MS_PER_GAME_MINUTE), "gold", "🛣️");
+      setTimeout(go, wait);
+    }
   });
   return game;
 }

@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import type { Livery } from "../../shared/bus";
-import { realToGame } from "../../shared/clock";
+import { MS_PER_GAME_MINUTE, realToGame } from "../../shared/clock";
 import { companies } from "../../shared/companies";
 import { ncrMap } from "../../shared/map";
 import { questGiversAt } from "../../shared/quests/engine";
@@ -34,7 +34,7 @@ import { generateStreet, type Street } from "../../shared/world/street";
 import { NPC_SPRITE_COUNT, T } from "../../shared/world/tiles";
 import { isSpotTile, type TransportSpot, transportSpotsFor } from "../../shared/world/transport-spots";
 import type { ZoneLabel } from "../../shared/world/zone-map";
-import type { Bridge, BridgeEvents } from "../bridge";
+import { type Bridge, type BridgeEvents, onTheWayLine } from "../bridge";
 import { ASSETS } from "../game/assets";
 import { STEP_MS, TILE_SIZE, UI_BOTTOM, UI_TOP } from "../game/constants";
 import { type Direction, directionFromVelocity } from "../game/direction";
@@ -1603,7 +1603,18 @@ export class StreetScene extends Phaser.Scene {
     this.leaving = true;
     this.cancelRoute();
     this.idle();
-    const arrive = () => goTo(this, "street", { place: ride.to, areaId: ride.areaId } satisfies StreetData);
+    const go = () => goTo(this, "street", { place: ride.to, areaId: ride.areaId } satisfies StreetData);
+    // The server keeps the Player on the road until the trip's arrival time; opening the street
+    // sooner shows a place where buying or stamping still answers "in transit".
+    const arrive = () => {
+      const wait = (ride.arriveBy ?? 0) - Date.now();
+      if (wait <= 0) {
+        go();
+        return;
+      }
+      toast(onTheWayLine(wait, MS_PER_GAME_MINUTE), "gold", "🛣️");
+      this.time.delayedCall(wait, go);
+    };
     toast(RIDE_TOASTS[ride.mode], "gold", "📯");
     const parked = ride.mode !== "auto" || this.hailed === null ? undefined : this.autos[this.hailed];
     if (reducedMotion() || this.fitsWholeMap()) {

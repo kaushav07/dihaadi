@@ -6,7 +6,7 @@ import { gameMoment } from "../../shared/metro-rules";
 import type { Destination } from "../../shared/ride";
 import { type Place, placeKey } from "../../shared/travel";
 import { fillUp, fuelPrice, MILLI, MODELS, tankMilli } from "../../shared/vehicle";
-import type { Bridge, BridgeEvents } from "../bridge";
+import { arriveBy, type Bridge, type BridgeEvents } from "../bridge";
 import { bump } from "../juice";
 import { fetchLocation } from "../net/api";
 import {
@@ -153,7 +153,13 @@ export function TransportSheet({ bridge, areaId }: { bridge: Bridge; areaId: str
                     (r) => {
                       toast(`Route ${o.route} ka ticket: ₹${o.fare}`, "green", "🎫");
                       setSpot(null);
-                      bridge.emit("ride:started", { to: r.place, mode: "bus", areaId, livery: r.bus.livery });
+                      bridge.emit("ride:started", {
+                        to: r.place,
+                        mode: "bus",
+                        areaId,
+                        livery: r.bus.livery,
+                        arriveBy: arriveBy(r),
+                      });
                     },
                   );
                 }}
@@ -185,7 +191,7 @@ export function TransportSheet({ bridge, areaId }: { bridge: Bridge; areaId: str
                     "🛺",
                   );
                   setSpot(null);
-                  bridge.emit("ride:started", { to: r.place, mode: "erickshaw", areaId });
+                  bridge.emit("ride:started", { to: r.place, mode: "erickshaw", areaId, arriveBy: arriveBy(r) });
                 },
               )
             }
