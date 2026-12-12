@@ -84,6 +84,28 @@ export function friendStore(db: Db) {
       return paid[0]?.bankBalance ?? null;
     },
 
+    /** Weekend outings kept, all time. */
+    async outingsDone(playerId: string): Promise<number> {
+      const rows = await db
+        .select({ planId: friendPlans.planId })
+        .from(friendPlans)
+        .where(and(eq(friendPlans.playerId, playerId), eq(friendPlans.status, "done")))
+        .all();
+      return rows.length;
+    },
+
+    /**
+     * A statement for another commit's batch: Friendship points up (creating the Friendship) or
+     * down (never below zero), only where `guard` holds.
+     */
+    pointsWrite(playerId: string, friendId: string, delta: number, guard: SQL): BatchItem<"sqlite"> {
+      if (delta >= 0) return addPoints(playerId, friendId, delta, guard);
+      return db
+        .update(friendships)
+        .set({ points: sql`max(0, ${friendships.points} - ${-delta})` })
+        .where(and(eq(friendships.playerId, playerId), eq(friendships.friendId, friendId), guard));
+    },
+
     async plans(playerId: string, planIds: string[]): Promise<PlanState[]> {
       if (planIds.length === 0) return [];
       const rows = await db
