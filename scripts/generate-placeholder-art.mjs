@@ -4012,22 +4012,16 @@ function walkTiles(c, at) {
     ])
       c.rect(x + fx, y + fy, 2, 2, 0x8d7b62);
   }
-  // 529 a green Delhi direction board on two grey poles, white text lines and an arrow.
+  // 529 a green Delhi direction board on two grey poles, white text lines.
   {
     const [x, y] = at(529);
     for (const px of [3, 12]) c.rect(x + px, y + 9, 1, 7, 0x6b7280);
     c.box(x, y + 1, TILE, 9, 0x0b7a4b, 0xf4f1de);
     c.rect(x + 2, y + 3, 7, 1, 0xf4f1de);
     c.rect(x + 2, y + 6, 5, 1, 0xf4f1de);
-    // An arrow head on the right.
-    c.rect(x + 9, y + 4, 5, 1, 0xf4f1de);
-    for (const [ax, ay] of [
-      [11, 2],
-      [12, 3],
-      [12, 5],
-      [11, 6],
-    ])
-      c.set(x + ax, y + ay, 0xf4f1de);
+    // No arrow on the board itself: the label over the exit says which way.
+    c.rect(x + 10, y + 3, 4, 1, 0xf4f1de);
+    c.rect(x + 9, y + 6, 5, 1, 0xf4f1de);
   }
   // 530 Thandi Sadak cart: a white ice box on a tricycle, red band, a blue sun-shade, and the
   // brand's emblem (a white snowflake on a blue disc) on the side.
