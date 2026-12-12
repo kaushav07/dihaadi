@@ -71,7 +71,8 @@ export function stripMarketFor(placeId: string): Market | undefined {
 
 /**
  * The Zones a street has gates to, in order: the Zones whose nearest station is this station
- * (or, for an Area or hub, its own nearest station), then the markets and malls in the place's name.
+ * (or, for an Area or hub, its own nearest station), then landmarks that also open a gate there
+ * (`gateAt`), then the markets and malls in the place's name.
  * The market already in the street is left out. At most {@link MAX_GATES}.
  */
 export function zonesAt(place: { kind: "area" | "hub" | "station"; id: string }): Zone[] {
@@ -86,6 +87,7 @@ export function zonesAt(place: { kind: "area" | "hub" | "station"; id: string })
     if (z.id !== strip?.id && !out.includes(z) && out.length < MAX_GATES) out.push(z);
   };
   for (const z of zones) if (z.stationId === stationId) add(z);
+  for (const z of zones) if (z.kind === "landmark" && stationId && z.landmark.gateAt?.includes(stationId)) add(z);
   for (const z of zones) if (z.kind === "market" && z.market.placeId === place.id) add(z);
   for (const z of zones) if (z.kind === "mall" && z.mall.placeId === place.id) add(z);
   return out;
