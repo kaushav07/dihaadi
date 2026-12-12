@@ -3,6 +3,7 @@ import { realToGame } from "../../shared/clock";
 import type { FriendId } from "../../shared/social/friends";
 import { chaiPoint, friendsLeaving, officeFriends } from "../../shared/social/office";
 import { type Place, presenceLocationId } from "../../shared/travel";
+import { sfx } from "../audio";
 import { roomSpot, type Spot } from "../audio/ambience";
 import { ASSETS } from "../game/assets";
 import { pixelToTile, tileCenter } from "../game/grid";
@@ -50,9 +51,10 @@ export class InteriorScene extends RoomScene {
   }
 
   protected setupRoom(): void {
-    this.addInteractable("exit", () =>
-      goTo(this, "street", { place: this.place, door: this.door } satisfies StreetData),
-    );
+    this.addInteractable("exit", () => {
+      sfx("door");
+      goTo(this, "street", { place: this.place, door: this.door } satisfies StreetData);
+    });
 
     // The name hangs as a board just under the top wall, in world space so it scales with the
     // room: on the wall itself the top bar and the festival lights hid it.

@@ -3,6 +3,7 @@ import { homeFurniture } from "../../shared/economy/home-layout";
 import { isSummer } from "../../shared/economy/months";
 import { isPowerCut } from "../../shared/economy/power";
 import { HOME } from "../../shared/travel";
+import { sfx } from "../audio";
 import { onEconomy, refreshOnOpen } from "../economy-state";
 import { ASSETS } from "../game/assets";
 import { fetchLife } from "../net/api";
@@ -113,8 +114,10 @@ export class HomeScene extends RoomScene {
     this.goingOut = true;
     const life = await fetchLife().catch(() => null);
     if (!this.scene.isActive()) return;
-    if (life) goTo(this, "street", { place: HOME, areaId: life.areaId } satisfies StreetData);
-    else goTo(this, "map");
+    if (life) {
+      sfx("door");
+      goTo(this, "street", { place: HOME, areaId: life.areaId } satisfies StreetData);
+    } else goTo(this, "map");
     this.goingOut = false;
   }
 }

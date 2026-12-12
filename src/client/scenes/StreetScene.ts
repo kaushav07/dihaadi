@@ -35,7 +35,7 @@ import { generateStreet, type Street } from "../../shared/world/street";
 import { NPC_SPRITE_COUNT, OVERHEAD_TILES, T } from "../../shared/world/tiles";
 import { isSpotTile, type TransportSpot, transportSpotsFor } from "../../shared/world/transport-spots";
 import type { ZoneLabel } from "../../shared/world/zone-map";
-import { setSoundPlace } from "../audio";
+import { setSoundPlace, sfx } from "../audio";
 import { type Spot, streetSpot } from "../audio/ambience";
 import { type Bridge, type BridgeEvents, onTheWayLine } from "../bridge";
 import { ASSETS } from "../game/assets";
@@ -741,6 +741,7 @@ export class StreetScene extends Phaser.Scene {
     this.moving = true;
     this.fromTile = this.tile;
     this.tile = target;
+    sfx("step");
     this.pauseBreath();
     this.avatar.anims.play(`step-${dir}`, true);
     this.avatar.setDepth(this.depthFor(target.y));
@@ -1758,6 +1759,7 @@ export class StreetScene extends Phaser.Scene {
     if (this.leaving) return;
     this.leaving = true;
     this.idle();
+    if (key !== "map") sfx("door");
     goTo(this, key, data);
   }
 
