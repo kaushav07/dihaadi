@@ -6,7 +6,7 @@ import { HOME, type LocationView, type Place, placeKey } from "../../shared/trav
 import { outletsFor } from "../../shared/world/outlets";
 import type { Bridge } from "../bridge";
 import { UI_BOTTOM, UI_TOP } from "../game/constants";
-import { placeName, placePoint } from "../game/places";
+import { placeName, placePoint, STATION_SUFFIX } from "../game/places";
 import { worldHour } from "../game/world-hour";
 import { burst, PALETTE, reducedMotion } from "../juice";
 import {
@@ -421,7 +421,7 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
       .finished.then(() => train.current?.setAttribute("opacity", "0"))
       .catch(() => undefined);
     const home = homeRef.current;
-    setStampName(to.kind === "home" ? "Ghar" : placeName(to, home).replace(/ metro station$/, ""));
+    setStampName(to.kind === "home" ? "Ghar" : placeName(to, home).replace(STATION_SUFFIX, ""));
     stamp.current?.animate(
       [
         { opacity: 0, transform: "translate(-50%, -50%) scale(2.2) rotate(-14deg)" },
