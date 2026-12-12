@@ -164,3 +164,7 @@
 .wa-send:disabled {
   opacity: 0.5;
 }
+.wa-end {
+  height: 0;
+  scroll-margin-bottom: 96px;
+}

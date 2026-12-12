@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import type { PhoneLife } from "./usePhoneLife";
 import { addTyped, loadTyped, saveTyped, type TypedMessages } from "./wa-replies";
 import "./WhatsUpp.css";
@@ -23,6 +23,12 @@ export function WhatsUpp({ phone }: { phone: PhoneLife }) {
   const chat = phone.chats.find((c) => c.id === open);
   const messages = chat ? [...chat.messages, ...(typed[chat.id] ?? [])] : [];
   const { markRead } = phone;
+  const end = useRef<HTMLLIElement>(null);
+
+  // Open a chat at its latest message, and keep a sent message and its reply in view.
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "end" });
+  }, [open, messages.length]);
 
   useEffect(() => {
     if (open) markRead(open);
@@ -58,6 +64,7 @@ export function WhatsUpp({ phone }: { phone: PhoneLife }) {
               </span>
             </li>
           ))}
+          <li ref={end} class="wa-end" aria-hidden="true" />
         </ol>
         <form class="wa-compose" onSubmit={send}>
           <input
