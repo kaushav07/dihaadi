@@ -44,6 +44,8 @@ export type StationData = {
 const TILE = 16;
 const SIGN_DARK = { bg: "#1f2a44", fg: "#f4f1de" };
 const BOARD = { bg: "#101418", fg: "#ffb000" };
+/** Boards and signs hang overhead: above people (depth 10 and up), so nobody standing under one hides it. */
+const BOARD_DEPTH = 20;
 
 type Train = {
   heading: Heading;
@@ -220,7 +222,7 @@ export class StationScene extends StreetScene {
       .rectangle((board.x - 3.5) * TILE, (board.y - 1.6) * TILE, TILE * 8, TILE * 1.5, 0x101418)
       .setOrigin(0)
       .setStrokeStyle(1, 0x3a3f4a)
-      .setDepth(7);
+      .setDepth(BOARD_DEPTH);
     (["up", "down"] as const).forEach((heading, i) => {
       const text = this.add
         .text((board.x - 3.3) * TILE, (board.y - 1.5 + i * 0.7) * TILE, "", {
@@ -229,13 +231,13 @@ export class StationScene extends StreetScene {
           color: BOARD.fg,
           resolution: 4 * Math.max(1, window.devicePixelRatio || 1),
         })
-        .setDepth(8);
+        .setDepth(BOARD_DEPTH + 0.1);
       this.boardLabels.push({ heading, text });
     });
   }
 
   private sign(d: StreetDoor, text: string, dx = 0): void {
-    addLabel(this, (d.tile.x + 0.5 + dx) * TILE, d.tile.y * TILE - 4, TILE * 4, text, SIGN_DARK);
+    addLabel(this, (d.tile.x + 0.5 + dx) * TILE, d.tile.y * TILE - 4, TILE * 4, text, SIGN_DARK).setDepth(BOARD_DEPTH);
   }
 
   /** Two red flaps across a gate; they slide back to let the Player through. */
