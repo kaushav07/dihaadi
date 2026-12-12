@@ -258,6 +258,7 @@ export function menuPreview(
 const STREET_KEEPERS: Record<string, string> = {
   "residential.kirana-uncle": "street:kirana",
   "residential.chaiwala": "street:chai",
+  "residential.sabziwala": "vendor:Sabzi Wala",
   "venue.mother-dairy": "street:mother-dairy",
   "venue.chemist": "street:chemist",
   "office.canteen": "street:canteen",

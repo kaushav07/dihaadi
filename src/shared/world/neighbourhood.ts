@@ -573,6 +573,44 @@ function residential(b: Builder, name: string, isHome: boolean): GridTile {
   return spawn;
 }
 
+/**
+ * The lane's regulars in a colony street: the Sabzi Wala with his thela on a footpath, and the
+ * kids with a bat looking for one more player. Placed last, with their own seeded dice, so the
+ * rest of the street is laid out exactly as before; never in front of a door.
+ */
+function mohalla(b: Builder, place: StreetPlace, spawn: GridTile): void {
+  const rng = seededRng(`${place.kind}:${place.id}:mohalla`);
+  const reach = reachableFrom(b, spawn);
+  const fronts = new Set(b.doors.map((d) => b.i(d.tile.x, d.tile.y + 1)));
+  const near = (x: number, y: number) => Math.abs(x - spawn.x) + Math.abs(y - spawn.y) < 3;
+  const spot = (x: number, y: number) =>
+    b.groundAt(x, y) === T.footpath && b.isFree(x, y) && reach.has(b.i(x, y)) && !fronts.has(b.i(x, y)) && !near(x, y);
+  const spots: GridTile[] = [];
+  for (let y = 1; y < b.height - 1; y++)
+    for (let x = 1; x < b.width - 2; x++) if (spot(x, y) && spot(x + 1, y)) spots.push({ x, y });
+  // The thela must not cut anything off: with it in place, only its own tile is lost.
+  const fits = ({ x, y }: GridTile) => {
+    const collide = [...b.collide];
+    collide[b.i(x + 1, y)] = true;
+    const after = reachableFrom({ width: b.width, height: b.height, collide }, spawn);
+    return after.has(b.i(x, y)) && after.size === reach.size - 1;
+  };
+  const at = rng.shuffle(spots).find(fits);
+  if (at) {
+    const { x, y } = at;
+    b.npc(x, y, NPC_SPRITES.uncle, "residential.sabziwala", false);
+    b.overlay(x + 1, y, T.handcart, true);
+    b.sign(x + 1, y, "Sabzi ka thela. Aaj ka rate mandi ke hisaab se. Dhaniya free.");
+  }
+  for (let tries = 0; tries < 200; tries++) {
+    const x = rng.int(1, b.width - 2);
+    const y = rng.int(1, b.height - 2);
+    if (near(x, y) || !b.isFree(x, y) || !reach.has(b.i(x, y)) || fronts.has(b.i(x, y))) continue;
+    b.npc(x, y, NPC_SPRITES.kid, "residential.gully-kids", false);
+    return;
+  }
+}
+
 function tower(b: Builder, x: number, band: Band, w: number, label: string): void {
   const { rng } = b;
   const h = rng.int(band.bottom - band.top - 1, band.bottom - band.top + 1);
@@ -1102,6 +1140,7 @@ export function generateNeighbourhood(place: StreetPlace, opts: NeighbourhoodOpt
   addBooths(b, spawn, seededRng(`${place.kind}:${place.id}:booths`), { minY: 2, maxY: NEIGHBOURHOOD_HEIGHT - 2 });
   addTransportSpots(b, place, spawn, seededRng(`${place.kind}:${place.id}:transport`));
   moreLife(b, theme, spawn, bands, seededRng(`${place.kind}:${place.id}:people`));
+  if (theme === "residential") mohalla(b, place, spawn);
   return {
     theme,
     width: b.width,
