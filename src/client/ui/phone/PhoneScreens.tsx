@@ -10,6 +10,7 @@ import { Kahaani } from "../social/Kahaani";
 import { Yaar } from "../social/Yaar";
 import { BATTERY, CARRIER, type PhoneApp } from "./apps";
 import { CalendarApp } from "./CalendarApp";
+import { Chauka } from "./Chauka";
 import { Gaadi } from "./Gaadi";
 import { Ghar } from "./Ghar";
 import { GigPartner } from "./GigPartner";
@@ -20,6 +21,7 @@ import { KaamDhanda } from "./KaamDhanda";
 import { OldX } from "./OldX";
 import { Padhai } from "./Padhai";
 import { PhonePaisa } from "./PhonePaisa";
+import { Rasoi } from "./Rasoi";
 import { Ubar } from "./Ubar";
 import type { PhoneLife } from "./usePhoneLife";
 import { WhatsUpp } from "./WhatsUpp";
@@ -61,6 +63,10 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
       );
     case "ghar":
       return <Ghar bridge={deps.bridge} />;
+    case "rasoi":
+      return <Rasoi bridge={deps.bridge} />;
+    case "chauka":
+      return <Chauka bridge={deps.bridge} />;
     case "kaamdhanda":
       return <KaamDhanda bridge={deps.bridge} />;
     case "padhai":
