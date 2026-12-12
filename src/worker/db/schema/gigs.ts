@@ -28,6 +28,8 @@ export const gigPartners = sqliteTable("gig_partners", {
   dayOrders: integer("day_orders").notNull().default(0),
   /** Game day ("YYYY-MM-DD") the Player last paid the daily rent on a ride-gig vehicle, or null. */
   rentalDay: text("rental_day"),
+  /** Which kind of vehicle that day's rent was for ("two-wheeler" or "car"): each is rented on its own. */
+  rentalVehicle: text("rental_vehicle"),
 });
 
 export type GigPartnerRow = typeof gigPartners.$inferSelect;

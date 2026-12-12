@@ -190,6 +190,13 @@
       "when": 1797038230101,
       "tag": "0029_gig_rentals_quest_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "6",
+      "when": 1797068113347,
+      "tag": "0030_gig_rental_vehicle",
+      "breakpoints": true
     }
   ]
 }
