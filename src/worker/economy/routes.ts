@@ -11,7 +11,15 @@ import {
   scoreInterview,
   switchHike,
 } from "../../shared/economy/career";
-import { addEmi, canSpend, emiMonthly, newCard, payableNow, pay as payCard, spendOn } from "../../shared/economy/credit-card";
+import {
+  addEmi,
+  canSpend,
+  emiMonthly,
+  newCard,
+  payableNow,
+  pay as payCard,
+  spendOn,
+} from "../../shared/economy/credit-card";
 import {
   addMood,
   answerCall,
