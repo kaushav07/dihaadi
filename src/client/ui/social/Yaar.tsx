@@ -161,6 +161,9 @@ export function Yaar({ bridge }: { bridge: Bridge }) {
           <article class={loan.status === "returned" ? "so-card so-done" : "so-card"}>
             <strong>Bunty ke ₹{loan.amount || 500}</strong>
             {loan.offered && (
+              <span>Bunty: "Bhai ₹500 de de, Monday ko pakka lauta dunga." (Monday kabhi nahi aata.)</span>
+            )}
+            {loan.offered && (
               <div class="so-actions">
                 <button type="button" class="so-btn so-btn-go" disabled={busy} onClick={() => void run(lendLoan)}>
                   De do ₹500

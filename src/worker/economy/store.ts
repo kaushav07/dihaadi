@@ -97,7 +97,10 @@ export function economyStore(db: Db) {
       return this.balance(playerId);
     },
 
-    /** Statements for `extra`: change the Job, end it, start one, move home. */
+    /**
+     * Statements for `extra`: change the Job, end it, start one, move home. Inserts are
+     * `insert … select` builders, not `db.run(sql…)`: D1 cannot batch a raw run.
+     */
     updateJob(playerId: string, guard: Guard, set: Partial<Pick<JobRow, "ctc" | "level" | "title">>) {
       return db
         .update(jobs)
@@ -106,17 +109,43 @@ export function economyStore(db: Db) {
     },
     endJob(playerId: string, guard: Guard, job: JobRow, endedAt: Date): BatchItem<"sqlite">[] {
       return [
-        db.run(sql`insert into ${jobHistory} (player_id, company_id, role_id, level, started_at, ended_at)
-          select ${playerId}, ${job.companyId}, ${job.roleId}, ${job.level}, ${job.startedAt.getTime()}, ${endedAt.getTime()}
-          where ${guard}`) as unknown as BatchItem<"sqlite">,
+        db.insert(jobHistory).select(
+          db
+            .select({
+              id: sql`null`.as("id"),
+              playerId: lives.playerId,
+              companyId: sql`${job.companyId}`.as("company_id"),
+              roleId: sql`${job.roleId}`.as("role_id"),
+              level: sql`${job.level}`.as("level"),
+              startedAt: sql`${job.startedAt.getTime()}`.as("started_at"),
+              endedAt: sql`${endedAt.getTime()}`.as("ended_at"),
+            })
+            .from(lives)
+            .where(and(eq(lives.playerId, playerId), guard)),
+        ),
         db.delete(jobs).where(and(eq(jobs.playerId, playerId), eq(jobs.startedAt, job.startedAt), guard)),
       ];
     },
     startJob(guard: Guard, job: JobRow): BatchItem<"sqlite"> {
-      return db.run(sql`insert into ${jobs} (player_id, company_id, role_id, level, title, ctc, work_schedule, started_at, started_game_date)
-        select ${job.playerId}, ${job.companyId}, ${job.roleId}, ${job.level}, ${job.title}, ${job.ctc},
-          ${JSON.stringify(job.workSchedule)}, ${job.startedAt.getTime()}, ${job.startedGameDate}
-        where ${guard} on conflict do nothing`) as unknown as BatchItem<"sqlite">;
+      return db
+        .insert(jobs)
+        .select(
+          db
+            .select({
+              playerId: lives.playerId,
+              companyId: sql`${job.companyId}`.as("company_id"),
+              roleId: sql`${job.roleId}`.as("role_id"),
+              level: sql`${job.level}`.as("level"),
+              title: sql`${job.title}`.as("title"),
+              ctc: sql`${job.ctc}`.as("ctc"),
+              workSchedule: sql`${JSON.stringify(job.workSchedule)}`.as("work_schedule"),
+              startedAt: sql`${job.startedAt.getTime()}`.as("started_at"),
+              startedGameDate: sql`${job.startedGameDate}`.as("started_game_date"),
+            })
+            .from(lives)
+            .where(and(eq(lives.playerId, job.playerId), guard)),
+        )
+        .onConflictDoNothing();
     },
     moveHome(playerId: string, guard: Guard, place: { cityId: string; areaId: string }) {
       return db
@@ -157,9 +186,20 @@ export function economyStore(db: Db) {
      * charged, flagged `card`, with the bank balance as it stands (a card spend does not move it).
      */
     cardTxn(playerId: string, guard: Guard, amount: number, note: string, at: number): BatchItem<"sqlite"> {
-      return db.run(sql`insert into ${upiTxns} (player_id, amount, balance_after, note, at, card)
-        select ${playerId}, ${-amount}, ${lives.bankBalance}, ${note}, ${at}, 1 from ${lives}
-        where ${lives.playerId} = ${playerId} and ${guard}`) as unknown as BatchItem<"sqlite">;
+      return db.insert(upiTxns).select(
+        db
+          .select({
+            id: sql`null`.as("id"),
+            playerId: lives.playerId,
+            amount: sql`${-amount}`.as("amount"),
+            balanceAfter: lives.bankBalance,
+            note: sql`${note}`.as("note"),
+            at: sql`${at}`.as("at"),
+            card: sql`1`.as("card"),
+          })
+          .from(lives)
+          .where(and(eq(lives.playerId, playerId), guard)),
+      );
     },
 
     /** The Player's mood now (resting mood when there is no document yet); reads, never creates. */

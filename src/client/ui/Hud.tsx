@@ -5,6 +5,7 @@ import { SEASON_INFO } from "../../shared/seasons/season";
 import type { WorldDay } from "../../shared/seasons/today";
 import { WEATHER_INFO } from "../../shared/seasons/weather";
 import { dayHere } from "../game/world-day";
+import { clockNow } from "../game/world-hour";
 import { countUp, floatText, flyCoins, formatRupees, shake } from "../juice";
 import { type Mood, moodNow, onMood } from "../mood";
 import { refreshMood } from "../net/economy";
@@ -124,14 +125,18 @@ export function Hud({
 
   return (
     <div class="hud">
-      <button type="button" class="pill" onClick={onProfile} aria-label="Your Profile">
+      <button type="button" class="pill hud-me" onClick={onProfile} aria-label="Your Profile">
         <span class="pill-icon pill-icon-me" aria-hidden="true">
           {name.slice(0, 1).toUpperCase()}
         </span>
         <span class="pill-text">{name}</span>
       </button>
       {balance !== null && (
-        <div class={balance < 0 ? "pill pill-negative" : "pill"} ref={wallet} title="Bank balance">
+        <div
+          class={balance < 0 ? "pill hud-wallet pill-negative" : "pill hud-wallet"}
+          ref={wallet}
+          title="Bank balance"
+        >
           <span class="pill-icon pill-icon-cash" ref={icon} aria-hidden="true">
             ₹
           </span>
@@ -145,7 +150,7 @@ export function Hud({
         <span class="pill-icon pill-icon-date" aria-hidden="true">
           ☕
         </span>
-        <ClockText label={gameClockLabel(now)} />
+        <ClockText label={gameClockLabel(clockNow(now))} />
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import { homeFurniture } from "../../shared/economy/home-layout";
 import { isSummer } from "../../shared/economy/months";
 import { isPowerCut } from "../../shared/economy/power";
 import { HOME } from "../../shared/travel";
+import { onEconomy } from "../economy-state";
 import { ASSETS } from "../game/assets";
 import { fetchLife } from "../net/api";
 import { type EconomyView, fetchEconomy } from "../net/economy";
@@ -23,6 +24,9 @@ export class HomeScene extends RoomScene {
   private goingOut = false;
   private dark: Phaser.GameObjects.Rectangle | null = null;
   private powerText: Phaser.GameObjects.Text | null = null;
+  /** Tiles furnished for the home and what is owned, and what they were furnished for. */
+  private placed: { x: number; y: number }[] = [];
+  private furnishedFor = "";
 
   constructor() {
     super("home");
@@ -44,13 +48,35 @@ export class HomeScene extends RoomScene {
   private async furnish(): Promise<void> {
     const view = await fetchEconomy().catch(() => null);
     if (!view || !this.scene.isActive()) return;
+    this.placeFor(view);
+    this.watchPower(view);
+    // A purchase or a move from the phone refurnishes the room at once, not on the next visit.
+    const off = onEconomy((next) => {
+      if (next && this.scene.isActive()) this.placeFor(next);
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
+  }
+
+  /** Puts the furniture for `view`'s home and appliances in place, replacing what was there. */
+  private placeFor(view: EconomyView): void {
+    const kind = view.home.lease?.kind ?? null;
+    const summer = isSummer(view.month);
+    const key = JSON.stringify([kind, view.appliances, summer]);
+    if (key === this.furnishedFor) return;
+    this.furnishedFor = key;
+    for (const { x, y } of this.placed) this.removeFurniture(x, y);
+    this.placed = [];
     const bed = this.findObject("bed");
     const bx = Math.floor((bed?.x ?? 16) / this.map.tileWidth);
     const by = Math.floor((bed?.y ?? 16) / this.map.tileHeight);
-    const kind = view.home.lease?.kind ?? null;
-    for (const p of homeFurniture(kind, view.appliances, isSummer(view.month)))
-      this.placeFurniture(p.id, bx + p.dx, by + p.dy);
-    this.watchPower(view);
+    const stand = this.avatarTile();
+    for (const p of homeFurniture(kind, view.appliances, summer)) {
+      const x = bx + p.dx;
+      const y = by + p.dy;
+      // Never wall the Player in: a piece does not land on the tile they stand on.
+      if (x === stand.x && y === stand.y) continue;
+      if (this.placeFurniture(p.id, x, y)) this.placed.push({ x, y });
+    }
   }
 
   /** Darkens the room during a power cut; the inverter keeps a soft light on while it has charge. */

@@ -31,7 +31,7 @@ function writeSeen(seen: Set<string>): void {
   }
 }
 
-type Facts = { company: string | null; inHand: number | null; place: Place | null };
+type Facts = { company: string | null; inHand: number | null; place: Place | null; rent: number | null };
 
 /**
  * What the phone's chats react to (the Job, the latest payslip, where the Player is, the World
@@ -39,7 +39,7 @@ type Facts = { company: string | null; inHand: number | null; place: Place | nul
  * something unread.
  */
 export function usePhoneLife(bridge: Bridge, life: Life, name: string) {
-  const [facts, setFacts] = useState<Facts>({ company: null, inHand: null, place: null });
+  const [facts, setFacts] = useState<Facts>({ company: null, inHand: null, place: null, rent: null });
   const [now, setNow] = useState(() => Date.now());
   const [seen, setSeen] = useState(readSeen);
   const [friendThreads, setFriendThreads] = useState<FriendThread[]>([]);
@@ -54,6 +54,7 @@ export function usePhoneLife(bridge: Bridge, life: Life, name: string) {
         } | null>,
         apiFetch("/api/pay").then((r) => (r.ok ? r.json() : null)) as Promise<{
           payslips: { inHand: number }[];
+          rent: number;
         } | null>,
         fetchLocation(),
       ]);
@@ -65,6 +66,7 @@ export function usePhoneLife(bridge: Bridge, life: Life, name: string) {
         company: job?.job?.companyName ?? null,
         inHand: paid?.inHand ?? null,
         place: where?.location.place ?? HOME,
+        rent: pay?.rent ?? null,
       });
       setNow(Date.now());
     };
@@ -86,8 +88,8 @@ export function usePhoneLife(bridge: Bridge, life: Life, name: string) {
     place: placeName(place, life.areaId).replace(/ metro station$/, ""),
     atHome: place.kind === "home",
     balance: life.bankBalance,
-    // The lease from the Ghar app once the Player has moved; the single room's rent until then.
-    rent: economy?.home.lease?.rent ?? roomRent(life.cityId),
+    // The rent actually paid: the Ghar lease once the Player has moved, else the single room's.
+    rent: economy?.home.lease?.rent ?? facts.rent ?? roomRent(life.cityId),
     inHand: facts.inHand,
     hour: hourOf(t),
     day: t.day,

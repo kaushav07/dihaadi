@@ -387,11 +387,22 @@ describe("/api/economy", () => {
     const r = await post(cookie, "/family/answer", { reply: "ate" });
     expect(r.status).toBe(201);
     expect(r.body.mood.value).toBe(66);
+    // Answered: it no longer rings, even for a fresh read after a reload.
+    expect((await view(cookie)).family.ringing).toBeNull();
     expect((await post(cookie, "/family/answer", { reply: "ate" })).status).toBe(409);
     expect((await post(cookie, "/family/send", { amount: 777 })).status).toBe(409);
     const sent = await post(cookie, "/family/send", { amount: 2_000 });
     expect(sent.body.family.sentHome).toBe(2_000);
     expect(sent.body.balance).toBe(98_000);
+  });
+
+  it("the payslips show the leased home's rent, not the single room's", async () => {
+    const cookie = await withLife();
+    const before = (await (await call(cookie, "GET", "/pay")).json()) as { rent: number; leased: boolean };
+    expect(before.leased).toBe(false);
+    await post(cookie, "/home/move", { optionId: "pg-laxmi-nagar" });
+    const after = (await (await call(cookie, "GET", "/pay")).json()) as { rent: number; leased: boolean };
+    expect(after).toMatchObject({ rent: 8_500, leased: true });
   });
 
   it("the check-in stops charging single-room rent once a lease starts", async () => {

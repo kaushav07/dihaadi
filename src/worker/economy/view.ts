@@ -93,7 +93,9 @@ export function economyView(input: {
       season: m === 3 ? "self-review" : m === 4 ? "letters" : null,
     },
     family: {
-      ringing: call,
+      // A call already answered or declined does not ring again.
+      ringing: call && call.id !== state.family.lastCallId ? call : null,
+      lastCallId: state.family.lastCallId,
       replies: REPLIES,
       missedStreak: state.family.missedStreak,
       sentHome: state.family.sentHome,

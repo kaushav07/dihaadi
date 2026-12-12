@@ -220,6 +220,11 @@ export abstract class RoomScene extends Phaser.Scene {
     return tile !== null;
   }
 
+  /** Takes away a piece put there by `placeFurniture`. */
+  protected removeFurniture(x: number, y: number): void {
+    this.furniture.removeTileAt(x, y);
+  }
+
   /** A named object on the map's `objects` layer. */
   protected findObject(name: string): Phaser.Types.Tilemaps.TiledObject | null {
     return this.map.findObject(LAYERS.objects, (o) => o.name === name);

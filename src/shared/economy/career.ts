@@ -397,9 +397,18 @@ export const QUESTIONS: readonly Question[] = [
 
 export const QUIZ_LENGTH = 5;
 
-/** The interview's questions for this Player and opening (the same every time it is asked). */
+/**
+ * The interview's questions for this Player and opening (the same every time it is asked), each
+ * with its options in a seeded order, so the right answer is not always in the same place.
+ */
 export function interviewQuestions(playerId: string, openingId: string): Question[] {
-  return seededRng(`interview:${playerId}:${openingId}`).shuffle(QUESTIONS).slice(0, QUIZ_LENGTH);
+  return seededRng(`interview:${playerId}:${openingId}`)
+    .shuffle(QUESTIONS)
+    .slice(0, QUIZ_LENGTH)
+    .map((q) => {
+      const order = seededRng(`interview:${playerId}:${openingId}:${q.id}`).shuffle(q.options.map((_, i) => i));
+      return { ...q, options: order.map((i) => q.options[i] as string), answer: order.indexOf(q.answer) };
+    });
 }
 
 export function scoreInterview(questions: readonly Question[], answers: readonly number[]): number {

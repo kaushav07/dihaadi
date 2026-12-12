@@ -1,7 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { type FamilyCall as Call, REPLIES, ringingAt } from "../../../shared/economy/family";
 import type { Bridge } from "../../bridge";
-import { act, errorText } from "../../economy-state";
+import { act, errorText, useEconomy } from "../../economy-state";
 import { toast } from "../../toasts";
 import "./Economy.css";
 
@@ -14,6 +14,8 @@ export function FamilyCall({ bridge, playerId }: { bridge: Bridge; playerId: str
   const [call, setCall] = useState<Call | null>(null);
   const [picked, setPicked] = useState(false);
   const [done, setDone] = useState<string | null>(null);
+  // The server remembers the last call answered or declined, so a reload does not ring it again.
+  const answered = useEconomy()?.family.lastCallId ?? null;
 
   useEffect(() => {
     const tick = () => setCall(ringingAt(playerId, Date.now()));
@@ -22,7 +24,7 @@ export function FamilyCall({ bridge, playerId }: { bridge: Bridge; playerId: str
     return () => clearInterval(id);
   }, [playerId]);
 
-  if (!call || done === call.id) return null;
+  if (!call || done === call.id || answered === call.id) return null;
 
   async function reply(id: string) {
     if (!call) return;

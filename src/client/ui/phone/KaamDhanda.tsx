@@ -160,7 +160,15 @@ export function KaamDhanda({ bridge }: { bridge: Bridge }) {
           <p>
             {offer.title} · {lakh(offer.ctc)}
           </p>
-          <button type="button" onClick={() => void run("/career/accept", {}, "Offer accepted! 🎉")}>
+          <button
+            type="button"
+            onClick={() =>
+              void run("/career/accept", {}, "Offer accepted! 🎉").then((done) => {
+                // The interview's "Offer: …" line is settled now.
+                if (done) setResult(null);
+              })
+            }
+          >
             Accept {job && !notice ? "(resigns current job)" : ""}
           </button>
         </section>

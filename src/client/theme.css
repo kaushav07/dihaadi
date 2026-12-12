@@ -776,6 +776,24 @@ body {
   #ui .tab {
     font-size: 10px;
   }
+  /* On a phone the balance must show in full: the name gives way to its initial. */
+  .hud {
+    gap: 5px;
+    left: 6px;
+    right: 6px;
+    justify-content: safe center;
+  }
+  #ui .hud-wallet,
+  #ui .hud-clock {
+    flex: none;
+  }
+  #ui .hud-me {
+    padding-right: 3px;
+  }
+  #ui .hud-me .pill-text,
+  #ui .hud-clock-date {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

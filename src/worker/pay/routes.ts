@@ -1,9 +1,10 @@
 import { desc, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { companies } from "../../shared/companies";
+import { normalizeEconomy } from "../../shared/economy/state";
 import { roomRent } from "../../shared/payroll";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
-import { attendance, jobs, lives, payslips } from "../db/schema";
+import { attendance, jobs, lives, payslips, playerEconomy } from "../db/schema";
 
 /** Payslips the laptop shows, newest first. */
 export const PAYSLIPS_LIMIT = 12;
@@ -19,7 +20,7 @@ export function payRoutes(deps: SessionDeps) {
   app.get("/", async (c) => {
     const db = deps.db(c.env);
     const playerId = c.get("playerId");
-    const [life, job, state, slips] = await Promise.all([
+    const [life, job, state, slips, economy] = await Promise.all([
       db
         .select({ bankBalance: lives.bankBalance, cityId: lives.cityId })
         .from(lives)
@@ -37,14 +38,18 @@ export function payRoutes(deps: SessionDeps) {
         .where(eq(payslips.playerId, playerId))
         .orderBy(desc(payslips.month))
         .limit(PAYSLIPS_LIMIT),
+      db.select({ state: playerEconomy.state }).from(playerEconomy).where(eq(playerEconomy.playerId, playerId)).get(),
     ]);
     if (!life) return c.json({ error: "no_life" }, 404);
 
+    const lease = economy ? normalizeEconomy(economy.state).lease : null;
     const company = job ? companies.find((co) => co.id === job.companyId) : undefined;
     const current = state && job && state.jobStartedAt.getTime() === job.startedAt.getTime();
     return c.json({
       bankBalance: life.bankBalance,
-      rent: roomRent(life.cityId),
+      // The leased home's rent once there is one; the single room's until then.
+      rent: lease ? lease.rent : roomRent(life.cityId),
+      leased: lease !== null,
       leave: company
         ? {
             yearly: company.leaveBalance,
