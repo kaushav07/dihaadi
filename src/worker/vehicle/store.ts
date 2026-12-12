@@ -221,14 +221,15 @@ export function vehicleStore(db: Db) {
         fines.length === 0
           ? []
           : [
+              // One VALUES list: D1 allows only five terms in a compound select, and there are seven offences.
               db.insert(challans).select(
-                sql.join(
+                sql`select * from (values ${sql.join(
                   fines.map(
                     (f) =>
-                      sql`select ${`${playerId}:${trip.departsAt}:${f.offence}`}, ${playerId}, ${f.offence}, ${f.amount}, ${trip.departsAt}, null where changes() > 0`,
+                      sql`(${`${playerId}:${trip.departsAt}:${f.offence}`}, ${playerId}, ${f.offence}, ${f.amount}, ${trip.departsAt}, null)`,
                   ),
-                  sql` union all `,
-                ),
+                  sql`, `,
+                )}) where changes() > 0`,
               ),
             ];
       const [rows] = (await db.batch([paid, burn, move, ...file])) as [{ bankBalance: number }[], ...unknown[]];

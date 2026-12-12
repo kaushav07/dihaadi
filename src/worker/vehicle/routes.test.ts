@@ -1,12 +1,21 @@
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { addGameMinutes, gameToReal, realToGame } from "../../shared/clock";
-import { fillUp, listingsFor, listingWeek, MODELS, tankMilli, VALIDITY_DAYS } from "../../shared/vehicle";
+import {
+  fillUp,
+  listingsFor,
+  listingWeek,
+  MODELS,
+  OffenceSchema,
+  tankMilli,
+  VALIDITY_DAYS,
+} from "../../shared/vehicle";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
 import { challans, lives, vehicles } from "../db/schema";
 import { createTestDb } from "../db/test-db";
+import { vehicleStore } from "./store";
 
 const BASE = "https://dihaadi.test";
 const env = { DEV_LOGIN: "1" } as unknown as Env;
@@ -352,5 +361,24 @@ describe("a garage of vehicles", () => {
     const pass = await call(cookie, "POST", "/vehicle/licence", { kind: "car", answers });
     expect(await pass.json()).toMatchObject({ passed: true, licences: ["car"] });
     expect((await call(cookie, "POST", "/vehicle/licence", { kind: "car", answers })).status).toBe(409);
+  });
+});
+
+describe("a drive with every challan at once", () => {
+  it("files them all, past D1's five-term compound select", async () => {
+    const { cookie, playerId } = await rich();
+    await buy(cookie, "activa");
+    const vehicle = await db.select().from(vehicles).get();
+    if (!vehicle) throw new Error("no vehicle");
+    const fines = OffenceSchema.options.map((offence) => ({ offence, amount: 100 }));
+    const trip = {
+      from: { kind: "home" } as const,
+      to: { kind: "home" } as const,
+      departsAt: now,
+      arrivesAt: now + 1,
+      fare: 0,
+    };
+    expect(await vehicleStore(db).drive(playerId, vehicle.id, trip, 0, fines, false)).not.toBeNull();
+    expect(await db.select().from(challans)).toHaveLength(fines.length);
   });
 });
