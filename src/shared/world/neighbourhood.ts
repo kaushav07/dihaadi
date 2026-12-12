@@ -2,6 +2,7 @@ import { companies } from "../companies";
 import type { Outlet, OutletKind } from "../schema/world";
 import { addBooths } from "./booths";
 import { districtOf } from "./district";
+import { LOCAL_SPRITES, localCount, localLineSet, localsFor } from "./locals";
 import { outletsFor } from "./outlets";
 import { type Rng, seededRng } from "./random";
 import { NPC_SPRITES, T } from "./tiles";
@@ -1056,6 +1057,30 @@ function moreLife(b: Builder, theme: Theme, spawn: GridTile, marketBands: number
   }
 }
 
+/**
+ * The street's own people (locals.ts): rickshaw wallahs in Chandni Chowk, aspirants in
+ * Mukherjee Nagar, techies in Cyber City. Own seed, so every other person stays where they were.
+ */
+function addLocals(b: Builder, place: StreetPlace, spawn: GridTile, rng: Rng): void {
+  const kinds = localsFor(place);
+  const count = localCount(kinds.length, rng.next());
+  if (count === 0) return;
+  const reach = reachableFrom(b, spawn);
+  const doorFronts = new Set(b.doors.map((d) => b.i(doorFront(d).x, doorFront(d).y)));
+  for (let n = 0; n < count; n++) {
+    // The first kind is the most typical: it turns up twice as often.
+    const kind = (n < kinds.length ? kinds[n] : rng.pick([kinds[0], ...kinds])) as (typeof kinds)[number];
+    for (let tries = 0; tries < 200; tries++) {
+      const x = rng.int(1, b.width - 2);
+      const y = rng.int(1, b.height - 2);
+      if (!b.isFree(x, y) || !reach.has(b.i(x, y)) || doorFronts.has(b.i(x, y))) continue;
+      if (Math.abs(x - spawn.x) + Math.abs(y - spawn.y) < 3) continue;
+      b.npc(x, y, LOCAL_SPRITES[kind], localLineSet(kind), true);
+      break;
+    }
+  }
+}
+
 /** The neighbourhood for a place. Same place and options, same map. */
 export function generateNeighbourhood(place: StreetPlace, opts: NeighbourhoodOptions = {}): Neighbourhood {
   const theme = themeOf(place.kind);
@@ -1085,6 +1110,7 @@ export function generateNeighbourhood(place: StreetPlace, opts: NeighbourhoodOpt
   addBooths(b, spawn, seededRng(`${place.kind}:${place.id}:booths`), { minY: 2, maxY: NEIGHBOURHOOD_HEIGHT - 2 });
   addTransportSpots(b, place, spawn, seededRng(`${place.kind}:${place.id}:transport`));
   moreLife(b, theme, spawn, bands, seededRng(`${place.kind}:${place.id}:people`));
+  addLocals(b, place, spawn, seededRng(`${place.kind}:${place.id}:locals`));
   return {
     theme,
     width: b.width,
