@@ -12,6 +12,7 @@ import {
   stationFixture,
   TRAIN_DOOR_XS,
 } from "../../shared/world/station";
+import { roomSpot, type Spot } from "../audio/ambience";
 import { pinBelowHud } from "../game/hud-pin";
 import { metroMoment } from "../game/world-day";
 import { gateMedia, gateState } from "../metro/gate";
@@ -144,6 +145,11 @@ export class StationScene extends StreetScene {
   /** Indoors: no weather; festival lights along the walls. */
   protected dressing(): Dressing {
     return "indoors";
+  }
+
+  /** The concourse's echoing hall, or the platform's rumble of trains. */
+  protected soundSpot(): Spot {
+    return roomSpot("station", this.station.level);
   }
 
   protected fitsWholeMap(): boolean {

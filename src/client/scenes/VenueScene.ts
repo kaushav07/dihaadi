@@ -6,6 +6,7 @@ import type { StreetDoor, StreetNpc } from "../../shared/world/neighbourhood";
 import { padFor, padRoom } from "../../shared/world/room-fit";
 import { T } from "../../shared/world/tiles";
 import { generateVenue, type Venue } from "../../shared/world/venue";
+import { roomSpot, type Spot } from "../audio/ambience";
 import { ASSETS } from "../game/assets";
 import { TILE_SIZE, UI_BOTTOM, UI_TOP } from "../game/constants";
 import { roomFit } from "../game/zoom";
@@ -137,6 +138,11 @@ export class VenueScene extends StreetScene {
   /** Indoors: no weather; festival lights along the walls. */
   protected dressing(): Dressing {
     return "indoors";
+  }
+
+  /** An office hums with AC and keyboards; an Outlet with customers. */
+  protected soundSpot(): Spot {
+    return roomSpot(this.outletName ? "outlet" : "office");
   }
 
   protected fitsWholeMap(): boolean {

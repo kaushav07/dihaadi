@@ -3,6 +3,7 @@ import type { StreetDoor, StreetPlace } from "../../shared/world/neighbourhood";
 import { generateZone } from "../../shared/world/zone";
 import type { ZoneMap } from "../../shared/world/zone-map";
 import { zoneById } from "../../shared/world/zones";
+import { type Spot, zoneSpot } from "../audio/ambience";
 import { fetchCinema } from "../net/api";
 import type { HallData } from "./CinemaHallScene";
 import type { MallRoomData } from "./MallShopScene";
@@ -57,6 +58,11 @@ export class ZoneScene extends StreetScene {
    */
   protected dressing(): Dressing {
     return zoneById(this.zone.zone)?.kind === "mall" ? "indoors" : "zone";
+  }
+
+  /** A market murmurs, a park has birds or crickets, a mall plays its pad. */
+  protected soundSpot(): Spot {
+    return zoneSpot(zoneById(this.zone.zone));
   }
 
   protected worldPlace(): { place: StreetPlace; zone: string | null } | null {

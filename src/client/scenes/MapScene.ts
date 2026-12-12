@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { type Place, placeKey } from "../../shared/travel";
+import { setSoundPlace } from "../audio";
 import type { Bridge } from "../bridge";
 import { currentJourney, endJourney, insideHint, linesAt, takeRide } from "../metro/journey";
 import { fetchLocation } from "../net/api";
@@ -35,6 +36,8 @@ export class MapScene extends Phaser.Scene {
       for (const off of offs) off();
     });
     this.bridge.emit("scene:changed", this.scene.key);
+    // The map is a diorama, not a place: the ambience fades out.
+    setSoundPlace("map");
   }
 
   /** The Duniya tab: back to wherever the Player is standing. */

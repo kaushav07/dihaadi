@@ -27,6 +27,7 @@ import {
   type StreetDoor,
   type StreetNpc,
   type StreetPlace,
+  themeOf,
   type WalkMap,
 } from "../../shared/world/neighbourhood";
 import { npcCharacter, npcLines } from "../../shared/world/npc-lines";
@@ -34,6 +35,8 @@ import { generateStreet, type Street } from "../../shared/world/street";
 import { NPC_SPRITE_COUNT, OVERHEAD_TILES, T } from "../../shared/world/tiles";
 import { isSpotTile, type TransportSpot, transportSpotsFor } from "../../shared/world/transport-spots";
 import type { ZoneLabel } from "../../shared/world/zone-map";
+import { setSoundPlace } from "../audio";
+import { type Spot, streetSpot } from "../audio/ambience";
 import { type Bridge, type BridgeEvents, onTheWayLine } from "../bridge";
 import { ASSETS } from "../game/assets";
 import { STEP_MS, TILE_SIZE, UI_BOTTOM, UI_TOP } from "../game/constants";
@@ -431,6 +434,12 @@ export class StreetScene extends Phaser.Scene {
     return "street";
   }
 
+  /** What the place sounds like: a quiet residential street or a busy office or station one. */
+  protected soundSpot(): Spot {
+    const outside = streetPlaceOf(this.data_.place, this.data_.areaId);
+    return streetSpot(themeOf(outside?.kind ?? "area"));
+  }
+
   /** Rooms zoom in to fill the screen; streets keep a GBA-sized view and scroll. */
   protected fitsWholeMap(): boolean {
     return false;
@@ -452,6 +461,7 @@ export class StreetScene extends Phaser.Scene {
       this.hood = dressZone(this.hood, this.day, placeKey);
     }
     if (dressing === "indoors") this.hood = dressIndoors(this.hood, dayHere(null));
+    setSoundPlace(this.soundSpot(), placeKey);
     this.panelOpen = false;
     this.dialogueOpen = false;
     this.talkingTo = null;

@@ -16,6 +16,7 @@ import { generateCinemaHall } from "../../shared/world/mall-rooms";
 import type { StreetDoor } from "../../shared/world/neighbourhood";
 import { T } from "../../shared/world/tiles";
 import { malls } from "../../shared/world/zones";
+import type { Spot } from "../audio/ambience";
 import { TILE_SIZE, UI_TOP } from "../game/constants";
 import { fetchCinema, finishFilm } from "../net/api";
 import { setNeeds } from "../shop-state";
@@ -36,6 +37,11 @@ export class CinemaHallScene extends MallRoomScene {
   private hall!: HallData;
   private show!: Show;
   private seat = { x: 0, y: 0 };
+
+  /** A dark hall: just the AC. */
+  protected soundSpot(): Spot {
+    return "cinema";
+  }
   private title: Phaser.GameObjects.Text | null = null;
   private screenText!: Phaser.GameObjects.Text;
   private clockText!: Phaser.GameObjects.Text;

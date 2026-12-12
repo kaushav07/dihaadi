@@ -3,6 +3,7 @@ import { realToGame } from "../../shared/clock";
 import type { FriendId } from "../../shared/social/friends";
 import { chaiPoint, friendsLeaving, officeFriends } from "../../shared/social/office";
 import { type Place, presenceLocationId } from "../../shared/travel";
+import { roomSpot, type Spot } from "../audio/ambience";
 import { ASSETS } from "../game/assets";
 import { pixelToTile, tileCenter } from "../game/grid";
 import { pinBelowHud } from "../game/hud-pin";
@@ -38,6 +39,10 @@ export class InteriorScene extends RoomScene {
   init(data: { place: Place; door?: number }): void {
     this.place = data.place;
     this.door = data.door;
+  }
+
+  protected soundSpot(): Spot {
+    return roomSpot(this.place.kind === "station" ? "station" : "office");
   }
 
   protected mapKey(): string {
