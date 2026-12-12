@@ -972,3 +972,17 @@ body {
     padding: 3px 8px;
   }
 }
+
+/* Touch screens: every button is at least 40px tall, and icon buttons 40px wide, so a thumb hits it. */
+@media (pointer: coarse) {
+  #ui button,
+  #ui .auth-button,
+  #ui select {
+    min-height: 40px;
+  }
+  #ui button.travel-close,
+  #ui button.ig-like {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}

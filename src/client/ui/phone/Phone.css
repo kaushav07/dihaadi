@@ -279,8 +279,8 @@
   text-shadow: 0 2px 0 rgb(0 0 0 / 0.35);
 }
 #ui .phone-back {
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   padding: 0 0 3px;
   font-size: 28px;
   line-height: 1;
@@ -311,9 +311,10 @@
 #ui .phone-homebar {
   position: absolute;
   left: 50%;
-  bottom: 7px;
+  /* A 40px tall touch target; the bar itself is the 5px line drawn by ::before. */
+  bottom: 0;
   width: 128px;
-  height: 14px;
+  height: 40px;
   padding: 0;
   transform: translateX(-50%);
   border: 0;
@@ -327,7 +328,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 4px;
+  top: 23px;
   height: 5px;
   border-radius: 3px;
   background: #fff;
