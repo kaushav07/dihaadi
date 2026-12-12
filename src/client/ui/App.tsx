@@ -10,9 +10,9 @@ import { CheckIn } from "./CheckIn";
 import { CinemaCounter } from "./CinemaCounter";
 import { Dialogue } from "./Dialogue";
 import { Hud } from "./Hud";
-import { APP_TITLES, Laptop, type LaptopApp } from "./Laptop";
 import { type Life, LifeSummary, StartLifeCard, useLife } from "./LifePanel";
-import { MapBoard } from "./MapBoard";
+import { APP_TITLES, type LaptopApp } from "./laptop-apps";
+import { lazy } from "./lazy";
 import { useUnreadCount } from "./Messages";
 import { MetroPanels } from "./MetroPanels";
 import { MetroQuick } from "./MetroQuick";
@@ -20,7 +20,7 @@ import { Panel } from "./Panel";
 import type { PhoneApp } from "./phone/apps";
 import { FamilyCall } from "./phone/FamilyCall";
 import { Phone } from "./phone/Phone";
-import { type PhoneDeps, PhoneScreen } from "./phone/PhoneScreens";
+import type { PhoneDeps } from "./phone/PhoneScreens";
 import { usePhoneLife } from "./phone/usePhoneLife";
 import { Quests } from "./quests/Quests";
 import { activeQuests, useQuestState } from "./quests/store";
@@ -31,6 +31,11 @@ import { Toasts } from "./Toasts";
 import { TransportSheet } from "./TransportSheet";
 import { TravelPanel } from "./TravelPanel";
 import { WorldResting } from "./WorldResting";
+
+// Opened by the Player, not needed to boot: each loads as its own chunk on first open.
+const MapBoard = lazy(() => import("./MapBoard").then((m) => m.MapBoard));
+const Laptop = lazy(() => import("./Laptop").then((m) => m.Laptop));
+const PhoneScreen = lazy(() => import("./phone/PhoneScreens").then((m) => m.PhoneScreen));
 
 type Health = { ok: boolean; db: boolean; presence: boolean };
 /** What covers the game: nothing, the Profile, or one app from the tab bar. */

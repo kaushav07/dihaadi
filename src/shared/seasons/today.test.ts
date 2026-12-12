@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { gameToReal, realToGame } from "../clock";
-import { parsePreview, previewDate, worldDay } from "./today";
+import { daySurcharge, parsePreview, previewDate, worldDay } from "./today";
+import { rideSurcharge } from "./weather";
 
 describe("preview", () => {
   it("reads a game date", () => {
@@ -55,5 +56,20 @@ describe("worldDay", () => {
     expect(w.season).toBe("winter");
     expect(w.festivals.map((f) => f.festival.id)).toEqual(["republic-day"]);
     expect(w.event).toBeNull();
+  });
+});
+
+describe("daySurcharge", () => {
+  it("puts the rain fare on a previewed monsoon downpour", () => {
+    const day = worldDay("area:laxmi-nagar", Date.now(), parsePreview("?season=monsoon&weather=rain"), 12);
+    expect(daySurcharge(day)).toBeGreaterThanOrEqual(1.25);
+  });
+
+  it("matches the Worker's rideSurcharge without a preview", () => {
+    for (let h = 0; h < 24; h += 1) {
+      const ms = gameToReal({ year: 2027, month: 8, day: 3, hour: h, minute: 0 });
+      const day = worldDay("area:laxmi-nagar", ms, {}, h);
+      expect(daySurcharge(day)).toBe(rideSurcharge("area:laxmi-nagar", day.day, h));
+    }
   });
 });

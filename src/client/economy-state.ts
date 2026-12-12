@@ -20,6 +20,17 @@ export async function refreshEconomy(): Promise<EconomyView | null> {
   return view;
 }
 
+/** A re-read on its way, shared by what opens together (at boot: the phone, the family call and Home). */
+let opening: Promise<EconomyView | null> | null = null;
+
+/** Re-reads the economy on opening an app or a room, joining a re-read already on its way. */
+export function refreshOnOpen(): Promise<EconomyView | null> {
+  opening ??= refreshEconomy().finally(() => {
+    opening = null;
+  });
+  return opening;
+}
+
 /** Posts a change; on success the returned view becomes the shared one. */
 export async function act(path: string, body: unknown = {}): Promise<EconomyResult> {
   const result = await economyPost(path, body);
@@ -30,11 +41,19 @@ export async function act(path: string, body: unknown = {}): Promise<EconomyResu
   return result;
 }
 
+/** Calls `listener` with every new view (a change made, or a re-read); returns the unsubscribe. */
+export function onEconomy(listener: Listener): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 export function useEconomy(): EconomyView | null {
   const [state, setState] = useState(view);
   useEffect(() => {
     listeners.add(setState);
-    void refreshEconomy();
+    void refreshOnOpen();
     return () => {
       listeners.delete(setState);
     };

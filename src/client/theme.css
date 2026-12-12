@@ -195,8 +195,8 @@ body {
   text-shadow: 0 3px 0 var(--line);
 }
 #ui .panel-close {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   font-size: 22px;
   line-height: 1;
@@ -331,6 +331,29 @@ body {
 .pill-negative {
   color: #ff8a8a;
 }
+/* The bank balance never shrinks: on a narrow screen "₹12," is worse than no name. */
+#ui .hud > .pill:has(.pill-icon-cash) {
+  flex: none;
+}
+@media (max-width: 520px) {
+  /* On a phone the initial is enough; the full name is in Your Life. */
+  #ui .hud .pill-icon-me + .pill-text {
+    display: none;
+  }
+  /* Time over date, so the clock fits instead of ending in "30 Apr…". */
+  #ui .hud-clock .pill-text {
+    display: flex;
+    flex-direction: column-reverse;
+    font-size: 10px;
+    line-height: 1.1;
+  }
+  #ui .hud-clock .hud-clock-sep {
+    display: none;
+  }
+  #ui .hud {
+    gap: 4px;
+  }
+}
 
 /* ---------- Bottom tab bar ---------- */
 .tabbar {
@@ -419,7 +442,8 @@ body {
   display: grid;
   gap: 6px;
   pointer-events: none;
-  z-index: 5;
+  /* Above the phone (7): a purchase made in a phone app is confirmed where it can be read. */
+  z-index: 8;
 }
 #ui .toast {
   pointer-events: auto;
@@ -751,7 +775,30 @@ body {
     height: 24px;
   }
   #ui .tab {
-    font-size: 10px;
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  .tabbar {
+    gap: 4px;
+    padding: 6px;
+  }
+  /* On a phone the balance must show in full: the name gives way to its initial. */
+  .hud {
+    gap: 5px;
+    left: 6px;
+    right: 6px;
+    justify-content: safe center;
+  }
+  #ui .hud-wallet,
+  #ui .hud-clock {
+    flex: none;
+  }
+  #ui .hud-me {
+    padding-right: 3px;
+  }
+  #ui .hud-me .pill-text,
+  #ui .hud-clock-date {
+    display: none;
   }
 }
 
@@ -852,7 +899,7 @@ body {
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
 }
 .needs-bar {
@@ -887,6 +934,7 @@ body {
 
 /* ---------- Season, weather and festival in the HUD ---------- */
 #ui .hud-season .hud-season-icons {
+  display: flex;
   width: auto;
   padding: 0 4px;
   background: transparent;
@@ -896,5 +944,78 @@ body {
 @media (max-width: 520px) {
   #ui .hud-season .pill-text {
     display: none;
+  }
+  /* Up to four icons (season, weather, festival, mood) in a 2x2 block that stays inside its pill. */
+  #ui .hud-season {
+    flex: none;
+    padding: 3px 6px;
+  }
+  #ui .hud-season .hud-season-icons {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 0 1px;
+    width: auto;
+    height: auto;
+    padding: 0;
+    border: 0;
+    font-size: 11px;
+    line-height: 1.15;
+    letter-spacing: 0;
+  }
+  /* The clock is the clock: on a phone it drops the cup and the year so the time always fits, at 12px. */
+  #ui .hud-clock {
+    padding: 3px 10px;
+  }
+  #ui .hud-clock .pill-icon-date,
+  #ui .hud-clock .hud-clock-year {
+    display: none;
+  }
+  #ui .hud-clock .pill-text {
+    font-size: 12px;
+  }
+  #ui .needs-pill {
+    flex: none;
+    padding: 3px 8px;
+  }
+}
+
+/* Touch screens: every button is at least 40px tall, and icon buttons 40px wide, so a thumb hits it. */
+@media (pointer: coarse) {
+  #ui button,
+  #ui .auth-button,
+  #ui select {
+    min-height: 40px;
+  }
+  #ui button.travel-close,
+  #ui button.ig-like {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+
+/* Landscape phones: a short screen keeps the tab bar to one slim row (icon beside its name). */
+@media (max-height: 500px) and (orientation: landscape) {
+  .tabbar {
+    bottom: 4px;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 16px;
+  }
+  #ui .tab {
+    grid-auto-flow: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 4px 6px;
+  }
+  #ui .tab svg {
+    width: 20px;
+    height: 20px;
+  }
+  #ui .tab[aria-current="true"] {
+    transform: translateY(-3px);
+  }
+  #ui .dialogue {
+    bottom: 64px;
   }
 }

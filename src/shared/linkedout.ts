@@ -38,6 +38,11 @@ export function templateSlots(template: { text: string }): string[] {
 /** What a Player without a chosen headline shows. */
 export const DEFAULT_HEADLINE = "Fresher | Open to opportunities";
 
+/** The headline a Player who never chose one shows: the Job's title once they have one. */
+export function defaultHeadline(job: { title: string; companyName: string } | null): string {
+  return job ? `${job.title} @ ${job.companyName}` : DEFAULT_HEADLINE;
+}
+
 /** A chosen headline or Post: a template and one option id per slot it uses. */
 export type HeadlineChoice = { templateId: string; values: Record<string, string> };
 

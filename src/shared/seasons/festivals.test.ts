@@ -5,6 +5,7 @@ import {
   festivalCalendar,
   festivalsOn,
   isFestivalId,
+  lunarYearFor,
   nextFestival,
   officeDayOn,
   saleOn,
@@ -16,7 +17,7 @@ describe("festival calendar", () => {
   it("puts every festival in every year, inside that year or the next", () => {
     for (const year of [2026, 2027, 2031, 2099, 1999]) {
       const cal = festivalCalendar(year);
-      expect(cal.map((s) => s.id).sort()).toEqual([...FESTIVAL_IDS].sort());
+      expect([...new Set(cal.map((s) => s.id))].sort()).toEqual([...FESTIVAL_IDS].sort());
       for (const s of cal) expect(s.start.year).toBe(year);
     }
   });
@@ -34,9 +35,42 @@ describe("festival calendar", () => {
     expect(ids({ year: 2027, month: 3, day: 22 })).toContain("holi");
     expect(ids({ year: 2027, month: 10, day: 29 })).toContain("diwali");
     expect(ids({ year: 2027, month: 10, day: 9 })).toContain("dussehra");
+    // Dussehra is also Durga Puja's last day; the day is Dussehra's (the HUD and greeting take the first).
+    expect(ids({ year: 2027, month: 10, day: 9 })[0]).toBe("dussehra");
+    expect(ids({ year: 2034, month: 10, day: 22 })[0]).toBe("dussehra");
+    expect(ids({ year: 2034, month: 10, day: 20 })[0]).toBe("navratri");
     expect(ids({ year: 2027, month: 10, day: 5 })).toEqual(expect.arrayContaining(["navratri", "durga-puja"]));
     expect(ids({ year: 2027, month: 10, day: 31 })).toContain("bhai-dooj");
     expect(ids({ year: 2026, month: 11, day: 8 })).toContain("diwali");
+  });
+
+  it("has researched dates through 2040", () => {
+    expect(ids({ year: 2026, month: 5, day: 28 })).toEqual(["bakrid"]);
+    expect(ids({ year: 2035, month: 3, day: 24 })).toContain("holi");
+    expect(ids({ year: 2035, month: 10, day: 20 })).toEqual(["karva-chauth"]);
+    expect(ids({ year: 2035, month: 10, day: 30 })).toContain("diwali");
+    expect(ids({ year: 2035, month: 11, day: 1 })).toEqual(["bhai-dooj"]);
+    expect(ids({ year: 2035, month: 11, day: 6 })).toEqual(["chhath"]);
+    expect(ids({ year: 2035, month: 11, day: 15 })).toEqual(["gurpurab"]);
+    expect(ids({ year: 2035, month: 1, day: 14 })).toEqual(["lohri"]);
+    expect(ids({ year: 2035, month: 1, day: 15 })).toEqual(["lohri"]);
+    expect(ids({ year: 2040, month: 11, day: 4 })).toContain("diwali");
+    expect(ids({ year: 2040, month: 10, day: 8 })).toContain("eid");
+  });
+
+  it("has two Eids in a year when the moon brings them round", () => {
+    const eids = festivalCalendar(2033).filter((s) => s.id === "eid");
+    expect(eids.map((s) => [s.start.month, s.start.day])).toEqual([
+      [1, 3],
+      [12, 24],
+    ]);
+    expect(festivalCalendar(2039).filter((s) => s.id === "bakrid")).toHaveLength(2);
+  });
+
+  it("repeats the researched run only after 2040", () => {
+    expect(lunarYearFor(2040)).toBe(2040);
+    expect(lunarYearFor(2041)).toBe(2026);
+    expect(lunarYearFor(2025)).toBe(2040);
   });
 
   it("keeps the lunar festivals in their season in any year", () => {

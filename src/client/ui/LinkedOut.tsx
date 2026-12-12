@@ -2,7 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { companies } from "../../shared/companies";
 import { headlineSlots, headlineTemplates, templateSlots } from "../../shared/linkedout";
 import { apiFetch } from "../api";
-import { formatCtc, JobPostings, MyApplications } from "./Jobs";
+import { formatCtc, formatGameDateKey, JobPostings, MyApplications } from "./Jobs";
 import { Feed, ProfilePosts } from "./LinkedOutFeed";
 import { Messages, useUnreadCount } from "./Messages";
 import { OpenToWorkBadge, OpenToWorkToggle, type ProfileSkill, SkillList, Viewers } from "./Rituals";
@@ -12,6 +12,10 @@ type Profile = {
   name: string;
   avatarUrl: string | null;
   headline: { text: string; templateId: string | null; values: Record<string, string> };
+  /** The Dilli Diary badge title shown beside the headline. */
+  title: Title | null;
+  /** Own profile only: every badge title earned, to choose from. */
+  titles?: Title[];
   currentJob: {
     companyName: string;
     roleName: string;
@@ -29,6 +33,8 @@ type Profile = {
   /** Set when this is a Scripted Character rather than a real Player. */
   scripted: { companyName: string; title: string } | null;
 };
+
+type Title = { badgeId: string; text: string };
 
 type Relationship = { connection: "none" | "pending_out" | "pending_in" | "connected"; following: boolean };
 type NetworkPerson = { id: string; name: string; avatarUrl: string | null };
@@ -135,6 +141,7 @@ function ProfilePage({ url, own, onOpen }: { url: string; own?: boolean; onOpen:
             {profile.name} {profile.scripted && <ScriptedBadge />} {profile.openToWork && <OpenToWorkBadge />}
           </h3>
           <p class="lo-headline">{profile.headline.text}</p>
+          {profile.title && <TitleBadge text={profile.title.text} />}
           <p class="lo-muted">
             {profile.currentJob
               ? `${profile.currentJob.title} at ${profile.currentJob.companyName}`
@@ -145,7 +152,7 @@ function ProfilePage({ url, own, onOpen }: { url: string; own?: boolean; onOpen:
           </p>
           {profile.currentJob?.ctc !== undefined && (
             <p class="lo-muted">
-              CTC {formatCtc(profile.currentJob.ctc)} · joined {profile.currentJob.startedGameDate}
+              CTC {formatCtc(profile.currentJob.ctc)} · joined {formatGameDateKey(profile.currentJob.startedGameDate)}
             </p>
           )}
         </div>
@@ -180,6 +187,9 @@ function ProfilePage({ url, own, onOpen }: { url: string; own?: boolean; onOpen:
         <button type="button" onClick={() => setEditing(true)}>
           Edit headline
         </button>
+      )}
+      {own && profile.titles && profile.titles.length > 0 && (
+        <TitlePicker titles={profile.titles} current={profile.title} onSaved={setProfile} />
       )}
       {own && editing && (
         <HeadlineEditor
@@ -472,6 +482,43 @@ function NetworkSection(props: {
         </button>
       )}
     </section>
+  );
+}
+
+function TitleBadge({ text }: { text: string }) {
+  return (
+    <p class="lo-title" title="Dilli Diary title">
+      <span aria-hidden="true">📔</span> {text}
+    </p>
+  );
+}
+
+/** Pick which earned Dilli Diary title to wear as a headline badge (or none). */
+function TitlePicker(props: { titles: Title[]; current: Title | null; onSaved: (p: Profile) => void }) {
+  const [error, setError] = useState<string | null>(null);
+  async function choose(badgeId: string) {
+    setError(null);
+    const res = await fetch("/api/linkedout/me/title", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ badgeId: badgeId === "" ? null : badgeId }),
+    });
+    if (res.ok) props.onSaved((await res.json()) as Profile);
+    else setError("Could not change your title. Try again.");
+  }
+  return (
+    <label class="lo-form">
+      Headline badge
+      <select value={props.current?.badgeId ?? ""} onChange={(e) => void choose(e.currentTarget.value)}>
+        <option value="">None</option>
+        {props.titles.map((t) => (
+          <option key={t.badgeId} value={t.badgeId}>
+            {t.text}
+          </option>
+        ))}
+      </select>
+      {error && <span role="alert">{error}</span>}
+    </label>
   );
 }
 

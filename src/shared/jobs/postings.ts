@@ -1,6 +1,6 @@
 import { companies as allCompanies } from "../companies";
 import { roles } from "../roles";
-import type { Company, LevelId } from "../schema/companies";
+import type { Company, FresherOpening, LevelId } from "../schema/companies";
 import type { Role } from "../schema/roles";
 import { type GameMonth, gameMonthKey, parseGameMonthKey } from "./game-time";
 import { pickWeighted, randomInt, seededRandom } from "./random";
@@ -11,9 +11,23 @@ import { pickWeighted, randomInt, seededRandom } from "./random";
  * Postings and "posting" one costs no database writes. Only applications are stored.
  */
 export const POSTINGS_PER_COMPANY = 4;
+/* Fresher openings (`Company.freshers`) come after these, with the next ids. */
 
 /** The one Role Companies hire for in v0.1. */
 export const HIRING_ROLE_ID = "software-engineer";
+
+/**
+ * The Role a fresher opening hires for, by track. Trainee and web batches write code; support desks,
+ * manual QA and data entry have their own Work Items. An opening can name its own Role
+ * (`FresherOpening.roleId`), as the audit trainee batch does.
+ */
+export const FRESHER_TRACK_ROLE: Record<FresherOpening["track"], string> = {
+  trainee: HIRING_ROLE_ID,
+  web: HIRING_ROLE_ID,
+  support: "bpo-support",
+  qa: "qa-tester",
+  "data-entry": "data-entry",
+};
 
 /** Levels Postings are opened at; above Lead you get promoted, not hired (post-v0.1). */
 export const POSTING_LEVELS = ["intern", "junior", "mid", "senior", "lead"] as const satisfies readonly LevelId[];
@@ -47,6 +61,16 @@ const BLURBS = [
   "Should be comfortable wearing multiple hats, all of them yours.",
 ];
 
+/** HR prose for fresher openings: the walk-in drive and the bond. */
+const FRESHER_BLURBS = [
+  "Walk-in drive every Saturday. Carry 6 photocopies of everything, including yourself.",
+  "Any graduate can apply. Any graduate does.",
+  "2-year service bond. The bond is the only thing here that is guaranteed.",
+  "Training provided. The trainer is also a fresher, but from last month.",
+  "Rotational shifts, rotational week-offs, rotational managers.",
+  "No experience needed. Patience needed in large quantities.",
+];
+
 export type JdSkill = { skillId: string; minLevel: number };
 
 /** The requirements inside a Job Posting. */
@@ -55,8 +79,11 @@ export type Jd = {
   level: PostingLevel;
   /** The Company's own title for the Level. */
   title: string;
+  /** Empty only for a fresher opening (anyone can apply); a Level Posting always asks for some. */
   skills: JdSkill[];
   minTenureMonths: number;
+  /** An entry-level opening open to every Background: no Tenure, few or no Skills, fresher pay. */
+  fresher?: true;
   /** Yearly CTC in whole rupees, inside the Company's band for the Level. */
   ctc: number;
   blurb: string;
@@ -74,6 +101,33 @@ export type JobPosting = {
 function roundCtc(ctc: number): number {
   const step = ctc >= 1_000_000 ? 10_000 : 1_000;
   return Math.round(ctc / step) * step;
+}
+
+/** Fresher postings a Company opens in a game month: every one of its openings, every month. */
+function fresherPostings(company: Company, key: string, role: Role, from: number): JobPosting[] {
+  return company.freshers.map((opening: FresherOpening, i) => {
+    // Its own seed, so adding fresher openings never changed the Level Postings above.
+    const random = seededRandom(`${company.id}:${key}:fresher:${opening.id}`);
+    const ctc = roundCtc(opening.ctcMin + random() * (opening.ctcMax - opening.ctcMin));
+    return {
+      id: `${company.id}.${key}.${from + i}`,
+      companyId: company.id,
+      month: key,
+      jd: {
+        roleId: opening.roleId ?? FRESHER_TRACK_ROLE[opening.track] ?? role.id,
+        // A fresher joins on the first rung above intern, at fresher pay.
+        level: "junior",
+        title: opening.title,
+        skills: opening.skills
+          .map((s) => ({ ...s }))
+          .sort((a, b) => b.minLevel - a.minLevel || a.skillId.localeCompare(b.skillId)),
+        minTenureMonths: 0,
+        ctc: Math.min(opening.ctcMax, Math.max(opening.ctcMin, ctc)),
+        blurb: FRESHER_BLURBS[randomInt(random, 0, FRESHER_BLURBS.length - 1)] as string,
+        fresher: true,
+      },
+    };
+  });
 }
 
 /** The Postings a Company opens in a game month. Same inputs, same Postings. */
@@ -113,7 +167,7 @@ export function generatePostings(company: Company, month: GameMonth, role: Role)
       },
     });
   }
-  return postings;
+  return [...postings, ...fresherPostings(company, key, role, POSTINGS_PER_COMPANY)];
 }
 
 function hiringRole(): Role {

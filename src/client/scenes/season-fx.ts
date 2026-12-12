@@ -2,6 +2,9 @@ import type Phaser from "phaser";
 import type { Season } from "../../shared/seasons/season";
 import type { WorldDay } from "../../shared/seasons/today";
 import type { Weather } from "../../shared/seasons/weather";
+import { T } from "../../shared/world/tiles";
+import { ASSETS } from "../game/assets";
+import { TILE_SIZE } from "../game/constants";
 import { reducedMotion } from "../juice";
 
 /**
@@ -95,9 +98,21 @@ export function drawSeasonFx(
   }
   if (still) return;
 
+  // An emitter that follows ignores its x/y ops, so drops, petals and leaves come from an emit
+  // zone instead: anywhere over the view round the Player, with a margin.
+  const cam = scene.cameras.main;
+  const viewW = cam.width / cam.zoom + 160;
+  const viewH = cam.height / cam.zoom + 160;
+  const overView = {
+    getRandomPoint: (p: Phaser.Types.Math.Vector2Like) => {
+      p.x = (Math.random() - 0.5) * viewW;
+      p.y = (Math.random() - 0.5) * viewH;
+      return p;
+    },
+  };
   const fall = (key: string, config: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig) => {
     const emitter = scene.add
-      .particles(0, 0, key, { x: { min: -260, max: 260 }, y: { min: -200, max: -140 }, ...config })
+      .particles(0, 0, key, { emitZone: { type: "random", source: overView }, ...config })
       .setDepth(DEPTH + 0.5);
     emitter.startFollow(follow);
   };
@@ -106,7 +121,8 @@ export function drawSeasonFx(
       lifespan: 1100,
       speedY: { min: 260, max: 340 },
       speedX: -40,
-      quantity: day.weather === "rain" ? 9 : 2,
+      // Enough drops for the whole view: about one per 40 by 40 pixels at any moment.
+      quantity: Math.ceil(((viewW * viewH) / 1600 / 1100) * 30 * (day.weather === "rain" ? 1 : 0.25)),
       frequency: 30,
       alpha: { start: 0.8, end: 0.3 },
     });
@@ -151,4 +167,82 @@ export function holiColours(sprites: Phaser.GameObjects.Sprite[], seed: number):
   sprites.forEach((s, i) => {
     if ((i + seed) % 4 !== 3) s.setTint(colours[(i + seed) % colours.length] as number);
   });
+}
+
+/** How a festival decoration moves: kites bob on the breeze, lights and lanterns twinkle. */
+export type DecorMotion = "bob" | "twinkle";
+
+const MOTION: ReadonlyMap<number, DecorMotion> = new Map([
+  [T.kite, "bob"],
+  [T.stringLights, "twinkle"],
+  [T.starLantern, "twinkle"],
+  [T.eidLantern, "twinkle"],
+]);
+
+/** Whether a deco tile moves, and how; null for one that sits still. */
+export function decorMotion(id: number): DecorMotion | null {
+  return MOTION.get(id) ?? null;
+}
+
+/**
+ * Which of two twinkle phases a light at (x, y) is in, so neighbouring bulbs alternate
+ * like a real string instead of all blinking at once.
+ */
+export function twinklePhase(x: number, y: number): 0 | 1 {
+  return (x + y) % 2 === 0 ? 0 : 1;
+}
+
+/**
+ * Brings the moving decorations to life, cheaply: each is drawn as an image (not a layer
+ * tile), kites share one gentle bob per kite with a staggered start, and lights share just
+ * two alpha tweens (one per phase). No new art, no per-frame code. Reduced motion: still.
+ */
+export function animateDecor(
+  scene: Phaser.Scene,
+  items: { id: number; x: number; y: number }[],
+  frame: (id: number) => string,
+  texture: string,
+  tile: number,
+  depth: number,
+): void {
+  const still = reducedMotion();
+  const phases: [Phaser.GameObjects.Image[], Phaser.GameObjects.Image[]] = [[], []];
+  items.forEach(({ id, x, y }, i) => {
+    const img = scene.add.image(x * tile + tile / 2, y * tile + tile / 2, texture, frame(id)).setDepth(depth);
+    const motion = decorMotion(id);
+    if (still || !motion) return;
+    if (motion === "twinkle") phases[twinklePhase(x, y)].push(img);
+    else
+      scene.tweens.add({
+        targets: img,
+        y: img.y - 2,
+        duration: 900 + (i % 3) * 150,
+        delay: (i * 230) % 900,
+        ease: "Sine.easeInOut",
+        yoyo: true,
+        repeat: -1,
+      });
+  });
+  phases.forEach((group, p) => {
+    if (group.length === 0) return;
+    scene.tweens.add({
+      targets: group,
+      alpha: 0.45,
+      duration: 700,
+      delay: p * 700,
+      ease: "Stepped",
+      easeParams: [2],
+      yoyo: true,
+      repeat: -1,
+    });
+  });
+}
+
+/** A frame name for one tile of the tileset image, registered on first use, for drawing a tile as an image. */
+export function tileFrame(scene: Phaser.Scene, id: number): string {
+  const texture = scene.textures.get(ASSETS.tileset);
+  const name = `tile-${id}`;
+  if (!texture.has(name))
+    texture.add(name, 0, (id % 4) * TILE_SIZE, Math.floor(id / 4) * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+  return name;
 }

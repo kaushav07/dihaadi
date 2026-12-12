@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  CANCEL_PENALTY,
+  cancelStars,
   countOrder,
   DAILY_TARGET,
   nextStars,
   noOrderChance,
+  ordersToday,
   STARS_START,
   starsLabel,
   starvedOfOrders,
@@ -36,5 +39,13 @@ describe("gig rating", () => {
     }
     expect(bonus).toBe(DAILY_TARGET["zwiggy-partner"].bonus);
     expect(countOrder("zwiggy-partner", count, "2027-03-06").count.orders).toBe(1);
+  });
+});
+
+describe("cancelling a gig", () => {
+  it("costs a small, fixed slice of the rating, never below one star", () => {
+    expect(cancelStars(480)).toBe(480 - CANCEL_PENALTY);
+    expect(CANCEL_PENALTY).toBeLessThan(10);
+    expect(cancelStars(102)).toBe(100);
   });
 });

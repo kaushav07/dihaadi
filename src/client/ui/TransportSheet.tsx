@@ -1,17 +1,18 @@
 import { useEffect, useState } from "preact/hooks";
-import { busRoutesAt, busTrip, LIVERIES, PINK_NOTE } from "../../shared/bus";
+import { busRoutesAt, busTrip, LIVERIES, PINK_NOTE, stopKey, stopPlace } from "../../shared/bus";
 import { erickshawDestinations, erickshawFare } from "../../shared/erickshaw";
 import { ncrMap } from "../../shared/map";
 import { gameMoment } from "../../shared/metro-rules";
 import type { Destination } from "../../shared/ride";
 import { type Place, placeKey } from "../../shared/travel";
-import { fillUp, fuelPrice, MILLI, MODELS, tankMilli } from "../../shared/vehicle";
-import type { Bridge, BridgeEvents } from "../bridge";
+import { fillUp, fuelPrice, MILLI, MODELS, tankMilli, type VehicleState } from "../../shared/vehicle";
+import { arriveBy, type Bridge, type BridgeEvents } from "../bridge";
 import { bump } from "../juice";
 import { fetchLocation } from "../net/api";
 import {
   fetchVehicle,
   fuelUp,
+  garageOf,
   type Result,
   renewPapers,
   rideBus,
@@ -36,15 +37,15 @@ type BusOption = {
 };
 
 /** Every ride from this stop on every route through it, as the board at the stop shows them. */
-export function busOptions(place: Place, minuteOfDay: number): BusOption[] {
-  if (place.kind === "home") return [];
+export function busOptions(place: Place, minuteOfDay: number, homeAreaId = ""): BusOption[] {
   const out: BusOption[] = [];
-  for (const route of busRoutesAt(place)) {
+  for (const route of busRoutesAt(place, homeAreaId)) {
     for (const key of route.stops) {
-      if (key === placeKey(place)) continue;
-      const [kind, id] = key.split(":");
-      const to = { kind, id } as Place;
-      const trip = busTrip(ncrMap, route.number, place, to, minuteOfDay);
+      if (key === stopKey(place, homeAreaId)) continue;
+      // Other people's Home streets are stops the bus passes, not places to go.
+      const to = stopPlace(key, homeAreaId);
+      if (!to) continue;
+      const trip = busTrip(ncrMap, route.number, place, to, minuteOfDay, homeAreaId);
       if (typeof trip === "string") continue;
       out.push({
         route: route.number,
@@ -59,6 +60,9 @@ export function busOptions(place: Place, minuteOfDay: number): BusOption[] {
   }
   return out;
 }
+
+/** How often the open bus board reads the World Clock again (a game minute is a few seconds). */
+const BOARD_REFRESH_MS = 1000;
 
 /**
  * What happens at a street's transport spots: the bus stop's board (pick a route and a stop,
@@ -88,6 +92,15 @@ export function TransportSheet({ bridge, areaId }: { bridge: Bridge; areaId: str
       }),
     [bridge],
   );
+
+  // The bus board is live: waits count down and the next bus (its livery and fare) shows up as
+  // the one on the board leaves, instead of changing unseen between opening it and picking.
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (spot !== "bus-stop") return;
+    const id = setInterval(() => setTick((t) => t + 1), BOARD_REFRESH_MS);
+    return () => clearInterval(id);
+  }, [spot]);
 
   useEffect(() => {
     if (!spot) return;
@@ -136,14 +149,14 @@ export function TransportSheet({ bridge, areaId }: { bridge: Bridge; areaId: str
         {!here && !note && <p class="auto-ride-wait">…</p>}
         {here && spot === "bus-stop" && (
           <>
-            {busOptions(here, minute).length === 0 && (
+            {busOptions(here, minute, areaId).length === 0 && (
               <p class="auto-ride-wait">Aaj ki aakhri bus ja chuki. Auto le lo.</p>
             )}
-            {busOptions(here, minute).map((o) => (
+            {busOptions(here, minute, areaId).map((o) => (
               <button
                 type="button"
                 key={`${o.route}-${placeKey(o.to)}`}
-                class="auto-choice"
+                class="auto-choice auto-choice-stack"
                 disabled={busy}
                 onClick={(e) => {
                   const el = e.currentTarget;
@@ -151,9 +164,19 @@ export function TransportSheet({ bridge, areaId }: { bridge: Bridge; areaId: str
                     el,
                     () => rideBus(o.route, o.to, o.fare),
                     (r) => {
-                      toast(`Route ${o.route} ka ticket: ₹${o.fare}`, "green", "🎫");
+                      toast(
+                        `Route ${o.route} ka ticket: ₹${r.bus.fare} · ${LIVERIES[r.bus.livery].label}`,
+                        "green",
+                        "🎫",
+                      );
                       setSpot(null);
-                      bridge.emit("ride:started", { to: r.place, mode: "bus", areaId, livery: r.bus.livery });
+                      bridge.emit("ride:started", {
+                        to: r.place,
+                        mode: "bus",
+                        areaId,
+                        livery: r.bus.livery,
+                        arriveBy: arriveBy(r),
+                      });
                     },
                   );
                 }}
@@ -185,42 +208,50 @@ export function TransportSheet({ bridge, areaId }: { bridge: Bridge; areaId: str
                     "🛺",
                   );
                   setSpot(null);
-                  bridge.emit("ride:started", { to: r.place, mode: "erickshaw", areaId });
+                  bridge.emit("ride:started", { to: r.place, mode: "erickshaw", areaId, arriveBy: arriveBy(r) });
                 },
               )
             }
           />
         )}
-        {here && spot === "fuel-pump" && vehicle && (
-          <PumpChoices
-            view={vehicle}
-            busy={busy}
-            onFuel={(req, el) =>
-              void pay(
-                el,
-                () => fuelUp(req),
-                (r) => {
-                  toast(
-                    `₹${r.rupees} ka ${(r.milli / MILLI).toFixed(2)} daala. Meter zero se shuru tha (dekha?).`,
-                    "green",
-                    "⛽",
-                  );
-                  setVehicle({ ...vehicle, vehicle: r.vehicle, challans: r.challans });
-                },
-              )
-            }
-            onPuc={(el) =>
-              void pay(
-                el,
-                () => renewPapers("puc"),
-                (r) => {
-                  toast("PUC renewed. Dhuan wahi, certificate naya.", "green", "📄");
-                  setVehicle({ ...vehicle, vehicle: r.vehicle, challans: r.challans });
-                },
-              )
-            }
-          />
+        {here && spot === "fuel-pump" && vehicle && vehicle.vehicles.length === 0 && (
+          <p class="auto-ride-wait">Gaadi hi nahi hai? Hawa free hai, le lo. (OldX app pe second-hand milti hai.)</p>
         )}
+        {here &&
+          spot === "fuel-pump" &&
+          vehicle?.vehicles.map((v) => (
+            <PumpChoices
+              key={v.id}
+              vehicle={v}
+              view={vehicle}
+              busy={busy}
+              onFuel={(req, el) =>
+                void pay(
+                  el,
+                  () => fuelUp(v.id, req),
+                  (r) => {
+                    const unit = MODELS[v.model].fuel === "cng" ? "kg" : "L";
+                    toast(
+                      `₹${r.rupees} ka ${(r.milli / MILLI).toFixed(2)} ${unit} daala. Meter zero se shuru tha (dekha?).`,
+                      "green",
+                      "⛽",
+                    );
+                    setVehicle({ ...vehicle, ...garageOf(r) });
+                  },
+                )
+              }
+              onPuc={(el) =>
+                void pay(
+                  el,
+                  () => renewPapers(v.id, "puc"),
+                  (r) => {
+                    toast("PUC renewed. Dhuan wahi, certificate naya.", "green", "📄");
+                    setVehicle({ ...vehicle, ...garageOf(r) });
+                  },
+                )
+              }
+            />
+          ))}
         <button type="button" class="auto-choice auto-choice-no" disabled={busy} onClick={close}>
           <span>Rehne do</span>
         </button>
@@ -242,7 +273,7 @@ function ErickshawChoices(props: {
         <button
           type="button"
           key={placeKey(d.place)}
-          class="auto-choice"
+          class="auto-choice auto-choice-stack"
           disabled={props.busy}
           onClick={(e) => props.onPick(d, e.currentTarget)}
         >
@@ -257,14 +288,15 @@ function ErickshawChoices(props: {
 }
 
 function PumpChoices(props: {
+  vehicle: VehicleState;
   view: VehicleView;
   busy: boolean;
   onFuel: (req: { full: true } | { rupees: number }, el: HTMLElement) => void;
   onPuc: (el: HTMLElement) => void;
 }) {
-  const v = props.view.vehicle;
-  if (!v)
-    return <p class="auto-ride-wait">Gaadi hi nahi hai? Hawa free hai, le lo. (OldX app pe second-hand milti hai.)</p>;
+  const v = props.vehicle;
+  if (v.impoundedAt !== null)
+    return <p class="auto-ride-wait">{MODELS[v.model].name}: crane le gayi. Pound se chhudao (Gaadi app).</p>;
   const spec = MODELS[v.model];
   const unit = spec.fuel === "cng" ? "kg" : "L";
   const price = fuelPrice(spec.fuel, props.view.cityId);

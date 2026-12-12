@@ -269,6 +269,14 @@ export function canBook(show: Show, now: number): boolean {
   );
 }
 
+/** How often an open box office or a hall still selling asks again which seats are sold (real ms). */
+export const SEAT_POLL_MS = 4_000;
+
+/** Seats sold since the hall was drawn (the Player's own left out), to fill with people. */
+export function seatsToFill(shown: ReadonlySet<string>, taken: readonly string[], mine: string): string[] {
+  return taken.filter((seat) => seat !== mine && !shown.has(seat));
+}
+
 /** The usher lets ticket holders in from half an hour before the start until the end. */
 export function hallOpen(show: Show, now: number): boolean {
   return now >= show.doorsAt && now < show.endsAt;
@@ -348,6 +356,14 @@ export type ShowView = {
 };
 
 export type TicketView = { id: string; showId: string; seat: string; price: number; watched: boolean };
+
+/** A show's time on the box office board, with "kal" when it starts on the next game day. */
+export function showWhen(startsAt: number, now: number): string {
+  const a = realToGame(startsAt);
+  const b = realToGame(now);
+  const sameDay = a.year === b.year && a.month === b.month && a.day === b.day;
+  return sameDay ? showClock(startsAt) : `Kal ${showClock(startsAt)}`;
+}
 
 /** A World Clock time for a ticket or a board: "19:45". */
 export function showClock(realMs: number): string {

@@ -3,13 +3,15 @@ import { z } from "zod";
 import {
   achievements,
   computeTenure,
-  DEFAULT_HEADLINE,
+  defaultHeadline,
   headlineTemplates,
   renderHeadline,
   templateSlots,
 } from "../../shared/linkedout";
 import { skills } from "../../shared/skills";
+import { BADGES, badgeById, badgeClaimId } from "../../shared/social/collections";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
+import { collectionStore } from "../collections/store";
 import { jobView } from "../jobs/routes";
 import { jobsStore } from "../jobs/store";
 import { dmRoutes } from "./dm-routes";
@@ -25,6 +27,9 @@ const SetHeadlineBody = z.object({
   templateId: z.string(),
   values: z.record(z.string(), z.string()),
 });
+
+/** A badge id from Dilli Diary, or null to show none. */
+const SetTitleBody = z.object({ badgeId: z.string().min(1).max(80).nullable() });
 
 const SearchQuery = z
   .object({
@@ -78,6 +83,12 @@ export function linkedoutRoutes(deps: SessionDeps & { newId: () => string }) {
       viewerId && viewerId !== playerId ? rituals.endorsedBy(viewerId, playerId) : new Set<string>(),
     ]);
     const choice = parts.headline;
+    const collections = collectionStore(db);
+    const [titleId, claims] = await Promise.all([
+      collections.headlineTitle(playerId),
+      own ? collections.claims(playerId) : new Set<string>(),
+    ]);
+    const titleBadge = titleId ? badgeById(titleId) : undefined;
     return {
       id: parts.player.id,
       counts,
@@ -87,10 +98,18 @@ export function linkedoutRoutes(deps: SessionDeps & { newId: () => string }) {
       name: parts.player.name,
       avatarUrl: parts.player.avatarUrl,
       headline: {
-        text: (choice && renderHeadline(choice)) ?? DEFAULT_HEADLINE,
+        text:
+          (choice && renderHeadline(choice)) ??
+          defaultHeadline(job ? { title: job.title, companyName: jobView(job, false).companyName } : null),
         templateId: choice?.templateId ?? null,
         values: choice?.values ?? {},
       },
+      /** The badge title from Dilli Diary shown beside the headline, or null. */
+      title: titleBadge ? { badgeId: titleBadge.id, text: titleBadge.title } : null,
+      /** Own profile only: every badge title the Player has earned and can choose. */
+      titles: own
+        ? BADGES.filter((b) => claims.has(badgeClaimId(b.id))).map((b) => ({ badgeId: b.id, text: b.title }))
+        : undefined,
       /** Set for a Scripted Character, so the world stays honest about who is real. */
       scripted: scriptedInfo(parts.player.id),
       currentJob: job ? jobView(job, own) : null,
@@ -148,6 +167,23 @@ export function linkedoutRoutes(deps: SessionDeps & { newId: () => string }) {
 
     const playerId = c.get("playerId");
     await linkedoutStore(deps.db(c.env)).setHeadline(playerId, choice, new Date(deps.now()));
+    const view = await profileView(c, playerId);
+    return view ? c.json(view) : c.json({ error: "not_found" }, 404);
+  });
+
+  /** Choose which earned badge title to show on the profile (null for none). */
+  app.put("/me/title", async (c) => {
+    const body = SetTitleBody.safeParse(await c.req.json().catch(() => null));
+    if (!body.success) return c.json({ error: "invalid_body" }, 400);
+    const db = deps.db(c.env);
+    const playerId = c.get("playerId");
+    const store = collectionStore(db);
+    const { badgeId } = body.data;
+    if (badgeId !== null) {
+      if (!badgeById(badgeId)) return c.json({ error: "unknown_badge" }, 404);
+      if (!(await store.claims(playerId)).has(badgeClaimId(badgeId))) return c.json({ error: "not_earned" }, 409);
+    }
+    await store.setHeadlineTitle(playerId, badgeId, deps.now());
     const view = await profileView(c, playerId);
     return view ? c.json(view) : c.json({ error: "not_found" }, 404);
   });

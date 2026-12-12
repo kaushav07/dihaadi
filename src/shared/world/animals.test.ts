@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACT_LABELS, ACTS, actLine, animalOf, animalsFor, isCreature } from "./animals";
+import { ACT_LABELS, ACTS, actLine, animalOf, animalsFor, isCreature, namedFor } from "./animals";
 import { keepOutTiles } from "./crowd";
 import { expectPlayable } from "./expect-playable";
 import { npcCharacter } from "./npc-lines";
@@ -90,5 +90,11 @@ describe("what you can do with them", () => {
   it("has lines for every animal and dog walker", () => {
     for (const id of ["zone.cat", "zone.pigeon", "zone.dog-walker", "zone.pet-dog", "zone.dog", "zone.cow"])
       expect(npcCharacter(id), id).toBeDefined();
+  });
+
+  it("calls a dog by its own name, not the stock Sheru", () => {
+    expect(namedFor(ACT_LABELS.dog.pet ?? "", "Bruno")).toBe("Pet Bruno");
+    expect(namedFor(actLine("dog", "feed", 0), "Bruno")).not.toContain("Sheru");
+    expect(namedFor("Pet Sheru", undefined)).toBe("Pet Sheru");
   });
 });

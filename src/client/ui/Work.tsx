@@ -4,6 +4,7 @@ import { formatGameDuration, gameMinutesBetween } from "../../shared/work/countd
 import { apiFetch } from "../api";
 import type { Bridge } from "../bridge";
 import { burst } from "../juice";
+import { IN_CLASS } from "../net/in-class";
 import { toast } from "../toasts";
 import { formatGameTime } from "./Jobs";
 
@@ -32,14 +33,25 @@ type Result = {
 };
 
 const URGENCY_RANK: Record<Urgency, number> = { critical: 3, high: 2, medium: 1, low: 0 };
-const OUTCOME_TITLE = { great: "Shipped. Cleanly.", ok: "Shipped. Mostly.", sloppy: "Shipped. Allegedly." };
+// Every Role says these: a support desk closes tickets, it does not ship code.
+const OUTCOME_TITLE = { great: "Done. Cleanly.", ok: "Done. Mostly.", sloppy: "Done. Allegedly." };
 const ERRORS: Record<string, string> = {
   no_job: "You need a Job first. Look for one in LinkedOut.",
   no_life: "Create a Life first.",
   already_done: "You already did this one.",
   deadline_passed: "Too late: the deadline passed while you were thinking.",
   unknown_item: "That Work Item is not in your inbox.",
+  in_class: IN_CLASS,
 };
+
+/**
+ * Whether a refused completion means the item is gone from the open inbox (done, missed, unknown),
+ * so the detail closes into a fresh inbox. Being in class is not: the item stays, and the reason with it.
+ */
+export function staleAfter(status: number, error: string | undefined): boolean {
+  if (error === "in_class") return false;
+  return status === 409 || status === 410 || status === 404;
+}
 
 /** Open items first (most urgent, then nearest deadline), then the missed and done ones. */
 export function sortInbox(items: ItemView[]): ItemView[] {
@@ -93,6 +105,14 @@ export function Work({ bridge }: { bridge: Bridge }) {
   const now = clock + offset;
   const item = inbox?.items.find((i) => i.id === openId) ?? null;
 
+  // Not having a Job yet is where every Life starts, not an error: no red, nothing to retry.
+  if (error === ERRORS.no_job) {
+    return (
+      <div class="work">
+        <p class="work-muted">{error}</p>
+      </div>
+    );
+  }
   if (error) {
     return (
       <div class="work">
@@ -234,7 +254,7 @@ function ItemDetail(props: {
       if (res.ok) return props.onDone((await res.json()) as Result);
       const body = (await res.json().catch(() => ({}))) as { error?: string };
       setError(ERRORS[body.error ?? ""] ?? "That did not work. Try again.");
-      if (res.status === 409 || res.status === 410 || res.status === 404) props.onStale();
+      if (staleAfter(res.status, body.error)) props.onStale();
     } catch {
       setError("That did not work. Try again.");
     } finally {
@@ -299,5 +319,5 @@ function celebrate(outcome: string) {
     burst({ x: innerWidth / 2, y: innerHeight / 2 }, 24);
     toast("Shabaash! Great work, Skills up", "green", "★");
   } else if (outcome === "ok") toast("Done. Manager says theek hai.", "gold", "✓");
-  else toast("Shipped it… sloppily. Hope nobody checks.", "pink", "!");
+  else toast("Done… sloppily. Hope nobody checks.", "pink", "!");
 }

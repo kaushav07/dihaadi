@@ -33,7 +33,7 @@
   font-size: 14px;
 }
 .gp-stats small {
-  font-size: 10px;
+  font-size: 12px;
   opacity: 0.85;
 }
 .gp-card {
@@ -57,7 +57,7 @@
   font-size: 14px;
 }
 .gp-card header small {
-  font-size: 11px;
+  font-size: 12px;
   color: #6b5a45;
 }
 .gp-offer {
@@ -93,7 +93,7 @@
   font-size: 12px;
 }
 .gp-route li small {
-  font-size: 11px;
+  font-size: 12px;
   color: #6b5a45;
 }
 .gp-dot {
@@ -161,4 +161,9 @@
 }
 .gp-stats strong.gp-low {
   color: #d62828;
+}
+.gp-wheels {
+  margin: 4px 0;
+  font-size: 12px;
+  opacity: 0.8;
 }

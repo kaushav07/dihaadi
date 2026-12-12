@@ -17,3 +17,13 @@ export function worldHour(now = Date.now()): number {
   }
   return hourOf(realToGame(now));
 }
+
+/** The real time the World Clock shows: in dev, `?date=…` pins it, as it does the hour and the season. */
+export function clockNow(now = Date.now()): number {
+  if (import.meta.env.DEV && typeof location !== "undefined") {
+    const date = new URLSearchParams(location.search).get("date");
+    const at = date ? previewDate(date) : null;
+    if (at !== null) return at;
+  }
+  return now;
+}

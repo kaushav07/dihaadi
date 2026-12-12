@@ -3,10 +3,11 @@ import { autoDrivers, driverLine, driverName, outcomeLines } from "../../shared/
 import { ncrMap } from "../../shared/map";
 import { type Destination, MAX_HAGGLES, type RideQuote, rideDestinations } from "../../shared/ride";
 import { type Place, placeKey } from "../../shared/travel";
-import type { Bridge } from "../bridge";
-import { placeName } from "../game/places";
+import { arriveBy, type Bridge } from "../bridge";
+import { placeName, STATION_SUFFIX } from "../game/places";
 import { bump } from "../juice";
 import { bookRide, fetchLocation, quoteRide } from "../net/api";
+import { IN_CLASS } from "../net/in-class";
 import { toast } from "../toasts";
 import "./AutoRide.css";
 
@@ -21,11 +22,20 @@ type Step =
   | { at: "quote"; to: Place; quote: RideQuote; haggles: number }
   | { at: "done" };
 
-/** Short place names for a driver: "Rajiv Chowk", not "Rajiv Chowk metro station". */
+/** Hub names that are also a metro station's name (Nehru Place, Cyber City…). */
+const HUB_NAMES = new Set(ncrMap.hubs.map((h) => h.name));
+
+/**
+ * Short place names for a driver: "Rajiv Chowk", not "Rajiv Chowk metro station"; "Meerut South",
+ * not "Meerut South Namo Bharat station". A station that shares its name with a hub keeps "metro", so the two never read the same in a list.
+ */
 export function spokenPlace(place: Place, areaId: string): string {
-  return placeName(place, areaId)
-    .replace(/ metro station$/, "")
-    .replace(/^Home \((.+)\)$/, "Ghar ($1)");
+  const name = placeName(place, areaId);
+  if (place.kind === "station") {
+    const short = name.replace(STATION_SUFFIX, "");
+    return HUB_NAMES.has(short) ? `${short} metro` : short;
+  }
+  return name.replace(/^Home \((.+)\)$/, "Ghar ($1)");
 }
 
 /** Books a ride the server has quoted, then tells the HUD and the game. Returns an error code, or null. */
@@ -37,7 +47,7 @@ export async function rideNow(
   const result = await bookRide(req);
   if (!result.ok) return { error: result.error, ...(result.quote ? { quote: result.quote } : {}) };
   bridge.emit("life:changed", undefined);
-  bridge.emit("ride:started", { to: result.place, mode: req.mode, areaId });
+  bridge.emit("ride:started", { to: result.place, mode: req.mode, areaId, arriveBy: arriveBy(result) });
   return null;
 }
 
@@ -143,6 +153,10 @@ export function AutoRide({ bridge, areaId }: { bridge: Bridge; areaId: string })
       if (failed.error === "fare_changed" && failed.quote) {
         say("driver", `Arre, rate badal gaya. Ab ₹${failed.quote.fare}.`);
         setStep({ ...s, quote: failed.quote });
+      } else if (failed.error === "in_class") {
+        say("driver", "Class chhod ke bhaagoge? Pehle padhai poori karo, phir aana.");
+        toast(IN_CLASS, "pink", "📚");
+        setStep({ at: "done" });
       } else if (failed.error === "insufficient_funds") {
         say("driver", driverLine(autoDrivers.broke, driver));
       } else {

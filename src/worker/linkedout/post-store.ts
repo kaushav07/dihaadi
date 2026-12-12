@@ -1,4 +1,4 @@
-import { type AnyColumn, and, count, desc, eq, gte, inArray, lt, or } from "drizzle-orm";
+import { type AnyColumn, and, count, desc, eq, gte, inArray, lt, or, sql } from "drizzle-orm";
 import { type HeadlineChoice, renderPost } from "../../shared/linkedout";
 import { isScriptedPlayerId, scriptedCharacter } from "../../shared/scripted-characters";
 import { isVirtualPostId, type Poster, virtualPosts } from "../../shared/scripted-posts";
@@ -139,14 +139,22 @@ export function postStore(db: Db) {
   }
 
   return {
-    async create(post: { id: string; authorId: string } & HeadlineChoice, now: Date): Promise<void> {
-      await db.insert(posts).values({
-        id: post.id,
-        authorId: post.authorId,
-        templateId: post.templateId,
-        slotValues: post.values,
-        createdAt: now,
-      });
+    /**
+     * Adds the Post unless its author already made {@link MAX_POSTS_PER_DAY} in the last 24 hours,
+     * checked in the same statement, so simultaneous requests cannot slip past the limit together.
+     * False if the limit was reached.
+     */
+    async create(post: { id: string; authorId: string } & HeadlineChoice, now: Date): Promise<boolean> {
+      const since = now.getTime() - 86_400_000;
+      const rows = await db
+        .insert(posts)
+        .select(
+          sql`select ${post.id}, ${post.authorId}, ${post.templateId}, ${JSON.stringify(post.values)}, ${now.getTime()}
+            where (select count(*) from ${posts} where ${posts.authorId} = ${post.authorId}
+              and ${posts.createdAt} >= ${since}) < ${MAX_POSTS_PER_DAY}`,
+        )
+        .returning({ id: posts.id });
+      return rows.length > 0;
     },
 
     /** Posts by `authorId` in the last 24 hours: an index range read of at most the limit. */

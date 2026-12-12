@@ -1,8 +1,19 @@
 import { Hono } from "hono";
-import { CHAPTERS, chapterClaimId, currentChapter, goalMet, goalProgress } from "../../shared/social/story";
+import {
+  CHAPTERS,
+  chapterClaimId,
+  currentChapter,
+  goalMet,
+  goalProgress,
+  type StoryHome,
+  tellChapter,
+} from "../../shared/social/story";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
 import { collectionStore } from "../collections/store";
-import { storyFacts } from "./facts";
+import { storyFacts, storyHome } from "./facts";
+
+/** Before a Life exists (or if it cannot be read): a plain room, words still read well. */
+const NO_HOME: StoryHome = { kind: "single-room", areaName: "Dilli", rent: 9_000 };
 
 /**
  * The main story. `GET /story` is every chapter (done or not), the current one with its goal
@@ -19,13 +30,19 @@ export function storyRoutes(deps: SessionDeps) {
   app.get("/", async (c) => {
     const db = deps.db(c.env);
     const playerId = c.get("playerId");
-    const [facts, claims] = await Promise.all([storyFacts(db, playerId), collectionStore(db).claims(playerId)]);
+    const [facts, claims, home] = await Promise.all([
+      storyFacts(db, playerId),
+      collectionStore(db).claims(playerId),
+      storyHome(db, playerId),
+    ]);
     const done = doneChapters(claims);
     const current = currentChapter(done);
+    // The story's words follow where the Player really lives and what they pay.
+    const told = (ch: (typeof CHAPTERS)[number]) => tellChapter(ch, home ?? NO_HOME);
     return c.json({
-      chapters: CHAPTERS.map((ch) => ({ n: ch.n, title: ch.title, where: ch.where, done: done.has(ch.n) })),
+      chapters: CHAPTERS.map(told).map((ch) => ({ n: ch.n, title: ch.title, where: ch.where, done: done.has(ch.n) })),
       current: current && {
-        ...current,
+        ...told(current),
         progress: goalProgress(current.goal, facts),
         met: goalMet(current.goal, facts),
       },
@@ -37,8 +54,13 @@ export function storyRoutes(deps: SessionDeps) {
     const db = deps.db(c.env);
     const playerId = c.get("playerId");
     const store = collectionStore(db);
-    const [facts, claims] = await Promise.all([storyFacts(db, playerId), store.claims(playerId)]);
-    const current = currentChapter(doneChapters(claims));
+    const [facts, claims, home] = await Promise.all([
+      storyFacts(db, playerId),
+      store.claims(playerId),
+      storyHome(db, playerId),
+    ]);
+    const next = currentChapter(doneChapters(claims));
+    const current = next && tellChapter(next, home ?? NO_HOME);
     if (!current) return c.json({ error: "story_over" }, 409);
     if (!goalMet(current.goal, facts)) return c.json({ error: "not_yet" }, 409);
     const bankBalance = await store.claimPaid(playerId, chapterClaimId(current.n), current.reward, deps.now());

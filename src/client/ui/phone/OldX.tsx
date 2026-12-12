@@ -1,8 +1,8 @@
 import { useEffect, useState } from "preact/hooks";
-import { type Listing, MODELS } from "../../../shared/vehicle";
+import { type Listing, MAX_VEHICLES, MODELS, unsoldListings } from "../../../shared/vehicle";
 import type { Bridge } from "../../bridge";
 import { formatRupees } from "../../juice";
-import { buyVehicle, fetchVehicle, sellVehicle, transportError, type VehicleView } from "../../net/transport";
+import { buyVehicle, fetchVehicle, garageOf, sellVehicle, transportError, type VehicleView } from "../../net/transport";
 import { toast } from "../../toasts";
 import "./Ubar.css";
 
@@ -32,18 +32,19 @@ export function OldX({ bridge }: { bridge: Bridge }) {
       }
       bridge.emit("life:changed", undefined);
       toast(`${MODELS[l.model].name} ab aapki! ${formatRupees(l.price)} gaye. Gaadi app mein dekho.`, "gold", "🔑");
-      setView((v) => (v ? { ...v, vehicle: r.vehicle, challans: r.challans, resale: r.resale } : v));
+      // The gaadi just bought leaves the listings: it is parked outside now.
+      setView((v) => (v ? { ...v, ...garageOf(r), listings: v.listings.filter((x) => x.id !== l.id) } : v));
       setPicked(null);
     } finally {
       setBusy(false);
     }
   }
 
-  async function sell(value: number) {
+  async function sell(vehicleId: string, value: number) {
     setBusy(true);
     setError(null);
     try {
-      const r = await sellVehicle(value);
+      const r = await sellVehicle(vehicleId, value);
       if (!r.ok) {
         setError(transportError(r.error));
         void fetchVehicle().then((f) => f.ok && setView(f));
@@ -51,12 +52,13 @@ export function OldX({ bridge }: { bridge: Bridge }) {
       }
       bridge.emit("life:changed", undefined);
       toast(`Gaadi bik gayi! ${formatRupees(r.sold.net)} account mein aaye.`, "gold", "🤝");
-      setView((v) => (v ? { ...v, vehicle: r.vehicle, challans: r.challans, resale: r.resale } : v));
+      setView((v) => (v ? { ...v, ...garageOf(r) } : v));
     } finally {
       setBusy(false);
     }
   }
 
+  const full = view.vehicles.length >= MAX_VEHICLES;
   if (picked) {
     const spec = MODELS[picked.model];
     return (
@@ -74,6 +76,9 @@ export function OldX({ bridge }: { bridge: Bridge }) {
           {picked.insuranceDays > 0 ? `${picked.insuranceDays} days left` : "expired"}
         </p>
         <p>
+          RC: {picked.rcTransferred ? "dealer transfers it to you" : "in the seller's name; transfer it at the RTO"}
+        </p>
+        <p>
           <em>"{picked.note}"</em>
         </p>
         {error && <p class="ub-error">{error}</p>}
@@ -81,13 +86,8 @@ export function OldX({ bridge }: { bridge: Bridge }) {
           <button type="button" class="ub-cancel" disabled={busy} onClick={() => setPicked(null)}>
             Back
           </button>
-          <button
-            type="button"
-            class="ub-book"
-            disabled={busy || view.vehicle !== null}
-            onClick={() => void buy(picked)}
-          >
-            {view.vehicle ? "You have one already" : busy ? "Paying…" : "Buy now (no test ride)"}
+          <button type="button" class="ub-book" disabled={busy || full} onClick={() => void buy(picked)}>
+            {full ? `Garage full (${MAX_VEHICLES})` : busy ? "Paying…" : "Buy now (no test ride)"}
           </button>
         </div>
       </section>
@@ -96,37 +96,47 @@ export function OldX({ bridge }: { bridge: Bridge }) {
 
   return (
     <div class="ub">
-      {view.vehicle && view.resale && (
-        <section class="ub-confirm">
-          <h3>
-            Sell your {MODELS[view.vehicle.model].name} ({view.vehicle.year})
-          </h3>
-          <p class="ub-fare">{formatRupees(view.resale.value)}</p>
-          {view.resale.challansDue > 0 && (
+      {view.vehicles.map((v) => {
+        const resale = view.resale[v.id];
+        if (!resale) return null;
+        return (
+          <section class="ub-confirm" key={v.id}>
+            <h3>
+              Sell your {MODELS[v.model].name} ({v.year})
+            </h3>
+            <p class="ub-fare">{formatRupees(resale.value)}</p>
+            {resale.challansDue > 0 && (
+              <p>
+                Pending challans {formatRupees(resale.challansDue)} pehle bharenge. Haath mein:{" "}
+                {formatRupees(resale.net)}
+              </p>
+            )}
             <p>
-              Pending challans {formatRupees(view.resale.challansDue)} pehle bharenge. Haath mein:{" "}
-              {formatRupees(view.resale.net)}
+              <em>"Bhai, last kitna?" Buyer ready hai, cash nahi UPI.</em>
             </p>
-          )}
-          <p>
-            <em>"Bhai, last kitna?" Buyer ready hai, cash nahi UPI.</em>
-          </p>
-          <div class="ub-actions">
-            <button
-              type="button"
-              class="ub-book"
-              disabled={busy || view.resale.net < 0}
-              onClick={() => view.resale && void sell(view.resale.value)}
-            >
-              {busy ? "Selling…" : view.resale.net < 0 ? "Challans too high" : "Sell now"}
-            </button>
-          </div>
-        </section>
-      )}
+            <div class="ub-actions">
+              <button
+                type="button"
+                class="ub-book"
+                disabled={busy || resale.net < 0 || v.impoundedAt !== null}
+                onClick={() => void sell(v.id, resale.value)}
+              >
+                {busy
+                  ? "Selling…"
+                  : v.impoundedAt !== null
+                    ? "In the pound"
+                    : resale.net < 0
+                      ? "Challans too high"
+                      : "Sell now"}
+              </button>
+            </div>
+          </section>
+        );
+      })}
       <h3 class="ub-where">Fresh recommendations near you</h3>
       {error && <p class="ub-error">{error}</p>}
       <ul class="ub-list">
-        {view.listings.map((l, i) => {
+        {unsoldListings(view.listings, view.vehicles).map((l, i) => {
           const spec = MODELS[l.model];
           return (
             <li key={l.id} style={{ animationDelay: `${i * 50}ms` }}>

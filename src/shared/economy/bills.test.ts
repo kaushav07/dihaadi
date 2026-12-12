@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { gameToReal } from "../clock";
-import { drinkingWaterCost, electricityBill, monthBills, monthlyUnits, tankerCost } from "./bills";
+import {
+  drinkingWaterCost,
+  electricityBill,
+  isWaterShort,
+  monthBills,
+  monthlyUnits,
+  tankerCost,
+  WATER_SHORT_MONTHS,
+} from "./bills";
 import { CUT_CHANCE, cutsOn, inverterCharge, isPowerCut, powerAt } from "./power";
 
 describe("electricity", () => {
@@ -57,6 +65,15 @@ describe("water", () => {
     expect(drinkingWaterCost("1rk", true)).toBe(0);
     expect(drinkingWaterCost("pg", false)).toBe(0);
     expect(tankerCost("2bhk-share")).toBeLessThan(tankerCost("1rk"));
+  });
+});
+
+describe("water shortage", () => {
+  it("runs April to July, by month number or month key", () => {
+    expect(WATER_SHORT_MONTHS).toEqual([4, 5, 6, 7]);
+    expect([3, 4, 5, 6, 7, 8].map((m) => isWaterShort(m))).toEqual([false, true, true, true, true, false]);
+    expect(isWaterShort("2027-07")).toBe(true);
+    expect(isWaterShort("2027-12")).toBe(false);
   });
 });
 

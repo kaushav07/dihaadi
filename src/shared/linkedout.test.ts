@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { gameToReal } from "./clock";
-import { computeTenure } from "./linkedout";
+import { computeTenure, DEFAULT_HEADLINE, defaultHeadline } from "./linkedout";
 
 const at = (year: number, month: number, day: number) => gameToReal({ year, month, day, hour: 9, minute: 0 });
 
@@ -26,5 +26,14 @@ describe("computeTenure", () => {
     expect(t.totalDays).toBe(425);
     expect(t.months).toBe(13);
     expect(t.label).toBe("1 yr 1 mo");
+  });
+});
+
+describe("defaultHeadline", () => {
+  it("says Fresher without a Job and the Job's title with one", () => {
+    expect(defaultHeadline(null)).toBe(DEFAULT_HEADLINE);
+    expect(defaultHeadline({ title: "Audit Analyst Trainee", companyName: "Delight" })).toBe(
+      "Audit Analyst Trainee @ Delight",
+    );
   });
 });

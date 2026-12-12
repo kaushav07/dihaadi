@@ -1,4 +1,4 @@
-import type { LaptopApp } from "./Laptop";
+import type { LaptopApp } from "./laptop-apps";
 
 export type Tab = "world" | "map" | LaptopApp;
 

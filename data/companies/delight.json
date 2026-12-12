@@ -93,5 +93,46 @@
       "ctcMin": 80000000,
       "ctcMax": 250000000
     }
+  ],
+  "freshers": [
+    {
+      "id": "audit-analyst-trainee",
+      "title": "Audit Analyst Trainee",
+      "track": "trainee",
+      "roleId": "audit-analyst",
+      "ctcMin": 300000,
+      "ctcMax": 360000,
+      "skills": [
+        {
+          "skillId": "documentation",
+          "minLevel": 3
+        },
+        {
+          "skillId": "time-management",
+          "minLevel": 2
+        }
+      ]
+    },
+    {
+      "id": "junior-qa-tester",
+      "title": "Junior QA Tester (Manual)",
+      "track": "qa",
+      "ctcMin": 280000,
+      "ctcMax": 340000,
+      "skills": [
+        {
+          "skillId": "testing",
+          "minLevel": 2
+        }
+      ]
+    },
+    {
+      "id": "data-entry-operator",
+      "title": "Data Entry Operator (Audit Support)",
+      "track": "data-entry",
+      "ctcMin": 210000,
+      "ctcMax": 250000,
+      "skills": []
+    }
   ]
 }

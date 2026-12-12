@@ -3,7 +3,7 @@ import data from "../../data/transport/buses.json";
 import { clockMinutes, isPeak } from "./metro-rules";
 import { mapPoint, UNITS_PER_KM } from "./ride";
 import type { NcrMap } from "./schema/map";
-import { type Place, placeFromKey, placeKey } from "./travel";
+import { HOME, type Place, placeFromKey, placeKey } from "./travel";
 
 /**
  * DTC and cluster buses: routes with real numbers between places on the map, a wait for the
@@ -60,23 +60,42 @@ export function findBusRoute(number: string): BusRoute | undefined {
   return busRoutes.find((r) => r.number === number);
 }
 
-/** The routes that stop at `place`. */
-export function busRoutesAt(place: Place): BusRoute[] {
-  const key = placeKey(place);
+/**
+ * The stop key for a place: Home is its Area's street (`area:<id>`), so a route through a Home
+ * area stops at the Player's door; stations and hubs are their own key.
+ */
+export function stopKey(place: Place, homeAreaId = ""): string {
+  return place.kind === "home" ? `area:${homeAreaId}` : placeKey(place);
+}
+
+/** The place a stop key stands for, to the Player whose Home is in `homeAreaId`; null if not theirs. */
+export function stopPlace(key: string, homeAreaId = ""): Place | null {
+  if (key.startsWith("area:")) return key === `area:${homeAreaId}` ? HOME : null;
+  return placeFromKey(key);
+}
+
+/** The routes that stop at `place` (Home: at the Home area's street). */
+export function busRoutesAt(place: Place, homeAreaId = ""): BusRoute[] {
+  const key = stopKey(place, homeAreaId);
   return busRoutes.filter((r) => r.stops.includes(key));
 }
 
 type MapPart = Pick<NcrMap, "stations" | "areas" | "hubs">;
+
+/** Where a stop is on the map: an Area's street sits by its nearest station, as Home does. */
+function stopPoint(map: MapPart, key: string): { x: number; y: number } | null {
+  if (key.startsWith("area:")) return mapPoint(map, HOME, key.slice("area:".length));
+  const place = placeFromKey(key);
+  return place && mapPoint(map, place, "");
+}
 
 /** Road km along a route from stop `a` to stop `b` (either way), one decimal. */
 export function busKm(map: MapPart, route: BusRoute, a: number, b: number): number {
   const [lo, hi] = a < b ? [a, b] : [b, a];
   let units = 0;
   for (let i = lo; i < hi; i++) {
-    const p = placeFromKey(route.stops[i] as string);
-    const q = placeFromKey(route.stops[i + 1] as string);
-    const pp = p && mapPoint(map, p, "");
-    const qq = q && mapPoint(map, q, "");
+    const pp = stopPoint(map, route.stops[i] as string);
+    const qq = stopPoint(map, route.stops[i + 1] as string);
     if (pp && qq) units += Math.hypot(pp.x - qq.x, pp.y - qq.y);
   }
   return Math.round((units / UNITS_PER_KM) * ROAD_FACTOR * 10) / 10;
@@ -138,12 +157,19 @@ export type BusTrip = {
 
 export type BusError = "no_route" | "not_on_route" | "same_place" | "no_bus";
 
-/** A ticket on route `number` from `from` to `to`, at `minuteOfDay`. */
-export function busTrip(map: MapPart, number: string, from: Place, to: Place, minuteOfDay: number): BusTrip | BusError {
+/** A ticket on route `number` from `from` to `to`, at `minuteOfDay`; Home is the Home area's stop. */
+export function busTrip(
+  map: MapPart,
+  number: string,
+  from: Place,
+  to: Place,
+  minuteOfDay: number,
+  homeAreaId = "",
+): BusTrip | BusError {
   const route = findBusRoute(number);
   if (!route) return "no_route";
-  const a = route.stops.indexOf(placeKey(from));
-  const b = route.stops.indexOf(placeKey(to));
+  const a = route.stops.indexOf(stopKey(from, homeAreaId));
+  const b = route.stops.indexOf(stopKey(to, homeAreaId));
   if (a === -1 || b === -1) return "not_on_route";
   if (a === b) return "same_place";
   const bus = nextBus(map, route, a, b, minuteOfDay);

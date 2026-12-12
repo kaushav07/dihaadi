@@ -40,5 +40,12 @@
     "state": "Haryana",
     "x": 614,
     "y": 634
+  },
+  {
+    "id": "meerut",
+    "name": "Meerut",
+    "state": "Uttar Pradesh",
+    "x": 962,
+    "y": 48
   }
 ]

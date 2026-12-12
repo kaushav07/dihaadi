@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createBridge } from "./bridge";
+import { arriveBy, createBridge, onTheWayLine } from "./bridge";
 
 describe("bridge", () => {
   it("delivers events to subscribers", () => {
@@ -29,5 +29,47 @@ describe("bridge", () => {
     b.on("laptop:open", handler);
     a.emit("laptop:open", undefined);
     expect(handler).not.toHaveBeenCalled();
+  });
+
+  it("replays the last payload to a late subscriber that asks for it", () => {
+    const bridge = createBridge();
+    const where = { place: { kind: "area" as const, id: "hauz-khas" }, zone: null };
+    bridge.emit("world:entered", where);
+    const plain = vi.fn();
+    const late = vi.fn();
+    const later = vi.fn();
+    bridge.on("world:entered", plain);
+    bridge.on("world:entered", late, { replay: true });
+    bridge.on("world:entered", later, { replay: true });
+    expect(plain).not.toHaveBeenCalled();
+    expect(late).toHaveBeenCalledWith(where);
+    expect(later).toHaveBeenCalledWith(where);
+  });
+
+  it("replays nothing when the event never fired", () => {
+    const handler = vi.fn();
+    createBridge().on("world:entered", handler, { replay: true });
+    expect(handler).not.toHaveBeenCalled();
+  });
+});
+
+describe("arriveBy", () => {
+  it("counts the trip's time left on the server's clock from this browser's now", () => {
+    // The server's clock is an hour ahead of this browser's; only the gap matters.
+    const at = arriveBy({ trip: { arrivesAt: 3_600_000 + 12_000 }, now: 3_600_000 }, 1_000);
+    expect(at).toBeGreaterThanOrEqual(13_000);
+    expect(at).toBeLessThan(14_000);
+  });
+
+  it("never waits for a trip that already ended", () => {
+    const at = arriveBy({ trip: { arrivesAt: 5_000 }, now: 9_000 }, 1_000);
+    expect(at).toBeLessThan(2_000);
+  });
+});
+
+describe("onTheWayLine", () => {
+  it("says at least one minute is left", () => {
+    expect(onTheWayLine(10, 1_000)).toContain("1 min");
+    expect(onTheWayLine(5_000, 1_000)).toContain("5 min");
   });
 });

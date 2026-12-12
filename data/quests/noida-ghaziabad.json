@@ -53,6 +53,7 @@
       "sprite": "uncle"
     },
     "place": "area:ghaziabad-indirapuram",
+    "waterShort": true,
     "hours": {
       "from": 6,
       "to": 10

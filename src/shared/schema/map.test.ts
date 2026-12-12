@@ -63,9 +63,9 @@ describe("data/map files", () => {
 });
 
 describe("NCR Map", () => {
-  it("has the six NCR cities", () => {
+  it("has the NCR cities, Meerut included", () => {
     expect(cities.map((c) => c.id).sort()).toEqual(
-      ["delhi", "faridabad", "ghaziabad", "greater-noida", "gurugram", "noida"].sort(),
+      ["delhi", "faridabad", "ghaziabad", "greater-noida", "gurugram", "meerut", "noida"].sort(),
     );
   });
 

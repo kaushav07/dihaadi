@@ -16,6 +16,14 @@ export function nextStars(stars: number, rating: number): number {
   return Math.round(stars * (1 - WEIGHT) + rating * 100 * WEIGHT);
 }
 
+/** Hundredths of a star a cancelled gig costs: small, but the app remembers. */
+export const CANCEL_PENALTY = 5;
+
+/** The partner rating after cancelling an accepted gig (never below 1.00). */
+export function cancelStars(stars: number): number {
+  return Math.max(100, stars - CANCEL_PENALTY);
+}
+
 export function starsLabel(stars: number): string {
   return (stars / 100).toFixed(2);
 }
@@ -43,12 +51,22 @@ export const DAILY_TARGET: Readonly<Record<GigApp, { orders: number; bonus: numb
 
 export type DayCount = { day: string; orders: number };
 
+/** The day a count belongs to, per app: each app's target counts only its own gigs. */
+function appDay(app: GigApp, today: string): string {
+  return `${today}:${app}`;
+}
+
+/** How many gigs for `app` count towards today's target. */
+export function ordersToday(app: GigApp, prev: DayCount | null, today: string): number {
+  return prev?.day === appDay(app, today) ? prev.orders : 0;
+}
+
 /**
- * Counts a finished gig towards today's target. The bonus is paid once, on the gig that hits
- * the target.
+ * Counts a finished gig towards today's target for its app. The bonus is paid once, on the gig
+ * that hits the target; gigs on another app start that app's count afresh.
  */
 export function countOrder(app: GigApp, prev: DayCount | null, today: string): { count: DayCount; bonus: number } {
-  const orders = prev?.day === today ? prev.orders + 1 : 1;
+  const orders = ordersToday(app, prev, today) + 1;
   const target = DAILY_TARGET[app];
-  return { count: { day: today, orders }, bonus: orders === target.orders ? target.bonus : 0 };
+  return { count: { day: appDay(app, today), orders }, bonus: orders === target.orders ? target.bonus : 0 };
 }

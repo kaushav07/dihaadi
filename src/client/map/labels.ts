@@ -75,16 +75,27 @@ class Grid {
   }
 }
 
+/** A marker drawn at a fixed size on screen (the Home pin and its name), in px round its point. */
+export type KeepOut = { x: number; y: number; left: number; top: number; right: number; bottom: number };
+
 /**
  * Which labels show at camera scale `s`, and where: a placement per shown label id. Pins in
- * `pins` (every station and hub) are kept clear too, so a name never hides a stop.
+ * `pins` (every station and hub) are kept clear too, so a name never hides a stop, and so are
+ * the `keepOut` markers (the Home pin), so no name hides under them.
  */
-export function placeLabels(items: LabelItem[], s: number, pins: Point[] = []): Map<string, Placement> {
+export function placeLabels(
+  items: LabelItem[],
+  s: number,
+  pins: Point[] = [],
+  keepOut: KeepOut[] = [],
+): Map<string, Placement> {
   const grid = new Grid(80 / s);
   for (const p of pins) {
     const r = PIN_PX / s;
     grid.add({ x0: p.x - r, y0: p.y - r, x1: p.x + r, y1: p.y + r });
   }
+  for (const k of keepOut)
+    grid.add({ x0: k.x - k.left / s, y0: k.y - k.top / s, x1: k.x + k.right / s, y1: k.y + k.bottom / s });
   const order = [...items].sort((a, b) => b.priority - a.priority || a.text.length - b.text.length);
   const out = new Map<string, Placement>();
   for (const item of order) {

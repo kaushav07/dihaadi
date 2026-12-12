@@ -4,6 +4,7 @@ import {
   clockOffset,
   correctedNow,
   daysInMonth,
+  gameMinutesBetween,
   gameToReal,
   isLeapYear,
   REAL_DAY_MS,
@@ -192,5 +193,23 @@ describe("addGameMinutes", () => {
   it("returns the same instant for zero minutes and rejects negatives", () => {
     expect(addGameMinutes(E, 0)).toBe(E);
     expect(() => addGameMinutes(E, -1)).toThrow(RangeError);
+  });
+});
+
+describe("gameMinutesBetween", () => {
+  it("undoes addGameMinutes, across month boundaries too", () => {
+    const start = Date.UTC(2027, 0, 1, 23, 0);
+    for (const minutes of [0, 90, 24 * 60, 40 * 24 * 60]) {
+      expect(gameMinutesBetween(start, addGameMinutes(start, minutes))).toBe(minutes);
+    }
+  });
+
+  it("is 0 backwards", () => {
+    expect(gameMinutesBetween(Date.UTC(2027, 0, 2), Date.UTC(2027, 0, 1))).toBe(0);
+  });
+
+  it("counts a real day as a whole game month", () => {
+    // January has 31 days: one real day is 31 game days.
+    expect(gameMinutesBetween(Date.UTC(2027, 0, 1), Date.UTC(2027, 0, 2))).toBe(31 * 24 * 60);
   });
 });

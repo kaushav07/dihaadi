@@ -48,16 +48,14 @@ export function checkInStore(db: Db) {
     },
 
     /**
-     * Adds `delta` to the bank balance unless `firstMonth` is already settled, so a racing
-     * Check-in cannot pay twice. Must run in the same batch as, and before, the payslip inserts.
+     * Moves the bank balance by `amount` with its UPI note unless `firstMonth` is already settled,
+     * so a racing Check-in cannot pay twice. Every move of one pay day must run in the same batch
+     * as, and before, the payslip inserts (the guard holds for all of them or none).
      */
-    creditUnlessSettled(playerId: string, firstMonth: string, delta: number): BatchItem<"sqlite"> {
+    moveUnlessSettled(playerId: string, firstMonth: string, amount: number, note: string): BatchItem<"sqlite"> {
       return db
         .update(lives)
-        .set({
-          bankBalance: sql`${lives.bankBalance} + ${delta}`,
-          txnNote: delta >= 0 ? "Salary credited (less rent)" : "Room rent",
-        })
+        .set({ bankBalance: sql`${lives.bankBalance} + ${amount}`, txnNote: note })
         .where(
           and(
             eq(lives.playerId, playerId),

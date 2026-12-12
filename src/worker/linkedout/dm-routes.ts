@@ -122,6 +122,7 @@ export function dmRoutes(deps: SessionDeps) {
       return c.json({ error: "too_many_messages" }, 429);
     }
     const message = await store.send(me, other, body.data, crypto.randomUUID(), new Date(now));
+    if (!message) return c.json({ error: "too_many_messages" }, 429);
     return c.json({ id: message.id, mine: true, text: renderDm(message), createdAt: message.createdAt }, 201);
   });
 

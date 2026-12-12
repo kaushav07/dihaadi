@@ -62,6 +62,32 @@
   font-size: 13px;
   line-height: 1.35;
 }
+/* Aisle tabs wrap rather than scroll: a hidden last tab (Max's "Home") was never found. */
+.shop-aisles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-bottom: 4px;
+  flex-shrink: 0;
+}
+/* `#ui button` would otherwise paint every tab the same blue, so the open aisle did not show. */
+#ui .shop-aisle {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  font: inherit;
+  font-size: 12px;
+  border-radius: 999px;
+  border: 2px solid #e4dcf5;
+  background: #fff;
+  box-shadow: none;
+  color: #22170b;
+  cursor: pointer;
+}
+#ui .shop-aisle-on {
+  background: #2a9d8f;
+  border-color: #2a9d8f;
+  color: #fff;
+}
 .shop-menu {
   list-style: none;
   margin: 0;
@@ -100,7 +126,7 @@
   font-size: 13px;
 }
 .shop-text small {
-  font-size: 11px;
+  font-size: 12px;
   color: #6b5a45;
 }
 .shop-price {
@@ -161,7 +187,15 @@
   border-radius: 6px;
   background: #ef476f;
   color: #fff8e6;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
+}
+
+/* Landscape phones: the tab bar is one slim row, so the counter sits lower and shows more of its menu. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .shop-counter {
+    bottom: 64px;
+    max-height: calc(100vh - 64px - 76px);
+  }
 }

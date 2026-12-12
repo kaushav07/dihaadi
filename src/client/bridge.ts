@@ -77,14 +77,19 @@ export type BridgeEvents = {
     areaId: string;
     livery?: Livery;
     vehicle?: "two-wheeler" | "car";
+    /**
+     * When (this browser's `Date.now()`) the server says the trip ends; see `arriveBy`. The
+     * destination's street waits for it, since the server refuses most actions mid-trip.
+     */
+    arriveBy?: number;
   };
   /**
    * Game to UI: the Player walked up to a bus stop, an e-rickshaw stand or a petrol pump. The
    * street holds still until the UI sends `dialogue:closed` or `ride:started`.
    */
   "transport:spot": { spot: "bus-stop" | "erickshaw" | "fuel-pump" };
-  /** Game to UI: the Player walked up to a station's ticket counter or a ticket vending machine. */
-  "metro:counter": { stationId: string; machine: "counter" | "tvm" };
+  /** Game to UI: the Player walked up to a station's ticket counter, a TVM, or Namo Bharat's QR machine. */
+  "metro:counter": { stationId: string; machine: "counter" | "tvm" | "qr" };
   /** Game to UI: the Player stepped aboard a train; ask where to get off. */
   "metro:alight": { stationId: string; lineId: string; heading: Heading };
   /** UI to game: the stop picked to ride to, or null to step back off the train. */
@@ -129,23 +134,52 @@ export type BridgeEvents = {
 type Handler<T> = (payload: T) => void;
 
 /** A tiny typed event bus. One instance is created in main.tsx and handed to both sides. */
+/** Slack for rounding and the request's way back, so the street never opens a moment early. */
+const ARRIVAL_SLACK_MS = 400;
+
+/**
+ * This browser's time at which a trip the server just started ends. Uses the gap between the
+ * server's `now` and `trip.arrivesAt`, so a clock that runs fast or slow here does not matter.
+ */
+export function arriveBy(started: { trip: { arrivesAt: number }; now: number }, localNow = Date.now()): number {
+  return localNow + Math.max(0, started.trip.arrivesAt - started.now) + ARRIVAL_SLACK_MS;
+}
+
+/** What the Player hears while the trip is still on the road after the ride animation ends. */
+export function onTheWayLine(waitMs: number, msPerGameMinute: number): string {
+  const minutes = Math.max(1, Math.round(waitMs / msPerGameMinute));
+  return `Raaste mein… ${minutes} min aur. (Jam hai, horn se khulega nahi.)`;
+}
+
 export type Bridge = {
-  on<K extends keyof BridgeEvents>(event: K, handler: Handler<BridgeEvents[K]>): () => void;
+  /**
+   * Subscribe to an event. With `replay`, the handler also gets the last payload emitted before it
+   * subscribed (if any), for UI that mounts after the scene already said where the Player is.
+   */
+  on<K extends keyof BridgeEvents>(
+    event: K,
+    handler: Handler<BridgeEvents[K]>,
+    opts?: { replay?: boolean },
+  ): () => void;
   emit<K extends keyof BridgeEvents>(event: K, payload: BridgeEvents[K]): void;
 };
 
 export function createBridge(): Bridge {
   const handlers = new Map<keyof BridgeEvents, Set<Handler<never>>>();
+  const last = new Map<keyof BridgeEvents, { payload: unknown }>();
   return {
-    on(event, handler) {
+    on(event, handler, opts) {
       const set = handlers.get(event) ?? new Set();
       set.add(handler as Handler<never>);
       handlers.set(event, set);
+      const held = opts?.replay ? last.get(event) : undefined;
+      if (held) handler(held.payload as BridgeEvents[typeof event]);
       return () => {
         set.delete(handler as Handler<never>);
       };
     },
     emit(event, payload) {
+      last.set(event, { payload });
       for (const h of [...(handlers.get(event) ?? [])]) (h as Handler<typeof payload>)(payload);
     },
   };

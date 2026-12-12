@@ -5,11 +5,13 @@ import { companies } from "../../shared/companies";
 import { interviewQuestions } from "../../shared/economy/career";
 import { callOn, SEND_OFF } from "../../shared/economy/family";
 import { HOUSING_OPTIONS, moveInCost } from "../../shared/economy/housing";
+import { gameDateKey } from "../../shared/jobs/game-time";
+import { finalSettlement, monthLabel } from "../../shared/pay-day";
 import { streetEventAt } from "../../shared/seasons/events";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
-import { jobs, lives } from "../db/schema";
+import { jobs, lives, payslips, upiTxns } from "../db/schema";
 import { createTestDb } from "../db/test-db";
 import type { EconomyView } from "./view";
 
@@ -77,11 +79,11 @@ async function post(cookie: string, path: string, body?: unknown) {
   return { status: res.status, body: (await res.json()) as EconomyView & { error?: string } & Record<string, unknown> };
 }
 
-async function giveJob(level = "junior", ctc = 400_000) {
+async function giveJob(level = "junior", ctc = 400_000, roleId = "software-engineer") {
   await db.insert(jobs).values({
     playerId: "p1",
     companyId: "infosus",
-    roleId: "software-engineer",
+    roleId,
     level,
     title: "Systems Engineer",
     ctc,
@@ -187,6 +189,21 @@ describe("/api/economy", () => {
     expect(r.body.balance).toBe(90_000 + (v.savings.sip?.value ?? 0));
   });
 
+  it("gives every FD its own id, so breaking one never takes another with it", async () => {
+    const cookie = await withLife();
+    expect((await post(cookie, "/fd", { amount: 10_000, term: 12 })).status).toBe(201);
+    expect((await post(cookie, "/fd", { amount: 20_000, term: 12 })).status).toBe(201);
+    const first = (await view(cookie)).savings.fds[0]?.id ?? "";
+    expect((await call(cookie, "POST", `/economy/fd/${first}/break`)).status).toBe(201);
+    // Same month, same count and same amount as the one still open.
+    expect((await post(cookie, "/fd", { amount: 20_000, term: 12 })).status).toBe(201);
+    const fds = (await view(cookie)).savings.fds;
+    expect(new Set(fds.map((f) => f.id)).size).toBe(2);
+    expect((await call(cookie, "POST", `/economy/fd/${fds[1]?.id}/break`)).status).toBe(201);
+    expect((await view(cookie)).savings.fds).toHaveLength(1);
+    expect(await balance()).toBe(80_000);
+  });
+
   it("lets only one of two simultaneous spends through when money covers one", async () => {
     const cookie = await withLife(30_000);
     const [a, b] = await Promise.all([
@@ -215,6 +232,26 @@ describe("/api/economy", () => {
     const paid = await post(cookie, "/card/pay", { amount: due });
     expect(paid.status).toBe(201);
     expect(paid.body.card?.payable).toBe(0);
+  });
+
+  it("offers a tanker in a flat whenever water is short, April to July, once a month", async () => {
+    const cookie = await withLife();
+    const flat = HOUSING_OPTIONS.find((o) => o.kind === "1rk");
+    if (!flat) throw new Error("no 1RK");
+    expect((await post(cookie, "/home/move", { optionId: flat.id })).status).toBe(201);
+    await setBalance(100_000);
+    // February and March: taps run.
+    expect((await view(cookie)).home.tanker).toBeNull();
+    expect((await post(cookie, "/home/tanker")).status).toBe(409);
+    for (const month of ["April", "May", "June", "July"]) {
+      months(1);
+      if (month === "April") months(1); // February to April
+      expect((await view(cookie)).home.tanker, month).toBeGreaterThan(0);
+      expect((await post(cookie, "/home/tanker")).status, month).toBe(201);
+      expect((await view(cookie)).home.tanker, month).toBeNull();
+    }
+    months(1); // August: the monsoon is in.
+    expect((await view(cookie)).home.tanker).toBeNull();
   });
 
   it("buys an inverter by UPI and shows its battery", async () => {
@@ -248,6 +285,60 @@ describe("/api/economy", () => {
     expect(v.career.notice).toBeNull();
   });
 
+  it("pays the old Job's final settlement, pro rata, when the notice ends", async () => {
+    const cookie = await withLife();
+    await giveJob("junior", 600_000);
+    const r = await post(cookie, "/career/resign");
+    const endsAt = r.body.career.notice?.endsAt ?? 0;
+    now = endsAt + 1;
+    await view(cookie);
+    const expected = finalSettlement(
+      {
+        companyId: "infosus",
+        title: "Systems Engineer",
+        ctc: 600_000,
+        level: "junior",
+        variablePayPercent: infosus?.variablePayPercent ?? 0,
+        startedGameDate: "2027-02-10",
+      },
+      gameDateKey(endsAt),
+    );
+    const rows = await db.select().from(upiTxns).where(eq(upiTxns.playerId, "p1"));
+    const settled = rows.filter((t) => t.note.startsWith("Final settlement: "));
+    expect(expected?.inHand).toBeGreaterThan(0);
+    expect(settled).toHaveLength(1);
+    expect(settled[0]?.amount).toBe(expected?.inHand);
+    expect(settled[0]?.note).toBe(
+      `Final settlement: ${infosus?.name} (${expected?.days} days of ${monthLabel(expected?.month ?? "")})`,
+    );
+    // Once only.
+    await view(cookie);
+    const again = await db.select().from(upiTxns).where(eq(upiTxns.playerId, "p1"));
+    expect(again.filter((t) => t.note.startsWith("Final settlement: "))).toHaveLength(settled.length);
+  });
+
+  it("pays no final settlement for a month pay day already paid the old Job in full", async () => {
+    const cookie = await withLife();
+    await giveJob("junior", 600_000);
+    const r = await post(cookie, "/career/resign");
+    const endsAt = r.body.career.notice?.endsAt ?? 0;
+    await db.insert(payslips).values({
+      playerId: "p1",
+      month: gameDateKey(endsAt).slice(0, 7),
+      companyId: "infosus",
+      title: "Systems Engineer",
+      payslip: null,
+      inHand: 40_000,
+      rent: 0,
+      balanceAfter: 0,
+      settledAt: new Date(now),
+    });
+    now = endsAt + 1;
+    await view(cookie);
+    const rows = await db.select().from(upiTxns).where(eq(upiTxns.playerId, "p1"));
+    expect(rows.filter((t) => t.note.startsWith("Final settlement: "))).toHaveLength(0);
+  });
+
   it("interviews on KaamDhanda and joins with a hike", async () => {
     const cookie = await withLife();
     const list = (await (await call(cookie, "GET", "/economy/career/openings")).json()) as {
@@ -264,6 +355,25 @@ describe("/api/economy", () => {
     const joined = await post(cookie, "/career/accept");
     expect(joined.status).toBe(201);
     expect(joined.body.career.job?.companyId).toBe(opening.companyId);
+  });
+
+  it("a support-desk fresher who switches on KaamDhanda joins the new Company as an engineer", async () => {
+    const cookie = await withLife();
+    await giveJob("junior", 250_000, "bpo-support");
+    const list = (await (await call(cookie, "GET", "/economy/career/openings")).json()) as {
+      openings: { id: string; stretch: boolean; companyId: string }[];
+    };
+    const opening = list.openings.find((o) => o.companyId !== "infosus");
+    if (!opening) throw new Error("no openings elsewhere");
+    const answers = interviewQuestions("p1", opening.id).map((q) => q.answer);
+    expect((await post(cookie, "/career/interview", { openingId: opening.id, answers })).status).toBe(201);
+    const accepted = await post(cookie, "/career/accept");
+    expect(accepted.status).toBe(201);
+    now = (accepted.body.career.notice?.endsAt ?? 0) + 1;
+    await view(cookie);
+    const job = await db.select().from(jobs).where(eq(jobs.playerId, "p1")).get();
+    expect(job?.companyId).toBe(opening.companyId);
+    expect(job?.roleId).toBe("software-engineer");
   });
 
   it("boss events come and the answer moves mood", async () => {
@@ -311,11 +421,22 @@ describe("/api/economy", () => {
     const r = await post(cookie, "/family/answer", { reply: "ate" });
     expect(r.status).toBe(201);
     expect(r.body.mood.value).toBe(66);
+    // Answered: it no longer rings, even for a fresh read after a reload.
+    expect((await view(cookie)).family.ringing).toBeNull();
     expect((await post(cookie, "/family/answer", { reply: "ate" })).status).toBe(409);
     expect((await post(cookie, "/family/send", { amount: 777 })).status).toBe(409);
     const sent = await post(cookie, "/family/send", { amount: 2_000 });
     expect(sent.body.family.sentHome).toBe(2_000);
     expect(sent.body.balance).toBe(98_000);
+  });
+
+  it("the payslips show the leased home's rent, not the single room's", async () => {
+    const cookie = await withLife();
+    const before = (await (await call(cookie, "GET", "/pay")).json()) as { rent: number; leased: boolean };
+    expect(before.leased).toBe(false);
+    await post(cookie, "/home/move", { optionId: "pg-laxmi-nagar" });
+    const after = (await (await call(cookie, "GET", "/pay")).json()) as { rent: number; leased: boolean };
+    expect(after).toMatchObject({ rent: 8_500, leased: true });
   });
 
   it("the check-in stops charging single-room rent once a lease starts", async () => {
@@ -359,5 +480,27 @@ describe("mood from street events", () => {
     expect(r.status).toBe(409);
     expect(r.body).toMatchObject({ error: "no_event_here" });
     expect((await post(cookie, "/mood/event", { event: "party" })).status).toBe(404);
+  });
+
+  it("lifts the mood a little for petting a dog, once per animal per game day", async () => {
+    const cookie = await withLife();
+    now = gameToReal({ year: 2027, month: 2, day: 10, hour: 10, minute: 0 });
+    const mood = async () =>
+      ((await (await call(cookie, "GET", "/economy/mood")).json()) as { mood: { value: number } }).mood.value;
+    const before = await mood();
+    const r = await post(cookie, "/mood/animal", { animal: "dog", act: "pet", n: 0 });
+    expect(r.status).toBe(201);
+    expect(r.body).toMatchObject({ animal: { animal: "dog", act: "pet", delta: 2 } });
+    expect(await mood()).toBe(before + 2);
+    // The same dog again today: nothing more.
+    expect((await post(cookie, "/mood/animal", { animal: "dog", act: "pet", n: 0 })).status).toBe(409);
+    // Another animal, a cow fed: its own lift.
+    expect((await post(cookie, "/mood/animal", { animal: "cow", act: "feed", n: 0 })).status).toBe(201);
+    expect(await mood()).toBe(before + 5);
+    // A cat cannot be fed for mood; that line promises none.
+    expect((await post(cookie, "/mood/animal", { animal: "cat", act: "feed", n: 0 })).status).toBe(409);
+    // Next game day, the same dog is happy to see you again.
+    now = gameToReal({ year: 2027, month: 2, day: 11, hour: 10, minute: 0 });
+    expect((await post(cookie, "/mood/animal", { animal: "dog", act: "pet", n: 0 })).status).toBe(201);
   });
 });

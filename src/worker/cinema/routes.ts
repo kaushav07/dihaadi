@@ -16,13 +16,16 @@ import {
   WATCH_EFFECT,
 } from "../../shared/cinema";
 import { realToGame } from "../../shared/clock";
-import { eat, needsAt } from "../../shared/needs";
+import { moodEnergyFactor } from "../../shared/economy/mood";
+import { eat, energyPausedFrom, needsAt } from "../../shared/needs";
 import type { Mall } from "../../shared/schema/world";
 import type { Place } from "../../shared/travel";
 import { malls, zonesAt } from "../../shared/world/zones";
 import type { SessionDeps } from "../auth/require-player";
 import { requirePlayer } from "../auth/require-player";
 import type { CinemaTicketRow } from "../db/schema";
+import { cardRefused, PayVia, paymentFor } from "../economy/payment";
+import { economyStore } from "../economy/store";
 import { lifeStore } from "../life/store";
 import { locationStore } from "../location/store";
 import { needsNow } from "../shop/needs-now";
@@ -33,6 +36,8 @@ const TicketBody = z.object({
   mallId: z.string().min(1).max(64),
   showId: z.string().min(1).max(20),
   seat: z.string().min(2).max(3),
+  /** UPI from the bank (default), or the Udhaar card. */
+  pay: PayVia,
 });
 
 const WatchBody = z.object({ ticketId: z.string().min(1).max(64) });
@@ -136,15 +141,25 @@ export function cinemaRoutes(deps: SessionDeps & { newId: () => string }) {
     if (!canBook(show, now)) return c.json({ error: "show_closed" }, 409);
     if (soldSeats(mall.id, show, mall.status).has(seat)) return c.json({ error: "seat_taken" }, 409);
     const price = ticketPrice(mall.multiplex, seat, realToGame(show.startsAt));
-    if (life.bankBalance < price) return c.json({ error: "insufficient_funds", price }, 402);
+    const via = body.data.pay;
+    if (via === "upi" && life.bankBalance < price) return c.json({ error: "insufficient_funds", price }, 402);
+    const pay = await paymentFor(db, playerId, via, price, `${mall.multiplex} ${show.movie.title}, seat ${seat}`, now);
+    if ("error" in pay) return cardRefused(pay.error);
     const id = deps.newId();
-    const result = await cinemaStore(db).buy(playerId, { id, mallId: mall.id, showId, seat, price, boughtAt: now });
+    const result = await cinemaStore(db).buy(
+      playerId,
+      { id, mallId: mall.id, showId, seat, price, boughtAt: now },
+      pay,
+    );
     if (result === "taken") return c.json({ error: "seat_taken" }, 409);
-    if (result === null) return c.json({ error: "insufficient_funds", price }, 402);
+    if (result === null) {
+      return via === "card" ? c.json({ error: "try_again" }, 409) : c.json({ error: "insufficient_funds", price }, 402);
+    }
     return c.json(
       {
         ticket: { id, showId, seat, price, watched: false } satisfies TicketView,
         bankBalance: result,
+        paidBy: via,
         hallOpen: hallOpen(show, now),
         now,
       },
@@ -165,7 +180,11 @@ export function cinemaRoutes(deps: SessionDeps & { newId: () => string }) {
     if (!show) return c.json({ error: "no_such_show" }, 404);
     const now = deps.now();
     if (!canFinish(show, now)) return c.json({ error: now < show.endsAt ? "still_running" : "too_late" }, 409);
-    const needs = eat(await needsNow(db, playerId, now), WATCH_EFFECT);
+    // A film is a rest: Energy does not run down in the seat (from the show's start), then the lift.
+    const current = await needsNow(db, playerId, now);
+    const [stored, mood] = await Promise.all([shopStore(db).needsSeen(playerId), economyStore(db).mood(playerId, now)]);
+    const rested = energyPausedFrom(stored?.record ?? null, show.startsAt, moodEnergyFactor(mood));
+    const needs = eat({ ...current, energy: Math.max(current.energy, rested) }, WATCH_EFFECT);
     if (!(await store.watch(playerId, ticket.id, needs, now))) return c.json({ error: "already_watched" }, 409);
     return c.json({ needs, movie: show.movie.title, now });
   });

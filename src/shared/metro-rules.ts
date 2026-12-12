@@ -56,13 +56,23 @@ export function clockText(minuteOfDay: number): string {
 }
 
 /** Where the World Clock is: minutes after game midnight (with fractions) and the weekday (0 = Sunday). */
-export type GameMoment = { minuteOfDay: number; weekday: number };
+/**
+ * A moment on the World Clock as the timetable sees it. `slowdown` is the weather's drag on the
+ * trains (1.25 in fog, see `metroSlowdown`); left out, 1.
+ */
+export type GameMoment = { minuteOfDay: number; weekday: number; slowdown?: number };
 
 export function gameMoment(realMs: number): GameMoment {
   const t = realToGame(realMs);
   const start = startOfGameDay(t.year, t.month, t.day);
   const minuteOfDay = ((realMs - start) / realMsPerGameDay(t.year, t.month)) * 1440;
-  return { minuteOfDay, weekday: t.weekday };
+  return { minuteOfDay, weekday: t.weekday, slowdown: fogSlowdown(realMs) };
+}
+
+/** How much the weather slows the trains at a real instant: winter fog makes every hop longer. */
+export function fogSlowdown(realMs: number): number {
+  const t = realToGame(realMs);
+  return metroSlowdown(weatherAt(t, hourOf(t)));
 }
 
 /** Peak hours, when trains run closest together and the card's off-peak discount stops. */
@@ -131,6 +141,20 @@ export function hopsBetween(line: Pick<MetroLine, "stations">, from: string, to:
   return Math.abs(b - a);
 }
 
+/**
+ * Every station a train calls at or runs through from one station to another along a line, both
+ * ends included, in riding order; [] if they are not both on it. A station listed twice on a looping
+ * line appears once.
+ */
+export function stationsRidden(line: Pick<MetroLine, "stations">, from: string, to: string): string[] {
+  const a = stopIndex(line, from);
+  const heading = headingBetween(line, from, to);
+  if (heading === null) return [];
+  const b = heading === "up" ? line.stations.indexOf(to, a + 1) : line.stations.lastIndexOf(to, a - 1);
+  const run = heading === "up" ? line.stations.slice(a, b + 1) : line.stations.slice(b, a + 1).reverse();
+  return [...new Set(run)];
+}
+
 /** The stations a train on that heading still calls at after this one, in order. */
 export function stopsAhead(line: Pick<MetroLine, "stations">, stationId: string, heading: Heading): string[] {
   const a = stopIndex(line, stationId);
@@ -145,6 +169,8 @@ export type TrainCall = {
   /** Minutes after midnight it arrives (may pass 1440 for a train after midnight). */
   at: number;
   terminusId: string;
+  /** Running late in fog (the board says so). */
+  delayed?: boolean;
 };
 
 /**
@@ -166,7 +192,11 @@ export function nextTrains(
   if (idx === -1) return [];
   if (heading === "up" && idx === line.stations.length - 1) return [];
   if (heading === "down" && idx === 0) return [];
-  const offset = (heading === "up" ? idx : line.stations.length - 1 - idx) * hopMinutes(line.id);
+  // In fog every hop takes longer, so a train reaches stations down the line later: the same
+  // slowdown `metroRideMinutes` charges a ride.
+  const slowdown = now.slowdown ?? 1;
+  const offset = (heading === "up" ? idx : line.stations.length - 1 - idx) * hopMinutes(line.id) * slowdown;
+  const delayed = slowdown > 1 ? { delayed: true } : {};
   const terminusId = terminusOf(line, heading);
   const out: TrainCall[] = [];
   // Yesterday's late trains still running after midnight, then today's.
@@ -181,7 +211,7 @@ export function nextTrains(
       const inMinutes = at - now.minuteOfDay;
       if (inMinutes < -dwell) continue;
       if (inMinutes > horizon) break;
-      out.push({ inMinutes: Math.max(0, inMinutes), at, terminusId });
+      out.push({ inMinutes: Math.max(0, inMinutes), at, terminusId, ...delayed });
       if (out.length >= count) return out;
     }
   }
@@ -212,6 +242,5 @@ export function validRecharge(amount: number, balance: number, first = false): b
  * a little longer when winter fog slows the trains.
  */
 export function metroRideMinutes(hops: number, realMs: number, minutesPerHop = DEFAULT_MINUTES_PER_HOP): number {
-  const t = realToGame(realMs);
-  return Math.ceil(hops * minutesPerHop * metroSlowdown(weatherAt(t, hourOf(t))));
+  return Math.ceil(hops * minutesPerHop * fogSlowdown(realMs));
 }

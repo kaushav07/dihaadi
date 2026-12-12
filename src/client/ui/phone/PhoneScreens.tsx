@@ -3,6 +3,7 @@ import type { Auth } from "../AuthPanel";
 import { AccountActions } from "../AuthPanel";
 import { Laptop } from "../Laptop";
 import { type Life, LifeSummary } from "../LifePanel";
+import { QrSheet } from "../MetroPanels";
 import { DilliDiary } from "../social/DilliDiary";
 import { Kahaani } from "../social/Kahaani";
 import { Yaar } from "../social/Yaar";
@@ -16,6 +17,7 @@ import { Jhola } from "./Jhola";
 import { KaamChalu } from "./KaamChalu";
 import { KaamDhanda } from "./KaamDhanda";
 import { OldX } from "./OldX";
+import { Padhai } from "./Padhai";
 import { PhonePaisa } from "./PhonePaisa";
 import { Ubar } from "./Ubar";
 import type { PhoneLife } from "./usePhoneLife";
@@ -45,7 +47,7 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
     case "work":
       return <Laptop bridge={deps.bridge} app="work" />;
     case "kaamchalu":
-      return <KaamChalu />;
+      return <KaamChalu areaId={deps.life.areaId} />;
     case "yaar":
       return <Yaar bridge={deps.bridge} />;
     case "kahaani":
@@ -60,6 +62,8 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
       return <Ghar bridge={deps.bridge} />;
     case "kaamdhanda":
       return <KaamDhanda bridge={deps.bridge} />;
+    case "padhai":
+      return <Padhai bridge={deps.bridge} />;
     case "zwiggy":
       return <Zwiggy bridge={deps.bridge} />;
     case "ubar":
@@ -68,6 +72,9 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
       return <OldX bridge={deps.bridge} />;
     case "gaadi":
       return <Gaadi bridge={deps.bridge} areaId={deps.life.areaId} close={deps.close} />;
+    case "rapid-qr":
+      // Namo Bharat QR tickets on the phone: from any RRTS station, bought from anywhere.
+      return <QrSheet bridge={deps.bridge} fromStationId={null} onClose={deps.close} inPhone />;
     case "zeptoh":
       return <Zeptoh bridge={deps.bridge} />;
     case "jhola":

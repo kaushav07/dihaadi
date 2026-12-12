@@ -13,7 +13,9 @@ import { zonesAt } from "../../shared/world/zones";
 import type { SessionDeps } from "../auth/require-player";
 import { requirePlayer } from "../auth/require-player";
 import { collectionStore } from "../collections/store";
+import type { Db } from "../db";
 import type { PlayerItemRow } from "../db/schema";
+import { cardRefused, PayVia, paymentFor } from "../economy/payment";
 import { lifeStore } from "../life/store";
 import { locationStore } from "../location/store";
 import { needsNow } from "./needs-now";
@@ -24,6 +26,8 @@ const BuyBody = z.object({
   itemId: z.string().min(1).max(64),
   /** Eat or drink it here (default), or take it away in the bag. Goods always go in the bag. */
   eat: z.boolean().default(true),
+  /** UPI from the bank (default), or the Udhaar card if the Player holds one with the limit. */
+  pay: PayVia,
 });
 
 const EatBody = z.object({ itemId: z.string().min(1).max(80) });
@@ -33,6 +37,7 @@ const ZeptohBody = z.object({
     .array(z.object({ itemId: z.string().min(1).max(64), qty: z.number().int().min(1).max(ZEPTOH.maxItems) }))
     .min(1)
     .max(ZEPTOH.maxItems),
+  pay: PayVia,
 });
 
 /** A bag row as the API returns it. */
@@ -110,31 +115,36 @@ export function shopRoutes(deps: SessionDeps & { newId: () => string }) {
     if (menu.kind && !isOpen(menu.kind, hourOf(realToGame(now)))) return c.json({ error: "closed" }, 409);
     const item = menu.items.find((i) => i.id === body.data.itemId);
     if (!item) return c.json({ error: "not_on_menu" }, 400);
-    if (life.bankBalance < item.price) return c.json({ error: "insufficient_funds", price: item.price }, 402);
+    const via = body.data.pay;
+    if (via === "upi" && life.bankBalance < item.price) {
+      return c.json({ error: "insufficient_funds", price: item.price }, 402);
+    }
+    const pay = await paymentFor(db, playerId, via, item.price, `${menu.title}: ${item.name}`, now);
+    if ("error" in pay) return cardRefused(pay.error);
 
     const store = shopStore(db);
     // A show (a movie, a game card) is had there and then; it never goes in the bag.
     if ((body.data.eat || item.kind === "show") && isEdible(item)) {
       const needs = eat(await needsNow(db, playerId, now), item);
-      const bankBalance = await store.buyAndEat(playerId, item.price, needs, now);
-      if (bankBalance === null) return c.json({ error: "insufficient_funds", price: item.price }, 402);
+      const bankBalance = await store.buyAndEat(playerId, pay, needs, now);
+      if (bankBalance === null) return unpaid(via, item.price);
       // Eating a famous dish at its famous place ticks it on the "Dilli ka Khana" checklist.
       const dishes = dishesEatenAt(body.data.shop, street.id).map((d) => ({ kind: "dish" as const, id: d.id }));
       const ticked = (await collectionStore(db).stamp(playerId, dishes, now)).map((s) => s.id);
-      return c.json({ item, ate: true, needs, bankBalance, now, ticked }, 201);
+      return c.json({ item, ate: true, needs, bankBalance, now, ticked, paidBy: via }, 201);
     }
     // Something new to wear lifts the mood a little: a few points of Energy, there and then.
     const lift = buyLift(item);
     const needs = lift > 0 ? eat(await needsNow(db, playerId, now), { bhookh: 0, energy: lift }) : undefined;
     const bankBalance = await store.buyToBag(
       playerId,
-      item.price,
+      pay,
       [{ id: deps.newId(), itemId: item.id, source: body.data.shop, availableAt: now }],
       BAG_LIMIT,
       needs ? { needs, now } : undefined,
     );
-    if (bankBalance === null) return refused((await lifeStore(db).get(playerId))?.bankBalance ?? 0, item.price);
-    return c.json({ item, ate: false, bankBalance, now, ...(needs ? { needs } : {}) }, 201);
+    if (bankBalance === null) return refused(db, playerId, via, item.price, 1);
+    return c.json({ item, ate: false, bankBalance, now, paidBy: via, ...(needs ? { needs } : {}) }, 201);
   });
 
   app.post("/eat", async (c) => {
@@ -165,8 +175,11 @@ export function shopRoutes(deps: SessionDeps & { newId: () => string }) {
     const db = deps.db(c.env);
     const life = await lifeStore(db).get(playerId);
     if (!life) return c.json({ error: "no_life" }, 404);
-    if (life.bankBalance < total) return c.json({ error: "insufficient_funds", price: total }, 402);
+    const via = body.data.pay;
+    if (via === "upi" && life.bankBalance < total) return c.json({ error: "insufficient_funds", price: total }, 402);
     const now = deps.now();
+    const pay = await paymentFor(db, playerId, via, total, `Zeptoh groceries (${count} items)`, now);
+    if ("error" in pay) return cardRefused(pay.error);
     // "10 minutes", give or take the lift.
     const minutes = ZEPTOH.minutes + seededRng(`zeptoh:${playerId}:${now}`).int(0, 4);
     const arrivesAt = addGameMinutes(now, minutes);
@@ -178,16 +191,23 @@ export function shopRoutes(deps: SessionDeps & { newId: () => string }) {
         availableAt: arrivesAt,
       })),
     );
-    const bankBalance = await shopStore(db).buyToBag(playerId, total, items, BAG_LIMIT);
-    if (bankBalance === null) return refused((await lifeStore(db).get(playerId))?.bankBalance ?? 0, total);
-    return c.json({ total, arrivesAt, minutes, bankBalance, now }, 201);
+    const bankBalance = await shopStore(db).buyToBag(playerId, pay, items, BAG_LIMIT);
+    if (bankBalance === null) return refused(db, playerId, via, total, items.length);
+    return c.json({ total, arrivesAt, minutes, bankBalance, now, paidBy: via }, 201);
   });
 
-  /** Why a bag purchase wrote nothing: short of money, or the bag is full. */
-  function refused(balance: number, price: number) {
-    return balance < price
-      ? Response.json({ error: "insufficient_funds", price }, { status: 402 })
-      : Response.json({ error: "bag_full", limit: BAG_LIMIT }, { status: 409 });
+  /** Why a payment took nothing: short of money, or (on the card) a race lost to another spend. */
+  function unpaid(via: PayVia, price: number) {
+    return via === "card"
+      ? Response.json({ error: "try_again" }, { status: 409 })
+      : Response.json({ error: "insufficient_funds", price }, { status: 402 });
+  }
+
+  /** Why a bag purchase wrote nothing: the bag is full, or the payment took nothing. */
+  async function refused(db: Db, playerId: string, via: PayVia, price: number, adding: number) {
+    const bag = await shopStore(db).bag(playerId);
+    if (bag.length + adding > BAG_LIMIT) return Response.json({ error: "bag_full", limit: BAG_LIMIT }, { status: 409 });
+    return unpaid(via, price);
   }
 
   return app;

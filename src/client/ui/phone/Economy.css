@@ -12,7 +12,9 @@
   padding: 10px 12px;
   border: 2px solid var(--line, #3b2a20);
   border-radius: 12px;
-  background: var(--bg3, #fffaf0);
+  /* A light card in the light app view: the game theme's --bg3 is night indigo. */
+  background: #fffaf0;
+  color: #1a1238;
 }
 .ec-card h3 {
   margin: 0;
@@ -46,10 +48,11 @@
   border-radius: 8px;
   background: #fff3c4;
 }
+/* The tabs wrap onto a second row rather than hide Net worth and Payslips off the edge. */
 .ec-tabs {
   display: flex;
-  gap: 4px;
-  overflow-x: auto;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 .ec-tabs button {
   flex: none;
@@ -128,6 +131,13 @@
   background: linear-gradient(160deg, #2b2b3a, #555872);
   color: #f4f1de;
 }
+/* Light ink for amounts on the dark card. */
+.ec-creditcard .ec-out {
+  color: #ffb199;
+}
+.ec-creditcard .ec-in {
+  color: #8ff0b4;
+}
 .ec-worth {
   list-style: none;
   margin: 0;
@@ -161,7 +171,7 @@
   padding: 0 6px;
   border-radius: 999px;
   background: #ffd34d;
-  font-size: 11px;
+  font-size: 12px;
 }
 .ec-ladder {
   display: flex;
@@ -169,7 +179,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 11px;
+  font-size: 12px;
 }
 .ec-ladder li {
   flex: 1;
@@ -207,6 +217,7 @@
   border: 3px solid #3b2a20;
   border-radius: 16px;
   background: #fffaf0;
+  color: #1a1238;
   box-shadow: 0 6px 0 #3b2a20;
   animation: ec-ring 1.2s ease-in-out infinite;
 }
@@ -226,13 +237,17 @@
   margin: 0;
   font-style: italic;
 }
-.ec-pick {
-  background: #2e9e5b;
-  color: #fff;
+#ui .ec-pick {
+  background: linear-gradient(#3ad471, var(--green2));
+  box-shadow:
+    0 4px 0 #0c4a24,
+    inset 0 2px 0 rgb(255 255 255 / 0.35);
 }
-.ec-decline {
-  background: #c62828;
-  color: #fff;
+#ui .ec-decline {
+  background: linear-gradient(#ff7a7a, #b81a1a);
+  box-shadow:
+    0 4px 0 #6a0d0d,
+    inset 0 2px 0 rgb(255 255 255 / 0.35);
 }
 @keyframes ec-ring {
   0%,

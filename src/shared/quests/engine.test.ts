@@ -9,6 +9,7 @@ import {
   questGiversAt,
   questPlaceKey,
   questsAt,
+  reachableFrom,
   visitReached,
 } from "./engine";
 import { questById, quests } from "./quests";
@@ -104,6 +105,20 @@ describe("matching the world", () => {
   });
 });
 
+describe("water quests", () => {
+  it("only turn up while water is short, April to July", () => {
+    const place = { kind: "area", id: "ghaziabad-indirapuram" } as const;
+    const ids = (month: number | null) => questGiversAt(place, null, 7, [], month).map((g) => g.questId);
+    expect(ids(3)).not.toContain("indirapuram-tanker");
+    expect(ids(4)).toContain("indirapuram-tanker");
+    expect(ids(7)).toContain("indirapuram-tanker");
+    expect(ids(8)).not.toContain("indirapuram-tanker");
+    expect(ids(null)).not.toContain("indirapuram-tanker");
+    expect(inSeason({ waterShort: true }, [], 5)).toBe(true);
+    expect(inSeason({ waterShort: true }, [], 12)).toBe(false);
+  });
+});
+
 describe("festival quests", () => {
   it("only turn up while their festival is on", () => {
     const place = { kind: "hub", id: "connaught-place" } as const;
@@ -117,5 +132,11 @@ describe("festival quests", () => {
     const festive = quests.filter((q) => q.festival);
     expect(new Set(festive.map((q) => q.festival)).size).toBeGreaterThanOrEqual(12);
     for (const q of festive) expect(JSON.stringify(q).toLowerCase()).not.toMatch(/aqi|smog|gas chamber|pollution/);
+  });
+
+  it("offers Area quests only to the people who live in that Area", () => {
+    expect(reachableFrom({ place: "area:shahdara" }, "shahdara")).toBe(true);
+    expect(reachableFrom({ place: "area:shahdara" }, "laxmi-nagar")).toBe(false);
+    expect(reachableFrom({ place: "station:ito" }, "laxmi-nagar")).toBe(true);
   });
 });

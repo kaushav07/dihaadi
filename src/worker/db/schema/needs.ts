@@ -12,6 +12,11 @@ export const playerNeeds = sqliteTable("player_needs", {
   bhookh: integer("bhookh").notNull(),
   energy: integer("energy").notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  /**
+   * The last time the Player was seen playing (any needs read, e.g. the HUD's refresh), so needs
+   * pause while they are away (`resumeAfterOffline`). Null: never seen since `updated_at`.
+   */
+  seenAt: integer("seen_at", { mode: "timestamp_ms" }),
 });
 
 /**

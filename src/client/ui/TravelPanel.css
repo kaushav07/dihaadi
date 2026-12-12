@@ -140,5 +140,49 @@
 .travel-stats small {
   display: block;
   color: #16a374;
-  font-size: 11px;
+  font-size: 12px;
+}
+
+/* Landscape phones: the tab bar is one slim row, so the sheet sits lower and gets the height back. */
+@media (max-height: 500px) and (orientation: landscape) {
+  #ui .travel-panel {
+    bottom: 64px;
+    max-height: calc(100vh - 64px - 68px);
+  }
+}
+
+/*
+ * Landscape phones: the sheet is short, so the way to go ("Station chalo!", "Andar chalo") sticks
+ * to the bottom of the sheet, side by side, instead of hiding below a scroll.
+ */
+@media (max-height: 500px) and (orientation: landscape) {
+  #ui .travel-actions {
+    position: sticky;
+    bottom: -16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    margin: 0 -16px -16px;
+    padding: 0 16px 12px;
+    background: #fff7e6;
+    border-radius: 0 0 20px 20px;
+  }
+  #ui .travel-actions .travel-lines {
+    flex: 1 0 100%;
+  }
+  #ui .travel-actions .travel-go {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 6px 8px;
+    font-size: 18px;
+  }
+  #ui .travel-panel h2 {
+    font-size: 22px;
+  }
+  #ui .travel-panel .travel-stats {
+    margin: 4px 0;
+  }
+  #ui .travel-panel .travel-stats b {
+    font-size: 17px;
+  }
 }

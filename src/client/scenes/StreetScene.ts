@@ -1,6 +1,6 @@
 import Phaser from "phaser";
 import type { Livery } from "../../shared/bus";
-import { realToGame } from "../../shared/clock";
+import { MS_PER_GAME_MINUTE, realToGame } from "../../shared/clock";
 import { companies } from "../../shared/companies";
 import { ncrMap } from "../../shared/map";
 import { questGiversAt } from "../../shared/quests/engine";
@@ -11,8 +11,9 @@ import type { WorldDay } from "../../shared/seasons/today";
 import { WEATHER_INFO } from "../../shared/seasons/weather";
 import { shopForNpc } from "../../shared/shop";
 import { friendsHere } from "../../shared/social/friends";
+import { streetFriends } from "../../shared/social/office";
 import type { Place } from "../../shared/travel";
-import { type AnimalAct, actLine, animalOf, isCreature } from "../../shared/world/animals";
+import { type AnimalAct, actLine, animalOf, isCreature, namedFor } from "../../shared/world/animals";
 import { brandStyle } from "../../shared/world/brands";
 import { BUMP_LINES, clearDoorways, keepOutTiles, resolveBump, stepOff, stepToward } from "../../shared/world/crowd";
 import { companyEmblem, outletEmblem } from "../../shared/world/emblems";
@@ -33,7 +34,7 @@ import { generateStreet, type Street } from "../../shared/world/street";
 import { NPC_SPRITE_COUNT, T } from "../../shared/world/tiles";
 import { isSpotTile, type TransportSpot, transportSpotsFor } from "../../shared/world/transport-spots";
 import type { ZoneLabel } from "../../shared/world/zone-map";
-import type { Bridge, BridgeEvents } from "../bridge";
+import { type Bridge, type BridgeEvents, onTheWayLine } from "../bridge";
 import { ASSETS } from "../game/assets";
 import { STEP_MS, TILE_SIZE, UI_BOTTOM, UI_TOP } from "../game/constants";
 import { type Direction, directionFromVelocity } from "../game/direction";
@@ -41,15 +42,16 @@ import { pixelToTile, tileCenter } from "../game/grid";
 import { findPath } from "../game/pathfinding";
 import { placeName } from "../game/places";
 import { speechBubble, startShouts } from "../game/shouts";
+import { registerSign } from "../game/signs";
 import { dayHere } from "../game/world-day";
 import { worldHour } from "../game/world-hour";
 import { coverZoom, streetZoom } from "../game/zoom";
 import { reducedMotion } from "../juice";
-import { joinStreetEvent } from "../net/economy";
+import { joinStreetEvent, petAnimalMood } from "../net/economy";
 import { toast } from "../toasts";
 import { questStatus } from "../ui/quests/store";
 import { AVATAR_ROWS } from "./RoomScene";
-import { drawSeasonFx, holiColours } from "./season-fx";
+import { animateDecor, decorMotion, drawSeasonFx, holiColours, tileFrame } from "./season-fx";
 import { goTo } from "./transition";
 
 /**
@@ -144,7 +146,8 @@ export function streetName(place: StreetPlace): string {
   return ncrMap.stations.find((s) => s.id === place.id)?.name ?? place.id;
 }
 
-function npcFrame(sheet: number, dir: Direction, frame: number): number {
+/** A frame of an NPC sheet: which person, facing which way, which step. */
+export function npcFrame(sheet: number, dir: Direction, frame: number): number {
   return AVATAR_ROWS.indexOf(dir) * NPC_SHEET_COLUMNS + sheet * 3 + frame;
 }
 
@@ -243,23 +246,21 @@ export function addLabel(
     .setOrigin(0.5)
     .setDepth(6);
   if (label.width > maxWidth) label.setScale(maxWidth / label.width);
+  registerSign(scene, label);
   return label;
-}
-
-/** A frame name for one tile of the tileset image, registered on first use, for drawing a tile as an image. */
-export function tileFrame(scene: Phaser.Scene, id: number): string {
-  const texture = scene.textures.get(ASSETS.tileset);
-  const name = `tile-${id}`;
-  if (!texture.has(name))
-    texture.add(name, 0, (id % 4) * TILE_SIZE, Math.floor(id / 4) * TILE_SIZE, TILE_SIZE, TILE_SIZE);
-  return name;
 }
 
 /**
  * A brand emblem as a sign: the 16x16 badge centred on (x, y), on two short posts when it
  * stands on a roof.
  */
-export function addEmblem(scene: Phaser.Scene, x: number, y: number, frame: number, posts: boolean): void {
+export function addEmblem(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  frame: number,
+  posts: boolean,
+): Phaser.GameObjects.Image {
   if (posts) {
     scene.add
       .graphics()
@@ -268,7 +269,9 @@ export function addEmblem(scene: Phaser.Scene, x: number, y: number, frame: numb
       .fillRect(x - 5, y + 7, 2, 5)
       .fillRect(x + 3, y + 7, 2, 5);
   }
-  scene.add.image(x, y, ASSETS.emblems, frame).setDepth(6.1);
+  const emblem = scene.add.image(x, y, ASSETS.emblems, frame).setDepth(6.1);
+  registerSign(scene, emblem);
+  return emblem;
 }
 
 /**
@@ -287,7 +290,7 @@ export class StreetScene extends Phaser.Scene {
   protected hour = 12;
   protected avatar!: Phaser.GameObjects.Sprite;
   private tile: GridTile = { x: 0, y: 0 };
-  private facing: Direction = "down";
+  protected facing: Direction = "down";
   private moving = false;
   /** The tile being left during a step. */
   private fromTile: GridTile | null = null;
@@ -304,6 +307,8 @@ export class StreetScene extends Phaser.Scene {
   /** Remaining tiles of a click/tap-to-move route, and what to do at the end of it. */
   private route: GridTile[] = [];
   private onArrive: (() => void) | null = null;
+  /** Someone tapped to talk to: they wait, facing the Player, until the Player arrives or goes elsewhere. */
+  private waitingFor: Walker | null = null;
   /** Doors, gates and the tiles in front of them: nobody idles there. */
   private keepOut = new Set<number>();
   /** When someone last grumbled at being pushed past, so it stays occasional. */
@@ -469,9 +474,14 @@ export class StreetScene extends Phaser.Scene {
     const door = arrival.door === undefined ? undefined : this.hood.doors[arrival.door];
     this.tile = door ? doorFront(door) : this.hood.spawn;
     const where = this.worldPlace();
-    const festivals = (this.day ?? dayHere(null)).festivals.map((f) => f.festival.id);
+    const today = this.day ?? dayHere(null);
+    const festivals = today.festivals.map((f) => f.festival.id);
     if (where)
-      this.hood = placeGivers(this.hood, questGiversAt(where.place, where.zone, this.hour, festivals), this.tile);
+      this.hood = placeGivers(
+        this.hood,
+        questGiversAt(where.place, where.zone, this.hour, festivals, today.day.month),
+        this.tile,
+      );
     if (where && where.zone === null) this.hood = placeFriends(this.hood, this.friendsNow(where.place), this.tile);
     this.facing = door?.facing === "up" ? "up" : "down";
     const start = tileCenter(this.tile);
@@ -583,11 +593,18 @@ export class StreetScene extends Phaser.Scene {
 
   // ---- Map ----
 
+  /** Swaps a tile on the overlay (furniture) layer once the map is drawn, keeping it solid. */
+  protected setDecoTile(x: number, y: number, id: number): void {
+    this.decoLayer?.putTileAt(id, x, y);
+    this.hood.collide[y * this.hood.width + x] = true;
+  }
+
   private drawMap(): void {
     const n = this.hood;
     const map = this.make.tilemap({ tileWidth: TILE_SIZE, tileHeight: TILE_SIZE, width: n.width, height: n.height });
     const tileset = map.addTilesetImage(ASSETS.tileset, ASSETS.tileset, TILE_SIZE, TILE_SIZE, 0, 0);
     if (!tileset) throw new Error("Tileset missing");
+    const moving: { id: number; x: number; y: number }[] = [];
     [n.ground, n.build, n.deco].forEach((data, depth) => {
       const layer = map.createBlankLayer(`layer-${depth}`, tileset);
       if (!layer) throw new Error("Could not create a street layer");
@@ -596,9 +613,13 @@ export class StreetScene extends Phaser.Scene {
       for (let y = 0; y < n.height; y++)
         for (let x = 0; x < n.width; x++) {
           const id = data[y * n.width + x] ?? EMPTY;
-          if (id !== EMPTY) layer.putTileAt(id, x, y);
+          if (id === EMPTY) continue;
+          // Kites and festival lights are drawn as images instead, so they can bob and twinkle.
+          if (data === n.deco && decorMotion(id)) moving.push({ id, x, y });
+          else layer.putTileAt(id, x, y);
         }
     });
+    animateDecor(this, moving, (id) => tileFrame(this, id), ASSETS.tileset, TILE_SIZE, 4);
 
     // Soft shadows to the right of each building, and a dark outline round it, so blocks read as solid.
     const shade = this.add.graphics().setDepth(1);
@@ -835,10 +856,17 @@ export class StreetScene extends Phaser.Scene {
     if (this.panelOpen || this.dialogueOpen || this.leaving) return;
     const world = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
     let target = pixelToTile(world.x, world.y);
+    // Someone mid-step is going to where they are stepping: walk up to that.
+    const tapped = this.walkerAt(target);
+    if (tapped) target = { ...tapped.tile };
     // Staff behind a counter: walk up to the counter in front of them instead.
     const staff = this.walkerAt(target);
     const below = { x: target.x, y: target.y + 1 };
-    if (staff && !staff.npc.wander && this.isBlocked(below) && !this.walkerAt(below)) target = below;
+    let counter: Walker | undefined;
+    if (staff && !staff.npc.wander && this.isBlocked(below) && !this.walkerAt(below)) {
+      target = below;
+      counter = staff;
+    }
     const door = this.doorAt(target);
     let goal = target;
     let arrive: (() => void) | null = null;
@@ -848,7 +876,7 @@ export class StreetScene extends Phaser.Scene {
       arrive = () => this.step(doorStep(door));
     } else if (this.walkerAt(target) || this.isBlocked(target)) {
       // Someone, a sign or a shop: stop beside it, face it and use it.
-      arrive = () => this.faceAndInteract(target);
+      arrive = () => this.faceAndInteract(target, counter);
     }
     const path = findPath(
       {
@@ -864,6 +892,8 @@ export class StreetScene extends Phaser.Scene {
     if (!path) return;
     this.route = path;
     this.onArrive = arrive;
+    // Whoever was tapped holds still for the Player, so a wanderer is still there on arrival.
+    this.waitingFor = tapped && !door ? tapped : null;
     if (!this.moving && path.length === 0) this.finishRoute();
   }
 
@@ -879,6 +909,7 @@ export class StreetScene extends Phaser.Scene {
   private cancelRoute(): void {
     this.route = [];
     this.onArrive = null;
+    this.waitingFor = null;
   }
 
   private finishRoute(): void {
@@ -887,13 +918,18 @@ export class StreetScene extends Phaser.Scene {
     done?.();
   }
 
-  private faceAndInteract(t: GridTile): void {
+  /**
+   * Face the tile walked up to and use it. `staff` is who stands behind that counter: the path may
+   * end beside the counter rather than in front of it, so talk to them directly, not to the sign.
+   */
+  private faceAndInteract(t: GridTile, staff?: Walker): void {
     const dx = t.x - this.tile.x;
     const dy = t.y - this.tile.y;
     if (Math.abs(dx) + Math.abs(dy) !== 1) return;
     this.facing = directionFromVelocity(dx, dy, this.facing);
     this.idle();
-    this.interact();
+    if (staff && this.walkers.includes(staff)) this.talkTo(staff);
+    else this.interact();
   }
 
   // ---- People ----
@@ -1038,7 +1074,12 @@ export class StreetScene extends Phaser.Scene {
     // Everyone holds still while someone is talking, GBA style.
     if (this.dialogueOpen) return;
     for (const w of this.walkers) {
-      if (w.from || w.talking || time < w.nextAt) continue;
+      if (w.from || w.talking) continue;
+      if (w === this.waitingFor && w.fleeing === 0 && !w.lying) {
+        this.faceThePlayer(w);
+        continue;
+      }
+      if (time < w.nextAt) continue;
       w.nextAt = time + 900 + Math.random() * 2200;
       const can = (t: GridTile) => this.canStand(t);
       if (this.keepOut.has(this.key(w.tile))) {
@@ -1085,6 +1126,14 @@ export class StreetScene extends Phaser.Scene {
       if (strays || !this.canStand(target)) continue;
       this.walkerStep(w, dir, target);
     }
+  }
+
+  /** Someone waiting to be talked to turns toward the Player as they come up. */
+  private faceThePlayer(w: Walker): void {
+    const dir = directionFromVelocity(this.tile.x - w.tile.x, this.tile.y - w.tile.y, w.facing);
+    if (w.facing === dir) return;
+    w.facing = dir;
+    w.sprite.setFrame(npcFrame(w.npc.sprite, dir, 0));
   }
 
   /** A pet keeps a step behind its owner. */
@@ -1411,12 +1460,12 @@ export class StreetScene extends Phaser.Scene {
   /** The recurring friends who are in this street at this hour. */
   private friendsNow(place: { kind: "area" | "hub" | "station"; id: string }) {
     const t = realToGame(Date.now());
-    return friendsHere({
-      place: `${place.kind}:${place.id}`,
-      homeAreaId: this.data_.areaId ?? "",
-      hour: this.hour,
-      weekday: t.weekday,
-    }).map((f) => ({ friendId: f.id, name: f.name, sprite: f.sprite }));
+    const key = `${place.kind}:${place.id}`;
+    // The office buddy is inside at the office's chai point, not out here.
+    return streetFriends(
+      friendsHere({ place: key, homeAreaId: this.data_.areaId ?? "", hour: this.hour, weekday: t.weekday }),
+      key,
+    ).map((f) => ({ friendId: f.id, name: f.name, sprite: f.sprite }));
   }
 
   /** A friend turns to the Player and the UI opens what they can do together; the street waits. */
@@ -1495,7 +1544,20 @@ export class StreetScene extends Phaser.Scene {
     }
     if (act === "photo") this.cameras.main.flash(180, 255, 255, 255);
     else this.bridge.emit("world:act", { act, animal });
-    const line = actLine(animal, act, Math.random() * 10);
+    if (act === "pet" || act === "feed") {
+      // The mood is the server's: a small lift, once per animal per game day. Which one of its kind
+      // in this street names the animal.
+      const n = this.walkers.filter((x) => animalOf(x.npc) === animal).indexOf(w);
+      void petAnimalMood(animal, act, Math.max(0, n)).then((r) => {
+        const delta = r.ok ? (r.view.animal as { delta?: number } | undefined)?.delta : undefined;
+        if (delta) toast(`Mood +${delta}`, "gold", act === "feed" ? "😋" : "❤");
+      });
+    }
+    // The line promises no number: the toast says what the mood really did.
+    const line = namedFor(actLine(animal, act, Math.random() * 10), linesOf(w.npc)?.name).replace(
+      /\s*Mood \+\d\.?$/,
+      "",
+    );
     // The menu closed into this line; the street moves again when it is read.
     this.talkingTo = w;
     this.petting = null;
@@ -1590,7 +1652,18 @@ export class StreetScene extends Phaser.Scene {
     this.leaving = true;
     this.cancelRoute();
     this.idle();
-    const arrive = () => goTo(this, "street", { place: ride.to, areaId: ride.areaId } satisfies StreetData);
+    const go = () => goTo(this, "street", { place: ride.to, areaId: ride.areaId } satisfies StreetData);
+    // The server keeps the Player on the road until the trip's arrival time; opening the street
+    // sooner shows a place where buying or stamping still answers "in transit".
+    const arrive = () => {
+      const wait = (ride.arriveBy ?? 0) - Date.now();
+      if (wait <= 0) {
+        go();
+        return;
+      }
+      toast(onTheWayLine(wait, MS_PER_GAME_MINUTE), "gold", "🛣️");
+      this.time.delayedCall(wait, go);
+    };
     toast(RIDE_TOASTS[ride.mode], "gold", "📯");
     const parked = ride.mode !== "auto" || this.hailed === null ? undefined : this.autos[this.hailed];
     if (reducedMotion() || this.fitsWholeMap()) {

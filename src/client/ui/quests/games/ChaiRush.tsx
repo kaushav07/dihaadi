@@ -29,9 +29,15 @@ export function ChaiRush({ seed, finish, pass }: GameProps & { pass: number }) {
 
   useEffect(() => {
     if (over) return;
+    // Count real elapsed time, not timer ticks: a busy main thread fires intervals late, and the
+    // 40-second rush must still last 40 seconds.
+    let last = performance.now();
     const id = setInterval(() => {
-      game.current = tickChai(game.current, 0.1);
-      setSecondsLeft((s) => Math.max(0, s - 0.1));
+      const now = performance.now();
+      const dt = Math.min(0.5, (now - last) / 1000);
+      last = now;
+      game.current = tickChai(game.current, dt);
+      setSecondsLeft((s) => Math.max(0, s - dt));
       render((n) => n + 1);
     }, 100);
     return () => clearInterval(id);

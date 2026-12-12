@@ -2,21 +2,28 @@ import { useEffect, useState } from "preact/hooks";
 import {
   AISLE_AFTER,
   SEAT_CLASS_NAME,
+  SEAT_POLL_MS,
   SEAT_ROWS,
   SEATS_PER_ROW,
   type ShowView,
   seatClass,
   showClock,
+  showWhen,
 } from "../../shared/cinema";
 import type { Bridge } from "../bridge";
+import { refreshEconomy } from "../economy-state";
 import { burst, formatRupees } from "../juice";
-import { buyTicket, type CinemaListing, fetchCinema } from "../net/api";
+import { buyTicket, type CinemaListing, fetchCinema, type PayVia } from "../net/api";
 import { toast } from "../toasts";
+import { canPay, PayChoice, useCardAvailable } from "./PayChoice";
 import "./ShopCounter.css";
 import "./CinemaCounter.css";
 
 const ERRORS: Record<string, string> = {
   insufficient_funds: "Card declined. Box office uncle ne 'next' bol diya.",
+  no_card: "No Udhaar card yet. Apply in PhonePaisa.",
+  over_limit: "Card limit khatam. 'UPI kar do, sir.'",
+  try_again: "Card machine says 'processing'. Try again.",
   seat_taken: "Yeh seat abhi abhi kisi ne le li. Doosri chuno.",
   show_closed: "Is show ki booking band ho gayi. Agla dekho.",
   not_here: "Box office yahan hai, aap kahin aur. Mall mein aao pehle.",
@@ -32,6 +39,13 @@ export function seatPrice(show: ShowView, seat: string): number {
   return show.prices[seatClass(seat)];
 }
 
+/** The picked seat, or null if someone else has bought it (or its show is gone) since. */
+export function keepPick(listing: Pick<CinemaListing, "shows">, showId: string | null, seat: string | null) {
+  if (!showId || !seat) return seat;
+  const show = listing.shows.find((s) => s.id === showId);
+  return show && !show.taken.includes(seat) ? seat : null;
+}
+
 /**
  * The box office: today's shows on the World Clock with the film (original parodies only),
  * then a seat map (taken seats greyed, Classic at the front, Recliners at the back) and the
@@ -45,6 +59,8 @@ export function CinemaCounter({ bridge, balance }: { bridge: Bridge; balance: nu
   const [seat, setSeat] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [via, setVia] = useState<PayVia>("upi");
+  const cardAvailable = useCardAvailable();
 
   useEffect(
     () =>
@@ -65,6 +81,41 @@ export function CinemaCounter({ bridge, balance }: { bridge: Bridge; balance: nu
     [bridge],
   );
 
+  // While the counter is open, the seat map follows other Players' bookings every few seconds.
+  const live = { showId, seat };
+  useEffect(() => {
+    if (!mallId) return;
+    let stopped = false;
+    const id = setInterval(() => {
+      if (document.hidden) return;
+      void fetchCinema(mallId).then((l) => {
+        if (stopped || !l) return;
+        setListing(l);
+        const kept = keepPick(l, live.showId, live.seat);
+        if (kept !== live.seat) {
+          setSeat(kept);
+          setError(ERRORS.seat_taken ?? null);
+        }
+      });
+    }, SEAT_POLL_MS);
+    return () => {
+      stopped = true;
+      clearInterval(id);
+    };
+  }, [mallId, showId, seat]);
+
+  // Escape walks away from the box office, like the shop counter.
+  useEffect(() => {
+    if (!mallId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMallId(null);
+      bridge.emit("dialogue:closed", undefined);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [bridge, mallId]);
+
   if (!mallId) return null;
 
   function close() {
@@ -79,13 +130,14 @@ export function CinemaCounter({ bridge, balance }: { bridge: Bridge; balance: nu
     setBusy(true);
     setError(null);
     try {
-      const result = await buyTicket(mallId, show.id, seat);
+      const result = await buyTicket(mallId, show.id, seat, via);
       if (!result.ok) {
         setError(ERRORS[result.error] ?? `Could not book (${result.error}).`);
         if (result.error === "seat_taken") void fetchCinema(mallId).then((l) => l && setListing(l));
         return;
       }
       burst(el, 12);
+      if (via === "card") void refreshEconomy();
       bridge.emit("life:changed", undefined);
       toast(
         `${show.movie.title}, ${showClock(show.startsAt)}, Audi ${show.audi}, Seat ${seat}. Audi ${showClock(show.doorsAt)} pe khulega.`,
@@ -127,7 +179,7 @@ export function CinemaCounter({ bridge, balance }: { bridge: Bridge; balance: nu
           {listing.shows.length === 0 && <li class="cinema-loading">Aaj ke saare shows khatam. Kal aana.</li>}
           {listing.shows.map((s, i) => (
             <li key={s.id} class="shop-item" style={{ animationDelay: `${i * 40}ms` }}>
-              <span class="cinema-time">{showClock(s.startsAt)}</span>
+              <span class="cinema-time">{showWhen(s.startsAt, listing.now)}</span>
               <span class="shop-text">
                 <strong>
                   {s.movie.title} <small>({s.movie.rating})</small>
@@ -177,8 +229,20 @@ export function CinemaCounter({ bridge, balance }: { bridge: Bridge; balance: nu
             ))}
           </fieldset>
           <p class="cinema-legend">
-            Classic {formatRupees(show.prices.classic)} · Prime {formatRupees(show.prices.prime)} · Recliner{" "}
-            {formatRupees(show.prices.recliner)}
+            {(["classic", "prime", "recliner"] as const).map((tier) => (
+              <span key={tier}>
+                <i class={`cinema-swatch cinema-swatch-${tier}`} aria-hidden="true" />
+                {SEAT_CLASS_NAME[tier]} {formatRupees(show.prices[tier])}
+              </span>
+            ))}
+            <span>
+              <i class="cinema-swatch cinema-swatch-taken" aria-hidden="true" />
+              Sold
+            </span>
+            <span>
+              <i class="cinema-swatch cinema-swatch-picked" aria-hidden="true" />
+              Yours
+            </span>
           </p>
           <div class="cinema-actions">
             <button type="button" class="shop-parcel" onClick={() => (setShowId(null), setSeat(null))}>
@@ -187,7 +251,7 @@ export function CinemaCounter({ bridge, balance }: { bridge: Bridge; balance: nu
             <button
               type="button"
               class="shop-buy"
-              disabled={!seat || busy || (seat !== null && balance < seatPrice(show, seat))}
+              disabled={!seat || busy || (seat !== null && !canPay(via, seatPrice(show, seat), balance, cardAvailable))}
               onClick={(e) => void buy(e.currentTarget)}
             >
               {busy ? "…" : seat ? `Book ${seat} · ${formatRupees(seatPrice(show, seat))}` : "Seat chuno"}
@@ -195,6 +259,7 @@ export function CinemaCounter({ bridge, balance }: { bridge: Bridge; balance: nu
           </div>
         </div>
       )}
+      <PayChoice via={via} onChange={setVia} cardAvailable={cardAvailable} />
       {error && <p class="shop-error">{error}</p>}
       <button type="button" class="shop-close" onClick={close}>
         Baad mein

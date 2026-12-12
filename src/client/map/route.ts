@@ -56,8 +56,10 @@ export function routeShape(
     }
   };
 
+  // A walk that rides nothing (Home to its own station) still needs both ends drawn.
   const start = pointOf(from);
-  if (start && from.kind !== "station") push(start, WALK_COLOUR);
+  if (from.kind === "station") pushStation(from.id, WALK_COLOUR);
+  else if (start) push(start, WALK_COLOUR);
   for (const leg of plan.route.legs) {
     if (leg.kind === "ride") {
       const colour = colourOf.get(leg.lineId) ?? WALK_COLOUR;
@@ -71,7 +73,8 @@ export function routeShape(
     }
   }
   const end = pointOf(to);
-  if (end && to.kind !== "station") push(end, WALK_COLOUR);
+  if (to.kind === "station") pushStation(to.id, WALK_COLOUR);
+  else if (end) push(end, WALK_COLOUR);
   return shape.points.length >= 2 ? shape : null;
 }
 

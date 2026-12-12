@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { startOfGameDay, startOfGameMonth } from "../../shared/clock";
 import { companies } from "../../shared/companies";
@@ -75,13 +75,13 @@ async function createLife(cookie: string) {
   expect(res.status).toBe(201);
 }
 
-async function giveJob(playerId: string, companyId = "infosus") {
+async function giveJob(playerId: string, companyId = "infosus", roleId = "software-engineer") {
   const company = companies.find((c) => c.id === companyId);
   if (!company) throw new Error(companyId);
   await db.insert(jobs).values({
     playerId,
     companyId,
-    roleId: "software-engineer",
+    roleId,
     level: "junior",
     title: "Systems Engineer",
     ctc: 400000,
@@ -118,6 +118,29 @@ describe("access", () => {
     expect((await api(cookie, "GET", "/items")).status).toBe(200);
     expect((await api(cookie, "GET", "/summary")).status).toBe(200);
   });
+});
+
+describe("fresher Roles", () => {
+  for (const roleId of ["bpo-support", "qa-tester", "data-entry"]) {
+    it(`a ${roleId} Job gets its own Work Items and Approach wording`, async () => {
+      const { cookie, id } = await signIn("Asha");
+      await createLife(cookie);
+      await giveJob(id, "infosus", roleId);
+      const res = await api(cookie, "GET", "/items");
+      const body = (await res.json()) as { items: { id: string; title: string }[]; approaches: { label: string }[] };
+      const own = new Set(roles.find((r) => r.id === roleId)?.workItems.map((w) => w.title));
+      expect(body.items.length).toBeGreaterThan(0);
+      for (const item of body.items) expect(own).toContain(item.title);
+      expect(body.approaches.map((a) => a.label)).not.toContain("Do it properly");
+
+      const open = body.items.find((i) => (i as { status?: string }).status === "open");
+      const done = await api(cookie, "POST", `/items/${open?.id}/complete`, { approachId: "quick-hack" });
+      expect(done.status).toBe(200);
+      const line = ((await done.json()) as { line: string }).line;
+      const text = roles.find((r) => r.id === roleId)?.approachText?.["quick-hack"]?.outcomes;
+      expect([...(text?.great ?? []), ...(text?.ok ?? []), ...(text?.sloppy ?? [])]).toContain(line);
+    });
+  }
 });
 
 describe("GET /items", () => {
@@ -247,6 +270,55 @@ describe("POST /items/:id/complete", () => {
     expect((await items(asha.cookie)).find((i) => i.id === item.id)?.status).toBe("open");
     const rows = await db.select().from(workCompletions);
     expect(rows.map((r) => r.playerId)).toEqual([ravi.id]);
+  });
+
+  it("keeps both Skill gains when two items are finished at the same moment", async () => {
+    const { cookie, id } = await worker();
+    const open = (await items(cookie)).filter((i) => i.status === "open");
+    if (open.length < 2) throw new Error("need two open items");
+    const before = (await db.select().from(lives).where(eq(lives.playerId, id)).get())?.skills ?? {};
+    const results = await Promise.all(
+      open.slice(0, 2).map(async (item) => {
+        const res = await api(cookie, "POST", `/items/${item.id}/complete`, { approachId: "by-the-book" });
+        expect(res.status).toBe(200);
+        return (await res.json()) as { gains: { id: string; gain: number }[] };
+      }),
+    );
+    const after = (await db.select().from(lives).where(eq(lives.playerId, id)).get())?.skills ?? {};
+    const total = new Map<string, number>();
+    for (const r of results) for (const g of r.gains) total.set(g.id, (total.get(g.id) ?? 0) + g.gain);
+    expect(total.size).toBeGreaterThan(0);
+    for (const [skill, gain] of total) expect(after[skill]).toBeCloseTo((before[skill] ?? 0) + gain, 2);
+  });
+
+  it("does not overwrite a Skill that grew while the item was being scored", async () => {
+    const { cookie, id } = await worker();
+    const item = await firstOpen(cookie);
+    // A course finishes for the Player in the middle of the request: right when the completion is written.
+    const real = db;
+    let bumped = false;
+    db = new Proxy(real, {
+      get(target, prop, receiver) {
+        if (prop !== "insert") return Reflect.get(target, prop, receiver);
+        return (table: unknown) => {
+          if (table === workCompletions && !bumped) {
+            bumped = true;
+            void real
+              .update(lives)
+              .set({ skills: sql`json_set(${lives.skills}, '$."leadership"', 7)` })
+              .where(eq(lives.playerId, id))
+              .then(() => undefined);
+          }
+          return target.insert(table as typeof workCompletions);
+        };
+      },
+    });
+    const res = await api(cookie, "POST", `/items/${item.id}/complete`, { approachId: "by-the-book" });
+    db = real;
+    expect(res.status).toBe(200);
+    expect(bumped).toBe(true);
+    const after = (await db.select().from(lives).where(eq(lives.playerId, id)).get())?.skills ?? {};
+    expect(after.leadership).toBe(7);
   });
 
   it("keeps Skills at their maxLevel", async () => {

@@ -1,0 +1,96 @@
+.ph {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  color: #1a1238;
+}
+.ph-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  background: #fffdf4;
+  border: 2px solid #e2d6a8;
+  border-radius: 12px;
+}
+.ph-card h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.ph-card small {
+  font-size: 12px;
+  color: #6b5a45;
+}
+.ph-now {
+  background: #e9f7ee;
+  border-color: #8fd1a6;
+}
+.ph-now .ph-cancel {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  background: #c92a2a;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ph-now .ph-cancel:disabled {
+  background: #b9b9c8;
+  cursor: default;
+}
+.ph-where {
+  margin: 4px 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+.ph-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ph-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ph-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.ph-text strong {
+  font-size: 13px;
+}
+.ph-pitch {
+  font-style: italic;
+}
+.ph-item button {
+  flex: none;
+  min-width: 64px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  background: #3b5bdb;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ph-item button:disabled {
+  background: #b9b9c8;
+  cursor: default;
+}
+.ph-error {
+  margin: 0;
+  padding: 8px;
+  border-radius: 8px;
+  background: #ffe3e3;
+  color: #a51c1c;
+  font-size: 12px;
+}

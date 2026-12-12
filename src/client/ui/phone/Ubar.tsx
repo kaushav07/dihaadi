@@ -1,15 +1,16 @@
 import { useEffect, useState } from "preact/hooks";
-import { realToGame } from "../../../shared/clock";
 import { ncrMap } from "../../../shared/map";
 import { type Destination, type RideQuote, rideDestinations, rideQuote } from "../../../shared/ride";
+import { daySurcharge } from "../../../shared/seasons/today";
 import { type Place, placeKey } from "../../../shared/travel";
-import { hourOf } from "../../../shared/world/hours";
 import type { Bridge } from "../../bridge";
+import { dayHere } from "../../game/world-day";
 import { formatRupees } from "../../juice";
 import { fetchLocation, quoteRide } from "../../net/api";
 import { toast } from "../../toasts";
 import { rideNow, spokenPlace } from "../AutoRide";
 import "./Ubar.css";
+import { IN_CLASS } from "../../net/in-class";
 
 const DRIVERS = [
   { name: "Ravi", car: "Swift Dzire (white, obviously)", plate: "DL 1R AB 4521" },
@@ -20,6 +21,7 @@ const DRIVERS = [
 const ERRORS: Record<string, string> = {
   insufficient_funds: "Payment declined. Try walking, it's free.",
   in_transit: "You're already on the road. One ride at a time.",
+  in_class: IN_CLASS,
   fare_changed: "Prices changed (surge). Look again.",
   too_far: "That's out of Ubar's range today.",
 };
@@ -42,7 +44,12 @@ export function Ubar({ bridge, areaId, close }: { bridge: Bridge; areaId: string
   if (!here) return <p class="ub-wait">Finding you… (GPS accuracy: 2 km)</p>;
   if (here.busy) return <p class="ub-wait">{ERRORS.in_transit}</p>;
 
-  const hour = hourOf(realToGame(Date.now()));
+  // Rain (and a waterlogged street here) puts the price up, as the server's quote will; a dev
+  // preview's weather (`?season=monsoon&weather=rain`) shows in the estimates too.
+  const street = here.place.kind === "home" ? `area:${areaId}` : placeKey(here.place);
+  const day = dayHere(street);
+  const hour = day.hour;
+  const weather = daySurcharge(day);
   const list: Destination[] = rideDestinations(ncrMap, here.place, areaId, "ubar");
   const driver = DRIVERS[Math.floor(Date.now() / 600_000) % DRIVERS.length] ?? DRIVERS[0];
 
@@ -92,6 +99,7 @@ export function Ubar({ bridge, areaId, close }: { bridge: Bridge; areaId: string
           <p class="ub-fare">
             {formatRupees(picked.quote.fare)}
             {picked.quote.night && <span class="ub-surge">1.4x surge · it's late</span>}
+            {picked.quote.weather && <span class="ub-surge">{picked.quote.weather}x rain fare</span>}
           </p>
           <p>
             {picked.quote.km} km · about {picked.quote.minutes} min (incl. driver asking "kahan ho?")
@@ -117,11 +125,11 @@ export function Ubar({ bridge, areaId, close }: { bridge: Bridge; areaId: string
         </section>
       ) : (
         <>
-          <h3 class="ub-where">Where to?</h3>
+          <h3 class="ub-where">Where to? {weather > 1 && <span class="ub-surge">{weather}x rain fare</span>}</h3>
           {error && <p class="ub-error">{error}</p>}
           <ul class="ub-list">
             {list.map((d, i) => {
-              const estimate = rideQuote({ seed: "", km: d.km, hour, mode: "ubar", haggles: 0 });
+              const estimate = rideQuote({ seed: "", km: d.km, hour, mode: "ubar", haggles: 0, weather });
               return (
                 <li key={placeKey(d.place)} style={{ animationDelay: `${i * 50}ms` }}>
                   <button type="button" class="ub-row" disabled={busy} onClick={() => void choose(d.place)}>

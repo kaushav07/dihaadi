@@ -11,7 +11,7 @@ import {
   scoreInterview,
   switchHike,
 } from "../../shared/economy/career";
-import { addEmi, canSpend, newCard, payableNow, pay as payCard, spend } from "../../shared/economy/credit-card";
+import { addEmi, canSpend, newCard, payableNow, pay as payCard, spendOn } from "../../shared/economy/credit-card";
 import {
   addMood,
   answerCall,
@@ -34,7 +34,7 @@ import {
   SIP_MIN,
   sipValue,
 } from "../../shared/economy/invest";
-import { joinEvent } from "../../shared/economy/mood";
+import { joinEvent, petAnimal } from "../../shared/economy/mood";
 import { countMilestone, type EconomyState, type Move, notify, purchase } from "../../shared/economy/state";
 import { addGameDays, gameDateKey, gameMonthKey, gameMonthOf } from "../../shared/jobs/game-time";
 import { isStreetEventId } from "../../shared/seasons/events";
@@ -69,6 +69,12 @@ const InterviewBody = z.object({
 });
 const ReplyBody = z.object({ reply: z.string().min(1).max(20) });
 const MoodEventBody = z.object({ event: z.string().min(1).max(20) });
+const AnimalBody = z.object({
+  animal: z.enum(["dog", "cat", "cow", "pigeon", "monkey"]),
+  act: z.enum(["pet", "feed"]),
+  /** Which one of that kind in the street (the client counts them in street order). */
+  n: z.number().int().min(0).max(15),
+});
 /** World Clock minutes into the next hour that joining the last hour's event still counts. */
 const EVENT_GRACE_MINUTES = 30;
 
@@ -169,6 +175,7 @@ export function economyRoutes(deps: SessionDeps) {
         balanceAfter: r.balanceAfter,
         note: r.note,
         at: r.at.getTime(),
+        card: r.card,
       })),
     });
   });
@@ -228,11 +235,11 @@ export function economyRoutes(deps: SessionDeps) {
         { ...state, tankerMonth: month, mood: addMood(state.mood, 3, now) },
         { month, kind: "home", text: "Tanker came at 6 am. The whole building cheered. Buckets filled." },
       ),
-      moves: [{ amount: -cost, note: "Water tanker (summer)" }],
+      moves: [{ amount: -cost, note: "Water tanker (paani ki killat)" }],
     };
   });
 
-  change("/buy", BuyBody, ({ body, state, month, now }) => {
+  change("/buy", BuyBody, ({ body, state, month, now, playerId, db }) => {
     const b = body as z.infer<typeof BuyBody>;
     const item = purchase(b.itemId);
     if (!item) return { error: "unknown_item", status: 404 };
@@ -253,7 +260,13 @@ export function economyRoutes(deps: SessionDeps) {
     if (b.pay === "upi") return { state: s, moves: [{ amount: -item.price, note: item.label }] };
     if (!state.card) return { error: "no_card", status: 409 };
     if (!canSpend(state.card, item.price)) return { error: "over_limit", status: 402 };
-    if (b.pay === "card") return { state: { ...s, card: spend(state.card, item.price) } };
+    if (b.pay === "card") {
+      const card = spendOn(state.card, { label: item.label, amount: item.price, month }) ?? state.card;
+      return {
+        state: { ...s, card },
+        extra: (g) => [economyStore(db).cardTxn(playerId, g, item.price, `Udhaar card: ${item.label}`, now)],
+      };
+    }
     const months = b.months ?? item.emiMonths[0] ?? 6;
     if (!item.emiMonths.includes(months)) return { error: "bad_emi_term", status: 409 };
     return {
@@ -269,8 +282,11 @@ export function economyRoutes(deps: SessionDeps) {
   change("/fd", FdBody, ({ body, state, month }) => {
     const b = body as z.infer<typeof FdBody>;
     if (state.fds.length >= 5) return { error: "too_many_fds", status: 409 };
+    // Unique among the open FDs: after one is broken the count repeats, so skip ids still in use.
+    let n = state.fds.length;
+    while (state.fds.some((f) => f.id === `fd-${month}-${n}-${b.amount}`)) n++;
     const fd: Fd = {
-      id: `fd-${month}-${state.fds.length}-${b.amount}`,
+      id: `fd-${month}-${n}-${b.amount}`,
       principal: b.amount,
       rate: FD_RATES[b.term as FdTerm],
       term: b.term as FdTerm,
@@ -297,7 +313,8 @@ export function economyRoutes(deps: SessionDeps) {
     const month = gameMonthKey(gameMonthOf(now));
     const value = fdBreakValue(fd, month);
     const state = notify(
-      { ...ctx.state, fds: ctx.state.fds.filter((f) => f.id !== id) },
+      // Only this one FD, even if an older state holds two with the same id.
+      { ...ctx.state, fds: ctx.state.fds.filter((f) => f !== fd) },
       { month, kind: "fd", text: `FD broken early: ${rupees(value)} back (1% penalty).` },
     );
     const after = await economyStore(db).commit(playerId, ctx.rev, state, [{ amount: value, note: "FD broken early" }]);
@@ -568,6 +585,28 @@ export function economyRoutes(deps: SessionDeps) {
     return {
       state: { ...state, mood: joined.mood, moodEvents: joined.log },
       result: { joined: { event, delta: joined.delta } },
+    };
+  });
+
+  /** Petting a dog or cat, feeding a cow: a small lift, once per animal per game day, where the Player stands. */
+  change("/mood/animal", AnimalBody, ({ body, state, ctx, now }) => {
+    const { animal, act, n } = body as z.infer<typeof AnimalBody>;
+    if (ctx.here.trip) return { error: "in_transit", status: 409 };
+    const street = ctx.here.place.kind === "home" ? `area:${ctx.life.areaId}` : placeKey(ctx.here.place);
+    const d = realToGame(now);
+    const petted = petAnimal(
+      state.mood,
+      state.moodEvents,
+      animal,
+      act,
+      `${street}:${animal}:${n}`,
+      `${d.year}-${d.month}-${d.day}`,
+      now,
+    );
+    if (!petted) return { error: "no_lift", status: 409 };
+    return {
+      state: { ...state, mood: petted.mood, moodEvents: petted.log },
+      result: { animal: { animal, act, delta: petted.delta } },
     };
   });
 

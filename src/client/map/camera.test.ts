@@ -4,7 +4,9 @@ import {
   clampScale,
   clampToBox,
   fitBox,
+  fitBoxUpTo,
   frame,
+  landmarkMarkPx,
   MAX_ZOOM,
   MIN_ZOOM,
   SIZE_STEP,
@@ -44,6 +46,16 @@ describe("camera", () => {
     expect(br.x).toBeLessThanOrEqual(384.1);
     expect(tl.y).toBeGreaterThanOrEqual(64);
     expect(br.y).toBeLessThanOrEqual(700);
+  });
+
+  it("keeps a short trip centred above the sheet when the zoom is capped", () => {
+    // A trip sheet covering the lower half: a near hop must still be framed above it.
+    const sheet = { ...vp, bottom: 450 };
+    const box = { minX: 485, minY: 272, maxX: 574, maxY: 292 };
+    const cam = fitBoxUpTo(box, sheet, 40, 2);
+    expect(cam.s).toBe(2);
+    const mid = worldToScreen({ x: 529.5, y: 282 }, cam, sheet);
+    expect(mid.y).toBeCloseTo((sheet.top + (sheet.h - sheet.bottom)) / 2, 5);
   });
 
   it("zooms about the pointer", () => {
@@ -117,5 +129,17 @@ describe("sizeStep", () => {
       expect(Math.abs(Math.log(q / s))).toBeLessThanOrEqual(Math.log(SIZE_STEP) / 2 + 1e-9);
     }
     expect(sizeStep(1.001)).toBe(sizeStep(1.002));
+  });
+});
+
+describe("landmarkMarkPx", () => {
+  it("covers the landmark art as drawn on screen, mostly above its point", () => {
+    for (const s of [0.4, 1, 2.6, 6]) {
+      const k = sizes(s).landmark * s;
+      const m = landmarkMarkPx(s);
+      expect(m.left).toBeCloseTo(15 * k);
+      expect(m.top).toBeGreaterThan(m.bottom * 4);
+    }
+    expect(landmarkMarkPx(4).top).toBeGreaterThan(landmarkMarkPx(1).top);
   });
 });

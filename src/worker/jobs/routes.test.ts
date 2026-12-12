@@ -7,7 +7,7 @@ import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
 import { createTestDb } from "../db/test-db";
-import { MAX_PENDING, POSTINGS_PAGE_SIZE } from "./routes";
+import { closestFirst, MAX_PENDING, POSTINGS_PAGE_SIZE } from "./routes";
 
 const BASE = "https://dihaadi.test";
 const json = { "content-type": "application/json" };
@@ -118,12 +118,10 @@ describe("GET /postings", () => {
       postings: { id: string; companyName: string }[];
     };
     expect(body.month).toBe("2027-04");
-    expect(body.pages).toBe(Math.ceil((companies.length * POSTINGS_PER_COMPANY) / POSTINGS_PAGE_SIZE));
-    expect(body.postings.map((p) => p.id)).toEqual(
-      postingsInMonth(APRIL)
-        .slice(0, POSTINGS_PAGE_SIZE)
-        .map((p) => p.id),
-    );
+    expect(body.pages).toBe(Math.ceil(postingsInMonth(APRIL).length / POSTINGS_PAGE_SIZE));
+    const ids = new Set(postingsInMonth(APRIL).map((p) => p.id));
+    expect(body.postings).toHaveLength(POSTINGS_PAGE_SIZE);
+    expect(body.postings.every((p) => ids.has(p.id))).toBe(true);
     expect(body.postings[0]?.companyName).toBeTruthy();
   });
 
@@ -132,10 +130,53 @@ describe("GET /postings", () => {
     const body = (await (await api(cookie, "GET", "/postings?company=toggle")).json()) as {
       postings: { companyId: string }[];
     };
-    expect(body.postings).toHaveLength(POSTINGS_PER_COMPANY);
+    const toggle = companies.find((co) => co.id === "toggle");
+    expect(body.postings).toHaveLength(POSTINGS_PER_COMPANY + (toggle?.freshers.length ?? 0));
     expect(body.postings.every((p) => p.companyId === "toggle")).toBe(true);
     expect((await api(cookie, "GET", "/postings?company=nope")).status).toBe(400);
     expect((await api(cookie, "GET", "/postings?page=0")).status).toBe(400);
+  });
+
+  it("lists fresher openings on their own, and says which ones the CV meets", async () => {
+    const cookie = await signedInWithLife();
+    type Page = { postings: { jd: { fresher?: boolean; skills: unknown[] }; youQualify: boolean }[] };
+    const fresher = (await (await api(cookie, "GET", "/postings?track=fresher")).json()) as Page;
+    expect(fresher.postings.length).toBeGreaterThan(0);
+    expect(fresher.postings.every((p) => p.jd.fresher === true)).toBe(true);
+    // Open-to-all openings ask for nothing, so every new Player qualifies.
+    const open = fresher.postings.filter((p) => p.jd.skills.length === 0);
+    expect(open.length).toBeGreaterThan(0);
+    expect(open.every((p) => p.youQualify)).toBe(true);
+    const experienced = (await (await api(cookie, "GET", "/postings?track=experienced")).json()) as Page;
+    expect(experienced.postings.every((p) => p.jd.fresher === undefined)).toBe(true);
+    expect((await api(cookie, "GET", "/postings?track=nope")).status).toBe(400);
+  });
+
+  it("lists the Postings the CV meets first, across every page", async () => {
+    const cookie = await signedInWithLife();
+    type Page = { pages: number; postings: { id: string; youQualify: boolean }[] };
+    const first = (await (await api(cookie, "GET", "/postings")).json()) as Page;
+    const seen: { id: string; youQualify: boolean }[] = [...first.postings];
+    for (let page = 2; page <= first.pages; page++) {
+      seen.push(...((await (await api(cookie, "GET", `/postings?page=${page}`)).json()) as Page).postings);
+    }
+    expect(seen).toHaveLength(postingsInMonth(APRIL).length);
+    expect(new Set(seen.map((p) => p.id)).size).toBe(seen.length);
+    const firstMiss = seen.findIndex((p) => !p.youQualify);
+    expect(firstMiss).toBeGreaterThan(0);
+    expect(seen.slice(firstMiss).every((p) => !p.youQualify)).toBe(true);
+  });
+
+  it("keeps each group's order when putting qualifying Postings first", () => {
+    expect(closestFirst([1, 2, 3, 4, 5, 6], (n) => (n % 3 === 0 ? 0 : 1))).toEqual([3, 6, 1, 2, 4, 5]);
+  });
+
+  it("lists a near miss before a Posting years out of reach", () => {
+    expect(closestFirst(["lead", "trainee", "met"], (p) => ({ lead: 5.5, trainee: 1, met: 0 })[p] ?? 9)).toEqual([
+      "met",
+      "trainee",
+      "lead",
+    ]);
   });
 
   it("opens new Postings the next game month", async () => {
@@ -155,10 +196,10 @@ describe("POST /applications", () => {
     const body = (await res.json()) as Application;
     expect(body.status).toBe("pending");
     expect(new Date(body.decidesAt).getTime()).toBe(atsDecidesAt(START));
-    const listed = (await (await api(cookie, "GET", "/postings")).json()) as {
-      postings: { applicationStatus: string | null }[];
+    const listed = (await (await api(cookie, "GET", `/postings?company=${posting?.companyId}`)).json()) as {
+      postings: { id: string; applicationStatus: string | null }[];
     };
-    expect(listed.postings[0]?.applicationStatus).toBe("pending");
+    expect(listed.postings.find((p) => p.id === posting?.id)?.applicationStatus).toBe("pending");
   });
 
   it("refuses applying twice to one Posting", async () => {

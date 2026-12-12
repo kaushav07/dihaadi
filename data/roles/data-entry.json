@@ -1,0 +1,130 @@
+{
+  "id": "data-entry",
+  "name": "Data Entry Operator",
+  "description": "Types what is on the paper into the screen, fast and correctly, while the paper keeps coming.",
+  "skills": [
+    {
+      "skillId": "time-management",
+      "weight": 5
+    },
+    {
+      "skillId": "documentation",
+      "weight": 4
+    },
+    {
+      "skillId": "databases",
+      "weight": 3
+    },
+    {
+      "skillId": "communication",
+      "weight": 1
+    },
+    {
+      "skillId": "office-politics",
+      "weight": 1
+    }
+  ],
+  "workItems": [
+    {
+      "id": "type-invoice-batch",
+      "title": "Type in 200 invoices",
+      "description": "A cardboard box of invoices from a Bhagirath Palace wholesaler. Half are handwritten, one has a samosa stain.",
+      "urgency": "medium",
+      "baseDeadlineHours": 8,
+      "effort": 3,
+      "skills": ["time-management", "documentation"]
+    },
+    {
+      "id": "kyc-forms",
+      "title": "Enter today's KYC forms",
+      "description": "Name, father's name, address, PAN. Every third form spells 'Gurgaon' a new way.",
+      "urgency": "low",
+      "baseDeadlineHours": 8,
+      "effort": 2,
+      "skills": ["documentation"]
+    },
+    {
+      "id": "fix-duplicate-records",
+      "title": "Remove the duplicate customer records",
+      "description": "'Ramesh Kumar', 'Ramesh Kr.' and 'RAMESH KUMAR JI' are the same man. The database thinks he is three.",
+      "urgency": "medium",
+      "baseDeadlineHours": 12,
+      "effort": 2,
+      "skills": ["databases", "documentation"]
+    },
+    {
+      "id": "excel-vlookup-panic",
+      "title": "The VLOOKUP broke the whole sheet",
+      "description": "Every cell says #N/A. The report goes to the client at 5. Ctrl+Z is not going back far enough.",
+      "urgency": "high",
+      "baseDeadlineHours": 3,
+      "effort": 3,
+      "skills": ["databases", "time-management"]
+    },
+    {
+      "id": "attendance-register",
+      "title": "Digitise the attendance register",
+      "description": "Three months of a paper register, signatures included. Some employees signed as 'present sir'.",
+      "urgency": "low",
+      "baseDeadlineHours": 24,
+      "effort": 3,
+      "skills": ["time-management"]
+    },
+    {
+      "id": "audit-sample-pull",
+      "title": "Pull 50 records for the auditor",
+      "description": "The auditor is in the conference room drinking the good coffee. He wants them 'by lunch'.",
+      "urgency": "high",
+      "baseDeadlineHours": 4,
+      "effort": 2,
+      "skills": ["databases", "documentation"]
+    },
+    {
+      "id": "month-end-entries",
+      "title": "Month-end entries before the system locks",
+      "description": "The system locks at midnight. Accounts sent the data at 9 PM, with apologies and a smiley.",
+      "urgency": "critical",
+      "baseDeadlineHours": 3,
+      "effort": 3,
+      "skills": ["time-management", "databases"]
+    },
+    {
+      "id": "typing-speed-target",
+      "title": "Hit 35 words per minute on the new form",
+      "description": "The team lead timed you with his phone. He is also timing his tea break.",
+      "urgency": "low",
+      "baseDeadlineHours": 8,
+      "effort": 2,
+      "skills": ["time-management"]
+    }
+  ],
+  "approachText": {
+    "by-the-book": {
+      "label": "Type it carefully, check twice",
+      "hint": "Every field, every record, cross-checked. Rewards the Skills the work needs.",
+      "outcomes": {
+        "great": ["Zero errors in the sample check. The auditor raised an eyebrow, which is his highest praise."],
+        "ok": ["Done and checked. A few PIN codes are creative, but the totals match."],
+        "sloppy": ["You typed 6 where it said 9 in forty places. The totals now match nothing."]
+      }
+    },
+    "quick-hack": {
+      "label": "Copy-paste and Ctrl+D",
+      "hint": "Fill down, paste across, hope the columns line up. Fast, but swings wildly.",
+      "outcomes": {
+        "great": ["One clever fill-down and the whole batch was done in an hour. You told nobody how."],
+        "ok": ["Mostly right. A column slid one row down, and you slid it back up."],
+        "sloppy": ["Every customer now lives at the same address in Shahdara. The postman is confused."]
+      }
+    },
+    "sweet-talk": {
+      "label": "Get the senior to 'help'",
+      "hint": "Bring samosas, ask the senior operator for 'just a quick look'. Rewards people Skills.",
+      "outcomes": {
+        "great": ["Two samosas, one senior, and the batch was done before lunch. Teamwork, technically."],
+        "ok": ["The senior did half. You did the other half and owe him a chai."],
+        "sloppy": ["The senior 'helped' by redoing your part his way. Now there are two versions."]
+      }
+    }
+  }
+}

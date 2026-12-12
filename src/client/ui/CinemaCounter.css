@@ -57,7 +57,7 @@
   font-size: 10px;
   font-weight: 700;
 }
-.cinema-seat {
+#ui .cinema-seat {
   width: 18px;
   height: 16px;
   padding: 0;
@@ -66,34 +66,66 @@
   background: #e63946;
   cursor: pointer;
 }
-.cinema-classic .cinema-seat {
+#ui .cinema-classic .cinema-seat,
+.cinema-swatch-classic {
   background: #f4a3ab;
 }
-.cinema-recliner .cinema-seat {
+#ui .cinema-recliner .cinema-seat {
   width: 22px;
+}
+#ui .cinema-recliner .cinema-seat,
+.cinema-swatch-recliner {
   background: #9d0208;
 }
-.cinema-seat.aisle {
+.cinema-swatch-prime {
+  background: #e63946;
+}
+#ui .cinema-seat.aisle {
   margin-right: 12px;
 }
-.cinema-seat.taken {
+#ui .cinema-seat.taken {
   background: #8d99ae;
   border-color: #6c757d;
   cursor: not-allowed;
 }
-.cinema-seat.picked {
+#ui .cinema-seat.picked {
   background: #06d6a0;
   border-color: #047857;
   transform: translateY(-2px);
 }
-.cinema-seat:focus-visible {
+#ui .cinema-seat:focus-visible {
   outline: 2px solid var(--line);
   outline-offset: 1px;
 }
 .cinema-legend {
-  margin: 0;
-  font-size: 11px;
+  margin: 6px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
+  font-size: 12px;
   text-align: center;
+}
+.cinema-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+/* A seat's colour beside its tier and price, so the map reads without hovering. */
+.cinema-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 10px;
+  border: 2px solid #5c1028;
+  border-radius: 3px 3px 1px 1px;
+}
+.cinema-swatch-taken {
+  background: #8d99ae;
+  border-color: #6c757d;
+}
+.cinema-swatch-picked {
+  background: #06d6a0;
+  border-color: #047857;
 }
 .cinema-actions {
   display: flex;

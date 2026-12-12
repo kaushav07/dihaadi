@@ -1,7 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { Stamps } from "../../shared/social/collections";
 import type { Db } from "../db";
-import { collectionStamps, lives, socialClaims } from "../db/schema";
+import { collectionStamps, headlineTitles, lives, socialClaims } from "../db/schema";
 
 export type Stamp = { kind: "place" | "zone" | "dish"; id: string };
 
@@ -27,6 +27,29 @@ export function collectionStore(db: Db) {
         .onConflictDoNothing()
         .returning({ kind: collectionStamps.kind, id: collectionStamps.itemId });
       return rows;
+    },
+
+    /** The badge whose title the Player shows on LinkedOut, or null. */
+    async headlineTitle(playerId: string): Promise<string | null> {
+      const row = await db
+        .select({ badgeId: headlineTitles.badgeId })
+        .from(headlineTitles)
+        .where(eq(headlineTitles.playerId, playerId))
+        .get();
+      return row?.badgeId ?? null;
+    },
+
+    /** Shows a badge's title on LinkedOut, or none with null. */
+    async setHeadlineTitle(playerId: string, badgeId: string | null, now: number): Promise<void> {
+      if (badgeId === null) {
+        await db.delete(headlineTitles).where(eq(headlineTitles.playerId, playerId));
+        return;
+      }
+      const set = { badgeId, setAt: new Date(now) };
+      await db
+        .insert(headlineTitles)
+        .values({ playerId, ...set })
+        .onConflictDoUpdate({ target: headlineTitles.playerId, set });
     },
 
     async claims(playerId: string): Promise<Set<string>> {

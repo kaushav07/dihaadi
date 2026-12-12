@@ -1,6 +1,6 @@
 import type { ShowView, TicketView } from "../../shared/cinema";
 import { clockOffset } from "../../shared/clock";
-import type { ActiveGig, GigApp, GigOffer, GigStats } from "../../shared/gigs";
+import type { ActiveGig, GigApp, GigOffer, GigStats, GigWheels } from "../../shared/gigs";
 import type { Needs } from "../../shared/needs";
 import type { RideMode, RideQuote } from "../../shared/ride";
 import type { ShopItem } from "../../shared/schema/shop";
@@ -88,10 +88,14 @@ export async function fetchFoodOrder(): Promise<FoodOrderView | null> {
 }
 
 /** Orders a dish; the server charges the menu price. */
+/** How a purchase is paid: UPI from the bank, or the Udhaar card. */
+export type PayVia = "upi" | "card";
+
 export async function orderFood(
   itemId: string,
+  pay: PayVia = "upi",
 ): Promise<({ ok: true; bankBalance: number } & FoodOrderView) | { ok: false; error: string }> {
-  const { res, body } = await postJson("/api/food/order", { itemId });
+  const { res, body } = await postJson("/api/food/order", { itemId, pay });
   if (!res.ok) return { ok: false, error: errorOf(res, body) };
   return { ok: true, ...(body as FoodOrderView & { bankBalance: number }) };
 }
@@ -121,8 +125,8 @@ export type BuyResult =
   | { ok: false; error: string };
 
 /** Buys at the counter of `shop`; eats it here unless `eat` is false (goods always go in the bag). */
-export async function buyItem(shop: string, itemId: string, eat: boolean): Promise<BuyResult> {
-  const { res, body } = await postJson("/api/shop/buy", { shop, itemId, eat });
+export async function buyItem(shop: string, itemId: string, eat: boolean, pay: PayVia = "upi"): Promise<BuyResult> {
+  const { res, body } = await postJson("/api/shop/buy", { shop, itemId, eat, pay });
   if (!res.ok) return { ok: false, error: errorOf(res, body) };
   return { ok: true, ...(body as Omit<Extract<BuyResult, { ok: true }>, "ok">) };
 }
@@ -141,8 +145,11 @@ export type ZeptohResult =
   | { ok: false; error: string };
 
 /** Orders groceries on Zeptoh; they land in the bag in about ten World Clock minutes. */
-export async function orderZeptoh(basket: { itemId: string; qty: number }[]): Promise<ZeptohResult> {
-  const { res, body } = await postJson("/api/shop/zeptoh", { basket });
+export async function orderZeptoh(
+  basket: { itemId: string; qty: number }[],
+  pay: PayVia = "upi",
+): Promise<ZeptohResult> {
+  const { res, body } = await postJson("/api/shop/zeptoh", { basket, pay });
   if (!res.ok) return { ok: false, error: errorOf(res, body) };
   return { ok: true, ...(body as Omit<Extract<ZeptohResult, { ok: true }>, "ok">) };
 }
@@ -151,6 +158,8 @@ export async function orderZeptoh(basket: { itemId: string; qty: number }[]): Pr
 
 export type GigView = {
   online: GigApp | null;
+  /** What the Player rides on each app's gigs. */
+  wheels: Record<GigApp, GigWheels>;
   offer: GigOffer | null;
   gig: ActiveGig | null;
   stats: GigStats;
@@ -164,15 +173,16 @@ export async function fetchGigs(): Promise<GigView | null> {
   return res.ok ? ((await res.json()) as GigView) : null;
 }
 
-export type GigCall<T> = ({ ok: true } & T) | { ok: false; error: string };
+export type GigCall<T> = ({ ok: true } & T) | { ok: false; error: string; detail: Record<string, unknown> };
 
-/** One step of a gig (`online`, `skip`, `accept`, `pickup`, `drive`, `deliver`, `offline`). */
+/** One step of a gig (`online`, `skip`, `accept`, `ride`, `pickup`, `deliver`, `cancel`, `offline`). */
 export async function gigStep<T extends Record<string, unknown>>(
   step: string,
   body: unknown = {},
 ): Promise<GigCall<T>> {
   const res = await postJson(`/api/gigs/${step}`, body);
-  if (!res.res.ok) return { ok: false, error: errorOf(res.res, res.body) };
+  if (!res.res.ok)
+    return { ok: false, error: errorOf(res.res, res.body), detail: (res.body ?? {}) as Record<string, unknown> };
   return { ok: true, ...(res.body as T) };
 }
 
@@ -182,6 +192,8 @@ export type SideQuestState = {
   acceptedAt: number;
   doneAt: number | null;
   reward: number;
+  /** Act objectives: acts counted by the server today. */
+  progress: number;
 };
 
 export type QuestsToday = { day: string; hour: number; now: number; quests: SideQuestState[] };
@@ -201,6 +213,12 @@ export async function acceptQuest(id: string): Promise<{ ok: true } | { ok: fals
 export type QuestProof = { score?: number; count?: number; choice?: number };
 
 export type QuestCompleted = { ok: true; reward: number; line: string | null; bankBalance: number };
+
+/** Counts one act (pet, feed, shoo an animal) towards an act quest; the server keeps the count. */
+export async function questAct(id: string, act: string, animal: string): Promise<number | null> {
+  const { res, body } = await postJson(`/api/quests/${id}/act`, { act, animal });
+  return res.ok ? (body as { progress: number }).progress : null;
+}
 
 /** Hands in what the Player did; the server checks it and pays the reward once. */
 export async function completeQuest(
@@ -230,8 +248,13 @@ export type TicketResult =
   | { ok: false; error: string };
 
 /** Buys one seat at a show; the server checks the Player is at the mall and the seat is free. */
-export async function buyTicket(mallId: string, showId: string, seat: string): Promise<TicketResult> {
-  const { res, body } = await postJson("/api/cinema/ticket", { mallId, showId, seat });
+export async function buyTicket(
+  mallId: string,
+  showId: string,
+  seat: string,
+  pay: PayVia = "upi",
+): Promise<TicketResult> {
+  const { res, body } = await postJson("/api/cinema/ticket", { mallId, showId, seat, pay });
   if (!res.ok) return { ok: false, error: errorOf(res, body) };
   return { ok: true, ...(body as Omit<Extract<TicketResult, { ok: true }>, "ok">) };
 }
@@ -243,4 +266,78 @@ export async function finishFilm(ticketId: string): Promise<WatchResult> {
   const { res, body } = await postJson("/api/cinema/watch", { ticketId });
   if (!res.ok) return { ok: false, error: errorOf(res, body) };
   return { ok: true, ...(body as Omit<Extract<WatchResult, { ok: true }>, "ok">) };
+}
+
+/** A study sitting as the API shows it. */
+export type StudySitting = {
+  id: string;
+  kind: "course" | "self";
+  courseId: string | null;
+  name: string;
+  skillId: string;
+  skillName: string;
+  startedAt: number;
+  endsAt: number;
+};
+
+/** GET /api/learning: the institute's courses, self-study, and the open sitting. */
+export type LearningView = {
+  institute: { name: string; tagline: string; open: number; close: number; here: boolean; openNow: boolean };
+  courses: {
+    id: string;
+    name: string;
+    skillId: string;
+    skillName: string;
+    fee: number;
+    hours: number;
+    gain: number;
+    upTo: number;
+    pitch: string;
+    level: number;
+    canLearn: boolean;
+    done: number;
+  }[];
+  selfStudy: {
+    name: string;
+    hours: number;
+    energy: number;
+    gain: number;
+    upTo: number;
+    atHome: boolean;
+    energyNow: number;
+    skills: { skillId: string; name: string; level: number; canLearn: boolean }[];
+  };
+  session: StudySitting | null;
+  /** What a sitting that just finished taught (set once, on the read that finished it). */
+  learned: { skillId: string; skillName: string; from: number; to: number } | null;
+  bankBalance: number;
+  now: number;
+};
+
+/** The learning view; finishes a sitting whose time is up. Null if it cannot be read. */
+export async function fetchLearning(): Promise<LearningView | null> {
+  const res = await apiFetch("/api/learning");
+  return res.ok ? ((await res.json()) as LearningView) : null;
+}
+
+export type StudyResult = { ok: true; session: StudySitting; needs?: Needs } | { ok: false; error: string };
+
+/** Pays for a course at the institute (the server checks the Player is there). */
+export async function enrolCourse(courseId: string, pay: PayVia = "upi"): Promise<StudyResult> {
+  const { res, body } = await postJson("/api/learning/enrol", { courseId, pay });
+  if (!res.ok) return { ok: false, error: errorOf(res, body) };
+  return { ok: true, ...(body as { session: StudySitting }) };
+}
+
+/** Walks out of the running course (nothing learned, fee kept); the Player is free again. */
+export async function cancelClass(): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { res, body } = await postJson("/api/learning/cancel", {});
+  return res.ok ? { ok: true } : { ok: false, error: errorOf(res, body) };
+}
+
+/** Starts a sitting of free tutorials on the laptop at home, for Energy. */
+export async function selfStudy(skillId: string): Promise<StudyResult> {
+  const { res, body } = await postJson("/api/learning/self-study", { skillId });
+  if (!res.ok) return { ok: false, error: errorOf(res, body) };
+  return { ok: true, ...(body as { session: StudySitting; needs: Needs }) };
 }

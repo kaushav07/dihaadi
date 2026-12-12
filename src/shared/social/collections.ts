@@ -171,6 +171,11 @@ const lineBadges: Badge[] = ncrMap.lines
   .filter((l) => !l.branchOf)
   .map((line) => {
     const short = line.name.replace(/ Line$/, "");
+    // A line's branches (Blue to Vaishali, Green to Kirti Nagar...) are part of it; a station shared by
+    // two lines counts for both.
+    const stations = [
+      ...new Set([...line.stations, ...ncrMap.lines.filter((b) => b.branchOf === line.id).flatMap((b) => b.stations)]),
+    ];
     return {
       id: `metro:${line.id}`,
       name: `${short} Line Collector`,
@@ -178,7 +183,7 @@ const lineBadges: Badge[] = ncrMap.lines
       title: `${short} Line ka Musafir`,
       reward: 50,
       need: Math.min(STATIONS_PER_LINE, line.stations.length),
-      have: (s: Stamps) => line.stations.filter((id) => s.places.has(`station:${id}`)).length,
+      have: (s: Stamps) => stations.filter((id) => s.places.has(`station:${id}`)).length,
     };
   });
 

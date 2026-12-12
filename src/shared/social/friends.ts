@@ -73,7 +73,7 @@ export const FRIENDS: readonly Friend[] = [
     avatar: "💼",
     colour: "#2a9d8f",
     sprite: NPC_SPRITES.officeWoman,
-    whereHint: "Office mein, din mein (10 se 7, Mon to Fri). Chai break pe milegi.",
+    whereHint: "Office ke andar chai point pe, din mein (10 se 7, Mon to Fri). Chai break pe milegi.",
     hours: { from: 10, to: 19 },
     weekdaysOnly: true,
     actions: ["chat", "chai", "help"],

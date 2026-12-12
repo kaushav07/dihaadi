@@ -44,11 +44,38 @@ export function canBoard(p: TrainPhase): boolean {
 }
 
 /** The board's line for one direction: "Arriving", "Now boarding", "3 min", or the night's message. */
-export function boardText(call: Pick<TrainCall, "inMinutes" | "at"> | undefined, minuteNow: number): string {
+export function boardText(
+  call: Pick<TrainCall, "inMinutes" | "at" | "delayed"> | undefined,
+  minuteNow: number,
+): string {
   if (!call) return "No more trains today";
   const p = trainPhase(call, minuteNow);
   if (p.phase === "stopped") return p.doors === "closing" ? "Doors closing" : "Now boarding";
   if (p.phase === "arriving") return "Arriving";
+  // The train pulling out is still the board's call until it is gone: not "1 min".
+  if (p.phase === "leaving") return "Departing";
   const mins = Math.ceil(call.inMinutes);
-  return mins <= 1 ? "1 min" : `${mins} min`;
+  // Overnight the next train is hours off: "153 min" reads oddly, the clock time does not.
+  if (mins > 60) {
+    const at = ((Math.round(call.at) % 1440) + 1440) % 1440;
+    return `First ${String(Math.floor(at / 60)).padStart(2, "0")}:${String(at % 60).padStart(2, "0")}`;
+  }
+  // Fog: trains run slow, and the board owns up to it.
+  const late = call.delayed ? " fog" : "";
+  return mins <= 1 ? `1 min${late}` : `${mins} min${late}`;
+}
+
+/** Characters across one row of the platform board (6px monospace on an 8-tile board). */
+export const BOARD_COLUMNS = 32;
+
+/**
+ * One row of the platform board: the arrow and where the train goes on the left, its status on
+ * the right, all inside the board. A long name is cut with an ellipsis, never mid-word into the
+ * status. At the line's end the row says trains end here, not the station's own name.
+ */
+export function boardRow(arrow: string, terminus: string, status: string, endsHere: boolean): string {
+  if (endsHere) return `${arrow} Terminus: trains end here`.slice(0, BOARD_COLUMNS);
+  const room = BOARD_COLUMNS - status.length - arrow.length - 2;
+  const name = terminus.length <= room ? terminus : `${terminus.slice(0, Math.max(1, room - 1)).trimEnd()}…`;
+  return `${arrow} ${name}`.padEnd(BOARD_COLUMNS - status.length) + status;
 }

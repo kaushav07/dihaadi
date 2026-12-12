@@ -6,7 +6,7 @@ import { HOME, type LocationView, type Place, placeKey } from "../../shared/trav
 import { outletsFor } from "../../shared/world/outlets";
 import type { Bridge } from "../bridge";
 import { UI_BOTTOM, UI_TOP } from "../game/constants";
-import { placeName, placePoint } from "../game/places";
+import { placeName, placePoint, STATION_SUFFIX } from "../game/places";
 import { worldHour } from "../game/world-hour";
 import { burst, PALETTE, reducedMotion } from "../juice";
 import {
@@ -15,7 +15,10 @@ import {
   clampScale,
   clampToBox,
   fitBox,
+  fitBoxUpTo,
   frame,
+  homeMarkPx,
+  landmarkMarkPx,
   screenToWorld,
   settled,
   sizeStep,
@@ -73,6 +76,19 @@ type Live = {
   /** The zoom bucket the labels were last laid out for (NaN: lay them out again). */
   labelBucket: number;
 };
+
+/**
+ * Room the trip sheet takes off the bottom of the board, in px: measured once it is up (it is
+ * often taller than SHEET_PX, and on a phone half the screen), so the picked trip framed above it
+ * is not hidden behind it. Its spring-up transform is left out.
+ */
+function sheetBottom(board: HTMLElement | null): number {
+  const panel = document.querySelector<HTMLElement>("#ui .travel-panel");
+  const parent = panel?.offsetParent?.getBoundingClientRect();
+  if (!panel || !parent || !board) return UI_BOTTOM + SHEET_PX;
+  const top = parent.bottom - (Number.parseFloat(getComputedStyle(panel).bottom) || 0) - panel.offsetHeight;
+  return Math.max(UI_BOTTOM, board.getBoundingClientRect().bottom - top + 12);
+}
 
 let cachedPins: Point[] | null = null;
 /** Every station and hub pin, kept clear of labels. */
@@ -203,7 +219,7 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
       w: el?.clientWidth || innerWidth,
       h: el?.clientHeight || innerHeight,
       top: UI_TOP,
-      bottom: UI_BOTTOM + (sheet ? SHEET_PX : 0),
+      bottom: sheet ? sheetBottom(el) : UI_BOTTOM,
     };
   }
 
@@ -275,7 +291,14 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
       const priority = (key === hereKey ? 100 : 0) + (key === selKey ? 90 : 0) + 8;
       items.push({ id: key, x: h.x, y: h.y, text: h.name, priority });
     }
-    const placed = placeLabels(items, scale, pinPoints());
+    const homeAt = placeOf(HOME, homeRef.current);
+    // Names keep off the Home pin and the landmark art (Seva Teerth never sits on the Kartavya Path arch).
+    const lm = landmarkMarkPx(scale);
+    const keepOut = [
+      ...(homeAt ? [{ ...homeAt, ...homeMarkPx(scale) }] : []),
+      ...board.landmarks.map((l) => ({ x: l.x, y: l.y, ...lm })),
+    ];
+    const placed = placeLabels(items, scale, pinPoints(), keepOut);
     for (const node of nodes) {
       const spot = placed.get(node.dataset.lab ?? "");
       const text = node.firstElementChild;
@@ -304,6 +327,7 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
     L.tgt = { ...fit };
     apply();
     const onResize = () => {
+      origin.current = null;
       const before = L.fit;
       measure();
       L.tgt = { ...L.tgt, s: (L.tgt.s / before) * L.fit };
@@ -397,7 +421,7 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
       .finished.then(() => train.current?.setAttribute("opacity", "0"))
       .catch(() => undefined);
     const home = homeRef.current;
-    setStampName(to.kind === "home" ? "Ghar" : placeName(to, home).replace(/ metro station$/, ""));
+    setStampName(to.kind === "home" ? "Ghar" : placeName(to, home).replace(STATION_SUFFIX, ""));
     stamp.current?.animate(
       [
         { opacity: 0, transform: "translate(-50%, -50%) scale(2.2) rotate(-14deg)" },
@@ -531,13 +555,19 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
     });
     bridge.emit("map:select", choice);
     if (v?.trip) return;
+    // Frame the trip once the sheet it opened is drawn, to keep it in view above the sheet.
+    setTimeout(() => frameChoice(place, at, !!choice.plan), 0);
+  }
+
+  function frameChoice(place: Place, at: Point, planned: boolean) {
+    const v = viewRef.current;
+    const home = homeRef.current;
     const from = v ? placeOf(v.place, home) : null;
-    if (v && home && from && choice.plan) {
+    if (v && home && from && planned) {
       const shape = routeShape(ncrMap, network, home, v.place, place, (p) => placeOf(p, home));
       if (shape) drawRoute(shape.points, true);
       const box = bounds(shape?.points ?? [from, at]);
-      const cam = fitBox(box, viewport(true), 40);
-      flyTo({ ...cam, s: Math.min(cam.s, live.current.fit * 3) });
+      flyTo(fitBoxUpTo(box, viewport(true), 40, live.current.fit * 3));
     } else {
       drawRoute([], false);
       flyTo(frame(at, Math.max(live.current.tgt.s, live.current.fit * 2.4), viewport(true)));
@@ -575,13 +605,25 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
   }
 
   // ---- Pan, pinch and wheel ----
-  function local(e: PointerEvent | WheelEvent): Point {
+  /**
+   * The board's top-left on screen. Read once per gesture, not per move: reading it forces a
+   * restyle of the whole board after each camera move, which dropped frames while panning.
+   */
+  const origin = useRef<Point | null>(null);
+  function measureOrigin(): Point {
     const r = root.current?.getBoundingClientRect();
-    return { x: e.clientX - (r?.left ?? 0), y: e.clientY - (r?.top ?? 0) };
+    origin.current = { x: r?.left ?? 0, y: r?.top ?? 0 };
+    return origin.current;
+  }
+
+  function local(e: PointerEvent | WheelEvent): Point {
+    const o = origin.current ?? measureOrigin();
+    return { x: e.clientX - o.x, y: e.clientY - o.y };
   }
 
   function onPointerDown(e: PointerEvent) {
     const L = live.current;
+    if (L.pointers.size === 0) measureOrigin();
     (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
     L.pointers.set(e.pointerId, local(e));
     if (L.pointers.size === 1) {
@@ -751,9 +793,20 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
                 </g>
               )}
             </g>
-            <Labels board={board} homeAt={homeAt} />
             {fogOn && (
-              <g class="mb-fog">
+              // Never over a city already visited: rim puffs of Noida or Faridabad stop at Delhi's coast.
+              <clipPath id="mb-fog-clip">
+                <path
+                  clip-rule="evenodd"
+                  d={`M-99999 -99999H99999V99999H-99999Z ${board.islands
+                    .filter((i) => visited.has(i.cityId))
+                    .map((i) => i.path)
+                    .join(" ")}`}
+                />
+              </clipPath>
+            )}
+            {fogOn && (
+              <g class="mb-fog" clip-path="url(#mb-fog-clip)">
                 {board.islands
                   .filter((i) => !visited.has(i.cityId))
                   .map((i) => (
@@ -787,6 +840,8 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
                   ))}
               </g>
             )}
+            {/* Names above the fog: only visited cities' show, and a border station's name may reach over the strait. */}
+            <Labels board={board} homeAt={homeAt} />
             {selAt && (
               // A target ring above the fog, so a pick in an unvisited city still shows.
               <g transform={`translate(${selAt.x} ${selAt.y})`} class="mb-target">

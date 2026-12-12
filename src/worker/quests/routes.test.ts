@@ -101,6 +101,18 @@ describe("/api/quests", () => {
       expect((await accept(cookie, "ito-evening-jam")).status).toBe(201);
     });
 
+    it("the Indirapuram tanker only while water is short, like the Ghar tanker", async () => {
+      const cookie = await withLife();
+      await db.update(lives).set({ areaId: "ghaziabad-indirapuram" });
+      const month = (m: number) => gameToReal({ year: 2027, month: m, day: 8, hour: 7, minute: 0 });
+      now = month(3);
+      expect(await (await accept(cookie, "indirapuram-tanker")).json()).toMatchObject({ error: "not_today" });
+      now = month(8);
+      expect((await accept(cookie, "indirapuram-tanker")).status).toBe(409);
+      now = month(7);
+      expect((await accept(cookie, "indirapuram-tanker")).status).toBe(201);
+    });
+
     it("not while travelling", async () => {
       const cookie = await withLife();
       const life = await db.select().from(lives).get();
@@ -188,14 +200,30 @@ describe("/api/quests", () => {
       expect(await balance()).toBe(12200);
     });
 
-    it("act: needs the whole count", async () => {
+    it("act: counts each act on the server and needs the whole count, whatever the client claims", async () => {
       const cookie = await withLife("greater-kailash");
       now = at(8);
+      const feed = () => call(cookie, "POST", "/quests/gk-stray-dogs-feed/act", { act: "feed", animal: "dog" });
+      // Not taken on yet: nothing counts.
+      expect((await feed()).status).toBe(409);
       await accept(cookie, "gk-stray-dogs-feed");
-      expect(await (await complete(cookie, "gk-stray-dogs-feed", { count: 2 })).json()).toMatchObject({
+      expect(await (await feed()).json()).toMatchObject({ progress: 1, count: 3 });
+      // The wrong act or animal does not count.
+      const pet = await call(cookie, "POST", "/quests/gk-stray-dogs-feed/act", { act: "pet", animal: "dog" });
+      expect(pet.status).toBe(409);
+      expect(await (await feed()).json()).toMatchObject({ progress: 2 });
+      expect(await (await complete(cookie, "gk-stray-dogs-feed", { count: 3 })).json()).toMatchObject({
         error: "not_enough",
       });
-      expect((await complete(cookie, "gk-stray-dogs-feed", { count: 3 })).status).toBe(200);
+      // Progress survives a reload: it comes back with today's quests.
+      const today = (await (await call(cookie, "GET", "/quests")).json()) as {
+        quests: { questId: string; progress: number }[];
+      };
+      expect(today.quests.find((q) => q.questId === "gk-stray-dogs-feed")?.progress).toBe(2);
+      await feed();
+      expect(await (await feed()).json()).toMatchObject({ progress: 3 });
+      expect((await complete(cookie, "gk-stray-dogs-feed")).status).toBe(200);
+      expect((await feed()).status).toBe(409);
     });
 
     it("choice: only a right option", async () => {

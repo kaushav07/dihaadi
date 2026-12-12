@@ -23,7 +23,8 @@ function seeMood(json: unknown): void {
 
 export type { EconomyView };
 
-export type UpiTxn = { id: number; amount: number; balanceAfter: number; note: string; at: number };
+/** A UPI history row; `card` rows were paid on the Udhaar card and did not touch the bank balance. */
+export type UpiTxn = { id: number; amount: number; balanceAfter: number; note: string; at: number; card?: boolean };
 
 export type Opening = {
   id: string;
@@ -57,6 +58,11 @@ export async function refreshMood(): Promise<void> {
 /** Joining in a street event (the baraat dance): the server checks it is on here, once a day. */
 export async function joinStreetEvent(event: string): Promise<EconomyResult> {
   return economyPost("/mood/event", { event });
+}
+
+/** Petting or feeding an animal in the street: the server lifts the mood, once per animal per game day. */
+export async function petAnimalMood(animal: string, act: "pet" | "feed", n: number): Promise<EconomyResult> {
+  return economyPost("/mood/animal", { animal, act, n });
 }
 
 export async function fetchUpi(before: number | null = null): Promise<UpiTxn[]> {

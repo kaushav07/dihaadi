@@ -46,6 +46,16 @@ describe("routeShape", () => {
     for (let i = 1; i < shape.points.length; i++) expect(shape.points[i]).not.toEqual(shape.points[i - 1]);
   });
 
+  it("draws the walk from Home to its own station, which rides nothing", () => {
+    // Without a shape the map never plays the walk nor arrives, and the Player is stuck on it.
+    const to = { kind: "station", id: "laxmi-nagar" } as const;
+    const shape = routeShape(ncrMap, network, "laxmi-nagar", HOME, to, pointOf("laxmi-nagar"));
+    expect(shape).not.toBeNull();
+    const st = placePoint(to, "laxmi-nagar");
+    expect(shape?.points.at(-1)).toEqual({ x: st?.x, y: st?.y });
+    expect(shape?.colours.every((c) => c === WALK_COLOUR)).toBe(true);
+  });
+
   it("has nothing for the same place", () => {
     const here = { kind: "station", id: "rajiv-chowk" } as const;
     expect(routeShape(ncrMap, network, "laxmi-nagar", here, here, pointOf("laxmi-nagar"))).toBeNull();

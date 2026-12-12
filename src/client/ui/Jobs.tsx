@@ -11,6 +11,8 @@ type JdView = {
   minTenureMonths: number;
   ctc: number;
   blurb: string;
+  /** An entry-level opening open to every Background. */
+  fresher?: boolean;
 };
 
 type PostingView = { id: string; companyId: string; companyName: string; month: string; jd: JdView };
@@ -18,7 +20,7 @@ type PostingsPage = {
   month: string;
   page: number;
   pages: number;
-  postings: (PostingView & { applicationStatus: string | null })[];
+  postings: (PostingView & { applicationStatus: string | null; youQualify?: boolean })[];
 };
 
 type ApplicationView = {
@@ -42,6 +44,20 @@ export function formatGameTime(real: string | number): string {
   return `${t.day} ${MONTHS[t.month - 1]} ${t.year}, ${hh}:${mm}`;
 }
 
+/** A month key as people say it: "2025-04" is "Apr 2025". */
+export function formatMonthKey(key: string): string {
+  const [year, month] = key.split("-").map(Number);
+  const name = MONTHS[(month ?? 0) - 1];
+  return name && year ? `${name} ${year}` : key;
+}
+
+/** A game date key as people say it: "2025-04-30" is "30 Apr 2025". */
+export function formatGameDateKey(key: string): string {
+  const [year, month, day] = key.split("-").map(Number);
+  const name = MONTHS[(month ?? 0) - 1];
+  return name && year && day ? `${day} ${name} ${year}` : key;
+}
+
 export function formatCtc(ctc: number): string {
   return ctc >= 100_000 ? `₹${(ctc / 100_000).toFixed(1)} LPA` : `₹${ctc.toLocaleString("en-IN")} a year`;
 }
@@ -60,16 +76,22 @@ async function errorText(res: Response): Promise<string> {
   return ERRORS[body?.error ?? ""] ?? "Something went wrong. Try again.";
 }
 
+/** What a JD asks for, in a line: "Needs DSA 2+ · Freshers welcome", or "Open to every Background". */
+export function needsLine(jd: Pick<JdView, "skills" | "minTenureMonths" | "fresher">): string {
+  if (jd.skills.length === 0 && jd.minTenureMonths === 0) return "No Skills needed · Open to every Background";
+  const skills = jd.skills.length > 0 ? `Needs ${jd.skills.map((s) => `${s.name} ${s.minLevel}+`).join(", ")}` : "";
+  const tenure = jd.minTenureMonths > 0 ? `${jd.minTenureMonths} months of Tenure` : "Freshers welcome";
+  return [skills, tenure].filter(Boolean).join(" · ");
+}
+
 function Jd({ jd }: { jd: JdView }) {
   return (
     <div class="lo-jd">
       <p>
-        {jd.roleName} · {jd.title} <span class="lo-muted">({jd.level})</span> · CTC {formatCtc(jd.ctc)}
+        {jd.fresher ? "" : `${jd.roleName} · `}
+        {jd.title} <span class="lo-muted">({jd.fresher ? "fresher" : jd.level})</span> · CTC {formatCtc(jd.ctc)}
       </p>
-      <p class="lo-muted">
-        Needs {jd.skills.map((s) => `${s.name} ${s.minLevel}+`).join(", ")}
-        {jd.minTenureMonths > 0 ? ` · ${jd.minTenureMonths} months of Tenure` : " · Freshers welcome"}
-      </p>
+      <p class="lo-muted">{needsLine(jd)}</p>
       <p class="lo-muted">{jd.blurb}</p>
     </div>
   );
@@ -78,12 +100,22 @@ function Jd({ jd }: { jd: JdView }) {
 /** This game month's Job Postings, with Apply. */
 export function JobPostings() {
   const [company, setCompany] = useState("");
+  // Without a Job, start on the fresher openings: the ones a new Player can actually get.
+  const [track, setTrack] = useState<"all" | "fresher" | "experienced" | null>(null);
   const [page, setPage] = useState(1);
   const [data, setData] = useState<PostingsPage | null | undefined>(undefined);
   const [message, setMessage] = useState<string | null>(null);
 
+  useEffect(() => {
+    void apiFetch("/api/jobs/current")
+      .then(async (res) => (res.ok ? ((await res.json()) as { job: unknown }).job : null))
+      .catch(() => null)
+      .then((job) => setTrack((t) => t ?? (job ? "all" : "fresher")));
+  }, []);
+
   async function load() {
-    const params = new URLSearchParams({ page: String(page) });
+    if (track === null) return;
+    const params = new URLSearchParams({ page: String(page), track });
     if (company) params.set("company", company);
     const res = await apiFetch(`/api/jobs/postings?${params}`);
     if (res.ok) setData((await res.json()) as PostingsPage);
@@ -95,7 +127,7 @@ export function JobPostings() {
 
   useEffect(() => {
     load();
-  }, [company, page]);
+  }, [company, page, track]);
 
   async function apply(postingId: string) {
     setMessage(null);
@@ -125,17 +157,30 @@ export function JobPostings() {
             </option>
           ))}
         </select>
+        <select
+          aria-label="Track"
+          value={track ?? "all"}
+          onChange={(e) => {
+            setTrack(e.currentTarget.value as "all" | "fresher" | "experienced");
+            setPage(1);
+          }}
+        >
+          <option value="all">All Postings</option>
+          <option value="fresher">Fresher openings</option>
+          <option value="experienced">Experienced</option>
+        </select>
       </form>
       {message && <p role="status">{message}</p>}
       {data === undefined && <p>Loading…</p>}
       {data && (
         <>
-          <p class="lo-muted">Job Postings for {data.month}. New ones open every game month.</p>
+          <p class="lo-muted">Job Postings for {formatMonthKey(data.month)}. New ones open every game month.</p>
           <ul class="lo-cards">
             {data.postings.map((p) => (
               <li key={p.id} class="lo-card">
                 <h4>{p.companyName}</h4>
                 <Jd jd={p.jd} />
+                {p.youQualify && !p.applicationStatus && <p class="lo-qualify">Your CV meets this JD</p>}
                 {p.applicationStatus ? (
                   <p class="lo-muted">Applied · {p.applicationStatus}</p>
                 ) : (

@@ -2,10 +2,12 @@ import { useEffect, useMemo, useState } from "preact/hooks";
 import { ncrMap } from "../../shared/map";
 import { hasPremium, premiumFare, tableFare } from "../../shared/metro-fares";
 import { CARD, cardFare, gameMoment, type Heading, isPeak, stopsAhead, validRecharge } from "../../shared/metro-rules";
-import { journeyFare, type MetroState } from "../../shared/metro-trip";
+import { journeyFare, type MetroState, tokenStationIds } from "../../shared/metro-trip";
+import { qrFare, RRTS_LINE, rrtsStationHere } from "../../shared/rrts";
 import type { Bridge } from "../bridge";
 import { currentJourney, lineOf, network, stationName } from "../metro/journey";
-import { buyCard, buyToken, fetchMetro, type MetroResult, metroError, rechargeCard } from "../net/metro";
+import { fetchLocation } from "../net/api";
+import { buyCard, buyQr, buyToken, fetchMetro, type MetroResult, metroError, rechargeCard } from "../net/metro";
 import { toast } from "../toasts";
 import "./MetroPanels.css";
 
@@ -13,8 +15,17 @@ const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const CARD_VALUES = [100, 200, 500];
 const RECHARGES = [100, 200, 500, 1000];
 
-type Counter = { stationId: string; machine: "counter" | "tvm" };
+type Counter = { stationId: string; machine: "counter" | "tvm" | "qr" };
 type Alight = { stationId: string; lineId: string; heading: Heading };
+
+/** The counter's header line: the card's balance and the token held, either, both or neither. */
+export function metroHeader(cardBalance: number | null, hasToken: boolean): string {
+  const parts = [
+    ...(cardBalance === null ? [] : [`Smart Card: ${rupees(cardBalance)}`]),
+    ...(hasToken ? ["Token: aapke paas hai"] : []),
+  ];
+  return parts.length > 0 ? parts.join(" · ") : "Na card, na token";
+}
 
 /** Stations by name, for the token's destination list. */
 const STATIONS = [...ncrMap.stations].sort((a, b) => a.name.localeCompare(b.name));
@@ -46,7 +57,17 @@ export function MetroPanels({ bridge }: { bridge: Bridge }) {
 
   return (
     <>
-      {counter && (
+      {counter?.machine === "qr" && (
+        <QrSheet
+          bridge={bridge}
+          fromStationId={counter.stationId}
+          onClose={() => {
+            setCounter(null);
+            bridge.emit("panel:closed", undefined);
+          }}
+        />
+      )}
+      {counter && counter.machine !== "qr" && (
         <CounterSheet
           bridge={bridge}
           counter={counter}
@@ -76,9 +97,10 @@ function CounterSheet({ bridge, counter, onClose }: { bridge: Bridge; counter: C
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const journey = currentJourney();
+  const sellable = useMemo(() => tokenStationIds(ncrMap, here), [here]);
   const [dest, setDest] = useState(() => {
     const j = journey?.finalStationId;
-    return j && j !== here ? j : (STATIONS.find((s) => s.id !== here)?.id ?? "");
+    return j && sellable.has(j) ? j : (STATIONS.find((s) => sellable.has(s.id))?.id ?? "");
   });
   const [value, setValue] = useState(CARD_VALUES[0] as number);
 
@@ -122,8 +144,7 @@ function CounterSheet({ bridge, counter, onClose }: { bridge: Bridge; counter: C
       </button>
       <h2>{title}</h2>
       <p class="travel-note">
-        {stationName(here)} ·{" "}
-        {card ? `Smart Card: ${rupees(card.balance)}` : state?.token ? "Token: aapke paas hai" : "Na card, na token"}
+        {stationName(here)} · {metroHeader(card?.balance ?? null, Boolean(state?.token))}
       </p>
 
       {!state?.inside && (
@@ -132,7 +153,7 @@ function CounterSheet({ bridge, counter, onClose }: { bridge: Bridge; counter: C
           <label class="metro-row">
             Kahan tak?
             <select value={dest} onChange={(e) => setDest((e.target as HTMLSelectElement).value)}>
-              {STATIONS.filter((s) => s.id !== here).map((s) => (
+              {STATIONS.filter((s) => sellable.has(s.id)).map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
                 </option>
@@ -235,7 +256,7 @@ function AlightSheet({
       {hasPremium(alight.lineId) && (
         <label class="travel-note metro-premium">
           <input type="checkbox" checked={premium} onChange={(e) => setPremium(e.currentTarget.checked)} /> Premium
-          coach (recliner seats, vending machine). Fare ka aadha aur, bank se, abhi.
+          coach (recliner seats, vending machine). Standard se jitna zyada, utna bank se, abhi.
         </label>
       )}
       <div class="metro-stops">
@@ -250,6 +271,128 @@ function AlightSheet({
       <button type="button" class="travel-go travel-go-gold" onClick={() => onPick(null, false)}>
         Utar jao (platform pe raho)
       </button>
+    </div>
+  );
+}
+
+/** Namo Bharat's stations in running order, for the QR ticket's destination list. */
+const RRTS_STATIONS = ncrMap.lines.find((l) => l.id === RRTS_LINE)?.stations ?? [];
+
+/**
+ * A Namo Bharat QR ticket: at an RRTS station's machine (from here), or on the phone (pick where
+ * from as well). Standard or premium coach; the server takes the money.
+ */
+export function QrSheet({
+  bridge,
+  fromStationId,
+  onClose,
+  inPhone = false,
+}: {
+  bridge: Bridge;
+  fromStationId: string | null;
+  onClose: () => void;
+  /** Drawn as a phone app's screen (the Rapid QR app) rather than a sheet over the game. */
+  inPhone?: boolean;
+}) {
+  const [state, setState] = useState<MetroState | null>(null);
+  const [from, setFrom] = useState(fromStationId ?? RRTS_STATIONS[0] ?? "");
+  const [to, setTo] = useState(() => RRTS_STATIONS.find((s) => s !== (fromStationId ?? RRTS_STATIONS[0])) ?? "");
+  const [premium, setPremium] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    void fetchMetro().then(setState);
+    if (fromStationId) return;
+    // On the phone, start from the Namo Bharat station the Player stands at, if any.
+    void fetchLocation().then((r) => {
+      const at = rrtsStationHere(r?.location);
+      if (!at) return;
+      setFrom(at);
+      setTo((t) => (t === at ? (RRTS_STATIONS.find((s) => s !== at) ?? t) : t));
+    });
+  }, [fromStationId]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const fare = from !== to ? qrFare(from, to, premium) : null;
+
+  async function buy() {
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await buyQr(to, premium, fromStationId ? undefined : from);
+      if (!r.ok) {
+        setError(metroError(r.error));
+        return;
+      }
+      setState(r.state);
+      bridge.emit("metro:changed", r.state);
+      bridge.emit("life:changed", undefined);
+      toast(`QR ticket: ${stationName(from)} → ${stationName(to)} · ${rupees(r.price)}`, "green", "🎫");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const body = (
+    <>
+      {!inPhone && (
+        <button type="button" class="travel-close" aria-label="Close" onClick={onClose}>
+          ×
+        </button>
+      )}
+      <h2>Namo Bharat QR ticket</h2>
+      <p class="travel-note">
+        {state?.qr
+          ? `QR: ${stationName(state.qr.from)} → ${stationName(state.qr.to)}${state.qr.premium ? " (premium)" : ""}`
+          : "Ek QR, ek safar. Ghante bhar mein gate pe scan karo. NCMC card bhi chalta hai."}
+      </p>
+      <section class="metro-block">
+        {!fromStationId && (
+          <label class="metro-row">
+            Kahan se?
+            <select value={from} onChange={(e) => setFrom((e.target as HTMLSelectElement).value)}>
+              {RRTS_STATIONS.map((s) => (
+                <option key={s} value={s}>
+                  {stationName(s)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label class="metro-row">
+          Kahan tak?
+          <select value={to} onChange={(e) => setTo((e.target as HTMLSelectElement).value)}>
+            {RRTS_STATIONS.filter((s) => s !== from).map((s) => (
+              <option key={s} value={s}>
+                {stationName(s)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label class="travel-note metro-premium">
+          <input type="checkbox" checked={premium} onChange={(e) => setPremium(e.currentTarget.checked)} /> Premium
+          coach (reclining seats)
+        </label>
+        <button type="button" class="travel-go" disabled={busy || fare === null} onClick={() => void buy()}>
+          QR lo · {fare === null ? "—" : rupees(fare)}
+        </button>
+      </section>
+      {error && <p class="travel-error">{error}</p>}
+    </>
+  );
+  return inPhone ? (
+    <section class="metro-app" aria-label="Namo Bharat QR ticket">
+      {body}
+    </section>
+  ) : (
+    <div class="travel-panel metro-sheet" role="dialog" aria-label="Namo Bharat QR ticket">
+      {body}
     </div>
   );
 }

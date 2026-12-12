@@ -20,6 +20,8 @@ export const playerEconomy = sqliteTable("player_economy", {
  * The UPI history: one row per change to a Life's bank balance. Rows are written by the
  * `lives_upi_log` trigger (migration 0020), so every earning and spend is recorded however it
  * happened; the line shown is the `txn_note` the writer set on `lives`, cleared after use.
+ * Udhaar card spends are written directly with `card` set: the amount is what the card was
+ * charged and the bank balance does not move (`balance_after` is the balance at the time).
  */
 export const upiTxns = sqliteTable(
   "upi_txns",
@@ -32,6 +34,8 @@ export const upiTxns = sqliteTable(
     balanceAfter: integer("balance_after").notNull(),
     note: text("note").notNull(),
     at: integer("at", { mode: "timestamp_ms" }).notNull(),
+    /** A spend on the Udhaar credit card, not from the bank account. */
+    card: integer("card", { mode: "boolean" }).notNull().default(false),
   },
   (t) => [index("upi_txns_player").on(t.playerId, t.id)],
 );

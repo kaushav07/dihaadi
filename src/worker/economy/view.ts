@@ -1,20 +1,19 @@
 import { companies } from "../../shared/companies";
-import { monthBills, tankerCost } from "../../shared/economy/bills";
+import { isWaterShort, monthBills, tankerCost } from "../../shared/economy/bills";
 import { BOSS_EVENTS, nextRung, RATING_LABELS, rungName } from "../../shared/economy/career";
 import { availableLimit, cardLimit, cardOwed, payableNow } from "../../shared/economy/credit-card";
 import { moodAt, moodLabel, REPLIES, ringingAt, SEND_HOME_AMOUNTS } from "../../shared/economy/family";
 import { HOUSING_OPTIONS, moveInCost, moveOutRefund, rentStatus } from "../../shared/economy/housing";
 import { FD_RATES, fdMaturityMonth, fdMaturityValue, fdValueAt, navOf, sipValue } from "../../shared/economy/invest";
-import { isPeakSummer } from "../../shared/economy/months";
 import { moodBadge, moodWorkFactor } from "../../shared/economy/mood";
 import { powerAt } from "../../shared/economy/power";
 import { type EconomyState, netWorth, PURCHASES } from "../../shared/economy/state";
 import { gameMonthKey, gameMonthOf } from "../../shared/jobs/game-time";
 import type { JobRow } from "../db/schema";
 
-/** Whether a summer tanker is needed: a flat (not a PG) in May or June, not booked this month. */
+/** Whether a tanker is needed: a flat (not a PG) while water is short (April to July), not booked this month. */
 export function tankerDue(state: EconomyState, month: string): boolean {
-  return state.lease !== null && state.lease.kind !== "pg" && isPeakSummer(month) && state.tankerMonth !== month;
+  return state.lease !== null && state.lease.kind !== "pg" && isWaterShort(month) && state.tankerMonth !== month;
 }
 
 /** The whole economy as the phone apps show it. */
@@ -94,7 +93,9 @@ export function economyView(input: {
       season: m === 3 ? "self-review" : m === 4 ? "letters" : null,
     },
     family: {
-      ringing: call,
+      // A call already answered or declined does not ring again.
+      ringing: call && call.id !== state.family.lastCallId ? call : null,
+      lastCallId: state.family.lastCallId,
       replies: REPLIES,
       missedStreak: state.family.missedStreak,
       sentHome: state.family.sentHome,

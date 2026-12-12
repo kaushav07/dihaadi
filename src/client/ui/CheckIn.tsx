@@ -3,6 +3,7 @@ import type { CheckInSummary } from "../../shared/attendance";
 import { apiFetch } from "../api";
 import type { Bridge } from "../bridge";
 import { toast } from "../toasts";
+import { formatMonthKey } from "./Jobs";
 import { Panel } from "./Panel";
 
 const rupees = (n: number) => `${n < 0 ? "-" : ""}₹${Math.abs(n).toLocaleString("en-IN")}`;
@@ -35,8 +36,9 @@ export function CheckIn({ bridge }: { bridge: Bridge }) {
         if (!res.ok) return;
         const s = (await res.json()) as CheckInSummary;
         if (worthShowing(s)) setSummary(s);
-        // Pay day and rent changed the bank balance.
-        if (s.settled.length > 0) bridge.emit("life:changed", undefined);
+        // Pay day, rent or anything else check-in settles may have changed the bank balance, and
+        // the first read of the Life can race this one: read it again so the HUD is never stale.
+        bridge.emit("life:changed", undefined);
         for (const m of s.settled) {
           if (m.inHand > 0) toast(`Salary aaya! ${rupees(m.inHand)} in hand`, "green", "₹");
           if (m.rent > 0) toast(`Rent paid: ${rupees(m.rent)}`, "pink", "🏠");
@@ -104,7 +106,7 @@ function AwaySummary({ summary }: { summary: CheckInSummary }) {
           <ul class="away-list">
             {summary.settled.map((s) => (
               <li key={s.month}>
-                {s.month}: In-hand {rupees(s.inHand)}, rent {rupees(s.rent)}
+                {formatMonthKey(s.month)}: In-hand {rupees(s.inHand)}, rent {rupees(s.rent)}
               </li>
             ))}
           </ul>
@@ -112,7 +114,7 @@ function AwaySummary({ summary }: { summary: CheckInSummary }) {
             Bank balance: {rupees(summary.bankBalance)}
             {summary.bankBalance < 0 && ". Overdrawn. Even the metro card is judging you."}
           </p>
-          <p class="away-balance">Payslips are on the laptop.</p>
+          <p class="away-balance">Payslips are in Paisa.</p>
         </>
       )}
     </div>

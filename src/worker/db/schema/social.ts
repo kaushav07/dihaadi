@@ -86,3 +86,15 @@ export const socialClaims = sqliteTable(
 
 export type FriendshipRow = typeof friendships.$inferSelect;
 export type FriendLoanRow = typeof friendLoans.$inferSelect;
+
+/**
+ * The badge title a Player shows on their LinkedOut profile, next to the headline. Only a badge
+ * whose reward they have claimed in Dilli Diary can be chosen; no row means none shown.
+ */
+export const headlineTitles = sqliteTable("headline_titles", {
+  playerId: text("player_id")
+    .primaryKey()
+    .references(() => lives.playerId, { onDelete: "cascade" }),
+  badgeId: text("badge_id").notNull(),
+  setAt: integer("set_at", { mode: "timestamp_ms" }).notNull(),
+});

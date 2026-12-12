@@ -11,8 +11,10 @@ import {
   RUNTIME_MINUTES,
   screenAt,
   seatClass,
+  seatsToFill,
   showById,
   showClock,
+  showWhen,
   soldSeats,
   ticketPrice,
   ticketToUse,
@@ -146,5 +148,20 @@ describe("the usher", () => {
     expect(ticketToUse([ticket("b")], shows, 120)).toMatchObject({ ticket: { showId: "b" }, open: false });
     expect(ticketToUse([ticket("a", true)], shows, 120)).toBeNull();
     expect(ticketToUse([ticket("a")], shows, 300)).toBeNull();
+  });
+});
+
+describe("late bookings in the hall", () => {
+  it("fills seats sold after the hall was drawn, never the Player's own", () => {
+    expect(seatsToFill(new Set(["A1", "B2"]), ["A1", "B2", "C3", "H4"], "H4")).toEqual(["C3"]);
+    expect(seatsToFill(new Set(["A1"]), ["A1"], "B2")).toEqual([]);
+  });
+});
+
+describe("showWhen", () => {
+  it("marks a show that starts on the next game day", () => {
+    const now = gameToReal({ year: 2025, month: 5, day: 1, hour: 22, minute: 0 });
+    expect(showWhen(addGameMinutes(now, 60), now)).toBe("23:00");
+    expect(showWhen(addGameMinutes(now, 12 * 60), now)).toBe("Kal 10:00");
   });
 });

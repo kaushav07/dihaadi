@@ -12,7 +12,9 @@ import { addGameMinutes, gameToReal } from "../../shared/clock";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
+import { cinemaTickets, jobs, lives } from "../db/schema";
 import { createTestDb } from "../db/test-db";
+import { TICKETS_LIMIT } from "./store";
 
 const BASE = "https://dihaadi.test";
 const json = { "content-type": "application/json" };
@@ -96,6 +98,26 @@ describe("cinema", () => {
     expect((await call(cookie, "GET", "/cinema/parsvnath-inderlok")).status).toBe(404);
   });
 
+  it("reads only a Player's newest tickets, however many old ones pile up", async () => {
+    const cookie = await player("Hoarder");
+    const playerId = (await db.select({ id: lives.playerId }).from(lives).get())?.id ?? "";
+    const old = Array.from({ length: TICKETS_LIMIT + 25 }, (_, i) => ({
+      id: `old-${i}`,
+      playerId,
+      mallId: "v3s-mall",
+      showId: `old-show-${i}`,
+      seat: "A1",
+      price: 100,
+      boughtAt: new Date(now - (1000 - i) * 60_000),
+    }));
+    // A few rows at a time: D1 binds at most 100 values a query.
+    for (let i = 0; i < old.length; i += 10) await db.insert(cinemaTickets).values(old.slice(i, i + 10));
+    const { tickets } = await listing(cookie);
+    expect(tickets).toHaveLength(TICKETS_LIMIT);
+    expect(tickets.at(-1)?.id).toBe(`old-${old.length - 1}`);
+    expect(tickets[0]?.id).toBe(`old-${old.length - TICKETS_LIMIT}`);
+  });
+
   it("sells a free seat once, charging the price, and never the same seat twice", async () => {
     const asha = await player("Asha");
     const show = (await listing(asha)).shows[0];
@@ -115,6 +137,36 @@ describe("cinema", () => {
     const again = await call(ravi, "POST", "/cinema/ticket", { mallId: "v3s-mall", showId: SHOW, seat });
     expect(again.status).toBe(409);
     expect(await balance(ravi)).toBe(12000);
+  });
+
+  it("sells a seat on the Udhaar card, leaving the bank balance alone", async () => {
+    const asha = await player("Asha");
+    expect(
+      (await call(asha, "POST", "/cinema/ticket", { mallId: "v3s-mall", showId: SHOW, seat: "E1", pay: "card" }))
+        .status,
+    ).toBe(409);
+    const [me] = await db.select().from(lives);
+    await db.insert(jobs).values({
+      playerId: me?.playerId ?? "",
+      companyId: "infosus",
+      roleId: "software-engineer",
+      level: "junior",
+      title: "Systems Engineer",
+      ctc: 400_000,
+      workSchedule: { kind: "office" } as never,
+      startedAt: new Date(now),
+      startedGameDate: "2027-03-04",
+    });
+    expect((await call(asha, "POST", "/economy/card/apply", {})).status).toBe(201);
+    const before = await balance(asha);
+    const seat = freeSeat((await listing(asha)).shows[0]);
+    const res = await call(asha, "POST", "/cinema/ticket", { mallId: "v3s-mall", showId: SHOW, seat, pay: "card" });
+    expect(res.status).toBe(201);
+    const body = (await res.json()) as { ticket: TicketView; bankBalance: number; paidBy: string };
+    expect(body).toMatchObject({ bankBalance: before, paidBy: "card" });
+    const economy = (await (await call(asha, "GET", "/economy")).json()) as { card: { unbilled: number } };
+    expect(economy.card.unbilled).toBe(body.ticket.price);
+    expect((await listing(asha)).tickets.map((t) => t.seat)).toEqual([seat]);
   });
 
   it("refuses seats sold to the public, made-up seats, shows long started and malls elsewhere", async () => {
@@ -140,15 +192,24 @@ describe("cinema", () => {
     const show = showById("v3s-mall", SHOW);
     if (!show) throw new Error("no show");
 
+    now = show.doorsAt;
+    const atDoors = (await (await call(cookie, "GET", "/shop")).json()) as { needs: { energy: number } };
     now = addGameMinutes(show.startsAt, 60);
     const early = await call(cookie, "POST", "/cinema/watch", { ticketId: ticket.id });
     expect(early.status).toBe(409);
 
+    // Sitting there with the game open: the HUD keeps reading needs, so none of the film is "away".
+    for (let t = show.doorsAt; t < show.endsAt; t = addGameMinutes(t, 20)) {
+      now = t;
+      await call(cookie, "GET", "/shop");
+    }
     now = show.endsAt;
     const done = await call(cookie, "POST", "/cinema/watch", { ticketId: ticket.id });
     expect(done.status).toBe(200);
     const body = (await done.json()) as { needs: { energy: number }; movie: string };
     expect(body.movie).toBe(show.movie.title);
+    // A film is a rest: more Energy than at the doors, whatever the running time drained.
+    expect(body.needs.energy).toBeGreaterThan(atDoors.needs.energy);
     const shop = (await (await call(cookie, "GET", "/shop")).json()) as { needs: { energy: number } };
     expect(shop.needs.energy).toBe(body.needs.energy);
 

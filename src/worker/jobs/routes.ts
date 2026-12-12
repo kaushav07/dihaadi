@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { companies } from "../../shared/companies";
-import { atsDecidesAt, atsDecision } from "../../shared/jobs/ats";
+import { atsDecidesAt, atsDecision, jdGap, meetsJd } from "../../shared/jobs/ats";
 import { gameDateKey, gameMonthKey, gameMonthOf } from "../../shared/jobs/game-time";
 import { findPosting, type JobPosting, postingsInMonth } from "../../shared/jobs/postings";
 import { computeTenure } from "../../shared/linkedout";
@@ -19,6 +19,8 @@ export const MAX_PENDING = 10;
 
 const PostingsQuery = z.object({
   company: z.string().max(40).optional(),
+  /** Fresher openings only, Level Postings only, or both (the default). */
+  track: z.enum(["all", "fresher", "experienced"]).default("all"),
   page: z.coerce.number().int().min(1).max(100).default(1),
 });
 
@@ -68,6 +70,14 @@ export function jobView(j: JobRow, own: boolean) {
   };
 }
 
+/** The Postings closest to the Player's CV first (those it meets lead), ties keeping their order. */
+export function closestFirst<P>(postings: P[], gap: (p: P) => number): P[] {
+  return postings
+    .map((p, i) => ({ p, i, g: gap(p) }))
+    .sort((a, b) => a.g - b.g || a.i - b.i)
+    .map((x) => x.p);
+}
+
 /**
  * Job Postings, applications and the current Job. Postings are generated per game month; the
  * ATS decides an application a few game days after it is made, worked out lazily whenever the
@@ -102,23 +112,34 @@ export function jobsRoutes(deps: JobsDeps) {
   app.get("/postings", async (c) => {
     const query = PostingsQuery.safeParse(c.req.query());
     if (!query.success) return c.json({ error: "invalid_query" }, 400);
-    const { company, page } = query.data;
+    const { company, page, track } = query.data;
     const list = company === undefined ? companies : companies.filter((co) => co.id === company);
     if (list.length === 0) return c.json({ error: "unknown_company" }, 400);
 
     const now = deps.now();
     const month = gameMonthOf(now);
-    const all = postingsInMonth(month, list);
+    const store = jobsStore(deps.db(c.env));
+    const playerId = c.get("playerId");
+    // Whether the Player's CV meets the JD today, so a fresher can see what is in reach: those first.
+    const cv = { skills: c.get("skills"), tenureMonths: computeTenure(await store.stints(playerId), now).months };
+    const all = closestFirst(
+      postingsInMonth(month, list).filter((p) => track === "all" || (track === "fresher") === (p.jd.fresher === true)),
+      (p) => jdGap(cv, p.jd),
+    );
     const pageItems = all.slice((page - 1) * POSTINGS_PAGE_SIZE, page * POSTINGS_PAGE_SIZE);
-    const statuses = await jobsStore(deps.db(c.env)).statusesFor(
-      c.get("playerId"),
+    const statuses = await store.statusesFor(
+      playerId,
       pageItems.map((p) => p.id),
     );
     return c.json({
       month: gameMonthKey(month),
       page,
       pages: Math.max(1, Math.ceil(all.length / POSTINGS_PAGE_SIZE)),
-      postings: pageItems.map((p) => ({ ...postingView(p), applicationStatus: statuses.get(p.id) ?? null })),
+      postings: pageItems.map((p) => ({
+        ...postingView(p),
+        applicationStatus: statuses.get(p.id) ?? null,
+        youQualify: meetsJd(cv, p.jd),
+      })),
     });
   });
 

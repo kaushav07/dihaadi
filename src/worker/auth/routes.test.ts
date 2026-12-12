@@ -91,6 +91,16 @@ describe("dev login", () => {
     expect(await (await send("/api/auth/me")).json()).toMatchObject({ id: "p1", name: "Asha" });
     expect((await send("/api/auth/config").then((r) => r.json())) as object).toMatchObject({ devLogin: true });
   });
+
+  it("stays shut on a public host even with DEV_LOGIN set", async () => {
+    env = { DEV_LOGIN: "1" } as unknown as Env;
+    const res = await app.request(
+      "https://dihaadi.example.workers.dev/api/auth/dev-login",
+      { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Asha" }) },
+      env,
+    );
+    expect(res.status).toBe(404);
+  });
 });
 
 describe("session cookie", () => {

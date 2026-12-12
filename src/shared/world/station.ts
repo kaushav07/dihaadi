@@ -12,7 +12,22 @@ import { NPC_SPRITES, T } from "./tiles";
  * - `gate-in`, `gate-out`: the AFC gates (tap in from the free side, tap out from the paid side).
  * - `up:<lineId>`: the escalator to that line's platform. `down`: back down to the concourse.
  * - `board:up`, `board:down`: a train door on the track toward the line's last or first station.
+ *
+ * Namo Bharat (RRTS) has a concourse of its own with its own gates: there the counter, TVM and
+ * gates are `rrts:counter`, `rrts:tvm`, `rrts:gate-in`, `rrts:gate-out` (QR ticket or NCMC card).
+ * At an interchange each concourse has a passage to the other: `switch:rrts` or `switch:dmrc`.
  */
+
+/** A concourse fixture whichever system's it is: `rrts:gate-in` and `gate-in` are both an entry gate. */
+export type StationFixture = "counter" | "tvm" | "gate-in" | "gate-out";
+
+export function stationFixture(metro: string | undefined): StationFixture | null {
+  const name = metro?.startsWith("rrts:") ? metro.slice("rrts:".length) : metro;
+  return name === "counter" || name === "tvm" || name === "gate-in" || name === "gate-out" ? name : null;
+}
+
+/** Which concourse to build: whose gates, and whether the other system's concourse is next door. */
+export type ConcourseOptions = { system?: "dmrc" | "rrts"; interchange?: boolean };
 
 export type StationLevel = "concourse" | "platform";
 
@@ -62,10 +77,16 @@ function fixture(b: Builder, x: number, y: number, tile: number, metro: string, 
 }
 
 /** The concourse: escalators to `lineIds` along the top, gates across the middle, the way out below. */
-export function generateConcourse(stationId: string, lineIds: { id: string; name: string }[]): StationMap {
+export function generateConcourse(
+  stationId: string,
+  lineIds: { id: string; name: string }[],
+  opts: ConcourseOptions = {},
+): StationMap {
   const W = CONCOURSE_WIDTH;
   const H = CONCOURSE_HEIGHT;
-  const rng = seededRng(`station:${stationId}:concourse`);
+  const rrts = opts.system === "rrts";
+  const at = rrts ? "rrts:" : "";
+  const rng = seededRng(`station:${stationId}:concourse${rrts ? ":rrts" : ""}`);
   const b = new Builder(W, H, rng);
   b.paint(1, 1, W - 2, H - 2, T.marble);
   for (let x = 1; x < W - 1; x++) b.solid(x, 1, T.stationWall);
@@ -84,21 +105,32 @@ export function generateConcourse(stationId: string, lineIds: { id: string; name
   const entry = [8, 9];
   const exit = [12, 13];
   for (let x = 1; x < W - 1; x++) if (!entry.includes(x) && !exit.includes(x)) b.solid(x, gateRow, T.glassWall);
-  for (const x of entry) fixture(b, x, gateRow, T.turnstile, "gate-in", "Entry");
-  for (const x of exit) fixture(b, x, gateRow, T.turnstile, "gate-out", "Exit", "up");
-  b.sign(10, gateRow, "AFC gates. Card or token, tap karo. Bina tap ke andar nahi, bahar bhi nahi.");
-  b.sign(11, gateRow, "Exit gates: tap out here. Smart card pe 10% off, off-peak mein 20%.");
+  for (const x of entry) fixture(b, x, gateRow, T.turnstile, `${at}gate-in`, "Entry");
+  for (const x of exit) fixture(b, x, gateRow, T.turnstile, `${at}gate-out`, "Exit", "up");
+  if (rrts) {
+    b.sign(10, gateRow, "Namo Bharat AFC gates. QR ticket scan karo, ya NCMC card tap. Metro token yahan nahi chalta.");
+    b.sign(11, gateRow, "Exit: QR scan ya card tap. Premium coach ka QR alag hota hai.");
+  } else {
+    b.sign(10, gateRow, "AFC gates. Card or token, tap karo. Bina tap ke andar nahi, bahar bhi nahi.");
+    b.sign(11, gateRow, "Exit gates: tap out here. Smart card pe 10% off, off-peak mein 20%.");
+  }
 
   // The free side: customer care on the left, ticket machines on the right, the way out below.
   for (const x of [2, 4]) b.solid(x, 10, T.counter);
-  fixture(b, 3, 10, T.counter, "counter", "Customer Care");
+  fixture(b, 3, 10, T.counter, `${at}counter`, rrts ? "Namo Bharat Ticket Office" : "Customer Care");
   b.npc(3, 9, NPC_SPRITES.officeWoman, "station.ticket-counter", false, "down");
   for (const x of [2, 3, 4]) b.reserve(x, 9);
   b.solid(1, 9, T.glassWall);
   b.solid(5, 9, T.glassWall);
-  fixture(b, 18, 10, T.displayCase, "tvm", "Ticket Vending Machine");
-  fixture(b, 19, 10, T.displayCase, "tvm", "Ticket Vending Machine");
-  b.sign(17, 10, "TVM: token by distance, card recharge. Notes thoda seedha karke daalo.");
+  fixture(b, 18, 10, T.displayCase, `${at}tvm`, rrts ? "QR Ticket Machine" : "Ticket Vending Machine");
+  fixture(b, 19, 10, T.displayCase, `${at}tvm`, rrts ? "QR Ticket Machine" : "Ticket Vending Machine");
+  b.sign(
+    17,
+    10,
+    rrts
+      ? "QR ticket machine: kahan tak, standard ya premium. Phone pe bhi milta hai."
+      : "TVM: token by distance, card recharge. Notes thoda seedha karke daalo.",
+  );
   b.overlay(1, 13, T.plantPot, true);
   b.overlay(W - 2, 13, T.plantPot, true);
   b.overlay(6, 13, T.bench, true);
@@ -108,6 +140,25 @@ export function generateConcourse(stationId: string, lineIds: { id: string; name
     b.overlay(x, H - 1, T.exitDoor, true);
     b.reserve(x, H - 2);
     b.doors.push({ tile: { x, y: H - 1 }, target: "exit", label: "Way out", facing: "up" });
+  }
+
+  // At an interchange, a passage across to the other system's concourse and its own gates.
+  if (opts.interchange) {
+    const x = 16;
+    b.overlay(x, H - 1, T.exitDoor, true);
+    b.reserve(x, H - 2);
+    b.doors.push({
+      tile: { x, y: H - 1 },
+      target: "metro",
+      metro: rrts ? "switch:dmrc" : "switch:rrts",
+      label: rrts ? "Delhi Metro" : "Namo Bharat (RRTS)",
+      facing: "up",
+    });
+    b.sign(
+      x + 1,
+      H - 1,
+      rrts ? "← Delhi Metro: alag gate, token ya card." : "Namo Bharat (RRTS) →: alag gate, QR ya NCMC card.",
+    );
   }
 
   // People: a guard at the gates, commuters on both sides.

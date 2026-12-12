@@ -38,6 +38,11 @@ export const shopCatalogSchema = z.object({
   street: z.record(idSchema, menuSchema),
   /** Market hawkers by what they are called ("Momo Wala"). */
   vendors: z.record(z.string().min(1), z.array(idSchema).min(1)),
+  /**
+   * Brand-tagged goods a mall shop of that brand sells besides its category's aisles, keyed like
+   * `brands`. Only brands found in data/world/malls.json.
+   */
+  mallBrands: z.record(z.string().regex(/^[a-z0-9]+$/), z.array(idSchema).min(1)),
   /** What Zeptoh delivers. */
   zeptoh: z.array(idSchema).min(1),
 });

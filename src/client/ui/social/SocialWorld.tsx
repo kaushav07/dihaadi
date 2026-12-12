@@ -36,6 +36,17 @@ export function SocialWorld({ bridge }: { bridge: Bridge }) {
     bridge.emit("dialogue:closed", undefined);
   }
 
+  // Escape walks away from the chat, like the close button (and like the other panels).
+  const isOpen = open !== null;
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen]);
+
   useEffect(
     () =>
       bridge.on("friend:talk", ({ friendId }) => {
@@ -54,14 +65,18 @@ export function SocialWorld({ bridge }: { bridge: Bridge }) {
 
   useEffect(
     () =>
-      bridge.on("world:entered", ({ zone }) => {
-        void stampHere(zone).then((r) => {
-          if (!r.ok) return;
-          const fresh = (r.body.stamped as { kind: string; id: string }[] | undefined) ?? [];
-          const z = fresh.find((s) => s.kind === "zone");
-          if (z) toast(`Dilli Diary: ${zoneById(z.id)?.name ?? z.id} collect hua!`, "blue", "📔");
-        });
-      }),
+      bridge.on(
+        "world:entered",
+        ({ zone }) => {
+          void stampHere(zone).then((r) => {
+            if (!r.ok) return;
+            const fresh = (r.body.stamped as { kind: string; id: string }[] | undefined) ?? [];
+            const z = fresh.find((s) => s.kind === "zone");
+            if (z) toast(`Dilli Diary: ${zoneById(z.id)?.name ?? z.id} collect hua!`, "blue", "📔");
+          });
+        },
+        { replay: true },
+      ),
     [bridge],
   );
 

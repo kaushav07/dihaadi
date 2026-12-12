@@ -16,7 +16,7 @@ const STATUS_LINE = {
 /**
  * Ghar: rent, home, the bills and the family. Move between PGs, 1RKs and shared flats (broker, deposit,
  * 11-month agreements), pay dues, see this month's bijli and paani, the power and the inverter,
- * buy an inverter, an RO or a phone, and book a tanker in peak summer.
+ * buy an inverter, an RO or a phone, and book a tanker while water is short (April to July).
  */
 export function Ghar({ bridge }: { bridge: Bridge }) {
   const v = useEconomy();
@@ -83,7 +83,7 @@ export function Ghar({ bridge }: { bridge: Bridge }) {
         {lease?.kind === "pg" && <p class="ec-muted">PG: bills and RO water included. Khaana bhi.</p>}
         {v.home.tanker !== null && (
           <div class="ec-row">
-            <span class="ec-grow">Taps are dry this summer. Book a tanker?</span>
+            <span class="ec-grow">Paani ki killat: taps run dry till the monsoon. Book a tanker?</span>
             <button type="button" onClick={() => void run("/home/tanker", {}, "Tanker booked. 6 am, be ready.")}>
               Tanker {formatRupees(v.home.tanker)}
             </button>

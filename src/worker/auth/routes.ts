@@ -33,8 +33,20 @@ const OAUTH_COOKIE_PATH = "/api/auth";
 
 const DevLoginBody = z.object({ name: z.string().trim().min(1).max(40).default("Dev Player") });
 
-export function devLoginEnabled(env: Env): boolean {
-  return (env as { DEV_LOGIN?: string }).DEV_LOGIN === "1";
+/**
+ * Dev login needs both the DEV_LOGIN=1 setting and a local address, so a stray production secret
+ * alone can never open it on workers.dev.
+ */
+export function devLoginEnabled(env: Env, url: string): boolean {
+  if ((env as { DEV_LOGIN?: string }).DEV_LOGIN !== "1") return false;
+  const host = new URL(url).hostname;
+  return (
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "[::1]" ||
+    host.endsWith(".localhost") ||
+    host.endsWith(".test")
+  );
 }
 
 export function authRoutes(deps: AuthDeps) {
@@ -74,7 +86,7 @@ export function authRoutes(deps: AuthDeps) {
   app.get("/config", (c) =>
     c.json({
       providers: Object.fromEntries(PROVIDERS.map((p) => [p, providerConfigured(p, c.env)])),
-      devLogin: devLoginEnabled(c.env),
+      devLogin: devLoginEnabled(c.env, c.req.url),
     }),
   );
 
@@ -93,7 +105,7 @@ export function authRoutes(deps: AuthDeps) {
   });
 
   app.post("/dev-login", async (c) => {
-    if (!devLoginEnabled(c.env)) return c.json({ error: "not_found" }, 404);
+    if (!devLoginEnabled(c.env, c.req.url)) return c.json({ error: "not_found" }, 404);
     const body = DevLoginBody.safeParse(await c.req.json().catch(() => ({})));
     if (!body.success) return c.json({ error: "invalid_body" }, 400);
     const { name } = body.data;

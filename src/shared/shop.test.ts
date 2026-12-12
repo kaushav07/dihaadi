@@ -4,6 +4,8 @@ import {
   buyLift,
   catalog,
   isEdible,
+  mallAisles,
+  mallMenuIds,
   menuAt,
   menuPreview,
   onSale,
@@ -13,6 +15,9 @@ import {
   ZEPTOH,
   zeptohTotal,
 } from "./shop";
+import { matchBrandKey } from "./world/brands";
+import { openMallShops } from "./world/mall-shops";
+import { malls } from "./world/zones";
 
 const here = (names: [string, "qsr" | "cafe" | "dhaba" | "store"][], atHub = false) => ({
   outlets: names.map(([name, kind]) => ({ name, kind })),
@@ -118,5 +123,94 @@ describe("festival sales", () => {
 
   it("shows the sale at the counter too", () => {
     expect(menuPreview("vendor:Patang Wala", {}, 0.2)?.sale).toBeUndefined();
+  });
+});
+
+describe("browsing mall shops", () => {
+  const CATEGORIES = [
+    "department",
+    "fashion",
+    "ethnic",
+    "footwear",
+    "sports",
+    "electronics",
+    "eyewear",
+    "watches",
+    "beauty",
+    "toys",
+    "gifts",
+    "books",
+    "hypermarket",
+    "luxury",
+    "gaming",
+    "coaching",
+    "bar",
+    "food",
+    "cafe",
+    "snacks",
+  ] as const;
+
+  it("gives every category aisles of real items", () => {
+    for (const category of CATEGORIES) {
+      const aisles = mallAisles({ name: "Some Local Shop", category });
+      expect(aisles.length, category).toBeGreaterThan(0);
+      for (const a of aisles) {
+        expect(a.items.length, `${category}/${a.name}`).toBeGreaterThan(0);
+        for (const id of a.items) expect(shopItem(id), id).toBeDefined();
+      }
+    }
+    expect(mallAisles({ name: "PVR", category: "multiplex" })).toEqual([]);
+  });
+
+  it("sells shirts, kurtas, jeans and jackets for clothes, gadgets for electronics", () => {
+    const fashion = mallMenuIds({ name: "Van Heusen", category: "fashion" });
+    expect(fashion).toEqual(expect.arrayContaining(["mall-shirt", "jeans", "mall-jacket"]));
+    expect(mallMenuIds({ name: "Biba", category: "ethnic" })).toContain("mall-kurta");
+    expect(mallMenuIds({ name: "boAt", category: "electronics" })).toEqual(
+      expect.arrayContaining(["earphones", "power-bank", "mall-smartwatch"]),
+    );
+  });
+
+  it("prices goods like a Delhi mall: a few hundred to a few thousand, luxury apart", () => {
+    for (const category of CATEGORIES) {
+      if (category === "luxury" || category === "hypermarket") continue;
+      for (const id of mallMenuIds({ name: "Some Local Shop", category })) {
+        const item = shopItem(id);
+        if (item?.kind !== "goods") continue;
+        expect(item.price, id).toBeGreaterThanOrEqual(50);
+        expect(item.price, id).toBeLessThanOrEqual(15000);
+      }
+    }
+  });
+
+  it("puts a brand's own goods first, only for brands in the mall data", () => {
+    const levis = mallAisles({ name: "Levi's", category: "fashion" });
+    expect(levis[0]).toEqual({ name: "Levi's special", items: ["levis-511"] });
+    expect(mallMenuIds({ name: "Levi's", category: "fashion" })).toContain("jeans");
+    expect(mallAisles({ name: "Van Heusen", category: "fashion" }).some((a) => a.name.includes("special"))).toBe(false);
+    const named = malls.flatMap((m) => [...m.anchors, ...m.brands]);
+    for (const [key, ids] of Object.entries(catalog.mallBrands)) {
+      expect(
+        named.some((n) => matchBrandKey(n, [key]) === key),
+        key,
+      ).toBe(true);
+      for (const id of ids) expect(shopItem(id)?.kind, id).toBe("goods");
+    }
+  });
+
+  it("keeps brand menus for food, cafes and footwear", () => {
+    expect(mallAisles({ name: "Bata", category: "footwear" })).toEqual([{ name: "Bata", items: catalog.brands.bata }]);
+    expect(mallMenuIds({ name: "Starbucks", category: "cafe" })).toEqual(catalog.brands.starbucks);
+  });
+
+  it("shows the aisles at a mall shop's counter", () => {
+    const shop = openMallShops(malls.find((m) => m.id === "select-citywalk") as (typeof malls)[number]).find(
+      (s) => s.category === "fashion",
+    );
+    if (!shop) throw new Error("no fashion shop");
+    const menu = menuAt(`mall:select-citywalk/${shop.name}`, { outlets: [], atHub: false });
+    expect(menu?.aisles?.length).toBeGreaterThan(0);
+    const ids = new Set(menu?.items.map((i) => i.id));
+    for (const a of menu?.aisles ?? []) for (const id of a.items) expect(ids.has(id), id).toBe(true);
   });
 });

@@ -69,11 +69,17 @@ describe("roomFit", () => {
 });
 
 describe("roomFit on a narrow phone", () => {
-  it("adds at most half the room, then covers it cropped", () => {
-    const { zoom, padW, padH } = roomFit(390, free(844), 12, 10);
-    expect(padH).toBeLessThanOrEqual(5);
+  it("keeps the whole room in view, running the floor on below it", () => {
+    // The Home room (12 x 9) on a 390 x 844 phone: the laptop sits in column 10.
+    const { zoom, padW, padH } = roomFit(390, free(844), 12, 9);
     expect(padW).toBe(0);
-    expect(12 * 16 * zoom).toBeGreaterThanOrEqual(390 - 1e-6);
-    expect((10 + padH) * 16 * zoom).toBeGreaterThanOrEqual(free(844) - 1e-6);
+    expect(padH).toBeGreaterThan(5);
+    expect(390 / (zoom * 16)).toBeGreaterThanOrEqual(12 - 1e-6);
+    expect((9 + padH) * 16 * zoom).toBeGreaterThanOrEqual(free(844) - 1e-6);
+  });
+
+  it("still pads at most half the room where that crops nothing", () => {
+    const { padH } = roomFit(390, free(640), 12, 10);
+    expect(padH).toBeLessThanOrEqual(5);
   });
 });

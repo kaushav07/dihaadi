@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { expectPlayable } from "./expect-playable";
 import { doorFront, reachableFrom } from "./neighbourhood";
-import { generateConcourse, generatePlatform } from "./station";
+import { generateConcourse, generatePlatform, stationFixture } from "./station";
 
 const lines = [
   { id: "blue", name: "Blue Line" },
@@ -46,5 +46,33 @@ describe("metro station maps", () => {
 
   it("is the same every time", () => {
     expect(generatePlatform("kashmere-gate", "red")).toEqual(generatePlatform("kashmere-gate", "red"));
+  });
+
+  it("builds Namo Bharat its own concourse: QR machines, its own gates, and a passage to the metro", () => {
+    const c = generateConcourse("anand-vihar", [{ id: "namo-bharat", name: "Namo Bharat" }], {
+      system: "rrts",
+      interchange: true,
+    });
+    const kinds = c.doors.map((d) => d.metro ?? d.target);
+    expect(kinds).toEqual(
+      expect.arrayContaining(["rrts:counter", "rrts:tvm", "rrts:gate-in", "rrts:gate-out", "switch:dmrc", "exit"]),
+    );
+    expect(kinds).not.toContain("gate-in");
+    const collide = [...c.collide];
+    for (const g of c.doors.filter((d) => d.metro?.includes("gate"))) collide[g.tile.y * c.width + g.tile.x] = false;
+    expectPlayable({ ...c, collide, doors: c.doors.filter((d) => !d.metro?.includes("gate")) }, "rrts concourse");
+    const metro = generateConcourse("anand-vihar", lines, { interchange: true });
+    expect(metro.doors.map((d) => d.metro)).toContain("switch:rrts");
+  });
+});
+
+describe("stationFixture", () => {
+  it("names an RRTS concourse's gates, counter and TVM like the metro's, so they get flaps and signs", () => {
+    const rrts = generateConcourse("meerut-south", [{ id: "namo-bharat", name: "Namo Bharat" }], { system: "rrts" });
+    const named = rrts.doors.map((d) => stationFixture(d.metro)).filter((f) => f !== null);
+    expect(new Set(named)).toEqual(new Set(["counter", "tvm", "gate-in", "gate-out"]));
+    expect(stationFixture("gate-in")).toBe("gate-in");
+    expect(stationFixture("up:namo-bharat")).toBeNull();
+    expect(stationFixture(undefined)).toBeNull();
   });
 });

@@ -6,7 +6,8 @@ import { HOME, type Place } from "../../../shared/travel";
 import { hourOf } from "../../../shared/world/hours";
 import { apiFetch } from "../../api";
 import type { Bridge } from "../../bridge";
-import { placeName } from "../../game/places";
+import { useEconomy } from "../../economy-state";
+import { placeName, STATION_SUFFIX } from "../../game/places";
 import { fetchLocation } from "../../net/api";
 import { fetchFriends } from "../../net/social";
 import type { Life } from "../LifePanel";
@@ -30,7 +31,7 @@ function writeSeen(seen: Set<string>): void {
   }
 }
 
-type Facts = { company: string | null; inHand: number | null; place: Place | null };
+type Facts = { company: string | null; inHand: number | null; place: Place | null; rent: number | null };
 
 /**
  * What the phone's chats react to (the Job, the latest payslip, where the Player is, the World
@@ -38,10 +39,11 @@ type Facts = { company: string | null; inHand: number | null; place: Place | nul
  * something unread.
  */
 export function usePhoneLife(bridge: Bridge, life: Life, name: string) {
-  const [facts, setFacts] = useState<Facts>({ company: null, inHand: null, place: null });
+  const [facts, setFacts] = useState<Facts>({ company: null, inHand: null, place: null, rent: null });
   const [now, setNow] = useState(() => Date.now());
   const [seen, setSeen] = useState(readSeen);
   const [friendThreads, setFriendThreads] = useState<FriendThread[]>([]);
+  const economy = useEconomy();
 
   useEffect(() => {
     let live = true;
@@ -52,6 +54,7 @@ export function usePhoneLife(bridge: Bridge, life: Life, name: string) {
         } | null>,
         apiFetch("/api/pay").then((r) => (r.ok ? r.json() : null)) as Promise<{
           payslips: { inHand: number }[];
+          rent: number;
         } | null>,
         fetchLocation(),
       ]);
@@ -63,15 +66,28 @@ export function usePhoneLife(bridge: Bridge, life: Life, name: string) {
         company: job?.job?.companyName ?? null,
         inHand: paid?.inHand ?? null,
         place: where?.location.place ?? HOME,
+        rent: pay?.rent ?? null,
       });
       setNow(Date.now());
     };
     void load().catch(() => {});
-    const id = setInterval(() => void load().catch(() => {}), 120_000);
+    // Four reads a poll: skip it while the tab is hidden and catch up when the Player looks again.
+    let missed = false;
+    const id = setInterval(() => {
+      if (document.hidden) missed = true;
+      else void load().catch(() => {});
+    }, 120_000);
+    const onVisible = () => {
+      if (document.hidden || !missed) return;
+      missed = false;
+      void load().catch(() => {});
+    };
+    document.addEventListener("visibilitychange", onVisible);
     const off = bridge.on("life:changed", () => void load().catch(() => {}));
     return () => {
       live = false;
       clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisible);
       off();
     };
   }, [bridge]);
@@ -81,10 +97,11 @@ export function usePhoneLife(bridge: Bridge, life: Life, name: string) {
   const ctx: ChatContext = {
     name,
     company: facts.company,
-    place: placeName(place, life.areaId).replace(/ metro station$/, ""),
+    place: placeName(place, life.areaId).replace(STATION_SUFFIX, ""),
     atHome: place.kind === "home",
     balance: life.bankBalance,
-    rent: roomRent(life.cityId),
+    // The rent actually paid: the Ghar lease once the Player has moved, else the single room's.
+    rent: economy?.home.lease?.rent ?? facts.rent ?? roomRent(life.cityId),
     inHand: facts.inHand,
     hour: hourOf(t),
     day: t.day,

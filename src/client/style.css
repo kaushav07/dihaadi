@@ -15,6 +15,9 @@ body {
   image-rendering: pixelated;
 }
 #ui {
+  /* The game draws edge to edge; the UI keeps clear of the notch, the rounded corners and the home bar. */
+  inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
   pointer-events: none;
 }
 #ui > * {
@@ -247,6 +250,24 @@ body {
 .lo-headline {
   margin: 2px 0;
 }
+.lo-title {
+  display: inline-block;
+  margin: 2px 0 4px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #5b3a00;
+  background: #fff1b8;
+  border: 1px solid #e0b000;
+  border-radius: 999px;
+}
+.lo-qualify {
+  margin: 2px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1b8a4b;
+}
+
 .lo-muted {
   margin: 2px 0;
   opacity: 0.7;

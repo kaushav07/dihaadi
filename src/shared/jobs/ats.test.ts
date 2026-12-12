@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { realToGame, startOfGameMonth } from "../clock";
-import { ATS_DELAY_GAME_DAYS, atsDecidesAt, atsDecision, KEYWORD_REJECTION_CHANCE, offerExpiresAt } from "./ats";
+import {
+  ATS_DELAY_GAME_DAYS,
+  atsDecidesAt,
+  atsDecision,
+  jdGap,
+  KEYWORD_REJECTION_CHANCE,
+  meetsJd,
+  offerExpiresAt,
+} from "./ats";
 import type { Jd } from "./postings";
 
 const jd: Jd = {
@@ -66,5 +74,43 @@ describe("decision timing", () => {
     const due = realToGame(atsDecidesAt(applied));
     expect(due.day).toBe(realToGame(applied).day + ATS_DELAY_GAME_DAYS);
     expect(offerExpiresAt(applied)).toBeGreaterThan(atsDecidesAt(applied));
+  });
+});
+
+describe("jdGap", () => {
+  const jd: Jd = {
+    title: "t",
+    skills: [{ skillId: "excel", minLevel: 2 }],
+    minTenureMonths: 24,
+  } as unknown as Jd;
+
+  it("is 0 when the CV meets the JD", () => {
+    expect(jdGap({ skills: { excel: 3 }, tenureMonths: 30 }, jd)).toBe(0);
+  });
+
+  it("counts skill levels short and a level for each year of tenure short", () => {
+    expect(jdGap({ skills: { excel: 1 }, tenureMonths: 24 }, jd)).toBe(1);
+    expect(jdGap({ skills: {}, tenureMonths: 0 }, jd)).toBe(4);
+  });
+
+  it("puts a one-level near miss ahead of a lead role 66 months away", () => {
+    const lead = { ...jd, skills: [], minTenureMonths: 66 } as Jd;
+    expect(jdGap({ skills: { excel: 1 }, tenureMonths: 0 }, { ...jd, minTenureMonths: 0 } as Jd)).toBeLessThan(
+      jdGap({ skills: { excel: 1 }, tenureMonths: 0 }, lead),
+    );
+  });
+});
+
+describe("meetsJd", () => {
+  it("needs every Skill and the Tenure", () => {
+    expect(meetsJd(strong, jd)).toBe(true);
+    expect(meetsJd({ skills: { dsa: 6, backend: 1 }, tenureMonths: 24 }, jd)).toBe(false);
+    expect(meetsJd({ skills: { dsa: 6, backend: 3 }, tenureMonths: 11 }, jd)).toBe(false);
+  });
+
+  it("lets anyone meet a fresher JD with no Skills", () => {
+    const open: Jd = { ...jd, level: "junior", skills: [], minTenureMonths: 0, fresher: true };
+    expect(meetsJd({ skills: {}, tenureMonths: 0 }, open)).toBe(true);
+    expect(atsDecision({ skills: {}, tenureMonths: 0 }, open, "a").score).toBe(100);
   });
 });

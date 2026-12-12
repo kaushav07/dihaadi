@@ -1,18 +1,19 @@
 import Phaser from "phaser";
 import { ncrMap } from "../../shared/map";
-import {
-  clockText,
-  gameMoment,
-  type Heading,
-  inService,
-  nextTrains,
-  originDepartures,
-  stopIndex,
-} from "../../shared/metro-rules";
+import { clockText, type Heading, inService, nextTrains, originDepartures, stopIndex } from "../../shared/metro-rules";
 import type { MetroState } from "../../shared/metro-trip";
+import { defaultSystem, type GateSystem, gateSystem, systemsAt } from "../../shared/rrts";
 import { placeKey } from "../../shared/travel";
 import type { StreetDoor, StreetNpc } from "../../shared/world/neighbourhood";
-import { generateConcourse, generatePlatform, type StationMap, TRAIN_DOOR_XS } from "../../shared/world/station";
+import {
+  generateConcourse,
+  generatePlatform,
+  type StationMap,
+  stationFixture,
+  TRAIN_DOOR_XS,
+} from "../../shared/world/station";
+import { pinBelowHud } from "../game/hud-pin";
+import { metroMoment } from "../game/world-day";
 import {
   currentJourney,
   endJourney,
@@ -23,7 +24,8 @@ import {
   setInsideHint,
   stationName,
 } from "../metro/journey";
-import { boardText, canBoard, DWELL, LEAVE, type TrainPhase, trainPhase } from "../metro/platform";
+import { boardRow, boardText, canBoard, DWELL, LEAVE, type TrainPhase, trainPhase } from "../metro/platform";
+import { tapOutLine } from "../metro/tap-out";
 import { travelTo } from "../net/api";
 import { fetchMetro, metroError, rideTrain, tapIn, tapOut } from "../net/metro";
 import { toast } from "../toasts";
@@ -39,11 +41,16 @@ export type StationData = {
   fromLine?: string;
   /** Platform: just stepped off a train on this track. */
   alight?: Heading;
+  /** Concourse: whose (Namo Bharat's own, or the metro's); left out, the station's first. */
+  system?: GateSystem;
 };
 
 const TILE = 16;
+
 const SIGN_DARK = { bg: "#1f2a44", fg: "#f4f1de" };
 const BOARD = { bg: "#101418", fg: "#ffb000" };
+/** Boards and signs hang overhead: above people (depth 10 and up), so nobody standing under one hides it. */
+const BOARD_DEPTH = 20;
 
 type Train = {
   heading: Heading;
@@ -102,8 +109,11 @@ export class StationScene extends StreetScene {
       this.hood = this.station;
       return { banner: this.sd.alight ? `${stationName(id)} · ${this.line.name}` : null };
     }
-    const lines = linesAt(id).map((l) => ({ id: l.id, name: l.name }));
-    const map = generateConcourse(id, lines);
+    const system = this.concourseSystem;
+    const lines = linesAt(id)
+      .filter((l) => gateSystem(l.id) === system)
+      .map((l) => ({ id: l.id, name: l.name }));
+    const map = generateConcourse(id, lines, { system, interchange: systemsAt(id).length > 1 });
     let spawn = map.spawn;
     if (this.sd.fromLine) {
       const esc = map.doors.find((d) => d.metro === `up:${this.sd.fromLine}`);
@@ -111,12 +121,20 @@ export class StationScene extends StreetScene {
     }
     this.station = { ...map, spawn };
     this.hood = this.station;
-    return { banner: this.sd.fromLine ? null : `${stationName(id)} Metro Station` };
+    const name = system === "rrts" ? "Namo Bharat (RRTS) Station" : "Metro Station";
+    return { banner: this.sd.fromLine ? null : `${stationName(id)} ${name}` };
+  }
+
+  /** Whose concourse this is: as asked, else the line just ridden's, else the station's first. */
+  private get concourseSystem(): GateSystem {
+    const here = systemsAt(this.sd.stationId);
+    const want = this.sd.system ?? (this.sd.fromLine ? gateSystem(this.sd.fromLine) : undefined);
+    return want && here.includes(want) ? want : defaultSystem(this.sd.stationId);
   }
 
   /** Station life: commuters by day; after the last train only the guard and the counter stay. */
   protected peopleNow(): StreetNpc[] {
-    const open = linesAt(this.sd.stationId).some((l) => inService(l, this.sd.stationId, gameMoment(Date.now())));
+    const open = linesAt(this.sd.stationId).some((l) => inService(l, this.sd.stationId, metroMoment()));
     return open ? this.hood.npcs : this.hood.npcs.filter((n) => !n.wander && !n.lineSetId.endsWith("commuter"));
   }
 
@@ -192,35 +210,42 @@ export class StationScene extends StreetScene {
         if (!line) continue;
         const colour = line.colour;
         const ends = `${stationName(line.stations[0] as string)} ⇄ ${stationName(line.stations.at(-1) as string)}`;
-        addLabel(this, (b.tile.x + 0.5) * TILE, b.tile.y * TILE - 1, TILE * 5, `${line.name} ↑`, {
+        addLabel(this, (b.tile.x + 0.5) * TILE, b.tile.y * TILE, TILE * 5, `${line.name} ↑`, {
           bg: colour,
           fg: "#ffffff",
         });
-        addLabel(this, (b.tile.x + 0.5) * TILE, b.tile.y * TILE + 8, TILE * 5, ends, SIGN_DARK).setScale(0.6);
+        addLabel(this, (b.tile.x + 0.5) * TILE, b.tile.y * TILE + 9, TILE * 5, ends, SIGN_DARK).setScale(0.6);
       }
       for (const d of s.doors) {
-        if (d.metro === "counter") this.sign(d, "Customer Care");
-        if (d.metro === "tvm" && d.tile.x === 18) this.sign(d, "TVM", 0.5);
-        if (d.metro?.startsWith("gate")) this.drawFlaps(d);
+        const fixture = stationFixture(d.metro);
+        if (fixture === "counter") this.sign(d, d.metro === "rrts:counter" ? "Ticket Office" : "Customer Care");
+        if (fixture === "tvm" && d.tile.x === 18) this.sign(d, d.metro === "rrts:tvm" ? "QR TVM" : "TVM", 0.5);
+        if (fixture === "gate-in" || fixture === "gate-out") this.drawFlaps(d);
       }
       addLabel(this, 10.5 * TILE, s.gateRow * TILE - 10, TILE * 8, "← Entry · Exit →", SIGN_DARK);
-      addLabel(this, 10.5 * TILE, (s.height - 1) * TILE - 2, TILE * 4, "Way out", { bg: "#2e7d32", fg: "#fff" });
-      addLabel(this, 10.5 * TILE, 0.5 * TILE, TILE * 14, `${stationName(this.sd.stationId)}`, SIGN_DARK);
+      addLabel(this, 10.5 * TILE, (s.height - 1) * TILE - 2, TILE * 4, "Way out", {
+        bg: "#2e7d32",
+        fg: "#fff",
+      }).setDepth(BOARD_DEPTH);
+      // The name sits above the line boards; with the top of the hall cropped it stays under the top bar.
+      pinBelowHud(this, [addLabel(this, 10.5 * TILE, 5, TILE * 14, `${stationName(this.sd.stationId)}`, SIGN_DARK)]);
       return;
     }
     const line = this.line;
     if (!line) return;
     this.drawTracks();
-    addLabel(this, 12 * TILE, 0.5 * TILE, TILE * 16, `${stationName(this.sd.stationId)} · ${line.name}`, {
-      bg: line.colour,
-      fg: "#ffffff",
-    });
+    pinBelowHud(this, [
+      addLabel(this, 12 * TILE, 0.5 * TILE, TILE * 16, `${stationName(this.sd.stationId)} · ${line.name}`, {
+        bg: line.colour,
+        fg: "#ffffff",
+      }),
+    ]);
     const board = s.boards[0]?.tile ?? { x: 12, y: 5 };
     this.add
       .rectangle((board.x - 3.5) * TILE, (board.y - 1.6) * TILE, TILE * 8, TILE * 1.5, 0x101418)
       .setOrigin(0)
       .setStrokeStyle(1, 0x3a3f4a)
-      .setDepth(7);
+      .setDepth(BOARD_DEPTH);
     (["up", "down"] as const).forEach((heading, i) => {
       const text = this.add
         .text((board.x - 3.3) * TILE, (board.y - 1.5 + i * 0.7) * TILE, "", {
@@ -229,13 +254,13 @@ export class StationScene extends StreetScene {
           color: BOARD.fg,
           resolution: 4 * Math.max(1, window.devicePixelRatio || 1),
         })
-        .setDepth(8);
+        .setDepth(BOARD_DEPTH + 0.1);
       this.boardLabels.push({ heading, text });
     });
   }
 
   private sign(d: StreetDoor, text: string, dx = 0): void {
-    addLabel(this, (d.tile.x + 0.5 + dx) * TILE, d.tile.y * TILE - 4, TILE * 4, text, SIGN_DARK);
+    addLabel(this, (d.tile.x + 0.5 + dx) * TILE, d.tile.y * TILE - 4, TILE * 4, text, SIGN_DARK).setDepth(BOARD_DEPTH);
   }
 
   /** Two red flaps across a gate; they slide back to let the Player through. */
@@ -251,7 +276,7 @@ export class StationScene extends StreetScene {
       .setOrigin(0, 0)
       .setDepth(9);
     this.add
-      .rectangle(x + (d.metro === "gate-in" ? 2 : 11), d.tile.y * TILE + 1, 3, 3, 0x2dc653)
+      .rectangle(x + (stationFixture(d.metro) === "gate-in" ? 2 : 11), d.tile.y * TILE + 1, 3, 3, 0x2dc653)
       .setOrigin(0)
       .setDepth(9);
     this.flaps.set(d, [left, right]);
@@ -325,7 +350,7 @@ export class StationScene extends StreetScene {
   private tick(): void {
     const line = this.line;
     if (this.station.level !== "platform" || !line) return;
-    const now = gameMoment(Date.now());
+    const now = metroMoment();
     for (const heading of ["up", "down"] as const) {
       const calls = nextTrains(line, this.sd.stationId, heading, now, 1, DWELL + LEAVE);
       const call = calls[0];
@@ -333,10 +358,8 @@ export class StationScene extends StreetScene {
       const terminus = stationName(heading === "up" ? (line.stations.at(-1) as string) : (line.stations[0] as string));
       const ends = stopIndex(line, this.sd.stationId) === (heading === "up" ? line.stations.length - 1 : 0);
       if (label) {
-        const where = `${heading === "up" ? "▲" : "▼"} ${terminus}`.slice(0, 22).padEnd(23);
-        label.text.setText(
-          ends ? `${where}Terminus` : `${where}${call ? boardText(call, now.minuteOfDay) : this.closedText(line.id)}`,
-        );
+        const status = ends ? "" : call ? boardText(call, now.minuteOfDay) : this.closedText(line.id);
+        label.text.setText(boardRow(heading === "up" ? "▲" : "▼", terminus, status, ends));
       }
       const train = this.trains.find((t) => t.heading === heading);
       if (train) this.moveTrain(train, ends ? { phase: "away" } : trainPhase(call, now.minuteOfDay));
@@ -345,7 +368,7 @@ export class StationScene extends StreetScene {
 
   /** After the last train: when the first one runs (today's if it is still early, else tomorrow's). */
   private closedText(lineId: string): string {
-    const now = gameMoment(Date.now());
+    const now = metroMoment();
     const today = originDepartures(lineId, now.weekday)[0];
     const first =
       today !== undefined && now.minuteOfDay < today ? today : originDepartures(lineId, (now.weekday + 1) % 7)[0];
@@ -387,8 +410,20 @@ export class StationScene extends StreetScene {
       this.bridge.emit("metro:counter", { stationId: this.sd.stationId, machine: m });
       return;
     }
-    if (m === "gate-in") void this.gateIn(door);
-    else if (m === "gate-out") void this.gateOut(door);
+    if (m === "rrts:counter" || m === "rrts:tvm") {
+      this.bridge.emit("metro:counter", { stationId: this.sd.stationId, machine: "qr" });
+      return;
+    }
+    if (m === "switch:rrts" || m === "switch:dmrc") {
+      this.leave("station", {
+        stationId: this.sd.stationId,
+        level: "concourse",
+        system: m === "switch:rrts" ? "rrts" : "dmrc",
+      } satisfies StationData);
+      return;
+    }
+    if (m === "gate-in" || m === "rrts:gate-in") void this.gateIn(door);
+    else if (m === "gate-out" || m === "rrts:gate-out") void this.gateOut(door);
     else if (m.startsWith("up:"))
       this.leave("station", {
         stationId: this.sd.stationId,
@@ -406,18 +441,43 @@ export class StationScene extends StreetScene {
 
   private async gateIn(door: StreetDoor): Promise<void> {
     const here = this.sd.stationId;
-    const now = gameMoment(Date.now());
-    if (!linesAt(here).some((l) => inService(l, here, now))) {
+    const now = metroMoment();
+    const system = this.concourseSystem;
+    if (!linesAt(here).some((l) => gateSystem(l.id) === system && inService(l, here, now))) {
       this.say("Guard", ["Station band hai bhai. Last train ja chuki. Subah aana."]);
       return;
     }
-    const media = this.metro?.token?.stationId === here ? "token" : this.metro?.card ? "card" : null;
+    if (this.metro?.inside) {
+      // Past the gates already (a ride cut short when the game was closed, so this session
+      // started on the free side): through the gate again, to tap out on the paid side.
+      setInsideHint(true);
+      toast("Aap pehle se gate ke andar ho. Exit gate se tap out karo.", "blue", "🚇");
+      this.openGate(door, true);
+      this.passThrough(door, () => this.openGate(door, false));
+      return;
+    }
+    const media =
+      system === "rrts"
+        ? this.metro?.qr?.from === here
+          ? "qr"
+          : this.metro?.card
+            ? "card"
+            : null
+        : this.metro?.token?.stationId === here
+          ? "token"
+          : this.metro?.card
+            ? "card"
+            : null;
     if (!media) {
-      this.say("Gate", ["*beep beep* Pehle ticket lo: token ya Smart Card, counter ya TVM se."]);
+      this.say("Gate", [
+        system === "rrts"
+          ? "*beep beep* QR ticket lo (machine ya phone se), ya NCMC card tap karo. Metro token yahan nahi."
+          : "*beep beep* Pehle ticket lo: token ya Smart Card, counter ya TVM se.",
+      ]);
       return;
     }
     this.busy = true;
-    const r = await tapIn(media);
+    const r = await tapIn(media, system);
     this.busy = false;
     if (!r.ok) {
       this.say("Gate", [`*beep beep* ${metroError(r.error)}`]);
@@ -425,15 +485,17 @@ export class StationScene extends StreetScene {
     }
     this.metro = r.state;
     setInsideHint(true);
-    const note = media === "card" ? `Card: ₹${r.state.card?.balance ?? 0}` : "Token andar";
+    const note = media === "card" ? `Card: ₹${r.state.card?.balance ?? 0}` : media === "qr" ? "QR scan" : "Token andar";
     toast(`Tap! ${note}`, "green", "✓");
     this.openGate(door, true);
     this.passThrough(door, () => this.openGate(door, false));
   }
 
   private async gateOut(door: StreetDoor): Promise<void> {
+    // A token or QR is paid for at the counter: the gate only takes it back, plus any excess fare.
+    const media = this.metro?.inside?.media;
     this.busy = true;
-    const r = await tapOut();
+    const r = await tapOut(this.concourseSystem);
     this.busy = false;
     if (!r.ok) {
       if (r.error === "card_low") {
@@ -447,10 +509,8 @@ export class StationScene extends StreetScene {
     }
     this.metro = r.state;
     setInsideHint(false);
-    if (r.charged > 0 || r.state.card) {
-      const left = r.state.card && this.metro.inside === null ? ` · card ₹${r.state.card.balance}` : "";
-      toast(`Kiraya ₹${r.charged}${left}`, "gold", "🚇");
-    }
+    const line = tapOutLine({ media, charged: r.charged, state: r.state });
+    if (line) toast(line, "gold", "🚇");
     this.bridge.emit("life:changed", undefined);
     this.openGate(door, true);
     this.passThrough(door, () => this.openGate(door, false));
@@ -495,7 +555,7 @@ export class StationScene extends StreetScene {
     const train = this.trains.find((t) => t.heading === heading);
     if (!train || !canBoard(train.phase)) {
       const line = this.line;
-      const call = line ? nextTrains(line, this.sd.stationId, heading, gameMoment(Date.now()), 1)[0] : undefined;
+      const call = line ? nextTrains(line, this.sd.stationId, heading, metroMoment(), 1)[0] : undefined;
       this.say("", [
         call
           ? `Train abhi nahi hai. Agli ${Math.max(1, Math.ceil(call.inMinutes))} min mein. Peeli line ke peeche raho!`

@@ -10,6 +10,7 @@ import { findPath } from "../game/pathfinding";
 import { padTiledMap, type TiledMap } from "../game/tiled-pad";
 import { dayHere } from "../game/world-day";
 import { coverZoom, roomFit } from "../game/zoom";
+import { animateDecor, tileFrame } from "./season-fx";
 import { goTo } from "./transition";
 
 type MapLayer = NonNullable<ReturnType<Phaser.Tilemaps.Tilemap["createLayer"]>>;
@@ -67,19 +68,20 @@ export abstract class RoomScene extends Phaser.Scene {
   /** Called at the end of `create`, once the map and avatar exist. */
   protected abstract setupRoom(): void;
 
-  /** During a festival, lights or garlands on every other wall tile that faces open floor. */
-  private hangFestiveLights(tileset: Phaser.Tilemaps.Tileset, walls: MapLayer): void {
+  /**
+   * During a festival, lights or garlands on every other wall tile that faces open floor, drawn
+   * as images so the bulbs twinkle as they do outside.
+   */
+  private hangFestiveLights(walls: MapLayer): void {
     const frames = indoorFrames(dayHere(null));
     if (frames.length === 0) return;
-    const lights = this.map.createBlankLayer("festive", tileset);
-    if (!lights) return;
-    lights.setDepth(walls.depth + 1);
+    const lights: { id: number; x: number; y: number }[] = [];
     for (let y = 0; y < this.map.height - 1; y++)
       for (let x = 0; x < this.map.width; x++) {
         if ((x + y) % 2 !== 0 || !walls.hasTileAt(x, y) || walls.hasTileAt(x, y + 1)) continue;
-        // Tiled counts tiles from firstgid (1), the tileset from 0.
-        lights.putTileAt((frames[Math.floor(x / 2) % frames.length] as number) + tileset.firstgid, x, y);
+        lights.push({ id: frames[Math.floor(x / 2) % frames.length] as number, x, y });
       }
+    animateDecor(this, lights, (id) => tileFrame(this, id), ASSETS.tileset, this.map.tileWidth, walls.depth + 1);
   }
 
   create(): void {
@@ -103,7 +105,7 @@ export abstract class RoomScene extends Phaser.Scene {
     if (!walls || !furniture) throw new Error(`Map ${this.mapKey()} needs walls and furniture layers`);
     this.walls = walls;
     this.furniture = furniture;
-    this.hangFestiveLights(tileset, walls);
+    this.hangFestiveLights(walls);
     for (const layer of [walls, furniture]) {
       layer.setCollisionByExclusion([-1]);
       this.physics.add.collider(this.avatar, layer);
@@ -220,9 +222,24 @@ export abstract class RoomScene extends Phaser.Scene {
     return tile !== null;
   }
 
+  /** Takes away a piece put there by `placeFurniture`. */
+  protected removeFurniture(x: number, y: number): void {
+    this.furniture.removeTileAt(x, y);
+  }
+
   /** A named object on the map's `objects` layer. */
   protected findObject(name: string): Phaser.Types.Tilemaps.TiledObject | null {
     return this.map.findObject(LAYERS.objects, (o) => o.name === name);
+  }
+
+  /** Makes a tile usable (from beside it, or by tapping it). */
+  protected addInteractableAt(tile: Tile, use: () => void): void {
+    this.interactables.push({ tile, use });
+  }
+
+  /** Takes away what `addInteractableAt` put on that tile. */
+  protected removeInteractableAt(tile: Tile): void {
+    this.interactables = this.interactables.filter((i) => i.tile.x !== tile.x || i.tile.y !== tile.y);
   }
 
   /** Makes the tile under a named map object usable. */

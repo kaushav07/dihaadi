@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHAPTERS, chapterClaimId, currentChapter, goalMet, goalProgress, STORY_FACTS } from "./story";
+import { CHAPTERS, chapterClaimId, currentChapter, goalMet, goalProgress, STORY_FACTS, tellChapter } from "./story";
 
 describe("story chapters", () => {
   it("runs 6 to 8 chapters in order, each with a scene, a goal and a reward", () => {
@@ -12,7 +12,8 @@ describe("story chapters", () => {
       expect(c.reward).toBeGreaterThan(0);
       for (const group of c.goal.all) for (const g of group) expect(STORY_FACTS).toContain(g.fact);
     });
-    expect(CHAPTERS[0]?.where).toContain("Sector 62");
+    // Chapter 1 happens wherever the Player lives (filled in by tellChapter).
+    expect(CHAPTERS[0]?.where).toBe("{area}");
     expect(CHAPTERS.at(-1)?.title).toContain("Cyber City");
   });
 
@@ -59,5 +60,19 @@ describe("story chapters", () => {
     expect(currentChapter(new Set([1, 2]))?.n).toBe(3);
     expect(currentChapter(new Set(CHAPTERS.map((c) => c.n)))).toBeNull();
     expect(chapterClaimId(3)).toBe("story:3");
+  });
+});
+
+describe("tellChapter", () => {
+  it("fills every placeholder from the Player's home", () => {
+    const home = { kind: "single-room" as const, areaName: "Mayur Vihar", rent: 9000 };
+    for (const ch of CHAPTERS) {
+      expect(JSON.stringify(tellChapter(ch, home)), `chapter ${ch.n}`).not.toMatch(/\{(area|home|landlord|rent)\}/);
+    }
+    const first = CHAPTERS[0];
+    if (!first) throw new Error("no chapter 1");
+    const told = tellChapter(first, home);
+    expect(told.title).toBe("Mayur Vihar ka kamra");
+    expect(JSON.stringify(told.scene)).toContain("₹9,000");
   });
 });

@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { MAX_MONTHS_PER_CHECK_IN, monthsBetween, nextMonth, settleMonths } from "./pay-day";
+import {
+  finalSettlement,
+  MAX_MONTHS_PER_CHECK_IN,
+  monthLabel,
+  monthsBetween,
+  nextMonth,
+  payDayMoves,
+  type SettledMonth,
+  settleMonths,
+} from "./pay-day";
 import { monthlyPayslip, salaryStructure } from "./payroll";
 
 const job = {
@@ -67,5 +76,63 @@ describe("settleMonths under a lease", () => {
       leaseFrom: "2027-03",
     });
     expect(out.map((m) => m.rent)).toEqual([9_000, 0]);
+  });
+});
+
+describe("pay day in the UPI history", () => {
+  const month = (m: Partial<SettledMonth>): SettledMonth => ({
+    month: "2027-04",
+    companyId: "infosus",
+    title: "Systems Engineer",
+    payslip: null,
+    inHand: 30_000,
+    rent: 9_000,
+    balanceAfter: 0,
+    ...m,
+  });
+
+  it("names months", () => {
+    expect(monthLabel("2027-04")).toBe("Apr 2027");
+    expect(monthLabel("2028-12")).toBe("Dec 2028");
+  });
+
+  it("credits salary and debits rent as separate rows, skipping zeros", () => {
+    expect(payDayMoves([month({}), month({ month: "2027-05", inHand: 0, title: null })])).toEqual([
+      { amount: 30_000, note: "Salary credited: Apr 2027 (Systems Engineer)" },
+      { amount: -9_000, note: "Room rent: Apr 2027" },
+      { amount: -9_000, note: "Room rent: May 2027" },
+    ]);
+    expect(payDayMoves([month({ rent: 0 })])).toHaveLength(1);
+  });
+});
+
+describe("final settlement when the notice ends", () => {
+  const job = {
+    companyId: "infosus",
+    title: "Systems Engineer",
+    ctc: 600_000,
+    level: "junior",
+    variablePayPercent: 10,
+    startedGameDate: "2026-06-01",
+  };
+  const structure = salaryStructure(600_000, 10);
+
+  it("pays the days of the last month worked before the notice ended, pro rata", () => {
+    const s = finalSettlement(job, "2027-04-16");
+    expect(s?.month).toBe("2027-04");
+    expect(s?.days).toBe(15);
+    expect(s?.inHand).toBe(monthlyPayslip(structure, { daysInMonth: 30, employedDays: 15, unpaidDays: 0 }).inHand);
+    expect(s?.inHand).toBeLessThan(
+      monthlyPayslip(structure, { daysInMonth: 30, employedDays: 30, unpaidDays: 0 }).inHand,
+    );
+  });
+
+  it("pays nothing when the notice ends on the 1st", () => {
+    expect(finalSettlement(job, "2027-04-01")).toBeNull();
+  });
+
+  it("counts from the joining date when the Job began that same month", () => {
+    expect(finalSettlement({ ...job, startedGameDate: "2027-04-10" }, "2027-04-16")?.days).toBe(6);
+    expect(finalSettlement({ ...job, startedGameDate: "2027-04-16" }, "2027-04-16")).toBeNull();
   });
 });

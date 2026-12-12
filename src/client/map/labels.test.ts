@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ncrMap } from "../../shared/map";
+import { homeMarkPx } from "./camera";
 import { bucketScale, labelBox, labelBucket, placeLabels } from "./labels";
 
 const station = (id: string) => {
@@ -54,5 +55,26 @@ describe("map labels", () => {
   it("buckets zoom levels", () => {
     expect(labelBucket(bucketScale(7))).toBe(7);
     expect(labelBucket(2.0)).toBe(labelBucket(2.03));
+  });
+
+  it("keeps names out from under the Home pin", () => {
+    const s = 5;
+    const laxmi = station("laxmi-nagar");
+    const free = placeLabels([laxmi], s).get("laxmi-nagar");
+    expect(free).toBeDefined();
+    // The Home pin of a Player living right by the station.
+    const mark = { x: laxmi.x + 2, y: laxmi.y, ...homeMarkPx(s) };
+    const spot = placeLabels([laxmi], s, [], [mark]).get("laxmi-nagar");
+    if (spot) {
+      const b = labelBox(laxmi, spot, s);
+      const k = {
+        x0: mark.x - mark.left / s,
+        x1: mark.x + mark.right / s,
+        y0: mark.y - mark.top / s,
+        y1: mark.y + mark.bottom / s,
+      };
+      expect(b.x0 < k.x1 && k.x0 < b.x1 && b.y0 < k.y1 && k.y0 < b.y1).toBe(false);
+    }
+    expect(spot).not.toEqual(free);
   });
 });

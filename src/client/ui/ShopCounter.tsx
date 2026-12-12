@@ -5,11 +5,13 @@ import { buyLift, isEdible, type Menu, menuPreview } from "../../shared/shop";
 import { dishById } from "../../shared/social/collections";
 import { outlets as outletData } from "../../shared/world/outlets";
 import type { Bridge } from "../bridge";
+import { refreshEconomy } from "../economy-state";
 import { saleNow } from "../game/world-day";
 import { burst, formatRupees } from "../juice";
-import { buyItem } from "../net/api";
+import { buyItem, type PayVia } from "../net/api";
 import { refreshShop, setNeeds } from "../shop-state";
 import { toast } from "../toasts";
+import { canPay, PayChoice, useCardAvailable } from "./PayChoice";
 import "./ShopCounter.css";
 
 const ERRORS: Record<string, string> = {
@@ -18,6 +20,9 @@ const ERRORS: Record<string, string> = {
   no_such_shop: "This shop is not here any more (or you are not). Walk up to the counter again.",
   in_transit: "You are on the move. Buy when you get there.",
   bag_full: "Jhola full hai. Eat something or stop shopping.",
+  no_card: "No Udhaar card yet. Apply in PhonePaisa.",
+  over_limit: "Card limit khatam. Pay by UPI, or pay the card bill first.",
+  try_again: "Card machine hung. Ek baar aur try karo.",
   not_on_menu: "'Yeh nahi milta, bhaiya.'",
 };
 
@@ -42,6 +47,13 @@ export function buyLabel(item: Pick<ShopItem, "kind">): string {
   return isEdible(item) ? "Khao" : "Lo";
 }
 
+/** The items on one aisle of a menu, or every item for null (or a menu without aisles). */
+export function aisleItems(menu: Pick<Menu, "items" | "aisles">, aisle: string | null): ShopItem[] {
+  const ids = aisle === null ? null : menu.aisles?.find((a) => a.name === aisle)?.items;
+  if (!ids) return menu.items;
+  return ids.flatMap((id) => menu.items.find((i) => i.id === id) ?? []);
+}
+
 /**
  * The counter of whoever the Player walked up to: an Outlet's cashier, the Mother Dairy booth,
  * the chemist, a hawker. Pick something; eat it here or take it in the bag. The server checks
@@ -51,6 +63,9 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
   const [open, setOpen] = useState<{ menu: Menu; name: string; greeting: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [via, setVia] = useState<PayVia>("upi");
+  const cardAvailable = useCardAvailable();
+  const [aisle, setAisle] = useState<string | null>(null);
 
   useEffect(
     () =>
@@ -63,10 +78,24 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
           return;
         }
         setError(null);
+        setAisle(null);
         setOpen({ menu, name, greeting });
       }),
     [bridge],
   );
+
+  // Escape walks away from the counter, like "Bas, kuch nahi".
+  const isOpen = open !== null;
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(null);
+      bridge.emit("dialogue:closed", undefined);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [bridge, isOpen]);
 
   if (!open) return null;
 
@@ -80,11 +109,12 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
     setBusy(item.id);
     setError(null);
     try {
-      const result = await buyItem(open.menu.shop, item.id, eat);
+      const result = await buyItem(open.menu.shop, item.id, eat, via);
       if (!result.ok) {
         setError(ERRORS[result.error] ?? `Could not buy (${result.error}).`);
         return;
       }
+      if (via === "card") void refreshEconomy();
       burst(el, 10);
       bridge.emit("life:changed", undefined);
       for (const id of result.ticked ?? []) {
@@ -119,10 +149,27 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
       <p class="shop-greeting">
         <strong>{open.name}:</strong> {open.greeting}
       </p>
+      <PayChoice via={via} onChange={setVia} cardAvailable={cardAvailable} />
+      {menu.aisles && menu.aisles.length > 1 && (
+        <div class="shop-aisles" role="tablist" aria-label="Aisles">
+          {[null, ...menu.aisles.map((a) => a.name)].map((name) => (
+            <button
+              key={name ?? "all"}
+              type="button"
+              role="tab"
+              aria-selected={aisle === name}
+              class={aisle === name ? "shop-aisle shop-aisle-on" : "shop-aisle"}
+              onClick={() => setAisle(name)}
+            >
+              {name ?? "Sab kuch"}
+            </button>
+          ))}
+        </div>
+      )}
       <ul class="shop-menu">
-        {menu.items.map((item, i) => {
+        {aisleItems(menu, aisle).map((item, i) => {
           const edible = isEdible(item);
-          const short = balance < item.price;
+          const short = !canPay(via, item.price, balance, cardAvailable);
           return (
             <li key={item.id} class="shop-item" style={{ animationDelay: `${i * 40}ms` }}>
               <span class="shop-emoji" aria-hidden="true">

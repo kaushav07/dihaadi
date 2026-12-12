@@ -1,0 +1,1 @@
+ALTER TABLE `gig_partners` ADD `rental_vehicle` text;

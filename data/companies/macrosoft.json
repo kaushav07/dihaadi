@@ -93,5 +93,32 @@
       "ctcMin": 140000000,
       "ctcMax": 380000000
     }
+  ],
+  "freshers": [
+    {
+      "id": "graduate-trainee",
+      "title": "Graduate Engineer Trainee",
+      "track": "trainee",
+      "ctcMin": 400000,
+      "ctcMax": 450000,
+      "skills": [
+        {
+          "skillId": "dsa",
+          "minLevel": 4
+        },
+        {
+          "skillId": "debugging",
+          "minLevel": 3
+        }
+      ]
+    },
+    {
+      "id": "tech-support-associate",
+      "title": "Technical Support Associate (US shift, Gurugram)",
+      "track": "support",
+      "ctcMin": 260000,
+      "ctcMax": 320000,
+      "skills": []
+    }
   ]
 }

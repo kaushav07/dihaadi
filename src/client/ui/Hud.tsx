@@ -5,6 +5,7 @@ import { SEASON_INFO } from "../../shared/seasons/season";
 import type { WorldDay } from "../../shared/seasons/today";
 import { WEATHER_INFO } from "../../shared/seasons/weather";
 import { dayHere } from "../game/world-day";
+import { clockNow } from "../game/world-hour";
 import { countUp, floatText, flyCoins, formatRupees, shake } from "../juice";
 import { type Mood, moodNow, onMood } from "../mood";
 import { refreshMood } from "../net/economy";
@@ -24,7 +25,8 @@ export function seasonLabel(day: Pick<WorldDay, "season" | "weather" | "festival
   const season = SEASON_INFO[day.season];
   const weather = WEATHER_INFO[day.weather];
   const festival = day.festivals[0]?.festival;
-  const icons = `${season.emoji}${weather.emoji}${festival ? festival.emoji : ""}${mood ? mood.emoji : ""}`;
+  const iconList = [season.emoji, weather.emoji, festival?.emoji, mood?.emoji].filter((e): e is string => !!e);
+  const icons = iconList.join("");
   const text = festival ? festival.name : season.name;
   const title = [
     `${season.name}: ${season.blurb}`,
@@ -32,7 +34,7 @@ export function seasonLabel(day: Pick<WorldDay, "season" | "weather" | "festival
     ...day.festivals.map((f) => `${f.festival.emoji} ${f.festival.name}`),
     ...(mood ? [`Mood: ${mood.label} (${mood.value}/100, work ${mood.value >= 50 ? "+5%" : "−5%"})`] : []),
   ].join("\n");
-  return { icons, text, title };
+  return { icons, iconList, text, title };
 }
 
 /**
@@ -83,7 +85,9 @@ export function Hud({
   const wallet = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 5_000);
+    // A game minute is two real seconds: a slower tick left the clock minutes behind the
+    // cinema's and the stations' boards.
+    const id = setInterval(() => setNow(Date.now()), 1_000);
     const off = onMood(() => setNow(Date.now()));
     return () => {
       clearInterval(id);
@@ -124,14 +128,18 @@ export function Hud({
 
   return (
     <div class="hud">
-      <button type="button" class="pill" onClick={onProfile} aria-label="Your Profile">
+      <button type="button" class="pill hud-me" onClick={onProfile} aria-label="Your Profile">
         <span class="pill-icon pill-icon-me" aria-hidden="true">
           {name.slice(0, 1).toUpperCase()}
         </span>
         <span class="pill-text">{name}</span>
       </button>
       {balance !== null && (
-        <div class={balance < 0 ? "pill pill-negative" : "pill"} ref={wallet} title="Bank balance">
+        <div
+          class={balance < 0 ? "pill hud-wallet pill-negative" : "pill hud-wallet"}
+          ref={wallet}
+          title="Bank balance"
+        >
           <span class="pill-icon pill-icon-cash" ref={icon} aria-hidden="true">
             ₹
           </span>
@@ -145,19 +153,37 @@ export function Hud({
         <span class="pill-icon pill-icon-date" aria-hidden="true">
           ☕
         </span>
-        <span class="pill-text">{gameClockLabel(now)}</span>
+        <ClockText label={gameClockLabel(clockNow(now))} />
       </div>
     </div>
   );
 }
 
+/** "30 Apr 2025 · 12:10" in parts, so a phone can stack the time over the date. */
+function ClockText({ label }: { label: string }) {
+  const [date = "", time] = label.split(" · ");
+  const year = date.slice(date.lastIndexOf(" "));
+  return (
+    <span class="pill-text">
+      <span>
+        {date.slice(0, -year.length)}
+        <span class="hud-clock-year">{year}</span>
+      </span>
+      <span class="hud-clock-sep"> · </span>
+      <span>{time}</span>
+    </span>
+  );
+}
+
 /** The season, the weather and today's festival, next to the clock. */
 function SeasonPill({ now }: { now: number }) {
-  const { icons, text, title } = seasonLabel(dayHere(null, now), moodNow(now));
+  const { iconList, text, title } = seasonLabel(dayHere(null, now), moodNow(now));
   return (
     <div class="pill hud-season" title={title} role="status" aria-label={title}>
       <span class="pill-icon hud-season-icons" aria-hidden="true">
-        {icons}
+        {iconList.map((icon, i) => (
+          <span key={i}>{icon}</span>
+        ))}
       </span>
       <span class="pill-text">{text}</span>
     </div>

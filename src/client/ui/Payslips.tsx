@@ -2,6 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import type { LeaveBalance } from "../../shared/attendance";
 import type { Payslip } from "../../shared/payroll";
 import { apiFetch } from "../api";
+import { formatMonthKey } from "./Jobs";
 
 type PayslipView = {
   month: string;
@@ -16,6 +17,7 @@ type PayslipView = {
 type PayView = {
   bankBalance: number;
   rent: number;
+  leased: boolean;
   leave: { yearly: LeaveBalance; left: LeaveBalance } | null;
   payslips: PayslipView[];
 };
@@ -42,7 +44,9 @@ export function Payslips() {
         Bank balance: {rupees(pay.bankBalance)}
         {pay.bankBalance < 0 && <span> (overdraft. The landlord has your number and your mother's.)</span>}
       </p>
-      <p class="pay-note">Room rent: {rupees(pay.rent)} a game month, due at month end.</p>
+      <p class="pay-note">
+        {pay.leased ? "Rent" : "Room rent"}: {rupees(pay.rent)} a game month, due at month end.
+      </p>
       {pay.leave ? (
         <table class="pay-table">
           <caption>Leave Balance</caption>
@@ -79,7 +83,7 @@ export function Payslips() {
           <nav class="pay-months">
             {pay.payslips.map((p, i) => (
               <button type="button" key={p.month} aria-current={i === open} onClick={() => setOpen(i)}>
-                {p.month}
+                {formatMonthKey(p.month)}
               </button>
             ))}
           </nav>
@@ -95,7 +99,7 @@ function PayslipTable({ slip }: { slip: PayslipView }) {
   return (
     <table class="pay-table">
       <caption>
-        Payslip {slip.month}
+        Payslip {formatMonthKey(slip.month)}
         {slip.companyName ? ` · ${slip.title} at ${slip.companyName}` : " · no Job"}
       </caption>
       <tbody>

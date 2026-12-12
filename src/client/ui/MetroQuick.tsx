@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { addGameMinutes } from "../../shared/clock";
-import { clockText, gameMoment, inService, nextTrains, originDepartures } from "../../shared/metro-rules";
+import { clockText, type GameMoment, gameMoment, type Heading, inService, nextTrains } from "../../shared/metro-rules";
+import type { MetroLine } from "../../shared/schema/map";
 import { placeKey } from "../../shared/travel";
 import type { Bridge } from "../bridge";
 import {
@@ -110,11 +111,8 @@ export function MetroQuick({ bridge }: { bridge: Bridge }) {
 
     // Through the gates, if not already inside.
     show(`${here}: AFC gate`, "Card tap…");
-    if (!inService(line, stationId, gameMoment(Date.now()))) {
-      const m = gameMoment(Date.now());
-      const first = originDepartures(line.id, m.weekday)[0];
-      return stop(`${line.name} band hai. Pehli train ${first === undefined ? "subah" : clockText(first)}.`, stationId);
-    }
+    const closed = closedNote(line, stationId, leg.heading, gameMoment(Date.now()));
+    if (closed) return stop(closed, stationId);
     const tapped = await tapIn("card");
     if (tapped.ok) {
       setInsideHint(true);
@@ -137,7 +135,10 @@ export function MetroQuick({ bridge }: { bridge: Bridge }) {
       const until = addGameMinutes(Date.now(), Math.min(call.inMinutes, 0.5)) - Date.now();
       await sleep(Math.max(150, until));
     }
-    show(`${line.name}: doors opening`, `Board! ${stationName(leg.to)} tak, ${leg.stops} stations`);
+    show(
+      `${line.name}: doors opening`,
+      `Board! ${stationName(leg.to)} tak, ${leg.stops} ${leg.stops === 1 ? "station" : "stations"}`,
+    );
     await sleep(900);
     const ride = await rideTrain(line.id, leg.to);
     if (!ride.ok) return stop(metroError(ride.error), stationId);
@@ -181,4 +182,24 @@ export function MetroQuick({ bridge }: { bridge: Bridge }) {
       )}
     </div>
   );
+}
+
+/** How long the quick ride waits on the platform for the first train of the morning, in game minutes. */
+export const FIRST_TRAIN_WAIT = 60;
+
+/**
+ * Why the quick ride cannot start now, or null when it can: the line is running, or its first train
+ * reaches this station within FIRST_TRAIN_WAIT (05:59 waits a minute for the 06:00, it does not refuse).
+ * The time given is when the first train calls here, not when it leaves the terminus.
+ */
+export function closedNote(
+  line: Pick<MetroLine, "id" | "stations" | "name">,
+  stationId: string,
+  heading: Heading,
+  now: GameMoment,
+): string | null {
+  if (inService(line, stationId, now)) return null;
+  if (nextTrains(line, stationId, heading, now, 1, 0, FIRST_TRAIN_WAIT).length > 0) return null;
+  const first = nextTrains(line, stationId, heading, now, 1, 0, 24 * 60)[0];
+  return `${line.name} band hai. Pehli train ${first === undefined ? "subah" : clockText(first.at)}.`;
 }
