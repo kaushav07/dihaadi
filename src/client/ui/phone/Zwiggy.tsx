@@ -18,6 +18,7 @@ const ERRORS: Record<string, string> = {
   over_limit: "Card limit khatam. Try UPI.",
   try_again: "Payment gateway is buffering. Try again.",
   order_on_the_way: "One order at a time. The rider has only two hands (one is on the phone).",
+  bag_full: "Your Jhola is full. Eat something (or throw out that old Parle-G) and order again.",
 };
 
 /** How far along the delivery is, 0 to 1. */
