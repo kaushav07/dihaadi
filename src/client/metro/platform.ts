@@ -49,6 +49,8 @@ export function boardText(call: Pick<TrainCall, "inMinutes" | "at"> | undefined,
   const p = trainPhase(call, minuteNow);
   if (p.phase === "stopped") return p.doors === "closing" ? "Doors closing" : "Now boarding";
   if (p.phase === "arriving") return "Arriving";
+  // The train pulling out is still the board's call until it is gone: not "1 min".
+  if (p.phase === "leaving") return "Departing";
   const mins = Math.ceil(call.inMinutes);
   // Overnight the next train is hours off: "153 min" reads oddly, the clock time does not.
   if (mins > 60) {
