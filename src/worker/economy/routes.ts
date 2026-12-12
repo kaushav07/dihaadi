@@ -31,6 +31,18 @@ import {
   SEND_HOME_AMOUNTS,
   sendHomeMood,
 } from "../../shared/economy/family";
+import { buyFund, FUND_IDS, fundById, holdingValue, LUMP_MIN } from "../../shared/economy/funds";
+import {
+  buybackValue,
+  type CoinGrams,
+  coinPrice,
+  DIGITAL_MIN,
+  digitalGrams,
+  EMPTY_GOLD,
+  GOLD_DAY_NAMES,
+  goldDayOn,
+  SHAGUN_MOOD,
+} from "../../shared/economy/gold";
 import { housingOption, moveInCost, moveOutRefund, newLease } from "../../shared/economy/housing";
 import {
   FD_MIN,
@@ -43,7 +55,15 @@ import {
   sipValue,
 } from "../../shared/economy/invest";
 import { joinEvent, petAnimal } from "../../shared/economy/mood";
-import { countMilestone, type EconomyState, type Move, notify, purchase } from "../../shared/economy/state";
+import {
+  countMilestone,
+  type EconomyState,
+  holdingOf,
+  type Move,
+  notify,
+  purchase,
+  withHolding,
+} from "../../shared/economy/state";
 import { addGameDays, gameDateKey, gameMonthKey, gameMonthOf } from "../../shared/jobs/game-time";
 import { isStreetEventId } from "../../shared/seasons/events";
 import { worldDay } from "../../shared/seasons/today";
@@ -69,6 +89,15 @@ const FdBody = z.object({
   term: z.union([z.literal(6), z.literal(12), z.literal(24), z.literal(36)]),
 });
 const SipBody = z.object({ monthly: z.number().int().min(0).max(1_000_000) });
+const FundId = z.enum(FUND_IDS);
+const FundSipBody = z.object({ fundId: FundId, monthly: z.number().int().min(0).max(1_000_000) });
+const LumpBody = z.object({ fundId: FundId, amount: z.number().int().min(LUMP_MIN).max(10_000_000) });
+const FundBody = z.object({ fundId: FundId });
+const DigitalGoldBody = z.object({ amount: z.number().int().min(DIGITAL_MIN).max(5_000_000) });
+const CoinBody = z.object({
+  grams: z.union([z.literal(1), z.literal(2), z.literal(5), z.literal(10)]),
+});
+const SellGoldBody = z.object({ kind: z.enum(["digital", "coins"]) });
 const AmountBody = z.object({ amount: z.number().int().positive().max(10_000_000) });
 const ChoiceBody = z.object({ choice: z.string().min(1).max(40) });
 const InterviewBody = z.object({
@@ -360,6 +389,133 @@ export function economyRoutes(deps: SessionDeps) {
         { month, kind: "sip", text: `Redeemed ${state.sip.units} units at NAV ${navOf(month)}: ${rupees(value)}.` },
       ),
       moves: [{ amount: value, note: "SIP redeemed (Chillar Nifty)" }],
+    };
+  });
+
+  // ---- Ugao: funds and gold ----
+
+  change("/funds/sip", FundSipBody, ({ body, state, month }) => {
+    const { fundId, monthly } = body as z.infer<typeof FundSipBody>;
+    if (monthly > 0 && monthly < SIP_MIN) return { error: "sip_too_small", status: 409 };
+    const fund = fundById(fundId);
+    const h = holdingOf(state, fundId) ?? { monthly: 0, units: 0, invested: 0, active: false };
+    if (monthly === 0 && !h.active) return { error: "no_sip", status: 409 };
+    return {
+      state: notify(withHolding(state, fundId, { ...h, monthly: monthly || h.monthly, active: monthly > 0 }), {
+        month,
+        kind: "sip",
+        text:
+          monthly > 0
+            ? `SIP set: ${rupees(monthly)} a month in ${fund?.name}, on the 1st.`
+            : `SIP in ${fund?.name} paused. The units stay invested.`,
+      }),
+    };
+  });
+
+  change("/funds/lump", LumpBody, ({ body, state, month }) => {
+    const { fundId, amount } = body as z.infer<typeof LumpBody>;
+    const fund = fundById(fundId);
+    return {
+      state: notify(withHolding(state, fundId, buyFund(holdingOf(state, fundId), fundId, amount, month)), {
+        month,
+        kind: "invest",
+        text: `Lump sum: ${rupees(amount)} into ${fund?.name}.`,
+      }),
+      moves: [{ amount: -amount, note: `Lump sum: ${fund?.name}` }],
+    };
+  });
+
+  change("/funds/redeem", FundBody, ({ body, state, month }) => {
+    const { fundId } = body as z.infer<typeof FundBody>;
+    const h = holdingOf(state, fundId);
+    if (!h || h.units <= 0) return { error: "nothing_to_redeem", status: 409 };
+    const fund = fundById(fundId);
+    const value = holdingValue(h, fundId, month);
+    const gain = value - h.invested;
+    return {
+      state: notify(withHolding(state, fundId, null), {
+        month,
+        kind: "invest",
+        text: `Redeemed ${fund?.name}: ${rupees(value)} (${gain >= 0 ? "gain" : "loss"} ${rupees(Math.abs(gain))}). No tax here: the game skips LTCG.`,
+      }),
+      moves: [{ amount: value, note: `Redeemed: ${fund?.name}` }],
+    };
+  });
+
+  /** On Dhanteras or Akshaya Tritiya, buying gold is shagun: a small lift. */
+  function shagun(state: EconomyState, now: number): EconomyState {
+    const t = realToGame(now);
+    return goldDayOn(t) ? { ...state, mood: addMood(state.mood, SHAGUN_MOOD, now) } : state;
+  }
+
+  change("/gold/digital", DigitalGoldBody, ({ body, state, month, now }) => {
+    const { amount } = body as z.infer<typeof DigitalGoldBody>;
+    const grams = digitalGrams(amount, month);
+    const gold = state.gold ?? EMPTY_GOLD;
+    const day = goldDayOn(realToGame(now));
+    return {
+      state: notify(
+        shagun(
+          {
+            ...state,
+            gold: {
+              ...gold,
+              digital: Math.round((gold.digital + grams) * 10_000) / 10_000,
+              invested: gold.invested + amount,
+            },
+          },
+          now,
+        ),
+        {
+          month,
+          kind: "invest",
+          text: `Bought ${grams.toFixed(4)} g of 24K digital gold for ${rupees(amount)} (incl. 3% GST).${day ? ` ${GOLD_DAY_NAMES[day]} ka shagun!` : ""}`,
+        },
+      ),
+      moves: [{ amount: -amount, note: "Digital gold (24K, Sona Sansaar)" }],
+    };
+  });
+
+  change("/gold/coin", CoinBody, ({ body, state, month, now }) => {
+    const grams = (body as z.infer<typeof CoinBody>).grams as CoinGrams;
+    const day = goldDayOn(realToGame(now));
+    const price = coinPrice(grams, month, day !== null);
+    const gold = state.gold ?? EMPTY_GOLD;
+    return {
+      state: notify(
+        shagun({ ...state, gold: { ...gold, coins: gold.coins + grams, invested: gold.invested + price } }, now),
+        {
+          month,
+          kind: "invest",
+          text: day
+            ? `${GOLD_DAY_NAMES[day]}: a ${grams} g coin, no making charge. Mummy will be pleased.`
+            : `Bought a ${grams} g gold coin for ${rupees(price)}.`,
+        },
+      ),
+      moves: [{ amount: -price, note: `Gold coin ${grams} g (Sona Sansaar)` }],
+    };
+  });
+
+  change("/gold/sell", SellGoldBody, ({ body, state, month }) => {
+    const { kind } = body as z.infer<typeof SellGoldBody>;
+    const gold = state.gold;
+    const grams = gold ? gold[kind] : 0;
+    if (!gold || grams <= 0) return { error: "nothing_to_redeem", status: 409 };
+    const value = buybackValue(grams, month);
+    // What was put in goes down by the share of grams sold.
+    const total = gold.digital + gold.coins;
+    const cost = Math.round((gold.invested * grams) / total);
+    const left = { ...gold, [kind]: 0, invested: gold.invested - cost };
+    return {
+      state: notify(
+        { ...state, gold: left.digital + left.coins > 0 ? left : null },
+        {
+          month,
+          kind: "invest",
+          text: `Sold ${kind === "coins" ? `${grams} g of coins` : `${grams.toFixed(4)} g of digital gold`} for ${rupees(value)}.`,
+        },
+      ),
+      moves: [{ amount: value, note: kind === "coins" ? "Gold coins sold back" : "Digital gold sold" }],
     };
   });
 
