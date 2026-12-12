@@ -4604,7 +4604,223 @@ function bazaarTiles(c, at) {
   }
 }
 
-const TILE_COUNT = 656;
+// Delhi Passport stamps (ids 736-751): small original icons the passport book shows inside its
+// postmark rings (overlays, transparent around the drawing). See src/shared/passport/stamps.ts.
+function passportTiles(c, at) {
+  const INK = OUTLINE;
+  // 736 a metro train, head on: steel body, dark windscreen, red band, two lamps.
+  {
+    const [x, y] = at(736);
+    c.box(x + 3, y + 1, 10, 13, 0xdfe3e8, INK);
+    c.rect(x + 4, y + 3, 8, 4, 0x2b4a6f);
+    c.rect(x + 5, y + 4, 2, 1, 0x7fb3e0);
+    c.rect(x + 4, y + 8, 8, 1, 0xe63946);
+    c.set(x + 5, y + 11, 0xf4d35e);
+    c.set(x + 10, y + 11, 0xf4d35e);
+    c.rect(x + 7, y + 10, 2, 2, 0x8d99ae);
+    c.rect(x + 4, y + 14, 2, 1, INK);
+    c.rect(x + 10, y + 14, 2, 1, INK);
+    c.rect(x + 2, y + 15, 12, 1, 0x8d99ae);
+  }
+  // 737 the end of the line: two rails running into a red-and-white buffer stop.
+  {
+    const [x, y] = at(737);
+    c.rect(x + 1, y + 10, 14, 1, 0x8d99ae);
+    c.rect(x + 1, y + 13, 14, 1, 0x8d99ae);
+    for (const sx of [2, 6, 10]) c.rect(x + sx, y + 9, 1, 6, 0x7a5a42);
+    c.box(x + 9, y + 3, 6, 7, 0xe63946, INK);
+    c.rect(x + 10, y + 5, 4, 1, 0xf4f1de);
+    c.rect(x + 10, y + 7, 4, 1, 0xf4f1de);
+    c.box(x + 7, y + 5, 3, 3, 0xf4d35e, INK);
+  }
+  // 738 a Namo Bharat train: a long sloped nose, blue body, red stripe.
+  {
+    const [x, y] = at(738);
+    c.box(x + 1, y + 4, 14, 9, 0x1d4e89, INK);
+    c.rect(x + 2, y + 5, 7, 3, 0x9ad1f5);
+    c.rect(x + 10, y + 5, 4, 3, 0x9ad1f5);
+    c.rect(x + 2, y + 9, 12, 1, 0xd62828);
+    c.rect(x + 1, y + 3, 4, 1, INK);
+    c.set(x + 13, y + 11, 0xf4d35e);
+    c.rect(x + 3, y + 13, 2, 1, INK);
+    c.rect(x + 11, y + 13, 2, 1, INK);
+    c.rect(x, y + 14, 16, 1, 0x8d99ae);
+  }
+  // 739 a steel thali: katoris of dal, sabzi and raita around a roti.
+  {
+    const [x, y] = at(739);
+    disc(c, x, y, 8, 8, 7, INK);
+    disc(c, x, y, 8, 8, 6, 0xc9ccd1);
+    disc(c, x, y, 8, 8, 5, 0xdfe3e8);
+    disc(c, x, y, 5, 6, 2, 0xf4a261);
+    disc(c, x, y, 11, 6, 2, 0x52b788);
+    disc(c, x, y, 8, 11, 2, 0xf8f9fa);
+    c.set(x + 8, y + 11, 0x90be6d);
+    c.rect(x + 7, y + 6, 2, 1, 0xd4a373);
+  }
+  // 740 momos in a bamboo steamer, with a dab of red chutney.
+  {
+    const [x, y] = at(740);
+    c.box(x + 1, y + 8, 14, 6, 0xc68b59, INK);
+    c.rect(x + 2, y + 10, 12, 1, 0xa0693c);
+    for (const mx of [3, 7, 11]) {
+      c.box(x + mx, y + 4, 4, 5, 0xf8f4ec, INK);
+      c.set(x + mx + 1, y + 4, 0xdcd3c3);
+      c.set(x + mx + 2, y + 5, 0xdcd3c3);
+    }
+    disc(c, x, y, 13, 2, 1, 0xd62828);
+  }
+  // 741 seekh kebabs on two skewers, with onion rings and a lemon wedge.
+  {
+    const [x, y] = at(741);
+    for (const sy of [4, 9]) {
+      c.rect(x + 1, y + sy + 1, 14, 1, 0x8d99ae);
+      c.box(x + 3, y + sy, 10, 3, 0x8b4513, INK);
+      c.set(x + 5, y + sy + 1, 0xb5651d);
+      c.set(x + 9, y + sy + 1, 0xb5651d);
+    }
+    c.box(x + 2, y + 13, 4, 3, 0xe0aaff, INK);
+    c.set(x + 3, y + 14, 0xf8f4ec);
+    c.box(x + 10, y + 13, 4, 3, 0xf4d35e, INK);
+  }
+  // 742 a paratha, crisp spots and all, under a big cube of white butter.
+  {
+    const [x, y] = at(742);
+    disc(c, x, y, 8, 9, 6, INK);
+    disc(c, x, y, 8, 9, 5, 0xe9b44c);
+    for (const [px, py] of [
+      [5, 8],
+      [10, 11],
+      [7, 12],
+      [11, 7],
+      [6, 10],
+    ])
+      c.set(x + px, y + py, 0xa66a1f);
+    c.box(x + 7, y + 3, 5, 4, 0xfffdf5, INK);
+    c.rect(x + 8, y + 4, 3, 1, 0xffffff);
+  }
+  // 743 chaat in a leaf dona: papdi, curd, chutneys and pomegranate.
+  {
+    const [x, y] = at(743);
+    c.rect(x + 2, y + 8, 12, 1, INK);
+    c.rect(x + 3, y + 9, 10, 3, 0x6a994e);
+    c.rect(x + 4, y + 12, 8, 1, 0x6a994e);
+    c.rect(x + 3, y + 13, 10, 1, INK);
+    c.rect(x + 3, y + 5, 10, 3, 0xf8f4ec);
+    c.rect(x + 4, y + 4, 8, 1, 0xe9c46a);
+    for (const [px, py] of [
+      [5, 6],
+      [9, 5],
+      [11, 7],
+    ])
+      c.set(x + px, y + py, 0x8b2c1a);
+    for (const [px, py] of [
+      [7, 6],
+      [10, 6],
+    ])
+      c.set(x + px, y + py, 0x52b788);
+    c.set(x + 6, y + 5, 0xd62828);
+  }
+  // 744 India Gate: the sandstone arch with its cornice and the bowl on top.
+  {
+    const [x, y] = at(744);
+    c.box(x + 2, y + 4, 12, 11, 0xd9a066, INK);
+    c.rect(x + 1, y + 3, 14, 2, 0xb5793f);
+    c.box(x + 5, y + 1, 6, 3, 0xd9a066, INK);
+    c.rect(x + 6, y + 8, 4, 7, 0x5c3d2e);
+    c.rect(x + 7, y + 7, 2, 1, 0x5c3d2e);
+    c.rect(x + 3, y + 6, 10, 1, 0xb5793f);
+    c.rect(x + 1, y + 15, 14, 1, 0x8d99ae);
+  }
+  // 745 a minaret: a tall red sandstone tower in fluted storeys with balconies.
+  {
+    const [x, y] = at(745);
+    c.box(x + 6, y + 1, 4, 5, 0xc1666b, INK);
+    c.box(x + 5, y + 5, 6, 5, 0xb5524f, INK);
+    c.box(x + 4, y + 9, 8, 6, 0xa44a3f, INK);
+    for (const by of [5, 9]) c.rect(x + 3, y + by, 10, 1, 0xf4f1de);
+    c.rect(x + 7, y + 11, 2, 1, 0x7a2e2a);
+    c.rect(x + 7, y + 7, 2, 1, 0x7a2e2a);
+    c.rect(x + 2, y + 15, 12, 1, 0x8d99ae);
+  }
+  // 746 a white lotus of petals on blue water.
+  {
+    const [x, y] = at(746);
+    c.rect(x + 1, y + 13, 14, 2, 0x4cc9f0);
+    c.rect(x + 3, y + 14, 3, 1, 0x90e0ef);
+    const W = 0xf8f9fa;
+    c.box(x + 6, y + 2, 4, 11, W, INK);
+    c.box(x + 3, y + 5, 4, 8, W, INK);
+    c.box(x + 9, y + 5, 4, 8, W, INK);
+    c.box(x + 1, y + 9, 3, 4, W, INK);
+    c.box(x + 12, y + 9, 3, 4, W, INK);
+    c.rect(x + 7, y + 4, 2, 6, 0xdee2e6);
+  }
+  // 747 a Mughal dome: white marble dome with a finial over a red arched base.
+  {
+    const [x, y] = at(747);
+    disc(c, x, y, 8, 7, 4, INK);
+    disc(c, x, y, 8, 7, 3, 0xf8f4ec);
+    c.rect(x + 8, y + 1, 1, 2, 0xe9c46a);
+    c.box(x + 2, y + 9, 12, 6, 0xb5524f, INK);
+    for (const ax of [4, 7, 10]) c.rect(x + ax, y + 11, 2, 4, 0x5c3d2e);
+    c.rect(x + 3, y + 10, 10, 1, 0xf4f1de);
+    c.rect(x + 1, y + 15, 14, 1, 0x8d99ae);
+  }
+  // 748 a rupee note: green paper, a big ₹ and a corner number.
+  {
+    const [x, y] = at(748);
+    c.box(x + 1, y + 4, 14, 9, 0x95d5b2, INK);
+    c.rect(x + 2, y + 5, 12, 1, 0xb7e4c7);
+    // ₹: two bars, a bowl and a leg.
+    c.rect(x + 5, y + 6, 5, 1, 0x1b4332);
+    c.rect(x + 5, y + 8, 5, 1, 0x1b4332);
+    c.set(x + 9, y + 7, 0x1b4332);
+    c.set(x + 7, y + 9, 0x1b4332);
+    c.set(x + 8, y + 10, 0x1b4332);
+    c.set(x + 9, y + 11, 0x1b4332);
+    disc(c, x, y, 12, 10, 1, 0x52b788);
+  }
+  // 749 a gold star medal on a ribbon: a promotion, a year in Delhi.
+  {
+    const [x, y] = at(749);
+    c.rect(x + 5, y, 2, 5, 0xe63946);
+    c.rect(x + 9, y, 2, 5, 0x1d4e89);
+    const G = 0xf4c430;
+    disc(c, x, y, 8, 10, 5, INK);
+    disc(c, x, y, 8, 10, 4, G);
+    c.rect(x + 7, y + 7, 2, 7, 0xfff3b0);
+    c.rect(x + 5, y + 9, 6, 2, 0xfff3b0);
+    c.set(x + 8, y + 10, 0xe9a100);
+  }
+  // 750 a clay diya with its flame.
+  {
+    const [x, y] = at(750);
+    c.rect(x + 2, y + 10, 12, 1, INK);
+    c.rect(x + 2, y + 11, 12, 2, 0xc8553d);
+    c.rect(x + 4, y + 13, 8, 1, 0xa0412d);
+    c.rect(x + 5, y + 14, 6, 1, INK);
+    c.rect(x + 3, y + 11, 10, 1, 0xe76f51);
+    c.rect(x + 7, y + 3, 2, 6, 0xf4a261);
+    c.rect(x + 7, y + 5, 2, 3, 0xffd166);
+    c.set(x + 8, y + 2, 0xf4a261);
+    c.set(x + 8, y + 9, INK);
+  }
+  // 751 two friends shoulder to shoulder, one in a kurta, one in a tee.
+  {
+    const [x, y] = at(751);
+    disc(c, x, y, 5, 4, 2, 0xc68b59);
+    disc(c, x, y, 11, 4, 2, 0x8d5524);
+    c.rect(x + 3, y + 2, 4, 1, 0x2b2d42);
+    c.rect(x + 9, y + 2, 4, 1, 0x2b2d42);
+    c.box(x + 2, y + 7, 6, 8, 0xf4a261, INK);
+    c.box(x + 8, y + 7, 6, 8, 0x4f7cc4, INK);
+    c.rect(x + 5, y + 8, 1, 4, 0xe76f51);
+    c.rect(x + 7, y + 9, 2, 1, 0xc68b59);
+  }
+}
+
+const TILE_COUNT = 752;
 function tileset() {
   const c = new Canvas(TILE * 4, TILE * Math.ceil(TILE_COUNT / 4));
   const at = (i) => [(i % 4) * TILE, Math.floor(i / 4) * TILE];
@@ -4703,6 +4919,7 @@ function tileset() {
   walkTiles(c, at);
   officeLifeTiles(c, at);
   bazaarTiles(c, at);
+  passportTiles(c, at);
   return c;
 }
 

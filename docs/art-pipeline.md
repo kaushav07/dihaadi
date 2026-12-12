@@ -256,6 +256,19 @@ Bazaars by district, ids 624-655, tileset 656 tiles / 2624px tall:
 | 654 | Rs 100 price board \*            |
 | 655 | sack pile \*                     |
 
+Delhi Passport stamps, ids 736-751 (drawn inside the passport book's postmark rings, not in maps), tileset 752 tiles / 3008px tall:
+
+| Id  | Tile                         | Id  | Tile                       |
+| --- | ---------------------------- | --- | -------------------------- |
+| 736 | metro train, head on \*      | 744 | India Gate arch \*         |
+| 737 | buffer stop at line's end \* | 745 | sandstone minaret \*       |
+| 738 | Namo Bharat train \*         | 746 | lotus on water \*          |
+| 739 | steel thali \*               | 747 | Mughal dome \*             |
+| 740 | momos in a steamer \*        | 748 | rupee note \*              |
+| 741 | seekh kebabs \*              | 749 | gold star medal \*         |
+| 742 | paratha with white butter \* | 750 | clay diya \*               |
+| 743 | chaat in a leaf dona \*      | 751 | two friends \*             |
+
 \* Overlay tiles: transparent around the object, painted on top of a ground or wall tile.
 
 Avatar sheet rows are down, left, right, up. In each row, frame 0 is the idle pose and frames 1 and 2 are the walk steps. `npcs.png` holds thirty-three sheets in the same layout side by side, so it is 99 frames wide. The order is in `NPC_SPRITES` (`src/shared/world/tiles.ts`): 0 aunty, 1 uncle, 2 office guy, 3 security guard, 4 student, 5 office woman, 6-7 blank (reserved), 8 hawker, 9 tourist, 10 jogger, 11 priest, 12 peacock, 13 monkey, 14 nilgai, 15 deer, 16 duck, 17 dog, 18 cow, 19 kid, 20 cat, 21 pigeon, 22 dog2, 23 dog walker, 24 rickshaw wallah, 25 porter, 26 UPSC aspirant, 27 coaching tout, 28 gym bro, 29 Punjabi aunty, 30 techie, 31 DU student, 32 chai break. The animal sheets use the same rows and frames, drawn four-legged (or winged) inside 16x16.
