@@ -38,6 +38,12 @@ export function rrtsStationHere(location: { place: { kind: string; id?: string }
   return place?.kind === "station" && place.id && isRrtsStation(place.id) ? place.id : null;
 }
 
+/** What to call a station: a Namo Bharat-only stop is no metro station. */
+export function stationNoun(stationId: string): string {
+  const systems = systemsAt(stationId);
+  return systems.length === 1 && systems[0] === "rrts" ? "Namo Bharat station" : "metro station";
+}
+
 /** A QR ticket's price between two RRTS stations: the standard fare, or the premium coach's. */
 export function qrFare(from: string, to: string, premium: boolean): number | null {
   return premium ? premiumFare(RRTS_LINE, from, to) : tableFare(RRTS_LINE, from, to);
