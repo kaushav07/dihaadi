@@ -1,23 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { companies } from "../companies";
 import { newCard, spend } from "./credit-card";
-import { housingOption, newLease } from "./housing";
 import { fundNav, holdingValue } from "./funds";
 import { goldValue } from "./gold";
+import { housingOption, newLease } from "./housing";
 import { fdMaturityValue, navOf } from "./invest";
 import {
   countMilestone,
   type EconomyState,
+  holdingOf,
   isStepUp,
   milestonesOf,
-  holdingOf,
   netWorth,
   newEconomy,
-  portfolioValue,
-  withHolding,
   normalizeEconomy,
   notify,
+  portfolioValue,
   settleMonth,
+  withHolding,
 } from "./state";
 
 const flat = housingOption("1rk-noida-15");

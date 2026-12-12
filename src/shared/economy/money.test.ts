@@ -16,7 +16,18 @@ import {
   spendOn,
   statement,
 } from "./credit-card";
-import { FD_RATES, FD_TERMS, type Fd, fdBreakValue, fdMaturityMonth, fdMaturityValue, fdValueAt, navOf, sipBuy, sipValue } from "./invest";
+import {
+  FD_RATES,
+  FD_TERMS,
+  type Fd,
+  fdBreakValue,
+  fdMaturityMonth,
+  fdMaturityValue,
+  fdValueAt,
+  navOf,
+  sipBuy,
+  sipValue,
+} from "./invest";
 
 describe("fixed deposits", () => {
   const fd: Fd = { id: "fd1", principal: 100_000, rate: 6.25, term: 12, startMonth: "2027-02" };
