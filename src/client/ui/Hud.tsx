@@ -124,14 +124,14 @@ export function Hud({
 
   return (
     <div class="hud">
-      <button type="button" class="pill" onClick={onProfile} aria-label="Your Profile">
+      <button type="button" class="pill hud-me" onClick={onProfile} aria-label="Your Profile">
         <span class="pill-icon pill-icon-me" aria-hidden="true">
           {name.slice(0, 1).toUpperCase()}
         </span>
         <span class="pill-text">{name}</span>
       </button>
       {balance !== null && (
-        <div class={balance < 0 ? "pill pill-negative" : "pill"} ref={wallet} title="Bank balance">
+        <div class={balance < 0 ? "pill hud-wallet pill-negative" : "pill hud-wallet"} ref={wallet} title="Bank balance">
           <span class="pill-icon pill-icon-cash" ref={icon} aria-hidden="true">
             ₹
           </span>
@@ -145,9 +145,21 @@ export function Hud({
         <span class="pill-icon pill-icon-date" aria-hidden="true">
           ☕
         </span>
-        <span class="pill-text">{gameClockLabel(now)}</span>
+        <ClockText label={gameClockLabel(now)} />
       </div>
     </div>
+  );
+}
+
+/** "1 May 2025 · 05:28"; on a phone just the time, so it is never cut off. */
+function ClockText({ label }: { label: string }) {
+  const [date, time] = label.split(" · ");
+  if (!time) return <span class="pill-text">{label}</span>;
+  return (
+    <span class="pill-text">
+      <span class="hud-clock-date">{date} · </span>
+      {time}
+    </span>
   );
 }
 
