@@ -103,7 +103,13 @@ function base(spot: Spot, time: Time): Mix {
       return {
         traffic: 0.05,
         ...(night ? {} : { crowd: time === "dusk" ? 0.15 : 0.1 }),
-        ...(time === "dawn" ? { birds: 0.75 } : time === "day" ? { birds: 0.4 } : time === "dusk" ? { birds: 0.15 } : {}),
+        ...(time === "dawn"
+          ? { birds: 0.75 }
+          : time === "day"
+            ? { birds: 0.4 }
+            : time === "dusk"
+              ? { birds: 0.15 }
+              : {}),
         ...(time === "dusk" ? { crickets: 0.3 } : night ? { crickets: 0.6 } : {}),
       };
     case "landmark":

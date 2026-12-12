@@ -18,7 +18,11 @@ describe("metro announcements", () => {
     const a = nextStationAnnouncement({ name: "Rajiv Chowk", side: "left", changeFor: ["Blue Line"] });
     expect(a.hi).toContain("Blue Line ke liye yahan badlein.");
     expect(a.en).toContain("Change here for Blue Line.");
-    const two = nextStationAnnouncement({ name: "Kashmere Gate", side: "left", changeFor: ["Red Line", "Violet Line"] });
+    const two = nextStationAnnouncement({
+      name: "Kashmere Gate",
+      side: "left",
+      changeFor: ["Red Line", "Violet Line"],
+    });
     expect(two.en).toContain("Change here for Red Line and Violet Line.");
   });
 
