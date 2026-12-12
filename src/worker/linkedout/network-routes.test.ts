@@ -3,7 +3,7 @@ import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
 import { createTestDb } from "../db/test-db";
-import { MAX_PENDING_OUTGOING, NETWORK_PAGE_SIZE } from "./network-store";
+import { MAX_PENDING_OUTGOING, NETWORK_PAGE_SIZE, networkStore } from "./network-store";
 
 const BASE = "https://dihaadi.test";
 const json = { "content-type": "application/json" };
@@ -171,6 +171,18 @@ describe("connection requests", () => {
     // Answering a request frees a slot.
     await api(others[0] as Who, "POST", `/connections/${asha.id}/decline`);
     expect((await api(asha, "POST", `/connections/${last.id}`)).status).toBe(201);
+  });
+
+  it(`keeps the ${MAX_PENDING_OUTGOING} cap in the insert itself, so simultaneous requests cannot pass it`, async () => {
+    const asha = await signIn("Asha");
+    const others: Who[] = [];
+    for (let i = 0; i < MAX_PENDING_OUTGOING + 2; i++) others.push(await signIn(`P${i}`));
+    const store = networkStore(db);
+    // No count asked first, as when racing requests all counted too few: the insert alone stops at the cap.
+    const sent = [];
+    for (const other of others) sent.push(await store.request(asha.id, other.id, new Date(clock)));
+    expect(sent.filter(Boolean)).toHaveLength(MAX_PENDING_OUTGOING);
+    expect(sent.slice(MAX_PENDING_OUTGOING)).toEqual([false, false]);
   });
 });
 
