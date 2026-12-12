@@ -50,6 +50,12 @@ export const AreaSchema = z.object({
   name: z.string().min(1),
   cityId: MapId,
   nearestStationIds: z.array(MapId).min(1),
+  /**
+   * Where the Area itself is, when it is not right by its first station (Defence Colony sits
+   * between Lajpat Nagar and Jangpura). Used to point street exits the right way.
+   */
+  x: coordinate.optional(),
+  y: coordinate.optional(),
 });
 
 /** A work hub where Companies have offices. */
