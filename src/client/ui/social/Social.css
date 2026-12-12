@@ -134,3 +134,67 @@
   filter: grayscale(1);
   opacity: 0.45;
 }
+
+/* ---------- A weekend outing, played in the street ---------- */
+.outing-who {
+  align-self: flex-start;
+  padding: 1px 10px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #fff;
+  background: #6d3b8c;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+}
+.outing-who-you {
+  background: #2a9d8f;
+}
+.outing-place {
+  font-style: italic;
+  opacity: 0.85;
+}
+.outing-bill {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  background: #fff;
+  border: 3px dashed var(--line);
+  border-radius: 10px;
+}
+.outing-bill-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.outing-emblem {
+  flex: none;
+  background-image: url("/assets/placeholder/emblems.png");
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.outing-bill ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.outing-bill li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.outing-total {
+  padding-top: 3px;
+  border-top: 2px solid var(--line);
+  font-weight: 900;
+}
+.outing-upi {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: #0b7a3b;
+}

@@ -632,6 +632,20 @@ const PAINTERS = {
       { w: WHITE },
     );
   },
+  // Sohna Sadak Dhaba (Murthal, made up for the game): a golden paratha with a dollop of white
+  // butter on a saffron highway-sign disc.
+  sohnasadak(c, x, y) {
+    disc(c, x, y, 0xd9480f);
+    art(
+      c,
+      x + 3,
+      y + 4,
+      ["...pppp...", ".pppPpppp.", "ppPppppPpp", "pppppPpppp", "ppPpppppPp", ".pppppPpp.", "...pppp..."],
+      { p: 0xf2c14e, P: 0xb5702e },
+    );
+    art(c, x + 6, y + 3, [".ww.", "wwww", ".ww."], { w: WHITE });
+    c.rect(x + 4, y + 12, 8, 1, WHITE);
+  },
   wengers(c, x, y) {
     plate(c, x, y, CREAM);
     art(

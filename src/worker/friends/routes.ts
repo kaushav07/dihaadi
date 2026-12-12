@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { type GameTime, realToGame } from "../../shared/clock";
+import { addMood, moodAt } from "../../shared/economy/family";
 import { eat, gameMinutesBetween, needsAt } from "../../shared/needs";
 import {
   ACTION_NEEDS,
@@ -28,12 +29,25 @@ import {
   loanOffered,
   reminderOutcome,
 } from "../../shared/social/loan";
-import { checkPlanAttendance, dayKeyOf, planById, planOpen, plansFor } from "../../shared/social/plans";
+import {
+  billTotal,
+  checkPlanAttendance,
+  dayKeyOf,
+  outingShare,
+  type PlanStatus,
+  planById,
+  planOpen,
+  plansFor,
+  SKIP_REPLY,
+  skipPenalty,
+} from "../../shared/social/plans";
 import { NO_HOME, tellLine } from "../../shared/social/story";
 import { placeKey } from "../../shared/travel";
 import { hourOf } from "../../shared/world/hours";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
 import type { Db } from "../db";
+import { economyStore } from "../economy/store";
+import { syncEconomy } from "../economy/sync";
 import { lifeStore } from "../life/store";
 import { locationStore } from "../location/store";
 import { needsNow } from "../shop/needs-now";
@@ -96,7 +110,7 @@ export function friendRoutes(deps: SessionDeps) {
       playerId,
       plans.map((p) => p.planId),
     );
-    const statusOf = (id: string) => planStates.find((s) => s.planId === id)?.status ?? "none";
+    const statusOf = (id: string): PlanStatus => planStates.find((s) => s.planId === id)?.status ?? "none";
     const day = today(t);
     const ctx = "error" in where ? null : where.ctx;
     const friends = FRIENDS.map((f) => {
@@ -157,6 +171,11 @@ export function friendRoutes(deps: SessionDeps) {
     return c.json({ planId: plan.planId, status: "accepted" }, 201);
   });
 
+  /**
+   * Keeps an accepted plan by being there with the friend: plays the outing. The friend paid the
+   * bill; the Player's share goes to them by UPI. Mood, energy and Friendship rise, all in one
+   * commit that only happens while the plan is still accepted.
+   */
   app.post("/plans/:planId/keep", async (c) => {
     const plan = planById(c.req.param("planId"));
     if (!plan) return c.json({ error: "unknown_plan" }, 404);
@@ -167,10 +186,59 @@ export function friendRoutes(deps: SessionDeps) {
     if ("error" in where) return c.json({ error: where.error }, where.error === "no_life" ? 404 : 409);
     const failed = checkPlanAttendance(plan, { ...where.t, hour: hourOf(where.t) }, where.at);
     if (failed) return c.json({ error: failed }, 409);
+    const store = friendStore(db);
+    const [state] = await store.plans(playerId, [plan.planId]);
+    if (state?.status !== "accepted") return c.json({ error: "not_accepted" }, 409);
+    const share = outingShare(plan);
+    const friend = friendById(plan.friend);
+    const economy = await syncEconomy(db, playerId, now);
+    if (economy.balance < share) return c.json({ error: "insufficient_funds", price: share }, 402);
     const needs = eat(await needsNow(db, playerId, now), { bhookh: 0, energy: plan.energy });
-    const kept = await friendStore(db).keepPlan(playerId, plan.planId, plan.friend, ACTION_POINTS.plan, needs, now);
-    if (!kept) return c.json({ error: "not_accepted" }, 409);
-    return c.json({ planId: plan.planId, status: "done", line: plan.arrive, points: ACTION_POINTS.plan, needs });
+    const mood = addMood(economy.state.mood, plan.mood, now);
+    const bankBalance = await economyStore(db).commit(
+      playerId,
+      economy.rev,
+      { ...economy.state, mood },
+      [{ amount: -share, note: `UPI to ${friend?.name ?? plan.friend}: ${plan.placeName} (aadha-aadha)` }],
+      {
+        need: share,
+        require: store.planAccepted(playerId, plan.planId),
+        extra: (guard) => store.keepOutingWrites(playerId, plan.planId, plan.friend, plan.points, needs, now, guard),
+      },
+    );
+    if (bankBalance === null) return c.json({ error: "try_again" }, 409);
+    return c.json({
+      planId: plan.planId,
+      status: "done",
+      line: plan.arrive,
+      scene: plan.scene,
+      bill: { ...plan.bill, total: billTotal(plan), share },
+      points: plan.points,
+      mood: { delta: plan.mood, value: moodAt(mood, now) },
+      needs,
+      bankBalance,
+    });
+  });
+
+  /** Skips a plan: a no to one on offer, or backing out of one accepted. Costs a little Friendship. */
+  app.post("/plans/:planId/skip", async (c) => {
+    const plan = planById(c.req.param("planId"));
+    if (!plan) return c.json({ error: "unknown_plan" }, 404);
+    const db = deps.db(c.env);
+    const playerId = c.get("playerId");
+    const now = deps.now();
+    const t = realToGame(now);
+    const store = friendStore(db);
+    const [rows, states] = await Promise.all([store.friendships(playerId), store.plans(playerId, [plan.planId])]);
+    if (!plansFor(t, levelsOf(rows)).some((p) => p.planId === plan.planId))
+      return c.json({ error: "not_offered" }, 409);
+    if (!planOpen(plan, t)) return c.json({ error: "plan_over" }, 409);
+    const from = states[0]?.status ?? "none";
+    const penalty = skipPenalty(from);
+    if (penalty === null || (from !== "none" && from !== "accepted")) return c.json({ error: "already_answered" }, 409);
+    if (!(await store.skipPlan(playerId, plan.planId, plan.friend, from, penalty, now)))
+      return c.json({ error: "try_again" }, 409);
+    return c.json({ planId: plan.planId, status: "skipped", points: -penalty, line: SKIP_REPLY[from] });
   });
 
   app.post("/loan/lend", async (c) => {

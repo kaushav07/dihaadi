@@ -53,14 +53,16 @@ export function economyStore(db: Db) {
     /**
      * Saves `state` over revision `rev` and applies `moves` to the balance, plus any `extra`
      * statements made with the guard it hands them. `need`: the balance must be at least this.
-     * Returns the new balance, or null if the save lost a race or the balance fell short.
+     * `require`: a further condition the save needs (another table's row still in the right state).
+     * Returns the new balance, or null if the save lost a race, the balance fell short or `require`
+     * did not hold.
      */
     async commit(
       playerId: string,
       rev: string,
       state: EconomyState,
       moves: readonly Move[],
-      opts: { need?: number; extra?: Extra } = {},
+      opts: { need?: number; extra?: Extra; require?: SQL } = {},
     ): Promise<number | null> {
       const next = crypto.randomUUID();
       const need = opts.need ?? 0;
@@ -74,6 +76,7 @@ export function economyStore(db: Db) {
             need > 0
               ? sql`(select ${lives.bankBalance} from ${lives} where ${lives.playerId} = ${playerId}) >= ${need}`
               : undefined,
+            opts.require,
           ),
         );
       const guard = saved(playerId, next);

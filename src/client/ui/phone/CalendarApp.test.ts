@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planById } from "../../../shared/social/plans";
+import { type PlanStatus, planById } from "../../../shared/social/plans";
 import type { FriendsState } from "../../net/social";
 import { calendarPlans, monthGrid } from "./CalendarApp";
 
@@ -19,7 +19,7 @@ describe("monthGrid", () => {
 });
 
 describe("calendarPlans", () => {
-  const plan = (id: string, status: "none" | "accepted" | "done", open = true): FriendsState["plans"][number] => {
+  const plan = (id: string, status: PlanStatus, open = true): FriendsState["plans"][number] => {
     const p = planById(id);
     if (!p) throw new Error(id);
     return { ...p, status, open };
@@ -43,5 +43,10 @@ describe("calendarPlans", () => {
     );
     expect(list).toHaveLength(1);
     expect(list[0]?.day).toBeNull();
+  });
+
+  it("leaves skipped plans off the Calendar", () => {
+    const list = calendarPlans([plan("cp-momos@2027-3-6", "skipped"), plan("sector-18@2027-3-6", "accepted")], 2027, 3);
+    expect(list.map((e) => e.place)).toEqual(["Noida Sector 18"]);
   });
 });

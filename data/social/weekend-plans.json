@@ -1,0 +1,330 @@
+{
+  "plans": [
+    {
+      "id": "hauz-khas",
+      "friend": "ritika",
+      "ask": "Hauz Khas Village chalein? Lake ke kinare walk, phir kisi rooftop café pe cold coffee. Saturday shaam?",
+      "places": ["station:hauz-khas", "area:hauz-khas"],
+      "placeName": "Hauz Khas Village",
+      "weekday": 6,
+      "hours": { "from": 17, "to": 23 },
+      "energy": 20,
+      "mood": 12,
+      "points": 8,
+      "arrive": "Aa gaye! Lake pe ducks hain, sunset hai, aur maine window table pakad li hai.",
+      "scene": [
+        {
+          "who": "place",
+          "text": "Hauz Khas lake pe shaam utar rahi hai. Purane madrasa ke gumbad sunehre ho gaye hain."
+        },
+        { "who": "friend", "text": "Dekho, ducks ki bhi weekend wali vibe hai. Koi standup nahi, koi deadline nahi." },
+        { "who": "you", "text": "Rooftop pe chalein? Upar se poori lake dikhti hai." },
+        { "who": "friend", "text": "Haan! Aur Monday ki baat ki toh bill tum dogi. Main maza nahi kar rahi." }
+      ],
+      "bill": {
+        "at": "Rooftop café, Hauz Khas Village",
+        "items": [{ "label": "Cold coffee x2", "price": 560 }, { "label": "Loaded nachos", "price": 340 }]
+      }
+    },
+    {
+      "id": "majnu-ka-tilla",
+      "friend": "bunty",
+      "ask": "Majnu ka Tilla chal Saturday! Momos, laphing, butter tea. Vidhan Sabha metro, gate number 2 pe milte hain.",
+      "places": ["station:vidhan-sabha", "station:civil-lines"],
+      "placeName": "Majnu ka Tilla",
+      "weekday": 6,
+      "hours": { "from": 13, "to": 20 },
+      "energy": 15,
+      "mood": 10,
+      "points": 8,
+      "arrive": "Tashi delek, bhai! Prayer flags dekh, lag raha hai pahaadon pe aa gaye. Bas Yamuna paar.",
+      "scene": [
+        {
+          "who": "place",
+          "text": "Rang-birange prayer flags galiyon ke upar latak rahe hain. Monastery se ghanti ki awaaz."
+        },
+        {
+          "who": "friend",
+          "text": "Pehle laphing. Thandi, teekhi, jelly jaisi. Pehli baar kha raha hai? Aankh mein paani aayega."
+        },
+        { "who": "you", "text": "Aur momos? Steamed ya fried?" },
+        {
+          "who": "friend",
+          "text": "Dono, bhai. Aur butter tea. Namkeen chai hai, shock mat hona. Tibet waale aise hi peete hain."
+        }
+      ],
+      "bill": {
+        "at": "A café in Majnu ka Tilla",
+        "items": [
+          { "label": "Steamed momos x2 plates", "price": 280 },
+          { "label": "Laphing x2", "price": 160 },
+          { "label": "Butter tea x2", "price": 120 }
+        ]
+      }
+    },
+    {
+      "id": "sunder-nursery",
+      "friend": "ritika",
+      "ask": "Sunday ko Sunder Nursery picnic? Chaadar, sandwich, aur ped ke neeche phone band. Main dari laaungi.",
+      "places": ["station:jangpura", "station:sarai-kale-khan-nizamuddin"],
+      "placeName": "Sunder Nursery",
+      "weekday": 0,
+      "hours": { "from": 10, "to": 17 },
+      "energy": 25,
+      "mood": 14,
+      "points": 8,
+      "arrive": "Yahan! Is bade ped ke neeche jagah mil gayi. Sunder Burj bilkul saamne hai.",
+      "scene": [
+        {
+          "who": "place",
+          "text": "Mughal baagh ki nehron mein paani chal raha hai. Lawn pe chaadar bichhi hai, upar titliyan."
+        },
+        { "who": "friend", "text": "Sandwich maine banaye hain. Cheese zyada hai, shikayat mana hai." },
+        { "who": "you", "text": "Yahan se Humayun ka Maqbara bhi paidal hai na?" },
+        { "who": "friend", "text": "Hai! Pehle aadha ghanta letenge, phir chalenge. Sunday ka rule." }
+      ],
+      "bill": {
+        "at": "Sunder Nursery",
+        "items": [
+          { "label": "Entry x2 (weekend, ₹50 each)", "price": 100 },
+          { "label": "Sandwiches, fruit, juice", "price": 360 }
+        ]
+      }
+    },
+    {
+      "id": "murthal",
+      "friend": "sameer",
+      "ask": "Saturday raat Murthal? Parathe, safed makkhan, highway ki hawa. Samaypur Badli se pick karunga, 10 baje.",
+      "places": ["station:samaypur-badli", "station:jahangirpuri"],
+      "placeName": "Murthal (pick-up at Samaypur Badli)",
+      "weekday": 6,
+      "hours": { "from": 22, "to": 24 },
+      "energy": 10,
+      "mood": 15,
+      "points": 10,
+      "arrive": "Baith ja! Playlist ready hai, tank full hai. NH-44, hum aa rahe hain.",
+      "scene": [
+        {
+          "who": "place",
+          "text": "NH-44 pe raat ki thandi hawa. Ek ghante baad: roshni se jagmagata Sohna Sadak Dhaba."
+        },
+        { "who": "friend", "text": "Aloo-pyaaz paratha, upar se itna safed makkhan. Doctor ko mat batana." },
+        { "who": "you", "text": "Aur lassi? Steel ke glass wali?" },
+        {
+          "who": "friend",
+          "text": "Bilkul. Ye hi toh life hai yaar. Raat ke 1 baje, highway, parathe, aur purana dost."
+        }
+      ],
+      "bill": {
+        "at": "Sohna Sadak Dhaba, Murthal",
+        "emblem": "sohnasadak",
+        "items": [
+          { "label": "Parathe with white butter x4", "price": 600 },
+          { "label": "Lassi x2", "price": 220 },
+          { "label": "Petrol share (Delhi-Murthal and back)", "price": 700 }
+        ]
+      }
+    },
+    {
+      "id": "lodhi-garden",
+      "friend": "ritika",
+      "ask": "Sunday subah Lodhi Garden walk? 7 baje. Bara Gumbad tak, phir nariyal paani. Jaldi uthna, please.",
+      "places": ["station:jor-bagh", "station:khan-market"],
+      "placeName": "Lodhi Garden",
+      "weekday": 0,
+      "hours": { "from": 6, "to": 11 },
+      "energy": 20,
+      "mood": 10,
+      "points": 8,
+      "arrive": "Good morning! Dekho, uncle log yoga kar rahe hain aur parrots unhe judge kar rahe hain.",
+      "scene": [
+        { "who": "place", "text": "Subah ki dhoop Bara Gumbad pe. Joggers, yoga-wale uncle, aur hare tote har taraf." },
+        { "who": "friend", "text": "Ek round aur? Phir Sheesh Gumbad ke paas baithte hain." },
+        { "who": "you", "text": "Pakka. Hafte bhar ka screen time yahin nikal jayega." },
+        { "who": "friend", "text": "Nariyal paani meri taraf se. Matlab aadha-aadha. UPI kar dena." }
+      ],
+      "bill": {
+        "at": "Outside Lodhi Garden",
+        "items": [{ "label": "Nariyal paani x2", "price": 140 }, { "label": "Chai x2", "price": 60 }]
+      }
+    },
+    {
+      "id": "chandni-parathe",
+      "friend": "bunty",
+      "ask": "Sunday subah Paranthe Wali Gali? Chandni Chowk metro pe milte hain. Jaldi uthna padega (main nahi uthunga, tu utha dena).",
+      "places": ["station:chandni-chowk", "hub:chandni-chowk"],
+      "placeName": "Paranthe Wali Gali",
+      "weekday": 0,
+      "hours": { "from": 8, "to": 14 },
+      "energy": 25,
+      "mood": 12,
+      "points": 8,
+      "arrive": "Uth gaya main! Khud se! Ab chal, gali mein ghee ki khushboo bula rahi hai.",
+      "scene": [
+        {
+          "who": "place",
+          "text": "Sankri gali, kadhaiyon mein ghee, aur deewaron pe 1870 se chal rahi dukaanon ke naam."
+        },
+        { "who": "friend", "text": "Rabri wala paratha try kar. Haan, meetha paratha. Bharosa rakh." },
+        { "who": "you", "text": "Saath mein aloo-matar ki sabzi aur kaddu? Ye toh shaadi ka khaana hai." },
+        { "who": "friend", "text": "Aur baahar nikal ke lassi. Phir Jama Masjid tak paidal, sab hazam." }
+      ],
+      "bill": {
+        "at": "Paranthe Wali Gali, Chandni Chowk",
+        "items": [
+          { "label": "Parathe x4 (rabri, aloo, papad, gobhi)", "price": 440 },
+          { "label": "Lassi x2", "price": 160 }
+        ]
+      }
+    },
+    {
+      "id": "dilli-haat",
+      "friend": "sameer",
+      "ask": "Sunday Dilli Haat chalein? Har state ka khaana ek jagah. Food crawl, bhai. INA metro pe milte hain.",
+      "places": ["station:dilli-haat-ina"],
+      "placeName": "Dilli Haat INA",
+      "weekday": 0,
+      "hours": { "from": 13, "to": 21 },
+      "energy": 20,
+      "mood": 12,
+      "points": 8,
+      "arrive": "Aa gaya! Plan simple hai: har stall se ek cheez. Pet ki capacity dekhi jayegi.",
+      "scene": [
+        { "who": "place", "text": "Rangeen stalls, Rajasthani kathputli ka khel, aur har kone se alag khushboo." },
+        {
+          "who": "friend",
+          "text": "Sikkim stall ke momos pehle, phir Rajasthan ki dal-baati. India tour, ek ticket mein."
+        },
+        { "who": "you", "text": "Aur end mein Kashmiri kahwa. Sab hazam karne ke liye." },
+        { "who": "friend", "text": "Tu na, sahi dost hai. Agli baar Pitampura wala Dilli Haat." }
+      ],
+      "bill": {
+        "at": "Dilli Haat INA",
+        "items": [
+          { "label": "Entry x2", "price": 60 },
+          { "label": "Momos, Sikkim stall", "price": 180 },
+          { "label": "Dal-baati-churma, Rajasthan stall", "price": 280 },
+          { "label": "Kashmiri kahwa x2", "price": 160 }
+        ]
+      }
+    },
+    {
+      "id": "akshardham",
+      "friend": "bunty",
+      "ask": "Mummy bol rahi thi Akshardham dekh ke aa. Sunday shaam chal? Water show bhi hai. Akshardham metro pe milte hain.",
+      "places": ["station:akshardham"],
+      "placeName": "Akshardham",
+      "weekday": 0,
+      "hours": { "from": 16, "to": 21 },
+      "energy": 15,
+      "mood": 12,
+      "points": 8,
+      "arrive": "Phone cloakroom mein jama. Bhai, pehli baar bina phone ke ghoomenge. Dar lag raha hai.",
+      "scene": [
+        { "who": "place", "text": "Gulabi patthar pe baarik nakkashi, shaam ki roshni mein chamakta mandir." },
+        { "who": "friend", "text": "Itna detail haath se kiya hai? Main toh ek Excel sheet theek se nahi bana pata." },
+        { "who": "you", "text": "Water show shuru hone wala hai. Chal, aage baithte hain." },
+        { "who": "friend", "text": "Mummy ko bataunga ki gaya tha. Photo nahi hai, par tu gawah hai." }
+      ],
+      "bill": {
+        "at": "Akshardham",
+        "items": [
+          { "label": "Water show tickets x2", "price": 180 },
+          { "label": "Chole bhature and chaach x2, food court", "price": 340 }
+        ]
+      }
+    },
+    {
+      "id": "cp-momos",
+      "friend": "bunty",
+      "ask": "CP mein momos? Inner Circle pe ghoomenge, Wenger's ke bahar milte hain. Saturday!",
+      "places": ["station:rajiv-chowk", "hub:connaught-place"],
+      "placeName": "Connaught Place",
+      "weekday": 6,
+      "hours": { "from": 17, "to": 23 },
+      "energy": 20,
+      "mood": 8,
+      "points": 8,
+      "arrive": "Bhai momos ki chutney ne aankh mein aansu la diye. Khushi ke. Shayad.",
+      "scene": [
+        { "who": "place", "text": "CP ke safed colonnades, Inner Circle pe Saturday ki bheed aur music." },
+        { "who": "friend", "text": "Ek round Inner Circle ka, phir Central Park mein baithte hain." },
+        { "who": "you", "text": "Aur softy? Bina softy ke CP adhoora hai." },
+        { "who": "friend", "text": "Tu meri baat kar raha hai. Do softy, bhaiya!" }
+      ],
+      "bill": {
+        "at": "Connaught Place",
+        "items": [{ "label": "Momos x2 plates", "price": 240 }, { "label": "Softy x2", "price": 120 }]
+      }
+    },
+    {
+      "id": "sector-18",
+      "friend": "sameer",
+      "ask": "Sunday ko Sector 18 aaja. Atta market mein shawarma, phir bas ghoomenge.",
+      "places": ["station:noida-sector-18", "hub:noida-sector-18"],
+      "placeName": "Noida Sector 18",
+      "weekday": 0,
+      "hours": { "from": 16, "to": 22 },
+      "energy": 20,
+      "mood": 8,
+      "points": 8,
+      "arrive": "Aa gaya! Chal pehle shawarma, phir baaki baatein. Priorities.",
+      "scene": [
+        { "who": "place", "text": "Sector 18 ki roshniyan, Atta market ki chahal-pahal." },
+        { "who": "friend", "text": "Ye wala shawarma college se kha raha hoon. Price badla, taste nahi." },
+        { "who": "you", "text": "Cold coffee bhi le lein?" },
+        { "who": "friend", "text": "Le le. Aaj diet ki chhutti hai." }
+      ],
+      "bill": {
+        "at": "Atta Market, Noida",
+        "items": [{ "label": "Shawarma x2", "price": 240 }, { "label": "Cold coffee x2", "price": 180 }]
+      }
+    },
+    {
+      "id": "lajpat-momos",
+      "friend": "sameer",
+      "ask": "Lajpat Nagar chal Saturday. Dolma Aunty ke momos, phir central market mein bargaining.",
+      "places": ["station:lajpat-nagar", "area:lajpat-nagar"],
+      "placeName": "Lajpat Nagar",
+      "weekday": 6,
+      "hours": { "from": 14, "to": 21 },
+      "energy": 20,
+      "mood": 8,
+      "points": 8,
+      "arrive": "Aunty ne mujhe pehchaan liya! Ya shayad sabko 'beta' bolti hain.",
+      "scene": [
+        { "who": "place", "text": "Central Market mein dupatte, jootiyan, aur har dukaan se 'aao, dekh lo' ki awaaz." },
+        { "who": "friend", "text": "Bargaining main karunga. Tu bas 'chalo, kahin aur dekhte hain' bolna." },
+        { "who": "you", "text": "Pehle momos. Khaali pet bargaining nahi hoti." },
+        { "who": "friend", "text": "Aur golgappe. Phir hum unstoppable hain." }
+      ],
+      "bill": {
+        "at": "Lajpat Nagar Central Market",
+        "items": [{ "label": "Momos x2 plates", "price": 200 }, { "label": "Golgappe x2 plates", "price": 80 }]
+      }
+    },
+    {
+      "id": "india-gate",
+      "friend": "ritika",
+      "ask": "Sunday India Gate? Ice cream, lawns, aur 'kal se gym' wali baatein.",
+      "places": ["station:central-secretariat", "station:khan-market"],
+      "placeName": "India Gate (Central Secretariat)",
+      "weekday": 0,
+      "hours": { "from": 17, "to": 23 },
+      "energy": 25,
+      "mood": 10,
+      "points": 8,
+      "arrive": "Do ice cream le li. Ek tumhari. Dono main kha sakti hoon, warn kar rahi hoon.",
+      "scene": [
+        { "who": "place", "text": "Kartavya Path ki roshni, India Gate ke saamne lawns pe parivaar aur gubbare." },
+        { "who": "friend", "text": "Kal se gym. Pakka. Ye ice cream aakhri hai." },
+        { "who": "you", "text": "Aur bhutta? Neembu-namak wala?" },
+        { "who": "friend", "text": "Bhutta toh sabzi hai. Gym mein count hota hai." }
+      ],
+      "bill": {
+        "at": "India Gate lawns",
+        "items": [{ "label": "Ice cream x2", "price": 100 }, { "label": "Bhutta x2", "price": 80 }]
+      }
+    }
+  ]
+}

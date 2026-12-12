@@ -117,4 +117,42 @@ describe("PresenceClient", () => {
     expect(FakeSocket.instances).toHaveLength(1);
     expect(errors).toEqual(["room_full"]);
   });
+
+  it("sends a street path as one message, only while connected", () => {
+    const c = make();
+    c.connect();
+    vi.stubGlobal("WebSocket", { OPEN: 1 });
+    c.sendPath({
+      points: [
+        { x: 8, y: 8 },
+        { x: 24, y: 8 },
+      ],
+      facing: "right",
+    });
+    expect(last().sent.map((m) => JSON.parse(m))).toEqual([
+      {
+        type: "path",
+        points: [
+          { x: 8, y: 8 },
+          { x: 24, y: 8 },
+        ],
+        facing: "right",
+      },
+    ]);
+    last().readyState = 3; // CLOSED
+    c.sendPath({ points: [{ x: 40, y: 8 }], facing: "right" });
+    expect(last().sent).toHaveLength(1);
+    vi.unstubAllGlobals();
+  });
+
+  it("emits others' street paths", () => {
+    const c = make();
+    const seen: unknown[] = [];
+    c.on("path", (p) => seen.push(p));
+    c.connect();
+    last().fire("message", {
+      data: JSON.stringify({ type: "path", id: "p2", points: [{ x: 1, y: 2 }], facing: "up" }),
+    });
+    expect(seen).toEqual([{ id: "p2", points: [{ x: 1, y: 2 }], facing: "up" }]);
+  });
 });
