@@ -19,5 +19,6 @@ describe("train at the platform", () => {
     expect(boardText({ at: 610, inMinutes: 7.2 }, 602.8)).toBe("8 min");
     expect(boardText({ at: 600, inMinutes: 0 }, 601)).toBe("Now boarding");
     expect(boardText(undefined, 601)).toBe("No more trains today");
+    expect(boardText({ at: 610, inMinutes: 7.2, delayed: true }, 602.8)).toBe("8 min fog");
   });
 });

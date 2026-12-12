@@ -139,4 +139,23 @@ describe("metroRideMinutes", () => {
     expect(metroRideMinutes(5, summerNoon)).toBe(5 * MINUTES_PER_HOP);
     expect(metroRideMinutes(5, foggyMorning)).toBeGreaterThan(5 * MINUTES_PER_HOP);
   });
+
+  it("puts the same fog on the departure board: trains reach stations down the line later", () => {
+    const fogDay = Array.from({ length: 28 }, (_, i) => ({ year: 2027, month: 1, day: i + 1 })).find((d) =>
+      foggyDay(d),
+    );
+    if (!fogDay) throw new Error("no fog in January");
+    const foggyMorning = gameToReal({ ...fogDay, hour: 7, minute: 0 });
+    const moment = gameMoment(foggyMorning);
+    expect(moment.slowdown).toBe(1.25);
+    expect(metroRideMinutes(4, foggyMorning)).toBe(Math.ceil(4 * MINUTES_PER_HOP * (moment.slowdown ?? 1)));
+    const line = ncrMap.lines.find((l) => l.id === "blue");
+    if (!line) throw new Error("no blue line");
+    const station = line.stations[20] as string;
+    const clear = nextTrains(line, station, "up", { ...moment, slowdown: 1 }, 1)[0];
+    const foggy = nextTrains(line, station, "up", moment, 1)[0];
+    expect(foggy?.delayed).toBe(true);
+    expect(clear?.delayed).toBeUndefined();
+    expect(foggy && clear && (foggy.at - clear.at + 1440) % 1440 !== 0).toBe(true);
+  });
 });

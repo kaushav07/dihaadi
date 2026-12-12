@@ -1,12 +1,15 @@
 {
-  "$comment": "DTC and cluster bus routes between places on the NCR Map. Stops are place keys (station:<id> or hub:<id>) in running order; real routes stop far more often, the game keeps the stops it has places for. Headways in minutes are estimates. Sources: .claude/notes/world-research/transport.md.",
+  "$comment": "DTC and cluster bus routes between places on the NCR Map. Stops are place keys (station:<id>, hub:<id>, or area:<id> for a Home area's street, boardable only by Players whose Home is there) in running order; real routes stop far more often, the game keeps the stops it has places for. Headways in minutes are estimates. Sources: .claude/notes/world-research/transport.md.",
   "routes": [
     {
       "number": "534",
       "from": "Anand Vihar ISBT",
       "to": "Mehrauli",
       "fleet": ["red-ac", "green-cng", "red-ac", "orange-ac"],
-      "headway": { "peak": 12, "offPeak": 20 },
+      "headway": {
+        "peak": 12,
+        "offPeak": 20
+      },
       "first": "06:00",
       "last": "22:00",
       "stops": [
@@ -14,9 +17,11 @@
         "station:sarai-kale-khan-nizamuddin",
         "station:ashram",
         "station:kalkaji-mandir",
+        "area:kalkaji",
         "hub:nehru-place",
         "station:chirag-delhi",
         "station:malviya-nagar",
+        "area:malviya-nagar",
         "station:qutab-minar"
       ],
       "source": "https://yometro.com/buses/dtc-bus-route-534"
@@ -26,16 +31,22 @@
       "from": "Najafgarh Terminal",
       "to": "Nehru Place Terminal",
       "fleet": ["orange-ac", "red-cng", "orange-ac", "green-cng"],
-      "headway": { "peak": 10, "offPeak": 18 },
+      "headway": {
+        "peak": 10,
+        "offPeak": 18
+      },
       "first": "06:00",
       "last": "22:30",
       "stops": [
         "station:najafgarh",
+        "area:najafgarh",
         "station:dwarka-mor",
         "station:dwarka-sector-13",
+        "area:dwarka",
         "station:palam",
         "station:vasant-vihar",
         "station:r-k-puram",
+        "area:r-k-puram",
         "station:iit-delhi",
         "station:panchsheel-park",
         "hub:nehru-place"
@@ -47,22 +58,52 @@
       "from": "Ambedkar Nagar",
       "to": "Mori Gate",
       "fleet": ["green-cng", "red-cng", "red-ac"],
-      "headway": { "peak": 15, "offPeak": 25 },
+      "headway": {
+        "peak": 15,
+        "offPeak": 25
+      },
       "first": "06:00",
       "last": "21:30",
       "stops": [
-        "station:chirag-delhi",
-        "station:greater-kailash",
+        "area:saket",
+        "area:malviya-nagar",
+        "station:panchsheel-park",
         "station:moolchand",
         "station:lajpat-nagar",
+        "area:lajpat-nagar",
+        "area:jangpura",
         "station:jangpura",
-        "station:jawaharlal-nehru-stadium",
         "station:supreme-court",
         "hub:ito",
         "station:delhi-gate",
         "station:kashmere-gate"
       ],
-      "source": "https://wiki.openstreetmap.org/wiki/Delhi/Buses (terminals; the stops between are judgement calls)"
+      "source": "OpenStreetMap relation 7930873 (stops: Madangir, Pushp Vihar, Sheikh Sarai, Panchsheel Enclave, Krishi Vihar, Moolchand, Lajpat Nagar, Amir Khusro Park, Sunder Nagar, Zoo, National Stadium, Pragati Maidan, Supreme Court); Supreme Court to Mori Gate via ITO and Delhi Gate is a judgement call"
+    },
+    {
+      "number": "740",
+      "from": "Anand Vihar ISBT",
+      "to": "Uttam Nagar Terminal",
+      "fleet": ["red-ac", "green-cng", "orange-ac", "red-cng"],
+      "headway": {
+        "peak": 12,
+        "offPeak": 20
+      },
+      "first": "06:00",
+      "last": "22:00",
+      "stops": [
+        "station:anand-vihar",
+        "area:patparganj",
+        "area:laxmi-nagar",
+        "hub:ito",
+        "station:mandi-house",
+        "station:dhaula-kuan",
+        "area:janakpuri",
+        "station:janakpuri-east",
+        "station:uttam-nagar-east",
+        "area:uttam-nagar"
+      ],
+      "source": "OpenStreetMap relation 7930910 (Anand Vihar ISBT, Mother Dairy/IP Extension, Shakarpur, Delhi Secretariat, ITO, Mandi House, Firoz Shah Road, Sadhu Samaj, Dhaula Kuan); Dhaula Kuan to Uttam Nagar via Janakpuri is a judgement call (OSM partial)"
     }
   ]
 }

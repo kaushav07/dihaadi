@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { busFare, busKm, busRoutes, busRoutesAt, busTrip, findBusRoute, nextBus } from "./bus";
+import { busFare, busKm, busRoutes, busRoutesAt, busTrip, findBusRoute, nextBus, stopPlace } from "./bus";
 import { ncrMap } from "./map";
 import { metroNetwork } from "./metro";
 import { clockMinutes } from "./metro-rules";
@@ -11,6 +11,13 @@ describe("buses", () => {
   it("stops only at places on the map", () => {
     for (const route of busRoutes) {
       for (const key of route.stops) {
+        if (key.startsWith("area:")) {
+          expect(
+            map.areas.some((a) => `area:${a.id}` === key),
+            key,
+          ).toBe(true);
+          continue;
+        }
         const place = placeFromKey(key);
         expect(place, `${route.number} ${key}`).not.toBeNull();
         if (place?.kind === "station")
@@ -75,5 +82,24 @@ describe("buses", () => {
     const route = findBusRoute("764");
     if (!route) throw new Error("no 764");
     expect(busKm(map, route, 0, 5)).toBe(busKm(map, route, 5, 0));
+  });
+
+  it("runs route 740 from Anand Vihar past Laxmi Nagar and ITO to Uttam Nagar", () => {
+    const route = findBusRoute("740");
+    expect(route?.stops[0]).toBe("station:anand-vihar");
+    expect(route?.stops).toContain("hub:ito");
+    expect(route?.stops.at(-1)).toBe("area:uttam-nagar");
+  });
+
+  it("boards at the door of a Home on the route, and only that Home", () => {
+    const home = { kind: "home" } as const;
+    const ito = { kind: "hub", id: "ito" } as const;
+    expect(busRoutesAt(home, "laxmi-nagar").map((r) => r.number)).toEqual(["740"]);
+    const trip = busTrip(map, "740", home, ito, 600, "laxmi-nagar");
+    if (typeof trip === "string") throw new Error(trip);
+    expect(trip.km).toBeGreaterThan(0);
+    expect(busTrip(map, "740", home, ito, 600, "rohini")).toBe("not_on_route");
+    expect(stopPlace("area:laxmi-nagar", "laxmi-nagar")).toEqual(home);
+    expect(stopPlace("area:laxmi-nagar", "rohini")).toBeNull();
   });
 });

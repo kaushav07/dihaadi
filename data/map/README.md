@@ -4,7 +4,7 @@ The NCR Map (see [ADR 0002](../../docs/adr/0002-stylised-ncr-map.md)): cities, t
 
 | File                 | What it holds                                                         |
 | -------------------- | --------------------------------------------------------------------- |
-| `cities.json`        | Delhi, Noida, Greater Noida, Ghaziabad, Gurugram, Faridabad           |
+| `cities.json`        | Delhi, Noida, Greater Noida, Ghaziabad, Gurugram, Faridabad, Meerut   |
 | `stations.json`      | Every metro station: id, name, old names (`aliases`), map position    |
 | `lines/<line>.json`  | One metro line or branch: colour, operator, station ids in order      |
 | `walking-links.json` | Walks between stations that share no line (e.g. Noida Sector 51 - 52) |
@@ -30,7 +30,7 @@ y = round((28.80 - lat) * 1625)
 
 ## Travel
 
-`src/shared/metro.ts` routes trips over this data: the quickest path over lines, interchanges and walking links, 2 World Clock minutes per stop, 5 per change of line, 8 per walking link, plus 10 to walk between a Home or hub and its station (`src/shared/travel.ts`). The fare is one DMRC-style distance band for the distance ridden, in whole rupees (August 2025 bands: up to 2 km ₹11, 5 km ₹21, 12 km ₹32, 21 km ₹43, 32 km ₹54, more ₹64), applied to every operator except Namo Bharat and the Airport Express, which have their own fare tables and quicker stops (`data/metro/fare-tables.json`, `src/shared/metro-fares.ts`); a trip that uses them pays their table fare on top of the bands for the rest. Namo Bharat also sells a premium coach at 1.5x when boarding. `POST /api/travel` charges it from the Life's bank balance; `GET /api/location` reports where the Player is, with arrival worked out from timestamps.
+`src/shared/metro.ts` routes trips over this data: the quickest path over lines, interchanges and walking links, 2 World Clock minutes per stop, 5 per change of line, 8 per walking link, plus 10 to walk between a Home or hub and its station (`src/shared/travel.ts`). The fare is one DMRC-style distance band for the distance ridden, in whole rupees (August 2025 bands: up to 2 km ₹11, 5 km ₹21, 12 km ₹32, 21 km ₹43, 32 km ₹54, more ₹64), applied to every operator except Namo Bharat and the Airport Express, which have their own fare tables and quicker stops (`data/metro/fare-tables.json`, `src/shared/metro-fares.ts`); a trip that uses them pays their table fare on top of the bands for the rest. Namo Bharat also sells a premium coach at about 1.2x (rounded to ₹10, at least ₹30) when boarding. `POST /api/travel` charges it from the Life's bank balance; `GET /api/location` reports where the Player is, with arrival worked out from timestamps.
 
 ## Fare check
 
@@ -38,7 +38,7 @@ Checked on 10 December 2026. The official fare table on delhimetrorail.com loads
 
 ## Source
 
-As of 10 December 2026. Stations, their order and positions come from the Delhi Metro, Noida Metro and Rapid Metro Gurugram route relations in [OpenStreetMap](https://www.openstreetmap.org/copyright) (© OpenStreetMap contributors, ODbL), with names tidied (line suffixes dropped, sponsor names replaced by place names) and old names kept as `aliases`. Lines and sections still under construction are left out. The Delhi-Meerut RRTS (Namo Bharat, NCRTC, whole corridor open since February 2026) is included as `lines/namo-bharat.json` so it routes like a metro line; Meerut lies past the grid's top-right corner, so the stations from Muradnagar on are squeezed onto that edge. Its positions are hand-placed from the real stations, not from OpenStreetMap. Areas and hubs are hand-picked; their nearest stations are judgement calls, not survey data.
+As of 10 December 2026. Stations, their order and positions come from the Delhi Metro, Noida Metro and Rapid Metro Gurugram route relations in [OpenStreetMap](https://www.openstreetmap.org/copyright) (© OpenStreetMap contributors, ODbL), with names tidied (line suffixes dropped, sponsor names replaced by place names) and old names kept as `aliases`. Lines and sections still under construction are left out. The Delhi-Meerut RRTS (Namo Bharat, NCRTC, whole corridor open since February 2026) is included as `lines/namo-bharat.json` so it routes like a metro line; Meerut lies past the grid's top-right corner, so the corridor past Duhai is drawn shorter than life: Muradnagar and Modinagar stay in Ghaziabad, and Meerut South to Modipuram make up Meerut, its own city (island) tucked into the top-right corner. Its positions are hand-placed from the real stations, not from OpenStreetMap. Areas and hubs are hand-picked; their nearest stations are judgement calls, not survey data.
 
 ## Licence
 

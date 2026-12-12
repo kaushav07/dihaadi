@@ -1,8 +1,8 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "27cda435-b9f3-4b33-8b3f-fba5ecc50617",
-  "prevId": "c60a8d74-7bbd-4388-b11c-8208a04c8505",
+  "id": "f2fb4c89-8e49-4390-ade1-891e76e3ac14",
+  "prevId": "6e3e90d1-8617-415b-b154-9067a5dc82f7",
   "tables": {
     "attendance": {
       "name": "attendance",
@@ -1795,6 +1795,62 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "entry_system": {
+          "name": "entry_system",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "qr_from_station_id": {
+          "name": "qr_from_station_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "qr_to_station_id": {
+          "name": "qr_to_station_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "qr_fare": {
+          "name": "qr_fare",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "qr_premium": {
+          "name": "qr_premium",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "qr_bought_at": {
+          "name": "qr_bought_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "entry_qr_to_station_id": {
+          "name": "entry_qr_to_station_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "entry_qr_premium": {
+          "name": "entry_qr_premium",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {},
@@ -3138,13 +3194,73 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "vehicles": {
-      "name": "vehicles",
+    "licences": {
+      "name": "licences",
       "columns": {
         "player_id": {
           "name": "player_id",
           "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "passed_at": {
+          "name": "passed_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "licences_player_id_lives_player_id_fk": {
+          "name": "licences_player_id_lives_player_id_fk",
+          "tableFrom": "licences",
+          "tableTo": "lives",
+          "columnsFrom": [
+            "player_id"
+          ],
+          "columnsTo": [
+            "player_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "licences_player_id_kind_pk": {
+          "columns": [
+            "player_id",
+            "kind"
+          ],
+          "name": "licences_player_id_kind_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "vehicles": {
+      "name": "vehicles",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
           "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "player_id": {
+          "name": "player_id",
+          "type": "text",
+          "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
@@ -3205,9 +3321,32 @@
           "notNull": true,
           "autoincrement": false,
           "default": 0
+        },
+        "rc_transferred": {
+          "name": "rc_transferred",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
+        "impounded_at": {
+          "name": "impounded_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "vehicles_player_idx": {
+          "name": "vehicles_player_idx",
+          "columns": [
+            "player_id"
+          ],
+          "isUnique": false
+        }
+      },
       "foreignKeys": {
         "vehicles_player_id_lives_player_id_fk": {
           "name": "vehicles_player_id_lives_player_id_fk",

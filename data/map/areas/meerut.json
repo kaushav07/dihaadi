@@ -1,0 +1,32 @@
+[
+  {
+    "id": "meerut-partapur",
+    "name": "Partapur",
+    "cityId": "meerut",
+    "nearestStationIds": ["meerut-south"]
+  },
+  {
+    "id": "meerut-shatabdi-nagar",
+    "name": "Shatabdi Nagar",
+    "cityId": "meerut",
+    "nearestStationIds": ["shatabdi-nagar"]
+  },
+  {
+    "id": "meerut-shastri-nagar",
+    "name": "Shastri Nagar",
+    "cityId": "meerut",
+    "nearestStationIds": ["begumpul", "shatabdi-nagar"]
+  },
+  {
+    "id": "meerut-sadar",
+    "name": "Sadar Bazaar",
+    "cityId": "meerut",
+    "nearestStationIds": ["begumpul"]
+  },
+  {
+    "id": "meerut-pallavpuram",
+    "name": "Pallavpuram",
+    "cityId": "meerut",
+    "nearestStationIds": ["modipuram"]
+  }
+]

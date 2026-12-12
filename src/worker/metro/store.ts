@@ -10,6 +10,17 @@ import { lives, metroCards, metroPasses, playerLocations } from "../db/schema";
  * charges only if every condition holds, the second writes only if the first changed a row
  * (`changes()`), so two requests racing cannot both pay or both pass.
  */
+/** What tapping out clears: everything about the journey inside the gates. */
+const OUT = {
+  entryStationId: null,
+  enteredAt: null,
+  entryMedia: null,
+  entrySystem: null,
+  entryTokenFare: null,
+  entryQrToStationId: null,
+  entryQrPremium: null,
+};
+
 export function metroStore(db: Db) {
   const inside = (playerId: string) => sql`exists (select 1 from ${metroPasses}
     where ${metroPasses.playerId} = ${playerId} and ${metroPasses.entryStationId} is not null)`;
@@ -28,13 +39,27 @@ export function metroStore(db: Db) {
           pass?.tokenStationId && pass.tokenFare !== null && pass.tokenBoughtAt
             ? { stationId: pass.tokenStationId, fare: pass.tokenFare, boughtAt: pass.tokenBoughtAt.getTime() }
             : null,
+        qr:
+          pass?.qrFromStationId && pass.qrToStationId && pass.qrFare !== null && pass.qrBoughtAt
+            ? {
+                from: pass.qrFromStationId,
+                to: pass.qrToStationId,
+                fare: pass.qrFare,
+                premium: pass.qrPremium ?? false,
+                boughtAt: pass.qrBoughtAt.getTime(),
+              }
+            : null,
         inside:
           pass?.entryStationId && pass.enteredAt
             ? {
                 stationId: pass.entryStationId,
                 enteredAt: pass.enteredAt.getTime(),
-                media: pass.entryMedia === "token" ? "token" : "card",
+                media: pass.entryMedia === "token" ? "token" : pass.entryMedia === "qr" ? "qr" : "card",
+                system: pass.entrySystem === "rrts" ? "rrts" : "dmrc",
                 tokenFare: pass.entryTokenFare ?? 0,
+                ...(pass.entryQrToStationId
+                  ? { qrTo: pass.entryQrToStationId, qrPremium: pass.entryQrPremium ?? false }
+                  : {}),
               }
             : null,
       };
@@ -105,7 +130,9 @@ export function metroStore(db: Db) {
         .returning({ bankBalance: lives.bankBalance });
       const record = db
         .insert(metroPasses)
-        .select(sql`select ${playerId}, ${stationId}, ${fare}, ${now}, null, null, null, null where changes() > 0`)
+        .select(
+          sql`select ${playerId}, ${stationId}, ${fare}, ${now}, null, null, null, null, null, null, null, null, null, null, null, null where changes() > 0`,
+        )
         .onConflictDoUpdate({
           target: metroPasses.playerId,
           set: {
@@ -118,14 +145,23 @@ export function metroStore(db: Db) {
       return paid[0]?.bankBalance ?? null;
     },
 
-    /** Taps in with the card if it holds at least `minBalance`. True if the gate opened. */
-    async tapInCard(playerId: string, stationId: string, minBalance: number, now: number): Promise<boolean> {
+    /**
+     * Taps in with the card (an NCMC card, so Namo Bharat's gates take it too) if it holds at least
+     * `minBalance`. True if the gate opened.
+     */
+    async tapInCard(
+      playerId: string,
+      stationId: string,
+      minBalance: number,
+      now: number,
+      system: "dmrc" | "rrts" = "dmrc",
+    ): Promise<boolean> {
       const enough = sql`exists (select 1 from ${metroCards} where ${metroCards.playerId} = ${playerId}
         and ${metroCards.balance} >= ${minBalance})`;
       const rows = await db
         .insert(metroPasses)
         .select(
-          sql`select ${playerId}, null, null, null, ${stationId}, ${now}, 'card', null
+          sql`select ${playerId}, null, null, null, ${stationId}, ${now}, 'card', null, ${system}, null, null, null, null, null, null, null
             where ${enough} and not ${inside(playerId)}`,
         )
         .onConflictDoUpdate({
@@ -134,9 +170,87 @@ export function metroStore(db: Db) {
             entryStationId: sql`excluded.entry_station_id`,
             enteredAt: sql`excluded.entered_at`,
             entryMedia: sql`excluded.entry_media`,
+            entrySystem: sql`excluded.entry_system`,
             entryTokenFare: sql`null`,
+            entryQrToStationId: sql`null`,
+            entryQrPremium: sql`null`,
           },
         })
+        .returning({ playerId: metroPasses.playerId });
+      return rows.length > 0;
+    },
+
+    /**
+     * Buys a Namo Bharat QR ticket from `from` to `to` for `fare` (standard or premium coach),
+     * unless the Player still holds a live unused one. Returns the new bank balance, or null.
+     */
+    async buyQr(
+      playerId: string,
+      qr: { from: string; to: string; fare: number; premium: boolean },
+      now: number,
+      liveSince: number,
+    ): Promise<number | null> {
+      const holding = sql`exists (select 1 from ${metroPasses} where ${metroPasses.playerId} = ${playerId}
+        and ${metroPasses.qrFromStationId} is not null and ${metroPasses.qrBoughtAt} > ${liveSince})`;
+      const charge = db
+        .update(lives)
+        .set({ bankBalance: sql`${lives.bankBalance} - ${qr.fare}`, txnNote: "Namo Bharat QR ticket" })
+        .where(and(eq(lives.playerId, playerId), gte(lives.bankBalance, qr.fare), sql`not ${holding}`))
+        .returning({ bankBalance: lives.bankBalance });
+      const record = db
+        .insert(metroPasses)
+        .select(
+          sql`select ${playerId}, null, null, null, null, null, null, null, null, ${qr.from}, ${qr.to}, ${qr.fare}, ${qr.premium ? 1 : 0}, ${now}, null, null where changes() > 0`,
+        )
+        .onConflictDoUpdate({
+          target: metroPasses.playerId,
+          set: {
+            qrFromStationId: sql`excluded.qr_from_station_id`,
+            qrToStationId: sql`excluded.qr_to_station_id`,
+            qrFare: sql`excluded.qr_fare`,
+            qrPremium: sql`excluded.qr_premium`,
+            qrBoughtAt: sql`excluded.qr_bought_at`,
+          },
+        });
+      const [paid] = (await db.batch([charge, record])) as [{ bankBalance: number }[], unknown];
+      return paid[0]?.bankBalance ?? null;
+    },
+
+    /**
+     * Scans the QR ticket at Namo Bharat's gates: only a live ticket from this station, while
+     * outside. `covers` is the standard fare it pays for. True if the gate opened.
+     */
+    async tapInQr(
+      playerId: string,
+      stationId: string,
+      liveSince: number,
+      now: number,
+      covers: number,
+    ): Promise<boolean> {
+      const rows = await db
+        .update(metroPasses)
+        .set({
+          entryStationId: stationId,
+          enteredAt: new Date(now),
+          entryMedia: "qr",
+          entrySystem: "rrts",
+          entryTokenFare: covers,
+          entryQrToStationId: sql`${metroPasses.qrToStationId}`,
+          entryQrPremium: sql`${metroPasses.qrPremium}`,
+          qrFromStationId: null,
+          qrToStationId: null,
+          qrFare: null,
+          qrPremium: null,
+          qrBoughtAt: null,
+        })
+        .where(
+          and(
+            eq(metroPasses.playerId, playerId),
+            eq(metroPasses.qrFromStationId, stationId),
+            sql`${metroPasses.qrBoughtAt} > ${liveSince}`,
+            sql`${metroPasses.entryStationId} is null`,
+          ),
+        )
         .returning({ playerId: metroPasses.playerId });
       return rows.length > 0;
     },
@@ -149,6 +263,7 @@ export function metroStore(db: Db) {
           entryStationId: stationId,
           enteredAt: new Date(now),
           entryMedia: "token",
+          entrySystem: "dmrc",
           entryTokenFare: sql`${metroPasses.tokenFare}`,
           tokenStationId: null,
           tokenFare: null,
@@ -259,27 +374,31 @@ export function metroStore(db: Db) {
         .returning({ balance: metroCards.balance });
       const out = db
         .update(metroPasses)
-        .set({ entryStationId: null, enteredAt: null, entryMedia: null, entryTokenFare: null })
+        .set(OUT)
         .where(and(eq(metroPasses.playerId, playerId), sql`changes() > 0`));
       const [paid] = (await db.batch([pay, out])) as [{ balance: number }[], unknown];
       return paid[0]?.balance ?? null;
     },
 
     /**
-     * Gives the token back to the exit gate, paying `excess` from the bank at the counter first
-     * when the journey cost more than the token. Returns the bank balance, or null.
+     * Gives the token back to the exit gate (or scans the QR ticket at Namo Bharat's), paying
+     * `excess` from the bank at the counter first when the journey cost more than the ticket.
+     * Returns the bank balance, or null.
      */
-    async tapOutToken(playerId: string, excess: number): Promise<number | null> {
+    async tapOutToken(playerId: string, excess: number, media: "token" | "qr" = "token"): Promise<number | null> {
       const byToken = sql`exists (select 1 from ${metroPasses} where ${metroPasses.playerId} = ${playerId}
-        and ${metroPasses.entryStationId} is not null and ${metroPasses.entryMedia} = 'token')`;
+        and ${metroPasses.entryStationId} is not null and ${metroPasses.entryMedia} = ${media})`;
       const pay = db
         .update(lives)
-        .set({ bankBalance: sql`${lives.bankBalance} - ${excess}`, txnNote: "Metro excess fare" })
+        .set({
+          bankBalance: sql`${lives.bankBalance} - ${excess}`,
+          txnNote: media === "qr" ? "Namo Bharat excess fare" : "Metro excess fare",
+        })
         .where(and(eq(lives.playerId, playerId), excess > 0 ? gte(lives.bankBalance, excess) : undefined, byToken))
         .returning({ bankBalance: lives.bankBalance });
       const out = db
         .update(metroPasses)
-        .set({ entryStationId: null, enteredAt: null, entryMedia: null, entryTokenFare: null })
+        .set(OUT)
         .where(and(eq(metroPasses.playerId, playerId), sql`changes() > 0`));
       const [paid] = (await db.batch([pay, out])) as [{ bankBalance: number }[], unknown];
       return paid[0]?.bankBalance ?? null;
