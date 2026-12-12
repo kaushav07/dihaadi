@@ -1,16 +1,7 @@
 import type { BusTrip } from "../../shared/bus";
 import type { ErickshawQuote } from "../../shared/erickshaw";
 import type { Place, Trip } from "../../shared/travel";
-import type {
-  Challan,
-  LicenceQuestion,
-  Listing,
-  Offence,
-  Parking,
-  ResaleQuote,
-  VehicleKind,
-  VehicleState,
-} from "../../shared/vehicle";
+import type { Challan, Listing, Offence, Parking, ResaleQuote, VehicleKind, VehicleState } from "../../shared/vehicle";
 import { apiFetch } from "../api";
 import { IN_CLASS } from "./in-class";
 
