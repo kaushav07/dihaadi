@@ -9,10 +9,12 @@ import { fetchGigs, type GigView, gigStep } from "../../net/api";
 import { toast } from "../../toasts";
 import { phoneTime } from "./Phone";
 import "./GigPartner.css";
+import { IN_CLASS } from "../../net/in-class";
 
 const ERRORS: Record<string, string> = {
   on_shift: gigLines.onShiftLines[0] ?? "You are on shift.",
   in_transit: "You are on the road. Try again when you get there.",
+  in_class: IN_CLASS,
   not_at_pickup: "You are not at the pickup yet. Get to its street (metro, auto, or your own two legs).",
   not_at_drop: "This is not the drop. The customer is waiting (and typing).",
   gig_in_progress: "Finish the gig you have first.",

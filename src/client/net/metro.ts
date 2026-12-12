@@ -2,6 +2,7 @@ import type { MetroState } from "../../shared/metro-trip";
 import type { GateSystem } from "../../shared/rrts";
 import type { LocationView } from "../../shared/travel";
 import { apiFetch } from "../api";
+import { IN_CLASS } from "./in-class";
 
 export type MetroResult<T = Record<string, never>> =
   | ({ ok: true; state: MetroState; bankBalance?: number } & T)
@@ -73,6 +74,7 @@ export const METRO_ERRORS: Record<string, string> = {
   not_inside: "Pehle gate pe tap in karo.",
   not_at_station: "Yeh kaam station pe hota hai.",
   in_transit: "Aap abhi safar mein ho.",
+  in_class: IN_CLASS,
   no_service: "Metro band hai. Subah pehli train ka intezaar karo.",
   not_on_line: "Yeh train wahan nahi jaati.",
   invalid_amount: "Itna recharge nahi hota. ₹100 se upar, ₹50 ke multiple mein.",

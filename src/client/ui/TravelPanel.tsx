@@ -7,12 +7,14 @@ import { travelTo } from "../net/api";
 import { fetchMetro } from "../net/metro";
 import { toast } from "../toasts";
 import "./TravelPanel.css";
+import { IN_CLASS } from "../net/in-class";
 
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 const ERRORS: Record<string, string> = {
   insufficient_funds: "Not enough money in the bank for this fare.",
   in_transit: "You are already on the way somewhere.",
+  in_class: IN_CLASS,
   no_life: "Start a Life first.",
   unauthorized: "Sign in first.",
   same_place: "You are already here.",

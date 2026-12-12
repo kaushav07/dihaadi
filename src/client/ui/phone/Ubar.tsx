@@ -11,6 +11,7 @@ import { fetchLocation, quoteRide } from "../../net/api";
 import { toast } from "../../toasts";
 import { rideNow, spokenPlace } from "../AutoRide";
 import "./Ubar.css";
+import { IN_CLASS } from "../../net/in-class";
 
 const DRIVERS = [
   { name: "Ravi", car: "Swift Dzire (white, obviously)", plate: "DL 1R AB 4521" },
@@ -21,6 +22,7 @@ const DRIVERS = [
 const ERRORS: Record<string, string> = {
   insufficient_funds: "Payment declined. Try walking, it's free.",
   in_transit: "You're already on the road. One ride at a time.",
+  in_class: IN_CLASS,
   fare_changed: "Prices changed (surge). Look again.",
   too_far: "That's out of Ubar's range today.",
 };

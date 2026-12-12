@@ -4,6 +4,7 @@ import { formatGameDuration, gameMinutesBetween } from "../../shared/work/countd
 import { apiFetch } from "../api";
 import type { Bridge } from "../bridge";
 import { burst } from "../juice";
+import { IN_CLASS } from "../net/in-class";
 import { toast } from "../toasts";
 import { formatGameTime } from "./Jobs";
 
@@ -40,6 +41,7 @@ const ERRORS: Record<string, string> = {
   already_done: "You already did this one.",
   deadline_passed: "Too late: the deadline passed while you were thinking.",
   unknown_item: "That Work Item is not in your inbox.",
+  in_class: IN_CLASS,
 };
 
 /** Open items first (most urgent, then nearest deadline), then the missed and done ones. */

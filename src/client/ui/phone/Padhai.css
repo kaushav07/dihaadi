@@ -26,6 +26,21 @@
   background: #e9f7ee;
   border-color: #8fd1a6;
 }
+.ph-now .ph-cancel {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  background: #c92a2a;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ph-now .ph-cancel:disabled {
+  background: #b9b9c8;
+  cursor: default;
+}
 .ph-where {
   margin: 4px 0;
   font-size: 12px;
