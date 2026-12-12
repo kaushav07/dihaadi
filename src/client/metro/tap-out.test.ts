@@ -13,14 +13,14 @@ describe("tapOutLine", () => {
   });
 
   it("charges a card and shows what is left once outside", () => {
-    expect(tapOutLine({ media: "card", charged: 30, state: { ...out, card: card(70) } })).toBe(
-      "Kiraya ₹30 · card ₹70",
-    );
+    expect(tapOutLine({ media: "card", charged: 30, state: { ...out, card: card(70) } })).toBe("Kiraya ₹30 · card ₹70");
     expect(tapOutLine({ media: "card", charged: 0, state: { ...out, card: card(70) } })).toBe("Kiraya ₹0 · card ₹70");
   });
 
   it("scans a Namo Bharat QR out without naming the card it never touched", () => {
-    expect(tapOutLine({ media: "qr", charged: 0, state: { ...out, card: card(70) } })).toBe("QR scan hua. Safar poora!");
+    expect(tapOutLine({ media: "qr", charged: 0, state: { ...out, card: card(70) } })).toBe(
+      "QR scan hua. Safar poora!",
+    );
     expect(tapOutLine({ media: "qr", charged: 15, state: out })).toBe("QR scan hua · excess fare ₹15, bank se");
   });
 

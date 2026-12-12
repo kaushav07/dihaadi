@@ -36,9 +36,7 @@ export function shopStore(db: Db) {
   const bagInsert = (playerId: string, items: NewBagItem[]) => {
     // One VALUES list, not a UNION ALL per item: D1 allows only five terms in a compound select.
     const rows = items.map((i) => sql`(${i.id}, ${playerId}, ${i.itemId}, ${i.source}, ${i.availableAt})`);
-    return db
-      .insert(playerItems)
-      .select(sql`select * from (values ${sql.join(rows, sql`, `)}) where changes() > 0`);
+    return db.insert(playerItems).select(sql`select * from (values ${sql.join(rows, sql`, `)}) where changes() > 0`);
   };
 
   return {
