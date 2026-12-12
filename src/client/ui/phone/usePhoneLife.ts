@@ -7,7 +7,7 @@ import { hourOf } from "../../../shared/world/hours";
 import { apiFetch } from "../../api";
 import type { Bridge } from "../../bridge";
 import { useEconomy } from "../../economy-state";
-import { placeName } from "../../game/places";
+import { placeName, STATION_SUFFIX } from "../../game/places";
 import { fetchLocation } from "../../net/api";
 import { fetchFriends } from "../../net/social";
 import type { Life } from "../LifePanel";
@@ -97,7 +97,7 @@ export function usePhoneLife(bridge: Bridge, life: Life, name: string) {
   const ctx: ChatContext = {
     name,
     company: facts.company,
-    place: placeName(place, life.areaId).replace(/ metro station$/, ""),
+    place: placeName(place, life.areaId).replace(STATION_SUFFIX, ""),
     atHome: place.kind === "home",
     balance: life.bankBalance,
     // The rent actually paid: the Ghar lease once the Player has moved, else the single room's.
