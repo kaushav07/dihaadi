@@ -30,6 +30,27 @@ describe("bridge", () => {
     a.emit("laptop:open", undefined);
     expect(handler).not.toHaveBeenCalled();
   });
+
+  it("replays the last payload to a late subscriber that asks for it", () => {
+    const bridge = createBridge();
+    const where = { place: { kind: "area" as const, id: "hauz-khas" }, zone: null };
+    bridge.emit("world:entered", where);
+    const plain = vi.fn();
+    const late = vi.fn();
+    const later = vi.fn();
+    bridge.on("world:entered", plain);
+    bridge.on("world:entered", late, { replay: true });
+    bridge.on("world:entered", later, { replay: true });
+    expect(plain).not.toHaveBeenCalled();
+    expect(late).toHaveBeenCalledWith(where);
+    expect(later).toHaveBeenCalledWith(where);
+  });
+
+  it("replays nothing when the event never fired", () => {
+    const handler = vi.fn();
+    createBridge().on("world:entered", handler, { replay: true });
+    expect(handler).not.toHaveBeenCalled();
+  });
 });
 
 describe("arriveBy", () => {
