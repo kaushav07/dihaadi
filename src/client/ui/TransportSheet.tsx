@@ -60,6 +60,9 @@ export function busOptions(place: Place, minuteOfDay: number): BusOption[] {
   return out;
 }
 
+/** How often the open bus board reads the World Clock again (a game minute is a few seconds). */
+const BOARD_REFRESH_MS = 1000;
+
 /**
  * What happens at a street's transport spots: the bus stop's board (pick a route and a stop,
  * buy the conductor's ticket), the e-rickshaw stand (pick a nearby place, take a shared seat),
@@ -88,6 +91,15 @@ export function TransportSheet({ bridge, areaId }: { bridge: Bridge; areaId: str
       }),
     [bridge],
   );
+
+  // The bus board is live: waits count down and the next bus (its livery and fare) shows up as
+  // the one on the board leaves, instead of changing unseen between opening it and picking.
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (spot !== "bus-stop") return;
+    const id = setInterval(() => setTick((t) => t + 1), BOARD_REFRESH_MS);
+    return () => clearInterval(id);
+  }, [spot]);
 
   useEffect(() => {
     if (!spot) return;
@@ -151,7 +163,11 @@ export function TransportSheet({ bridge, areaId }: { bridge: Bridge; areaId: str
                     el,
                     () => rideBus(o.route, o.to, o.fare),
                     (r) => {
-                      toast(`Route ${o.route} ka ticket: ₹${o.fare}`, "green", "🎫");
+                      toast(
+                        `Route ${o.route} ka ticket: ₹${r.bus.fare} · ${LIVERIES[r.bus.livery].label}`,
+                        "green",
+                        "🎫",
+                      );
                       setSpot(null);
                       bridge.emit("ride:started", {
                         to: r.place,
