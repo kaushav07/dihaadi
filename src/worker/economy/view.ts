@@ -15,7 +15,8 @@ import {
   type TRACKS,
   UPSC_MAX_ATTEMPTS,
 } from "../../shared/economy/exams";
-import { moodAt, moodLabel, REPLIES, ringingAt, SEND_HOME_AMOUNTS } from "../../shared/economy/family";
+import { type FamilyNews, moodAt, moodLabel, REPLIES, ringingAt, SEND_HOME_AMOUNTS } from "../../shared/economy/family";
+import { visitNewsLine } from "../../shared/economy/family-visit";
 import { FUNDS, fundNav, holdingValue, LUMP_MIN } from "../../shared/economy/funds";
 import {
   BUYBACK_SPREAD,
@@ -50,6 +51,7 @@ import { powerAt } from "../../shared/economy/power";
 import { type EconomyState, holdingOf, netWorth, PURCHASES } from "../../shared/economy/state";
 import { gameMonthKey, gameMonthOf } from "../../shared/jobs/game-time";
 import type { JobRow } from "../db/schema";
+import { homeLifeView } from "./home-life-view";
 
 /** Whether a tanker is needed: a flat (not a PG) while water is short (April to July), not booked this month. */
 export function tankerDue(state: EconomyState, month: string): boolean {
@@ -178,6 +180,8 @@ export function economyView(input: {
   now: number;
   /** Where the Player stands (a place key), or null while travelling. */
   place?: string | null;
+  /** When the Life began (real ms), so a family visit is only announced after it. */
+  lifeStarted?: number;
 }) {
   const { state, balance, job, now } = input;
   const month = gameMonthKey(gameMonthOf(now));
@@ -257,7 +261,13 @@ export function economyView(input: {
       missedStreak: state.family.missedStreak,
       sentHome: state.family.sentHome,
       amounts: SEND_HOME_AMOUNTS,
+      /** What the calls bring up: someone special, or a visit being planned (see familyCallLine). */
+      news: {
+        dating: state.rishte.dating.status,
+        visitLine: input.lifeStarted === undefined ? null : visitNewsLine(input.playerId, now, input.lifeStarted),
+      } satisfies FamilyNews,
     },
+    ...homeLifeView(input.playerId, state, now),
     inbox: state.inbox,
     /** Mol-bhaav: bachat against the hawkers' first quotes, deals struck, the best one. */
     bazaar: state.bazaar,

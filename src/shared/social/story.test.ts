@@ -14,9 +14,8 @@ import {
 } from "./story";
 
 describe("story chapters", () => {
-  it("runs 6 to 8 chapters in order, each with a scene, a goal and a reward", () => {
-    expect(CHAPTERS.length).toBeGreaterThanOrEqual(6);
-    expect(CHAPTERS.length).toBeLessThanOrEqual(8);
+  it("runs 12 chapters in order, each with a scene, a goal and a reward", () => {
+    expect(CHAPTERS.length).toBe(12);
     CHAPTERS.forEach((c, i) => {
       expect(c.n).toBe(i + 1);
       expect(c.scene.length).toBeGreaterThan(0);
@@ -26,7 +25,21 @@ describe("story chapters", () => {
     });
     // Chapter 1 happens wherever the Player lives (filled in by tellChapter).
     expect(CHAPTERS[0]?.where).toBe("{area}");
-    expect(CHAPTERS.at(-1)?.title).toContain("Cyber City");
+    expect(CHAPTERS[7]?.title).toContain("Cyber City");
+    expect(CHAPTERS.at(-1)?.title).toBe("Ek Saal, {area}");
+  });
+
+  it("gates the later chapters on a big buy, a wedding, a family visit and a year in Delhi", () => {
+    const later = CHAPTERS.slice(8);
+    const grind = { daysWorked: 500, bankBalance: 1_000_000, promotions: 2, jobSwitches: 2, houseMoves: 2 };
+    for (const c of later) expect(goalMet(c.goal, grind), `chapter ${c.n}`).toBe(false);
+    const [buy, wedding, visit, year] = later;
+    if (!buy || !wedding || !visit || !year) throw new Error("chapters missing");
+    expect(goalMet(buy.goal, { bigPurchases: 1 })).toBe(true);
+    expect(goalMet(wedding.goal, { weddingsAttended: 1 })).toBe(true);
+    expect(goalMet(visit.goal, { familyVisits: 1 })).toBe(true);
+    expect(goalMet(year.goal, { daysInDelhi: 364 })).toBe(false);
+    expect(goalMet(year.goal, { daysInDelhi: 365 })).toBe(true);
   });
 
   it("opens gates on any fact in a group, and needs every group", () => {
@@ -76,11 +89,15 @@ describe("story chapters", () => {
 });
 
 describe("tellChapter", () => {
-  it("fills every placeholder from the Player's home", () => {
-    const home = { kind: "single-room" as const, areaName: "Mayur Vihar", rent: 9000 };
+  it("fills every placeholder from the Player's home and company", () => {
+    const home = { kind: "single-room" as const, areaName: "Mayur Vihar", rent: 9000, companyName: "Infosus" };
     for (const ch of CHAPTERS) {
-      expect(JSON.stringify(tellChapter(ch, home)), `chapter ${ch.n}`).not.toMatch(/\{(area|home|landlord|rent)\}/);
+      expect(JSON.stringify(tellChapter(ch, home)), `chapter ${ch.n}`).not.toMatch(/\{\w+\}/);
     }
+    const year = CHAPTERS.at(-1);
+    if (!year) throw new Error("no last chapter");
+    expect(JSON.stringify(tellChapter(year, home))).toContain("Infosus, Mayur Vihar");
+    expect(tellLine("{company} ki salary", { ...home, companyName: undefined })).toBe("naukri ki salary");
     const first = CHAPTERS[0];
     if (!first) throw new Error("no chapter 1");
     const told = tellChapter(first, home);

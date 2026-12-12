@@ -10,9 +10,11 @@ import type { Bridge } from "../../bridge";
 import { useEconomy } from "../../economy-state";
 import { placeName, STATION_SUFFIX } from "../../game/places";
 import { fetchLocation } from "../../net/api";
+import { fetchRishte, type RishteView } from "../../net/rishte";
 import { fetchFriends } from "../../net/social";
 import type { Life } from "../LifePanel";
 import { type ChatContext, lastMessageKey, type VisibleChat, visibleChats, whatsupp } from "./content";
+import { rishteChats } from "./rishte-chats";
 
 const SEEN_KEY = "dihaadi.whatsupp.seen";
 
@@ -44,6 +46,7 @@ export function usePhoneLife(bridge: Bridge, life: Life, name: string) {
   const [now, setNow] = useState(() => Date.now());
   const [seen, setSeen] = useState(readSeen);
   const [friendThreads, setFriendThreads] = useState<FriendThread[]>([]);
+  const [rishte, setRishte] = useState<RishteView | null>(null);
   const economy = useEconomy();
 
   useEffect(() => {
@@ -59,9 +62,10 @@ export function usePhoneLife(bridge: Bridge, life: Life, name: string) {
         } | null>,
         fetchLocation(),
       ]);
-      const friends = await fetchFriends().catch(() => null);
+      const [friends, invites] = await Promise.all([fetchFriends().catch(() => null), fetchRishte()]);
       if (!live) return;
       if (friends) setFriendThreads(friends.threads);
+      setRishte(invites);
       const paid = pay?.payslips.find((p) => p.inHand > 0);
       setFacts({
         company: job?.job?.companyName ?? null,
@@ -72,7 +76,7 @@ export function usePhoneLife(bridge: Bridge, life: Life, name: string) {
       setNow(Date.now());
     };
     void load().catch(() => {});
-    // Four reads a poll: skip it while the tab is hidden and catch up when the Player looks again.
+    // Five reads a poll: skip it while the tab is hidden and catch up when the Player looks again.
     let missed = false;
     const id = setInterval(() => {
       if (document.hidden) missed = true;
@@ -113,7 +117,8 @@ export function usePhoneLife(bridge: Bridge, life: Life, name: string) {
   const friendChats: VisibleChat[] = friendThreads
     .filter((f) => f.messages.length > 1)
     .map((f) => ({ id: `friend-${f.friendId}`, ...f }));
-  const chats = [...friendChats, ...visibleChats(whatsupp.chats, ctx)];
+  // Wedding invites and the person the Player is seeing come in on WhatsUpp too.
+  const chats = [...rishteChats(rishte), ...friendChats, ...visibleChats(whatsupp.chats, ctx)];
   const unread = chats.filter((c) => c.messages.at(-1)?.from === "them" && !seen.has(lastMessageKey(c)));
 
   const markRead = (chatId: string) => {

@@ -35,13 +35,14 @@ export function homeFurniture(
     out.push({ id: t.bunkTop, dx: 9, dy: 0 }, { id: t.bunkBottom, dx: 9, dy: 1 });
     out.push({ id: t.messTable, dx: 3, dy: 0 }, { id: t.studyDesk, dx: 1, dy: 3 });
   }
-  if (kind === "1rk" || kind === "2bhk-share") {
+  if (kind === "1rk" || kind === "2bhk-share" || kind === "3bhk-share") {
     out.push({ id: t.stove, dx: 3, dy: 0 }, { id: t.sink, dx: 4, dy: 0 });
     out.push({ id: t.agreement, dx: 2, dy: 0 }, { id: t.shoeRack, dx: 0, dy: 6 });
     if (!owned.ro) out.push({ id: t.waterCans, dx: 9, dy: 1 });
     if (summer) out.push({ id: t.cooler, dx: 9, dy: 3 });
   }
-  if (kind === "2bhk-share") out.push({ id: t.sofaLeft, dx: 6, dy: 5 }, { id: t.sofaRight, dx: 7, dy: 5 });
+  if (kind === "2bhk-share" || kind === "3bhk-share")
+    out.push({ id: t.sofaLeft, dx: 6, dy: 5 }, { id: t.sofaRight, dx: 7, dy: 5 });
   if (owned.ro) out.push({ id: t.ro, dx: 6, dy: 0 });
   if (owned.inverter) out.push({ id: t.inverter, dx: 9, dy: 6 });
   return out;

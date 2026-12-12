@@ -10,6 +10,7 @@ import { Kahaani } from "../social/Kahaani";
 import { Yaar } from "../social/Yaar";
 import { BATTERY, CARRIER, type PhoneApp } from "./apps";
 import { CalendarApp } from "./CalendarApp";
+import { Chauka } from "./Chauka";
 import { Gaadi } from "./Gaadi";
 import { Ghar } from "./Ghar";
 import { GigPartner } from "./GigPartner";
@@ -21,6 +22,8 @@ import { KaamDhanda } from "./KaamDhanda";
 import { OldX } from "./OldX";
 import { Padhai } from "./Padhai";
 import { PhonePaisa } from "./PhonePaisa";
+import { Rasoi } from "./Rasoi";
+import { Rishte } from "./Rishte";
 import { Taiyari } from "./Taiyari";
 import { Ubar } from "./Ubar";
 import { Ugao } from "./Ugao";
@@ -56,6 +59,8 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
       return <Yaar bridge={deps.bridge} />;
     case "kahaani":
       return <Kahaani bridge={deps.bridge} />;
+    case "rishte":
+      return <Rishte bridge={deps.bridge} homeAreaId={deps.life.areaId} />;
     case "diary":
       return <DilliDiary bridge={deps.bridge} />;
     case "paisa":
@@ -64,6 +69,10 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
       );
     case "ghar":
       return <Ghar bridge={deps.bridge} />;
+    case "rasoi":
+      return <Rasoi bridge={deps.bridge} />;
+    case "chauka":
+      return <Chauka bridge={deps.bridge} />;
     case "kaamdhanda":
       return <KaamDhanda bridge={deps.bridge} />;
     case "padhai":

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { companies } from "../companies";
 import { newCard, spend } from "./credit-card";
 import { LIBRARY, NEW_EXAMS } from "./exams";
+import { newFlat } from "./flatmates";
 import { fundNav, holdingValue } from "./funds";
 import { goldValue } from "./gold";
 import { housingOption, newLease } from "./housing";
@@ -41,6 +42,31 @@ describe("settling a month", () => {
     ]);
     expect(r.moves.at(-1)?.amount).toBe(-11_000);
     expect(r.state.settledThrough).toBe("2027-01");
+  });
+
+  it("splits a shared flat's bijli on UPI with the flatmate who pays the board", () => {
+    const share = housingOption("3bhk-noida-50");
+    if (!share) throw new Error("missing");
+    const lease = newLease(share, "2027-01");
+    const state = { ...newEconomy(), lease, flat: newFlat(lease, "p1", 0) };
+    const payer = state.flat.mates[0]?.name ?? "?";
+    const r = settleMonth(state, { ...ctx, month: "2027-01", balance: 50_000 });
+    expect(r.moves[0]?.note).toMatch(new RegExp(`^Bijli split to ${payer} on UPI \\(1/3`));
+    expect(r.moves.at(-1)?.note).toBe("Rent share to landlord (2/2027)");
+    expect(r.state.inbox.some((n) => n.text.startsWith(`PhonePaisa: ${payer}`))).toBe(true);
+  });
+
+  it("fills in the new parts of an old document", () => {
+    const old = { ...newEconomy() } as Partial<EconomyState>;
+    delete old.kitchen;
+    delete old.flat;
+    delete old.rto;
+    delete old.cricket;
+    const n = normalizeEconomy(old);
+    expect(n.kitchen).toEqual({ pantry: {}, xp: 0, cooked: 0 });
+    expect(n.flat).toBeNull();
+    expect(n.rto).toEqual({ learners: [], slot: null, attempts: 0 });
+    expect(n.cricket.tickets).toEqual([]);
   });
 
   it("a Delhi winter bill is zero and says thanks to the scheme", () => {
@@ -190,7 +216,14 @@ describe("state document", () => {
 
 describe("milestones", () => {
   it("start at zero and count up", () => {
-    expect(milestonesOf(newEconomy())).toEqual({ appraisals: 0, promotions: 0, moves: 0 });
+    expect(milestonesOf(newEconomy())).toEqual({
+      appraisals: 0,
+      promotions: 0,
+      moves: 0,
+      bigBuys: 0,
+      weddings: 0,
+      visits: 0,
+    });
     expect(milestonesOf(countMilestone(newEconomy(), "moves")).moves).toBe(1);
   });
 
@@ -202,8 +235,18 @@ describe("milestones", () => {
 
   it("read older documents' lease and last appraisal as one each", () => {
     const old = normalizeEconomy({ lease: newLease(flat, "2027-01") });
-    expect(old.milestones).toEqual({ appraisals: 0, promotions: 0, moves: 0 });
+    expect(old.milestones).toEqual({ appraisals: 0, promotions: 0, moves: 0, bigBuys: 0, weddings: 0, visits: 0 });
     expect(milestonesOf(old).moves).toBe(1);
+  });
+
+  it("gives older documents the new milestones and an empty rishte", () => {
+    const old = normalizeEconomy({ milestones: { appraisals: 2, promotions: 1, moves: 1 } } as never);
+    expect(old.milestones).toMatchObject({ appraisals: 2, bigBuys: 0, weddings: 0, visits: 0 });
+    expect(old.rishte.dating).toMatchObject({ optIn: false, status: "single", affection: 0 });
+    expect(old.rishte.weddings).toEqual({});
+    const half = normalizeEconomy({ rishte: { dating: { optIn: true } } } as never);
+    expect(half.rishte.dating).toMatchObject({ optIn: true, status: "single", spots: [] });
+    expect(half.rishte.visits).toEqual({});
   });
 
   it("call a switch to a higher rung a step up", () => {

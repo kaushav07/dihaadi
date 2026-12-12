@@ -311,25 +311,5 @@ export function vehicleStore(db: Db) {
      * Sits the licence test for `kind`: pays `fee` (passed or not) unless the Player already holds
      * that licence, and files the licence if `passed`. Returns the bank balance, or null.
      */
-    async licence(
-      playerId: string,
-      kind: VehicleKind,
-      fee: number,
-      passed: boolean,
-      now: number,
-    ): Promise<number | null> {
-      const lacks = sql`not exists (select 1 from ${licences} where ${licences.playerId} = ${playerId} and ${licences.kind} = ${kind})`;
-      const paid = charge(
-        playerId,
-        fee,
-        lacks,
-        kind === "car" ? "Driving licence test (LMV)" : "Driving licence test (MCWG)",
-      );
-      const file = passed
-        ? [db.insert(licences).select(sql`select ${playerId}, ${kind}, ${now} where changes() > 0`)]
-        : [];
-      const [rows] = (await db.batch([paid, ...file])) as [{ bankBalance: number }[], ...unknown[]];
-      return rows[0]?.bankBalance ?? null;
-    },
   };
 }

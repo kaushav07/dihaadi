@@ -7,6 +7,7 @@ import {
   callBack,
   callOn,
   FAMILY_START,
+  familyCallLine,
   MOOD_REST,
   missCall,
   missedCallText,
@@ -76,5 +77,31 @@ describe("family calls", () => {
 
   it("sending money home feels good, more for more", () => {
     expect(sendHomeMood(5_000)).toBeGreaterThan(sendHomeMood(1_000));
+  });
+});
+
+describe("family news on a call", () => {
+  const calls = Array.from({ length: 28 }, (_, i) => callOn("p1", { year: 2027, month: 3, day: i + 1 })).filter(
+    (c) => c !== null,
+  );
+
+  it("keeps the usual line when there is no news", () => {
+    for (const c of calls) {
+      expect(familyCallLine(c, null)).toBe(c.line);
+      expect(familyCallLine(c, { dating: "single", visitLine: null })).toBe(c.line);
+    }
+  });
+
+  it("asks 'koi hai kya?' on some calls while the Player is seeing someone", () => {
+    const lines = calls.map((c) => familyCallLine(c, { dating: "dating", visitLine: null }));
+    expect(lines.some((l) => l.includes("koi hai kya"))).toBe(true);
+    expect(lines.some((l, i) => l === calls[i]?.line)).toBe(true);
+    const official = calls.map((c) => familyCallLine(c, { dating: "official", visitLine: null }));
+    expect(official.some((l) => /milwaoge|saath khaate/.test(l))).toBe(true);
+  });
+
+  it("always announces a planned visit", () => {
+    for (const c of calls)
+      expect(familyCallLine(c, { dating: "dating", visitLine: "Hum aa rahe hain!" })).toBe("Hum aa rahe hain!");
   });
 });

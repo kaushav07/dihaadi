@@ -341,27 +341,6 @@ describe("a garage of vehicles", () => {
     expect((await look(cookie)).vehicles[0]?.rcTransferred).toBe(true);
     expect((await call(cookie, "POST", "/vehicle/rc", {})).status).toBe(409);
   });
-
-  it("charges the licence test, passes on right answers, and remembers the licence", async () => {
-    const { cookie } = await rich();
-    const test = (await (await call(cookie, "GET", "/vehicle/licence/car")).json()) as {
-      fee: number;
-      questions: { id: string; options: string[]; answer?: number }[];
-    };
-    expect(test.questions).toHaveLength(3);
-    expect(test.questions[0]?.answer).toBeUndefined();
-    const before = await bank(cookie);
-    const fail = await call(cookie, "POST", "/vehicle/licence", { kind: "car", answers: {} });
-    expect(await fail.json()).toMatchObject({ passed: false });
-    expect(await bank(cookie)).toBe(before - test.fee);
-    const { LICENCE_QUESTIONS } = await import("../../shared/vehicle");
-    const answers = Object.fromEntries(
-      test.questions.map((q) => [q.id, LICENCE_QUESTIONS.find((x) => x.id === q.id)?.answer ?? 0]),
-    );
-    const pass = await call(cookie, "POST", "/vehicle/licence", { kind: "car", answers });
-    expect(await pass.json()).toMatchObject({ passed: true, licences: ["car"] });
-    expect((await call(cookie, "POST", "/vehicle/licence", { kind: "car", answers })).status).toBe(409);
-  });
 });
 
 describe("a drive with every challan at once", () => {

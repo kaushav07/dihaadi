@@ -1,5 +1,6 @@
 import { realToGame } from "../clock";
 import { gameMinutesBetween } from "../needs";
+import type { DatingStatus } from "../social/dating";
 import { seededRng } from "../world/random";
 
 /**
@@ -82,6 +83,29 @@ export function callOn(playerId: string, date: { year: number; month: number; da
   const caller: Caller = rng.chance(0.6) ? "Mummy" : "Papa";
   const from = rng.int(19, 21);
   return { id, caller, line: rng.pick(LINES[caller]), from, to: from + 2 };
+}
+
+/**
+ * What Mummy-Papa have heard: whether the Player is seeing someone, and a visit they are planning
+ * (the line that announces it, while it is still ahead).
+ */
+export type FamilyNews = { dating: DatingStatus; visitLine: string | null };
+
+/**
+ * The call's line with the family's news: a planned visit is always the news; otherwise, about
+ * half the calls while the Player is seeing someone, they ask. Gently.
+ */
+export function familyCallLine(call: FamilyCall, news: FamilyNews | null): string {
+  if (!news) return call.line;
+  if (news.visitLine) return news.visitLine;
+  if (news.dating === "single" || !seededRng(`news:${call.id}`).chance(0.5)) return call.line;
+  if (news.dating === "official")
+    return call.caller === "Mummy"
+      ? "Beta, kab milwaoge? Bas ek video call. Papa ne naya kurta bhi le liya hai iske liye."
+      : "Tumhari Mummy ne sabko bata diya hai. Main toh bas itna poochunga: khaana saath khaate ho?";
+  return call.caller === "Mummy"
+    ? "Beta, koi hai kya? Aajkal awaaz mein alag si khushi hai."
+    : "Tumhari Mummy pooch rahi hai 'koi hai kya'. Main nahi pooch raha. Waise... hai kya?";
 }
 
 /** The call ringing right now, if any. */
