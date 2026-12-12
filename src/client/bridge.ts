@@ -44,6 +44,11 @@ export type BridgeEvents = {
   "travel:started": LocationView;
   /** Anything that changed the Life (a fare paid): panels showing it should reload. */
   "life:changed": undefined;
+  /**
+   * UI to game: a signed-in Player with a Life is playing. Until then the game makes no server
+   * calls (a signed-out boot would only get 401s, a new Player's Life does not exist yet).
+   */
+  "life:ready": undefined;
   /** UI to UI: the Player just started a Life, so today can be Checked in. */
   "life:started": undefined;
   /** Game to UI: the Player used the laptop. */
@@ -183,4 +188,22 @@ export function createBridge(): Bridge {
       for (const h of [...(handlers.get(event) ?? [])]) (h as Handler<typeof payload>)(payload);
     },
   };
+}
+
+/** Resolves once the UI says a signed-in Player with a Life is playing (at once if it already has). */
+export function whenPlaying(bridge: Bridge): Promise<void> {
+  return new Promise((resolve) => {
+    let off: (() => void) | null = null;
+    let done = false;
+    off = bridge.on(
+      "life:ready",
+      () => {
+        done = true;
+        off?.();
+        resolve();
+      },
+      { replay: true },
+    );
+    if (done) off();
+  });
 }
