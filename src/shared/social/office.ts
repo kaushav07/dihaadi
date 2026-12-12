@@ -18,6 +18,15 @@ export function officeFriends(hubId: string, hour: number, weekday: number): Fri
   return here.sort((a, b) => rank(a) - rank(b));
 }
 
+/**
+ * Who of the friends seated at a hub's chai point has gone home by this hour and weekday: their
+ * hours ended while the Player stayed on (Ritika leaves at 19:00).
+ */
+export function friendsLeaving(seated: readonly FriendId[], hubId: string, hour: number, weekday: number): FriendId[] {
+  const still = new Set(officeFriends(hubId, hour, weekday).map((f) => f.id));
+  return seated.filter((id) => !still.has(id));
+}
+
 export type ChaiPoint = {
   /** Furniture (tileset ids) to put down, solid. */
   furniture: { id: number; tile: Tile }[];
