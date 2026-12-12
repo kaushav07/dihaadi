@@ -6,6 +6,10 @@ describe("spokenPlace", () => {
     expect(spokenPlace({ kind: "station", id: "kalkaji-mandir" }, "laxmi-nagar")).toBe("Kalkaji Mandir");
   });
 
+  it("drops 'Namo Bharat station' from a Namo Bharat-only stop's name", () => {
+    expect(spokenPlace({ kind: "station", id: "meerut-south" }, "laxmi-nagar")).toBe("Meerut South");
+  });
+
   it("tells a station apart from the hub of the same name", () => {
     const station = spokenPlace({ kind: "station", id: "nehru-place" }, "laxmi-nagar");
     const hub = spokenPlace({ kind: "hub", id: "nehru-place" }, "laxmi-nagar");
