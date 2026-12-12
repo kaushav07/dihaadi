@@ -1,5 +1,12 @@
 import { useEffect, useState } from "preact/hooks";
-import { type FamilyCall as Call, familyCallLine, REPLIES, ringingAt } from "../../../shared/economy/family";
+import {
+  type FamilyCall as Call,
+  FREE_REPLY_ID,
+  FREE_REPLY_MAX,
+  familyCallLine,
+  familyCallReplies,
+  ringingAt,
+} from "../../../shared/economy/family";
 import type { Bridge } from "../../bridge";
 import { act, errorText, useEconomy } from "../../economy-state";
 import { toast } from "../../toasts";
@@ -14,6 +21,7 @@ export function FamilyCall({ bridge, playerId }: { bridge: Bridge; playerId: str
   const [call, setCall] = useState<Call | null>(null);
   const [picked, setPicked] = useState(false);
   const [done, setDone] = useState<string | null>(null);
+  const [typed, setTyped] = useState("");
   // The server remembers the last call answered or declined, so a reload does not ring it again.
   const economy = useEconomy();
   const answered = economy?.family.lastCallId ?? null;
@@ -29,9 +37,9 @@ export function FamilyCall({ bridge, playerId }: { bridge: Bridge; playerId: str
 
   if (!call || done === call.id || answered === call.id) return null;
 
-  async function reply(id: string) {
+  async function reply(id: string, text?: string) {
     if (!call) return;
-    const r = await act("/family/answer", { reply: id });
+    const r = await act("/family/answer", text ? { reply: id, text } : { reply: id });
     setDone(call.id);
     setPicked(false);
     if (!r.ok) {
@@ -61,11 +69,32 @@ export function FamilyCall({ bridge, playerId }: { bridge: Bridge; playerId: str
       {picked ? (
         <>
           <p class="ec-call-line">"{familyCallLine(call, news)}"</p>
-          {REPLIES.map((r) => (
+          {familyCallReplies(call, news).map((r) => (
             <button key={r.id} type="button" class="ec-ghost" onClick={() => void reply(r.id)}>
               {r.text}
             </button>
           ))}
+          <form
+            class="ec-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const text = typed.trim();
+              if (text) void reply(FREE_REPLY_ID, text);
+            }}
+          >
+            <input
+              class="ec-call-type"
+              type="text"
+              placeholder="Apne shabdon mein bolo…"
+              maxLength={FREE_REPLY_MAX}
+              value={typed}
+              onInput={(e) => setTyped((e.target as HTMLInputElement).value)}
+              aria-label="Type your own reply"
+            />
+            <button type="submit" class="ec-pick" disabled={!typed.trim()}>
+              Bolo
+            </button>
+          </form>
         </>
       ) : (
         <div class="ec-form">

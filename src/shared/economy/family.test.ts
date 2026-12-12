@@ -8,10 +8,12 @@ import {
   callOn,
   FAMILY_START,
   familyCallLine,
+  familyCallReplies,
   MOOD_REST,
   missCall,
   missedCallText,
   moodAt,
+  REPLIES,
   ringingAt,
   sendHomeMood,
 } from "./family";
@@ -103,5 +105,38 @@ describe("family news on a call", () => {
   it("always announces a planned visit", () => {
     for (const c of calls)
       expect(familyCallLine(c, { dating: "dating", visitLine: "Hum aa rahe hain!" })).toBe("Hum aa rahe hain!");
+  });
+});
+
+describe("replies on a call", () => {
+  const call = (caller: "Mummy" | "Papa", line: string) => ({ id: "2026-12-12", caller, line, from: 19, to: 21 });
+
+  it("answers Papa's FD and SIP advice about money, not about food", () => {
+    const replies = familyCallReplies(
+      call("Papa", "FD karwa lena kuch, SIP bhi. Main bhi seekh raha hoon YouTube se."),
+      null,
+    );
+    expect(replies.map((r) => r.text)).toContain("Haan Papa, SIP shuru kar di hai!");
+    expect(replies.some((r) => r.text.includes("kha liya"))).toBe(false);
+  });
+
+  it("answers a planned visit and a question about someone special in kind", () => {
+    const c = call("Mummy", "Beta, khaana khaya?");
+    const visit = familyCallReplies(c, { dating: "single", visitLine: "Hum aa rahe hain!" });
+    expect(visit[0]?.text).toContain("station lene");
+    // Find a call id where the dating question is asked instead of the usual line.
+    for (let d = 1; d <= 28; d++) {
+      const asked = { ...c, id: `2026-12-${String(d).padStart(2, "0")}` };
+      const news = { dating: "official" as const, visitLine: null };
+      if (familyCallLine(asked, news) === asked.line) continue;
+      expect(familyCallReplies(asked, news)[0]?.text).toContain("milwaunga");
+      return;
+    }
+    throw new Error("no call asked about the special someone");
+  });
+
+  it("gives every line its own replies with unique ids", () => {
+    const ids = REPLIES.map((r) => r.id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });
