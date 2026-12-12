@@ -1,0 +1,147 @@
+{
+  "id": "qa-tester",
+  "name": "QA Tester",
+  "description": "Clicks every button on a screen until something breaks, then writes it up so a developer can call it 'works on my machine'.",
+  "skills": [
+    {
+      "skillId": "testing",
+      "weight": 5
+    },
+    {
+      "skillId": "debugging",
+      "weight": 4
+    },
+    {
+      "skillId": "documentation",
+      "weight": 3
+    },
+    {
+      "skillId": "frontend",
+      "weight": 2
+    },
+    {
+      "skillId": "communication",
+      "weight": 2
+    },
+    {
+      "skillId": "time-management",
+      "weight": 2
+    },
+    {
+      "skillId": "office-politics",
+      "weight": 1
+    }
+  ],
+  "workItems": [
+    {
+      "id": "find-bugs-login-screen",
+      "title": "Find the bugs in the login screen",
+      "description": "The build says 'ready for QA'. The password field accepts emoji, and the Login button is a different shade of blue on every page.",
+      "urgency": "medium",
+      "baseDeadlineHours": 6,
+      "effort": 2,
+      "skills": ["testing", "frontend"]
+    },
+    {
+      "id": "checkout-smoke-test",
+      "title": "Smoke-test checkout before the sale",
+      "description": "Big Billion Dhamaka goes live at midnight. Add to cart, pay, refund, repeat until something catches fire.",
+      "urgency": "high",
+      "baseDeadlineHours": 4,
+      "effort": 3,
+      "skills": ["testing"]
+    },
+    {
+      "id": "write-bug-report",
+      "title": "Write a bug report a developer cannot argue with",
+      "description": "Steps to reproduce, expected, actual, screenshot, browser, mood. Leave no room for 'cannot reproduce'.",
+      "urgency": "low",
+      "baseDeadlineHours": 12,
+      "effort": 2,
+      "skills": ["documentation", "testing"]
+    },
+    {
+      "id": "regression-sheet",
+      "title": "Run the 120-row regression sheet",
+      "description": "An Excel file named final_FINAL_v3.xlsx. Every row needs a Pass, a Fail or a reason why not.",
+      "urgency": "medium",
+      "baseDeadlineHours": 24,
+      "effort": 4,
+      "skills": ["testing", "time-management"]
+    },
+    {
+      "id": "works-on-my-machine",
+      "title": "'Works on my machine'",
+      "description": "The developer closed your bug. You reopen it with a screen recording and quiet dignity.",
+      "urgency": "medium",
+      "baseDeadlineHours": 8,
+      "effort": 2,
+      "skills": ["debugging", "communication"]
+    },
+    {
+      "id": "mobile-screen-bugs",
+      "title": "Spot what's wrong on the mobile screen",
+      "description": "The banner covers the Buy button on small phones. Also the logo is upside down on Android 9. Find the rest.",
+      "urgency": "low",
+      "baseDeadlineHours": 12,
+      "effort": 2,
+      "skills": ["testing", "frontend"]
+    },
+    {
+      "id": "prod-bug-found-by-ceo",
+      "title": "The CEO found a bug in production",
+      "description": "He found it on his son's phone. Reproduce it before the 'quick call' at 4.",
+      "urgency": "critical",
+      "baseDeadlineHours": 2,
+      "effort": 3,
+      "skills": ["debugging", "testing"]
+    },
+    {
+      "id": "test-cases-new-feature",
+      "title": "Write test cases for the new feature",
+      "description": "The spec is a WhatsApp voice note from the product manager. It is 7 minutes long.",
+      "urgency": "low",
+      "baseDeadlineHours": 48,
+      "effort": 3,
+      "skills": ["documentation", "testing"]
+    },
+    {
+      "id": "release-signoff",
+      "title": "Sign off the Friday release",
+      "description": "Nobody wants their name on it. Your manager has kindly offered yours.",
+      "urgency": "high",
+      "baseDeadlineHours": 3,
+      "effort": 2,
+      "skills": ["testing", "office-politics"]
+    }
+  ],
+  "approachText": {
+    "by-the-book": {
+      "label": "Test every case properly",
+      "hint": "Follow the test plan, log every step. Rewards the Skills the work needs.",
+      "outcomes": {
+        "great": ["Seven bugs, each with steps, screenshots and a video. The developers fear you now."],
+        "ok": ["Found the big ones, logged them neatly. Two small ones will be found by customers."],
+        "sloppy": ["You marked the whole sheet 'Pass' at 6:55 PM. Production will have opinions."]
+      }
+    },
+    "quick-hack": {
+      "label": "Click around randomly",
+      "hint": "Monkey testing: mash buttons and see what breaks. Fast, but swings wildly.",
+      "outcomes": {
+        "great": ["You double-tapped Pay and charged a test card twice. Biggest bug of the quarter."],
+        "ok": ["Random clicks found one crash and one typo. Good enough for a Tuesday."],
+        "sloppy": ["You clicked for an hour and found nothing. The bug was on the screen you skipped."]
+      }
+    },
+    "sweet-talk": {
+      "label": "Get the dev to admit it",
+      "hint": "Chai with the developer, a friendly demo, the bug fixed before it is logged. Rewards people Skills.",
+      "outcomes": {
+        "great": ["Over one cutting chai, the developer found and fixed it himself. Credit shared, mostly to you."],
+        "ok": ["The developer agreed it is 'kind of a bug'. Logged as minor. Progress."],
+        "sloppy": ["The developer marked it 'as designed'. The product manager agreed. You disagree in silence."]
+      }
+    }
+  }
+}

@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { approaches } from "../work/approaches";
 import { roleSchema } from "./roles";
 import { skillSchema } from "./skills";
 
 const roleFiles = import.meta.glob("../../../data/roles/*.json", { eager: true, import: "default" });
 const skillFiles = import.meta.glob("../../../data/skills/*.json", { eager: true, import: "default" });
 
+const approachIds = new Set(approaches.map((a) => a.id));
 const skillIds = new Set(Object.values(skillFiles).map((f) => skillSchema.parse(f).id));
 
 describe("data/roles", () => {
@@ -39,6 +41,10 @@ describe("data/roles", () => {
         expect(new Set(ids).size).toBe(ids.length);
       });
 
+      it("words only Approaches that exist", () => {
+        for (const id of Object.keys(role.approachText ?? {})) expect(approachIds, id).toContain(id);
+      });
+
       it("has work items that use existing skills the role cares about", () => {
         const roleSkills = new Set(role.skills.map((s) => s.skillId));
         for (const item of role.workItems) {
@@ -57,4 +63,13 @@ describe("data/roles", () => {
     expect(se?.workItems.length).toBeLessThanOrEqual(25);
     expect(new Set(se?.workItems.map((w) => w.urgency))).toEqual(new Set(["low", "medium", "high", "critical"]));
   });
+
+  for (const id of ["bpo-support", "qa-tester", "data-entry"]) {
+    it(`${id} has light work items and words every Approach`, () => {
+      const role = roles.find((r) => r.role.id === id)?.role;
+      expect(role?.workItems.length).toBeGreaterThanOrEqual(6);
+      for (const item of role?.workItems ?? []) expect(item.effort).toBeLessThanOrEqual(4);
+      expect(Object.keys(role?.approachText ?? {}).sort()).toEqual(approaches.map((a) => a.id).sort());
+    });
+  }
 });
