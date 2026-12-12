@@ -1,0 +1,31 @@
+.sound-settings {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+.sound-row {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  font-size: 14px;
+  background: rgb(255 255 255 / 0.08);
+  border-radius: 12px;
+}
+.sound-row small {
+  display: block;
+  color: var(--dim);
+  font-size: 12px;
+}
+.sound-toggle {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.sound-row input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+}
+.sound-row input[type="range"] {
+  width: 100%;
+  min-height: 24px;
+  accent-color: #ffb703;
+}

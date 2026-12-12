@@ -4,6 +4,7 @@ import { AccountActions } from "../AuthPanel";
 import { Laptop } from "../Laptop";
 import { type Life, LifeSummary } from "../LifePanel";
 import { QrSheet } from "../MetroPanels";
+import { SoundSettings } from "../SoundSettings";
 import { DilliDiary } from "../social/DilliDiary";
 import { Kahaani } from "../social/Kahaani";
 import { Yaar } from "../social/Yaar";
@@ -106,6 +107,7 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
               📶 Network <span>{CARRIER}, one bar, full confidence</span>
             </li>
           </ul>
+          <SoundSettings />
           <LifeSummary life={deps.life} onErased={deps.onErased} />
           <AccountActions auth={deps.auth} />
         </div>
