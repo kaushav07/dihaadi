@@ -191,6 +191,15 @@ export const ANNIVERSARY_MS = 12 * REAL_DAY_MS;
 
 const LIFE: StampDef[] = [
   {
+    id: "life:raat-ka-raja",
+    page: "life",
+    name: "Raat ka Raja",
+    todo: "Raat ki Dilli ki nauvi chitthi poori karo. Lore seekho, kismat bhi chahiye.",
+    art: STAMP_ART.star,
+    need: 1,
+    have: (f) => (f.events.has("raat-ka-raja") ? 1 : 0),
+  },
+  {
     id: "life:first-salary",
     page: "life",
     name: "Pehli Salary",
