@@ -183,6 +183,13 @@ describe("/api/shop", () => {
     expect((await call(cookie, "POST", "/shop/zeptoh", { basket: [{ itemId: "jeans", qty: 1 }] })).status).toBe(400);
   });
 
+  it("takes a full Zeptoh basket in one go", async () => {
+    const cookie = await withLife();
+    const res = await call(cookie, "POST", "/shop/zeptoh", { basket: [{ itemId: "bread", qty: ZEPTOH.maxItems }] });
+    expect(res.status).toBe(201);
+    expect(await db.select().from(playerItems)).toHaveLength(ZEPTOH.maxItems);
+  });
+
   it("puts a Zwiggy order in the bag for when it arrives", async () => {
     const cookie = await withLife();
     const res = await call(cookie, "POST", "/food/order", { itemId: "momos" });
