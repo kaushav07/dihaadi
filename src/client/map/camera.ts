@@ -137,6 +137,12 @@ export function homeMarkPx(s: number): { left: number; top: number; right: numbe
   return { left: half, top: 32 * k + 2, right: half, bottom: 18 };
 }
 
+/** The px round a landmark's point that its art covers at scale `s` (drawn about 30 wide and 36 tall, standing on it). */
+export function landmarkMarkPx(s: number): { left: number; top: number; right: number; bottom: number } {
+  const k = sizes(s).landmark * s;
+  return { left: 15 * k, top: 36 * k, right: 15 * k, bottom: 4 * k };
+}
+
 export function sizeStep(s: number): number {
   return SIZE_STEP ** Math.round(Math.log(s) / Math.log(SIZE_STEP));
 }
