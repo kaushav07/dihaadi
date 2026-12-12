@@ -71,11 +71,23 @@ export function usePhoneLife(bridge: Bridge, life: Life, name: string) {
       setNow(Date.now());
     };
     void load().catch(() => {});
-    const id = setInterval(() => void load().catch(() => {}), 120_000);
+    // Four reads a poll: skip it while the tab is hidden and catch up when the Player looks again.
+    let missed = false;
+    const id = setInterval(() => {
+      if (document.hidden) missed = true;
+      else void load().catch(() => {});
+    }, 120_000);
+    const onVisible = () => {
+      if (document.hidden || !missed) return;
+      missed = false;
+      void load().catch(() => {});
+    };
+    document.addEventListener("visibilitychange", onVisible);
     const off = bridge.on("life:changed", () => void load().catch(() => {}));
     return () => {
       live = false;
       clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisible);
       off();
     };
   }, [bridge]);

@@ -1,6 +1,5 @@
 import { render } from "preact";
 import { createBridge } from "./bridge";
-import { startGame } from "./game";
 import { App } from "./ui/App";
 
 function mustFind(id: string): HTMLElement {
@@ -10,5 +9,9 @@ function mustFind(id: string): HTMLElement {
 }
 
 const bridge = createBridge();
-startGame(mustFind("game"), bridge);
+// Phaser and the scenes are the biggest part of the code: load them as their own chunk so the
+// UI shell parses and paints while the game downloads. Scenes only talk to the UI through the
+// bridge, whose UI listeners are attached by the time any scene starts.
+const game = mustFind("game");
+void import("./game").then(({ startGame }) => startGame(game, bridge));
 render(<App bridge={bridge} />, mustFind("ui"));

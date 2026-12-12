@@ -327,6 +327,7 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
     L.tgt = { ...fit };
     apply();
     const onResize = () => {
+      origin.current = null;
       const before = L.fit;
       measure();
       L.tgt = { ...L.tgt, s: (L.tgt.s / before) * L.fit };
@@ -604,13 +605,25 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
   }
 
   // ---- Pan, pinch and wheel ----
-  function local(e: PointerEvent | WheelEvent): Point {
+  /**
+   * The board's top-left on screen. Read once per gesture, not per move: reading it forces a
+   * restyle of the whole board after each camera move, which dropped frames while panning.
+   */
+  const origin = useRef<Point | null>(null);
+  function measureOrigin(): Point {
     const r = root.current?.getBoundingClientRect();
-    return { x: e.clientX - (r?.left ?? 0), y: e.clientY - (r?.top ?? 0) };
+    origin.current = { x: r?.left ?? 0, y: r?.top ?? 0 };
+    return origin.current;
+  }
+
+  function local(e: PointerEvent | WheelEvent): Point {
+    const o = origin.current ?? measureOrigin();
+    return { x: e.clientX - o.x, y: e.clientY - o.y };
   }
 
   function onPointerDown(e: PointerEvent) {
     const L = live.current;
+    if (L.pointers.size === 0) measureOrigin();
     (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
     L.pointers.set(e.pointerId, local(e));
     if (L.pointers.size === 1) {

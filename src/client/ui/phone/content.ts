@@ -46,10 +46,14 @@ export function conditionsNow(ctx: ChatContext): Set<ChatCondition> {
   return on;
 }
 
-const rupees = (n: number) => n.toLocaleString("en-IN");
+// One formatter, not one per call: `toLocaleString` builds a new one each time, and every chat
+// message is filled on each render of the phone.
+const INR = new Intl.NumberFormat("en-IN");
+const rupees = (n: number) => INR.format(n);
 
 /** Fills {name}, {company}, {place}, {rent}, {inhand} and {balance}. */
 export function fillChatText(text: string, ctx: ChatContext): string {
+  if (!text.includes("{")) return text;
   return text
     .replaceAll("{name}", ctx.name)
     .replaceAll("{company}", ctx.company ?? "office")

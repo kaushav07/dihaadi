@@ -13,6 +13,8 @@ type Listener = (state: ShopState | null) => void;
 let state: ShopState | null = null;
 const listeners = new Set<Listener>();
 let timer: ReturnType<typeof setTimeout> | null = null;
+/** A poll that came due while the tab was hidden: run it when the Player looks again. */
+let missed = false;
 let lastMood: NeedsMood = "ok";
 /** Bag rows that were on their way at the last refresh. */
 let pending = new Set<string>();
@@ -61,11 +63,31 @@ function schedule() {
       if (until > 0) wait = Math.min(wait, until + 500);
     }
   }
-  timer = setTimeout(() => void refreshShop(), wait);
+  timer = setTimeout(tick, wait);
+}
+
+function tick() {
+  timer = null;
+  // Nobody sees the HUD in a background tab: skip the read (it counts against the free daily
+  // request limit) and catch up on return.
+  if (typeof document !== "undefined" && document.hidden) {
+    missed = true;
+    return;
+  }
+  void refreshShop();
+}
+
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || !missed) return;
+    missed = false;
+    if (listeners.size > 0) void refreshShop();
+  });
 }
 
 /** Re-reads needs and the bag. Call after anything that changes them. */
 export async function refreshShop(): Promise<ShopState | null> {
+  missed = false;
   // A failed read keeps the last needs on the HUD and the refresh loop alive.
   const next = await fetchShop().catch(() => null);
   if (next) {

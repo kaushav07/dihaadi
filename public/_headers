@@ -1,0 +1,5 @@
+# Vite names its built JS and CSS by content hash: a changed file gets a new name, so they never go stale.
+/assets/*.js
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*.css
+  Cache-Control: public, max-age=31536000, immutable
