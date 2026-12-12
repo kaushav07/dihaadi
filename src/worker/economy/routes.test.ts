@@ -225,6 +225,13 @@ describe("/api/economy", () => {
     expect(bought.status).toBe(201);
     expect(bought.body.balance).toBe(100_000);
     expect(bought.body.appliances.gadgets).toContain("phone");
+    const upi = (await (await call(cookie, "GET", "/economy/upi")).json()) as {
+      txns: { amount: number; note: string; card: boolean; balanceAfter: number }[];
+    };
+    // One card-flagged history line; the bank balance is untouched.
+    expect(upi.txns[0]).toMatchObject({ card: true, balanceAfter: 100_000 });
+    expect(upi.txns[0]?.note).toMatch(/^EMI shuru: .+ \(₹[\d,]+\/month × 12\)$/);
+    expect(upi.txns.filter((t) => t.note.startsWith("EMI shuru"))).toHaveLength(1);
     months(1);
     const v = await view(cookie);
     expect(v.card?.billed).toBeGreaterThan(2_000);
