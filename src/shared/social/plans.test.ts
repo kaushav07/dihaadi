@@ -1,6 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { ncrMap } from "../map";
-import { checkPlanAttendance, PLAN_TEMPLATES, planById, planOpen, plansFor, planWhen, weekendOf } from "./plans";
+import { EMBLEM_ORDER } from "../world/emblems";
+import { onOutingHere } from "./plan-data";
+import {
+  BAIL_POINTS,
+  billTotal,
+  checkPlanAttendance,
+  outingShare,
+  PLAN_TEMPLATES,
+  planById,
+  planOpen,
+  plansFor,
+  planWhen,
+  SKIP_POINTS,
+  skipPenalty,
+  splitBill,
+  weekendOf,
+} from "./plans";
 
 /** Station and hub keys are where a Player can be; `area:<id>` is Home when they live there. */
 const known = (key: string) => {
@@ -53,6 +69,80 @@ describe("weekend plans", () => {
       "plan_over",
     );
     expect(planOpen(plan, { year: 2027, month: 4, day: 9, hour: 23 })).toBe(true);
-    expect(planWhen(plan)).toBe("Saturday 16:00-22:00");
+    expect(planWhen(plan)).toBe("Saturday 17:00-23:00");
+  });
+
+  it("has the Delhi weekend outings", () => {
+    const ids = PLAN_TEMPLATES.map((p) => p.id);
+    for (const id of [
+      "hauz-khas",
+      "majnu-ka-tilla",
+      "sunder-nursery",
+      "murthal",
+      "lodhi-garden",
+      "chandni-parathe",
+      "dilli-haat",
+      "akshardham",
+    ])
+      expect(ids).toContain(id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("gives every outing a scene with the friend and a bill at believable prices", () => {
+    for (const p of PLAN_TEMPLATES) {
+      expect(
+        p.scene.some((l) => l.who === "friend"),
+        p.id,
+      ).toBe(true);
+      // A day out for two in Delhi: more than a cutting chai, less than a month's rent.
+      expect(billTotal(p), p.id).toBeGreaterThanOrEqual(100);
+      expect(billTotal(p), p.id).toBeLessThanOrEqual(2500);
+      if (p.bill.emblem) expect(EMBLEM_ORDER, p.id).toContain(p.bill.emblem);
+    }
+  });
+
+  it("runs the Murthal paratha run late on Saturday night, to midnight", () => {
+    const murthal = planById("murthal@2027-4-10");
+    if (!murthal) throw new Error("no plan");
+    expect(planWhen(murthal)).toBe("Saturday 22:00-00:00");
+    const sat = { year: 2027, month: 4, day: 10 };
+    expect(checkPlanAttendance(murthal, { ...sat, hour: 23 }, "station:samaypur-badli")).toBeNull();
+    expect(checkPlanAttendance(murthal, { ...sat, hour: 21 }, "station:samaypur-badli")).toBe("wrong_hour");
+    expect(murthal.bill.emblem).toBe("sohnasadak");
+  });
+});
+
+describe("splitting the bill", () => {
+  it("halves it, the Player's share rounded up to the rupee", () => {
+    expect(splitBill(900)).toEqual({ total: 900, share: 450, payerCovers: 450 });
+    expect(splitBill(901)).toEqual({ total: 901, share: 451, payerCovers: 450 });
+    expect(splitBill(100, 3)).toEqual({ total: 100, share: 34, payerCovers: 32 });
+  });
+
+  it("charges the Player half of an outing", () => {
+    const hkv = planById("hauz-khas@2027-4-10");
+    if (!hkv) throw new Error("no plan");
+    expect(billTotal(hkv)).toBe(900);
+    expect(outingShare(hkv)).toBe(450);
+  });
+});
+
+describe("skipping a plan", () => {
+  it("costs a little Friendship, more after saying yes", () => {
+    expect(skipPenalty("none")).toBe(SKIP_POINTS);
+    expect(skipPenalty("accepted")).toBe(BAIL_POINTS);
+    expect(BAIL_POINTS).toBeGreaterThan(SKIP_POINTS);
+    expect(skipPenalty("done")).toBeNull();
+    expect(skipPenalty("skipped")).toBeNull();
+  });
+});
+
+describe("friends out on their outings", () => {
+  it("finds the friend at the outing's place in its window on its weekday", () => {
+    expect(onOutingHere("ritika", { place: "station:hauz-khas", hour: 18, weekday: 6 })).toBe(true);
+    expect(onOutingHere("ritika", { place: "station:hauz-khas", hour: 18, weekday: 5 })).toBe(false);
+    expect(onOutingHere("ritika", { place: "station:hauz-khas", hour: 12, weekday: 6 })).toBe(false);
+    expect(onOutingHere("bunty", { place: "station:hauz-khas", hour: 18, weekday: 6 })).toBe(false);
+    expect(onOutingHere("sameer", { place: "station:samaypur-badli", hour: 23, weekday: 6 })).toBe(true);
   });
 });

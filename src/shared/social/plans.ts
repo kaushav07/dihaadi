@@ -1,98 +1,49 @@
 import type { FriendId } from "./friends";
 import { inHours } from "./friends";
+import { PLAN_TEMPLATES, type PlanTemplate } from "./plan-data";
+
+export { PLAN_TEMPLATES, type PlanTemplate };
 
 /**
  * Weekend plans: a friend asks on the phone ("Hauz Khas chalein?"), the Player accepts, and turning
- * up at that place on that day in that window gives an energy boost and a big Friendship gain.
- * Two plans are on offer each weekend, picked from the list by the week, from friends the Player
- * already knows (level 1 or more).
+ * up at that place on that day in that window, where the friend is waiting, plays the outing: a
+ * short scene, the bill split UPI-style, a mood lift, energy and a big Friendship gain. Saying no
+ * (or backing out) costs a little Friendship. Two plans are on offer each weekend, picked from
+ * data/social/weekend-plans.json by the week, from friends the Player already knows (level 1+).
  */
-export type PlanTemplate = {
-  id: string;
-  friend: FriendId;
-  /** The question as the friend sends it. */
-  ask: string;
-  /** Where to be: any of these place keys. */
-  places: readonly string[];
-  /** Where, said simply. */
-  placeName: string;
-  /** 6 = Saturday, 0 = Sunday. */
-  weekday: 0 | 6;
-  hours: { from: number; to: number };
-  /** Energy the outing gives (it is fun; it is also exhausting, but we do not say that). */
-  energy: number;
-  /** What the friend says when you show up. */
-  arrive: string;
-};
 
-export const PLAN_TEMPLATES: readonly PlanTemplate[] = [
-  {
-    id: "hauz-khas",
-    friend: "ritika",
-    ask: "Hauz Khas chalein? Deer Park mein walk, phir lake ke saamne coffee. Saturday shaam?",
-    places: ["station:hauz-khas", "area:hauz-khas"],
-    placeName: "Hauz Khas",
-    weekday: 6,
-    hours: { from: 16, to: 22 },
-    energy: 25,
-    arrive: "Aa gaye! Deer Park mein ek hiran ne meri selfie spoil kar di. Best Saturday.",
-  },
-  {
-    id: "cp-momos",
-    friend: "bunty",
-    ask: "CP mein momos? Inner Circle pe ghoomenge, Wenger's ke bahar milte hain. Saturday!",
-    places: ["station:rajiv-chowk", "hub:connaught-place"],
-    placeName: "Connaught Place",
-    weekday: 6,
-    hours: { from: 17, to: 23 },
-    energy: 20,
-    arrive: "Bhai momos ki chutney ne aankh mein aansu la diye. Khushi ke. Shayad.",
-  },
-  {
-    id: "sector-18",
-    friend: "sameer",
-    ask: "Sunday ko Sector 18 aaja. Atta market mein shawarma, phir bas ghoomenge.",
-    places: ["station:noida-sector-18", "hub:noida-sector-18"],
-    placeName: "Noida Sector 18",
-    weekday: 0,
-    hours: { from: 16, to: 22 },
-    energy: 20,
-    arrive: "Aa gaya! Chal pehle shawarma, phir baaki baatein. Priorities.",
-  },
-  {
-    id: "chandni-parathe",
-    friend: "bunty",
-    ask: "Sunday subah Chandni Chowk? Paranthe Wali Gali ke parathe. Jaldi uthna padega (main nahi uthunga, tu utha dena).",
-    places: ["station:chandni-chowk", "hub:chandni-chowk"],
-    placeName: "Chandni Chowk",
-    weekday: 0,
-    hours: { from: 8, to: 14 },
-    energy: 25,
-    arrive: "Rabri wala paratha. Bhai. Main yahin rehne wala hoon ab.",
-  },
-  {
-    id: "lajpat-momos",
-    friend: "sameer",
-    ask: "Lajpat Nagar chal Saturday. Dolma Aunty ke momos, phir central market mein bargaining.",
-    places: ["station:lajpat-nagar", "area:lajpat-nagar"],
-    placeName: "Lajpat Nagar",
-    weekday: 6,
-    hours: { from: 14, to: 21 },
-    energy: 20,
-    arrive: "Aunty ne mujhe pehchaan liya! Ya shayad sabko 'beta' bolti hain.",
-  },
-  {
-    id: "india-gate",
-    friend: "ritika",
-    ask: "Sunday India Gate? Ice cream, lawns, aur 'kal se gym' wali baatein.",
-    places: ["station:central-secretariat", "station:khan-market"],
-    placeName: "India Gate (Central Secretariat)",
-    weekday: 0,
-    hours: { from: 17, to: 23 },
-    energy: 25,
-    arrive: "Do ice cream le li. Ek tumhari. Dono main kha sakti hoon, warn kar rahi hoon.",
-  },
-];
+/** Where the Player stands with one weekend's plan. */
+export type PlanStatus = "none" | "accepted" | "done" | "skipped";
+
+/** Friendship lost for saying no to a plan, and for backing out of one already accepted. */
+export const SKIP_POINTS = 2;
+export const BAIL_POINTS = 4;
+
+/** The Friendship points a skip costs: more once the friend was counting on the Player. */
+export function skipPenalty(status: PlanStatus): number | null {
+  if (status === "none") return SKIP_POINTS;
+  if (status === "accepted") return BAIL_POINTS;
+  return null;
+}
+
+/**
+ * Splitting a bill UPI-style: `ways` people, the Player's share rounded up to the rupee (nobody
+ * sends paise), and what the payer is left covering.
+ */
+export function splitBill(total: number, ways = 2): { total: number; share: number; payerCovers: number } {
+  const share = Math.ceil(total / ways);
+  return { total, share, payerCovers: total - share * (ways - 1) };
+}
+
+/** The bill's total, in rupees. */
+export function billTotal(plan: Pick<PlanTemplate, "bill">): number {
+  return plan.bill.items.reduce((n, i) => n + i.price, 0);
+}
+
+/** The Player's share of an outing's bill, sent to the friend who paid. */
+export function outingShare(plan: Pick<PlanTemplate, "bill">): number {
+  return splitBill(billTotal(plan)).share;
+}
 
 const byId = new Map(PLAN_TEMPLATES.map((p) => [p.id, p]));
 
