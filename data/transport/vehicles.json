@@ -10,10 +10,7 @@
       "price": 38000,
       "insurance": 714,
       "puc": 80,
-      "years": [
-        2017,
-        2019
-      ]
+      "years": [2017, 2019]
     },
     "splendor": {
       "name": "Hero Splendor Plus",
@@ -24,10 +21,7 @@
       "price": 34000,
       "insurance": 714,
       "puc": 80,
-      "years": [
-        2018,
-        2020
-      ]
+      "years": [2018, 2020]
     },
     "alto": {
       "name": "Maruti Alto 800",
@@ -38,10 +32,7 @@
       "price": 160000,
       "insurance": 2094,
       "puc": 110,
-      "years": [
-        2015,
-        2017
-      ]
+      "years": [2015, 2017]
     },
     "wagonr": {
       "name": "Maruti WagonR CNG",
@@ -52,10 +43,7 @@
       "price": 290000,
       "insurance": 2094,
       "puc": 110,
-      "years": [
-        2016,
-        2018
-      ]
+      "years": [2016, 2018]
     }
   },
   "parkingRates": {
