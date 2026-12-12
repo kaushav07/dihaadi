@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ncrMap } from "../../shared/map";
 import { insidePolygon } from "./geometry";
-import { buildBoard, clashes } from "./model";
+import { buildBoard, clashes, FOG_PIN_CLEAR, ISLAND_GAP } from "./model";
 
 describe("buildBoard", () => {
   const board = buildBoard(ncrMap);
@@ -52,6 +52,22 @@ describe("buildBoard", () => {
     expect(mayurVihar?.cityId).toBe("delhi");
     for (const f of noida?.fog ?? []) {
       expect(Math.hypot(f.x - (mayurVihar?.x ?? 0), f.y - (mayurVihar?.y ?? 0))).toBeGreaterThan(f.r);
+    }
+  });
+
+  it("keeps every fog puff inside its own state, clear of zoomed-out border pins", () => {
+    for (const island of board.islands) {
+      const others = [
+        ...board.stations.filter((s) => s.cityId !== island.cityId),
+        ...board.hubs.filter((h) => h.cityId !== island.cityId),
+      ];
+      const coasts = board.islands.filter((i) => i !== island).flatMap((i) => i.outline);
+      for (const f of island.fog) {
+        for (const s of others)
+          expect(Math.hypot(f.x - s.x, f.y - s.y) - f.r, s.id).toBeGreaterThanOrEqual(FOG_PIN_CLEAR - 0.1);
+        for (const q of coasts)
+          expect(Math.hypot(f.x - q.x, f.y - q.y) - f.r).toBeGreaterThanOrEqual(ISLAND_GAP / 2 - 0.1);
+      }
     }
   });
 
