@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import { realToGame } from "../../shared/clock";
+import { addGameMinutes, realToGame } from "../../shared/clock";
 import { companies } from "../../shared/companies";
 import { tankerCost } from "../../shared/economy/bills";
 import {
@@ -20,6 +20,19 @@ import {
   pay as payCard,
   spendOn,
 } from "../../shared/economy/credit-card";
+import {
+  canRegister,
+  EXAM_FEES,
+  instituteById,
+  LIBRARY,
+  mbaTier,
+  mockPercentile,
+  SITTINGS_PER_DAY,
+  STUDY,
+  studied,
+  type Track,
+  UPSC_MAX_ATTEMPTS,
+} from "../../shared/economy/exams";
 import {
   addMood,
   answerCall,
@@ -119,6 +132,9 @@ const CoinBody = z.object({
 const SellGoldBody = z.object({ kind: z.enum(["digital", "coins"]) });
 const StudentBody = z.object({ studentId: z.string().min(1).max(20) });
 const StockBody = z.object({ itemId: z.string().min(1).max(20), qty: z.number().int().min(1).max(100) });
+const TrackBody = z.object({ track: z.enum(["upsc", "cat"]) });
+const EnrolBody = z.object({ instituteId: z.string().min(1).max(40) });
+const StudyBody = z.object({ track: z.enum(["upsc", "cat"]), mode: z.enum(["home", "library", "class", "mock"]) });
 const AmountBody = z.object({ amount: z.number().int().positive().max(10_000_000) });
 const ChoiceBody = z.object({ choice: z.string().min(1).max(40) });
 const InterviewBody = z.object({
@@ -721,6 +737,117 @@ export function economyRoutes(deps: SessionDeps) {
     { needs: true },
   );
 
+  // ---- Exams: UPSC and CAT ----
+
+  const TRACK_NAME: Record<Track, string> = { upsc: "UPSC", cat: "CAT" };
+  /** Coaching batches run 8 am to 9 pm, like the Laxmi Nagar institute's. */
+  const batchHour = (hour: number) => hour >= 8 && hour < 21;
+
+  change("/exams/enrol", EnrolBody, ({ body, state, ctx, now, month }) => {
+    const inst = instituteById((body as z.infer<typeof EnrolBody>).instituteId);
+    if (!inst) return { error: "unknown_institute", status: 404 };
+    const here = standing(ctx);
+    if (!here || !inst.places.includes(here)) return { error: "not_at_institute", status: 409 };
+    if (!batchHour(realToGame(now).hour)) return { error: "closed", status: 409 };
+    const track = state.exams[inst.track];
+    if (track.institute) return { error: "already_enrolled", status: 409 };
+    return {
+      state: notify(
+        { ...state, exams: { ...state.exams, [inst.track]: { ...track, institute: inst.id } } },
+        {
+          month,
+          kind: "exam",
+          text: `Enrolled at ${inst.name}, ${inst.where}. ID card, a bag of notes, and a batch of dreamers just like you.`,
+        },
+      ),
+      moves: [{ amount: -inst.fee, note: `${inst.name} (${inst.where}): course fee` }],
+    };
+  });
+
+  change("/exams/library", null, ({ state, month }) => {
+    if (state.exams.library === month) return { error: "already_have_seat", status: 409 };
+    return {
+      state: notify(
+        { ...state, exams: { ...state.exams, library: month } },
+        { month, kind: "exam", text: `${LIBRARY.name}: seat booked. AC, silence, and a locker for your notes.` },
+      ),
+      moves: [{ amount: -LIBRARY.monthly, note: `${LIBRARY.name}: monthly seat` }],
+    };
+  });
+
+  change("/exams/library/cancel", null, ({ state }) => {
+    if (!state.exams.library) return { error: "no_seat", status: 409 };
+    return { state: { ...state, exams: { ...state.exams, library: null } } };
+  });
+
+  change("/exams/register", TrackBody, ({ body, state, month }) => {
+    const { track: id } = body as z.infer<typeof TrackBody>;
+    const year = Number(month.slice(0, 4));
+    const t = state.exams[id];
+    if (!canRegister(id, month)) return { error: "forms_closed", status: 409 };
+    if (t.attempt) return { error: "already_registered", status: 409 };
+    if (id === "upsc" && t.attempts >= UPSC_MAX_ATTEMPTS) return { error: "no_attempts_left", status: 409 };
+    const when = id === "upsc" ? "Prelims at the end of May." : "The exam is in late November.";
+    return {
+      state: notify(
+        { ...state, exams: { ...state.exams, [id]: { ...t, attempt: { year, stage: "registered" } } } },
+        { month, kind: "exam", text: `${TRACK_NAME[id]} ${year}: form filled. ${when} All the best!` },
+      ),
+      moves: [{ amount: -EXAM_FEES[id], note: `${TRACK_NAME[id]} ${year}: exam fee` }],
+    };
+  });
+
+  change(
+    "/exams/study",
+    StudyBody,
+    ({ body, state, ctx, now, needs, playerId, month }) => {
+      const { track: id, mode } = body as z.infer<typeof StudyBody>;
+      const t = state.exams[id];
+      const here = standing(ctx);
+      const g = realToGame(now);
+      if (!here) return { error: "in_transit", status: 409 };
+      if (mode === "home" || mode === "mock") {
+        if (here !== "home") return { error: "not_at_home", status: 409 };
+        if (mode === "mock" && id !== "cat") return { error: "no_mocks", status: 409 };
+      } else if (mode === "library") {
+        if (state.exams.library !== month) return { error: "no_seat", status: 409 };
+        if (!(LIBRARY.places as readonly string[]).includes(here)) return { error: "not_at_library", status: 409 };
+      } else {
+        const inst = t.institute ? instituteById(t.institute) : undefined;
+        if (!inst) return { error: "not_enrolled", status: 409 };
+        if (!inst.places.includes(here)) return { error: "not_at_institute", status: 409 };
+        if (!batchHour(g.hour)) return { error: "closed", status: 409 };
+      }
+      const day = dayKey(g);
+      const today = t.day === day ? t.today : 0;
+      if (today >= SITTINGS_PER_DAY) return { error: "studied_enough", status: 409 };
+      const kind = STUDY[mode];
+      const after = tiring(needs, kind.energy);
+      if (!after) return { error: "too_tired", status: 409 };
+      const prep = studied(t.prep, kind.gain);
+      const mock = mode === "mock" ? mockPercentile(playerId, prep, Math.round(t.prep * 100) + today) : null;
+      return {
+        state: { ...state, exams: { ...state.exams, [id]: { ...t, prep, day, today: today + 1 } } },
+        needs: after,
+        moves: kind.fee > 0 ? [{ amount: -kind.fee, note: "CAT mock test (Percentile Point online series)" }] : [],
+        sitting: {
+          id: crypto.randomUUID(),
+          playerId,
+          kind: "exam",
+          courseId: `${id}:${mode}`,
+          skillId: id,
+          gain: 0,
+          upTo: 0,
+          fee: kind.fee,
+          startedAt: new Date(now),
+          endsAt: new Date(addGameMinutes(now, kind.hours * 60)),
+        },
+        result: { studied: { track: id, mode, prep, gained: Math.round((prep - t.prep) * 100) / 100, mock } },
+      };
+    },
+    { needs: true, sitting: true },
+  );
+
   // ---- Credit card ----
 
   change("/card/apply", null, ({ state, ctx, month }) => {
@@ -796,7 +923,12 @@ export function economyRoutes(deps: SessionDeps) {
     const ctx = await context(db, playerId, now);
     if (!ctx) return c.json({ error: "no_life" }, 404);
     const month = gameMonthKey(gameMonthOf(now));
-    const openings = openingsFor(month, companies, ctx.job && { companyId: ctx.job.companyId, level: ctx.job.level });
+    const openings = openingsFor(
+      month,
+      companies,
+      ctx.job && { companyId: ctx.job.companyId, level: ctx.job.level },
+      mbaTier(ctx.state.exams.cat.best),
+    );
     return c.json({
       month,
       openings: openings.map((o) => ({
@@ -813,6 +945,7 @@ export function economyRoutes(deps: SessionDeps) {
       month,
       companies,
       ctx.job && { companyId: ctx.job.companyId, level: ctx.job.level },
+      mbaTier(state.exams.cat.best),
     ).find((o) => o.id === b.openingId);
     if (!opening) return { error: "opening_closed", status: 404 };
     if (state.career.interviewed.includes(opening.id)) return { error: "already_interviewed", status: 409 };

@@ -3,6 +3,18 @@ import { companies } from "../../shared/companies";
 import { isWaterShort, monthBills, tankerCost } from "../../shared/economy/bills";
 import { BOSS_EVENTS, nextRung, RATING_LABELS, rungName } from "../../shared/economy/career";
 import { availableLimit, cardLimit, cardOwed, payableNow } from "../../shared/economy/credit-card";
+import {
+  CALENDAR,
+  canRegister,
+  EXAM_FEES,
+  INSTITUTES,
+  LIBRARY,
+  mbaTier,
+  SITTINGS_PER_DAY,
+  STUDY,
+  type TRACKS,
+  UPSC_MAX_ATTEMPTS,
+} from "../../shared/economy/exams";
 import { moodAt, moodLabel, REPLIES, ringingAt, SEND_HOME_AMOUNTS } from "../../shared/economy/family";
 import { FUNDS, fundNav, holdingValue, LUMP_MIN } from "../../shared/economy/funds";
 import {
@@ -127,6 +139,36 @@ export function hustlesView(state: EconomyState, now: number, place: string | nu
   };
 }
 
+/** The exam tracks as the Taiyari app shows them. */
+export function examsView(state: EconomyState, now: number, place: string | null) {
+  const month = gameMonthKey(gameMonthOf(now));
+  const today = dayKey(realToGame(now));
+  const track = (id: (typeof TRACKS)[number]) => {
+    const t = state.exams[id];
+    return {
+      ...t,
+      today: t.day === today ? t.today : 0,
+      canRegister: canRegister(id, month) && !t.attempt && (id === "cat" || t.attempts < UPSC_MAX_ATTEMPTS),
+      fee: EXAM_FEES[id],
+      calendar: CALENDAR[id],
+    };
+  };
+  return {
+    upsc: { ...track("upsc"), maxAttempts: UPSC_MAX_ATTEMPTS },
+    cat: { ...track("cat"), tier: mbaTier(state.exams.cat.best) },
+    institutes: INSTITUTES.map((i) => ({ ...i, here: place !== null && i.places.includes(place) })),
+    library: {
+      name: LIBRARY.name,
+      monthly: LIBRARY.monthly,
+      active: state.exams.library === month,
+      here: place !== null && (LIBRARY.places as readonly string[]).includes(place),
+    },
+    study: STUDY,
+    perDay: SITTINGS_PER_DAY,
+    atHome: place === "home",
+  };
+}
+
 /** The whole economy as the phone apps show it. */
 export function economyView(input: {
   playerId: string;
@@ -176,6 +218,7 @@ export function economyView(input: {
     },
     invest: investView(state, now),
     hustles: hustlesView(state, now, input.place ?? null),
+    exams: examsView(state, now, input.place ?? null),
     card: state.card
       ? {
           ...state.card,
