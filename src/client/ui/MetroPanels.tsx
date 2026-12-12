@@ -330,12 +330,8 @@ export function QrSheet({
     }
   }
 
-  return (
-    <div
-      class={inPhone ? "metro-app" : "travel-panel metro-sheet"}
-      role={inPhone ? "region" : "dialog"}
-      aria-label="Namo Bharat QR ticket"
-    >
+  const body = (
+    <>
       {!inPhone && (
         <button type="button" class="travel-close" aria-label="Close" onClick={onClose}>
           ×
@@ -379,6 +375,15 @@ export function QrSheet({
         </button>
       </section>
       {error && <p class="travel-error">{error}</p>}
+    </>
+  );
+  return inPhone ? (
+    <section class="metro-app" aria-label="Namo Bharat QR ticket">
+      {body}
+    </section>
+  ) : (
+    <div class="travel-panel metro-sheet" role="dialog" aria-label="Namo Bharat QR ticket">
+      {body}
     </div>
   );
 }
