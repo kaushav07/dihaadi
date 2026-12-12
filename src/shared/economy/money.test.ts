@@ -66,13 +66,21 @@ describe("SIP", () => {
     expect(down).toBeGreaterThan(5);
   });
 
+  it("never redeems more than a month's SIP put in, the month it buys", () => {
+    for (let i = 0; i < 48; i++) {
+      const month = `${2027 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, "0")}`;
+      const sip = sipBuy({ monthly: 2_345, units: 0, invested: 0, active: true }, month);
+      expect(sipValue(sip, month)).toBeLessThanOrEqual(2_345);
+    }
+  });
+
   it("buys units at the month's NAV", () => {
     let sip = { monthly: 5_000, units: 0, invested: 0, active: true };
     sip = sipBuy(sip, "2027-01");
     expect(sip.units).toBe(50);
     sip = sipBuy(sip, "2027-02");
     expect(sip.invested).toBe(10_000);
-    expect(sipValue(sip, "2027-02")).toBe(Math.round(sip.units * navOf("2027-02")));
+    expect(sipValue(sip, "2027-02")).toBe(Math.floor(sip.units * navOf("2027-02") + 1e-6));
   });
 });
 

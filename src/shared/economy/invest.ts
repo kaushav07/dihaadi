@@ -86,12 +86,16 @@ export function navOf(month: MonthKey): number {
 export type Sip = { monthly: number; units: number; invested: number; active: boolean };
 export const SIP_MIN = 500;
 
-/** Buys this month's units: whole rupees in, units to four decimals. */
+/**
+ * Buys this month's units: whole rupees in, units to four decimals rounded down (rounding up
+ * would hand out a sliver of a unit nobody paid for).
+ */
 export function sipBuy(sip: Sip, month: MonthKey): Sip {
-  const units = Math.round((sip.monthly / navOf(month)) * 10_000) / 10_000;
+  const units = Math.floor((sip.monthly / navOf(month)) * 10_000 + 1e-7) / 10_000;
   return { ...sip, units: Math.round((sip.units + units) * 10_000) / 10_000, invested: sip.invested + sip.monthly };
 }
 
+/** What the units are worth this month, in whole rupees rounded down. */
 export function sipValue(sip: Sip, month: MonthKey): number {
-  return Math.round(sip.units * navOf(month));
+  return Math.floor(sip.units * navOf(month) + 1e-6);
 }
