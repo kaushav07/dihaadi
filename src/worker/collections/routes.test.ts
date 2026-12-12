@@ -60,8 +60,8 @@ describe("/api/collections", () => {
     await k.withLife();
     await k.moveTo("station:chandni-chowk");
     k.clock.now = at(10);
-    // Whatever the dhaba sells, eating there ticks the parathe.
-    const menu = await k.call("POST", "/shop/buy", { shop: "outlet:Paranthe Wali Gali", itemId: "dhaba-thali" });
+    // Whatever the Gali sells, eating there ticks the parathe.
+    const menu = await k.call("POST", "/shop/buy", { shop: "outlet:Paranthe Wali Gali", itemId: "aloo-parantha" });
     expect(menu.status).toBe(201);
     expect(menu.body.ticked).toEqual(["parathe"]);
     const again = await k.call("POST", "/shop/buy", { shop: "outlet:Paranthe Wali Gali", itemId: "lassi" });

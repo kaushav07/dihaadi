@@ -49,6 +49,16 @@ describe("shop catalog", () => {
     expect(outletMenuIds({ name: "Raju Dhaba", kind: "dhaba" })).toEqual(catalog.kinds.dhaba);
   });
 
+  it("sells real paranthas, at Gali prices, in Paranthe Wali Gali", () => {
+    const menu = outletMenuIds({ name: "Paranthe Wali Gali", kind: "dhaba" });
+    for (const id of ["aloo-parantha", "gobhi-parantha", "mooli-parantha", "rabri-parantha"]) {
+      expect(menu).toContain(id);
+      const price = shopItem(id)?.price ?? 0;
+      expect(price).toBeGreaterThanOrEqual(60);
+      expect(price).toBeLessThanOrEqual(150);
+    }
+  });
+
   it("finds a menu only where the shop is", () => {
     const cp = here([["McDonald's", "qsr"]]);
     expect(menuAt("outlet:McDonald's", cp)?.items.map((i) => i.id)).toContain("mcaloo-tikki");
