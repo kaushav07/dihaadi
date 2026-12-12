@@ -54,7 +54,7 @@ export const SHOW_CHAPTERS: readonly Chapter[] = [
     place: "Ansal Plaza, Andrews Ganj",
     title: "Aakhri Show",
     story:
-      "1999 mein khula, Delhi ka pehla asli mall kehlaya. Aaj raat purane amphitheatre mein 'last show' chal raha hai, aur khaali seedhiyon par kisi ki bheed taaliyan baja rahi hai. Rangeen roshni, purane gaane. Mc ki awaaz: 'Ek aur baar, encore!' Dil karta hai tum bhi taali baja do.",
+      "1999 mein khula, Delhi ka pehla asli mall kehlaya. Aaj raat purane amphitheatre mein 'last show' chal raha hai, aur khaali seedhiyon par kisi ki bheed taaliyan baja rahi hai. Rangeen roshni, purane gaane. Mic par awaaz aati hai: 'Ek aur baar, encore!' Dil karta hai tum bhi taali baja do.",
     choices: [
       { id: "clap", text: "Tum bhi taali bajao, itna achcha show hai" },
       { id: "stay", text: "Encore tak ruk jao, kya pata aur achcha ho" },
