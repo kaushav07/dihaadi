@@ -3,6 +3,7 @@ import type { CheckInSummary } from "../../shared/attendance";
 import { apiFetch } from "../api";
 import type { Bridge } from "../bridge";
 import { toast } from "../toasts";
+import { formatMonthKey } from "./Jobs";
 import { Panel } from "./Panel";
 
 const rupees = (n: number) => `${n < 0 ? "-" : ""}₹${Math.abs(n).toLocaleString("en-IN")}`;
@@ -104,7 +105,7 @@ function AwaySummary({ summary }: { summary: CheckInSummary }) {
           <ul class="away-list">
             {summary.settled.map((s) => (
               <li key={s.month}>
-                {s.month}: In-hand {rupees(s.inHand)}, rent {rupees(s.rent)}
+                {formatMonthKey(s.month)}: In-hand {rupees(s.inHand)}, rent {rupees(s.rent)}
               </li>
             ))}
           </ul>
@@ -112,7 +113,7 @@ function AwaySummary({ summary }: { summary: CheckInSummary }) {
             Bank balance: {rupees(summary.bankBalance)}
             {summary.bankBalance < 0 && ". Overdrawn. Even the metro card is judging you."}
           </p>
-          <p class="away-balance">Payslips are on the laptop.</p>
+          <p class="away-balance">Payslips are in Paisa.</p>
         </>
       )}
     </div>
