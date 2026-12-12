@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { companies } from "../../shared/companies";
-import { atsDecidesAt, atsDecision, meetsJd } from "../../shared/jobs/ats";
+import { atsDecidesAt, atsDecision, jdGap, meetsJd } from "../../shared/jobs/ats";
 import { gameDateKey, gameMonthKey, gameMonthOf } from "../../shared/jobs/game-time";
 import { findPosting, type JobPosting, postingsInMonth } from "../../shared/jobs/postings";
 import { computeTenure } from "../../shared/linkedout";
@@ -70,10 +70,12 @@ export function jobView(j: JobRow, own: boolean) {
   };
 }
 
-/** The Postings the Player qualifies for first, each group keeping its order. */
-export function qualifyingFirst<P>(postings: P[], qualifies: (p: P) => boolean): P[] {
-  const yes = postings.filter(qualifies);
-  return [...yes, ...postings.filter((p) => !yes.includes(p))];
+/** The Postings closest to the Player's CV first (those it meets lead), ties keeping their order. */
+export function closestFirst<P>(postings: P[], gap: (p: P) => number): P[] {
+  return postings
+    .map((p, i) => ({ p, i, g: gap(p) }))
+    .sort((a, b) => a.g - b.g || a.i - b.i)
+    .map((x) => x.p);
 }
 
 /**
@@ -120,9 +122,9 @@ export function jobsRoutes(deps: JobsDeps) {
     const playerId = c.get("playerId");
     // Whether the Player's CV meets the JD today, so a fresher can see what is in reach: those first.
     const cv = { skills: c.get("skills"), tenureMonths: computeTenure(await store.stints(playerId), now).months };
-    const all = qualifyingFirst(
+    const all = closestFirst(
       postingsInMonth(month, list).filter((p) => track === "all" || (track === "fresher") === (p.jd.fresher === true)),
-      (p) => meetsJd(cv, p.jd),
+      (p) => jdGap(cv, p.jd),
     );
     const pageItems = all.slice((page - 1) * POSTINGS_PAGE_SIZE, page * POSTINGS_PAGE_SIZE);
     const statuses = await store.statusesFor(

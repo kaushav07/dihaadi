@@ -7,7 +7,7 @@ import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
 import { createTestDb } from "../db/test-db";
-import { MAX_PENDING, POSTINGS_PAGE_SIZE, qualifyingFirst } from "./routes";
+import { closestFirst, MAX_PENDING, POSTINGS_PAGE_SIZE } from "./routes";
 
 const BASE = "https://dihaadi.test";
 const json = { "content-type": "application/json" };
@@ -168,7 +168,15 @@ describe("GET /postings", () => {
   });
 
   it("keeps each group's order when putting qualifying Postings first", () => {
-    expect(qualifyingFirst([1, 2, 3, 4, 5, 6], (n) => n % 3 === 0)).toEqual([3, 6, 1, 2, 4, 5]);
+    expect(closestFirst([1, 2, 3, 4, 5, 6], (n) => (n % 3 === 0 ? 0 : 1))).toEqual([3, 6, 1, 2, 4, 5]);
+  });
+
+  it("lists a near miss before a Posting years out of reach", () => {
+    expect(closestFirst(["lead", "trainee", "met"], (p) => ({ lead: 5.5, trainee: 1, met: 0 })[p] ?? 9)).toEqual([
+      "met",
+      "trainee",
+      "lead",
+    ]);
   });
 
   it("opens new Postings the next game month", async () => {
