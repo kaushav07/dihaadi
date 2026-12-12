@@ -12,8 +12,9 @@ import { addGameMinutes, gameToReal } from "../../shared/clock";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
-import { jobs, lives } from "../db/schema";
+import { cinemaTickets, jobs, lives } from "../db/schema";
 import { createTestDb } from "../db/test-db";
+import { TICKETS_LIMIT } from "./store";
 
 const BASE = "https://dihaadi.test";
 const json = { "content-type": "application/json" };
@@ -95,6 +96,25 @@ describe("cinema", () => {
       expect(show.taken.length).toBeGreaterThan(0);
     }
     expect((await call(cookie, "GET", "/cinema/parsvnath-inderlok")).status).toBe(404);
+  });
+
+  it("reads only a Player's newest tickets, however many old ones pile up", async () => {
+    const cookie = await player("Hoarder");
+    const playerId = (await db.select({ id: lives.playerId }).from(lives).get())?.id ?? "";
+    const old = Array.from({ length: TICKETS_LIMIT + 25 }, (_, i) => ({
+      id: `old-${i}`,
+      playerId,
+      mallId: "v3s-mall",
+      showId: `old-show-${i}`,
+      seat: "A1",
+      price: 100,
+      boughtAt: new Date(now - (1000 - i) * 60_000),
+    }));
+    await db.insert(cinemaTickets).values(old);
+    const { tickets } = await listing(cookie);
+    expect(tickets).toHaveLength(TICKETS_LIMIT);
+    expect(tickets.at(-1)?.id).toBe(`old-${old.length - 1}`);
+    expect(tickets[0]?.id).toBe(`old-${old.length - TICKETS_LIMIT}`);
   });
 
   it("sells a free seat once, charging the price, and never the same seat twice", async () => {

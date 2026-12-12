@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import type { Needs } from "../../shared/needs";
 import type { Db } from "../db";
 import { type CinemaTicketRow, cinemaTickets, lives } from "../db/schema";
@@ -12,6 +12,9 @@ export type NewTicket = { id: string; mallId: string; showId: string; seat: stri
  * then the ticket only `where changes() > 0`. The seat's unique index makes a seat someone else
  * just bought fail the whole batch, so the charge rolls back with it.
  */
+/** How many of a Player's tickets at one mall a visit reads: well over a day's bookable shows. */
+export const TICKETS_LIMIT = 40;
+
 export function cinemaStore(db: Db) {
   return {
     /** Seats Players already hold for these shows at a mall. */
@@ -24,14 +27,19 @@ export function cinemaStore(db: Db) {
         .all();
     },
 
-    /** A Player's tickets at a mall, oldest show first. */
+    /**
+     * A Player's newest tickets at a mall (at most {@link TICKETS_LIMIT}), oldest first. Old
+     * tickets pile up forever; reading every one on each visit would grow without bound.
+     */
     async mine(playerId: string, mallId: string): Promise<CinemaTicketRow[]> {
-      return db
+      const rows = await db
         .select()
         .from(cinemaTickets)
         .where(and(eq(cinemaTickets.playerId, playerId), eq(cinemaTickets.mallId, mallId)))
-        .orderBy(asc(cinemaTickets.boughtAt))
+        .orderBy(desc(cinemaTickets.boughtAt), desc(cinemaTickets.id))
+        .limit(TICKETS_LIMIT)
         .all();
+      return rows.reverse();
     },
 
     async ticket(playerId: string, id: string): Promise<CinemaTicketRow | null> {
