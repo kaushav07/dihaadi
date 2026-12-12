@@ -1,6 +1,6 @@
 import type { ShowView, TicketView } from "../../shared/cinema";
 import { clockOffset } from "../../shared/clock";
-import type { ActiveGig, GigApp, GigOffer, GigStats } from "../../shared/gigs";
+import type { ActiveGig, GigApp, GigOffer, GigStats, GigWheels } from "../../shared/gigs";
 import type { Needs } from "../../shared/needs";
 import type { RideMode, RideQuote } from "../../shared/ride";
 import type { ShopItem } from "../../shared/schema/shop";
@@ -158,6 +158,8 @@ export async function orderZeptoh(
 
 export type GigView = {
   online: GigApp | null;
+  /** What the Player rides on each app's gigs. */
+  wheels: Record<GigApp, GigWheels>;
   offer: GigOffer | null;
   gig: ActiveGig | null;
   stats: GigStats;
@@ -171,15 +173,16 @@ export async function fetchGigs(): Promise<GigView | null> {
   return res.ok ? ((await res.json()) as GigView) : null;
 }
 
-export type GigCall<T> = ({ ok: true } & T) | { ok: false; error: string };
+export type GigCall<T> = ({ ok: true } & T) | { ok: false; error: string; detail: Record<string, unknown> };
 
-/** One step of a gig (`online`, `skip`, `accept`, `pickup`, `drive`, `deliver`, `offline`). */
+/** One step of a gig (`online`, `skip`, `accept`, `ride`, `pickup`, `deliver`, `cancel`, `offline`). */
 export async function gigStep<T extends Record<string, unknown>>(
   step: string,
   body: unknown = {},
 ): Promise<GigCall<T>> {
   const res = await postJson(`/api/gigs/${step}`, body);
-  if (!res.res.ok) return { ok: false, error: errorOf(res.res, res.body) };
+  if (!res.res.ok)
+    return { ok: false, error: errorOf(res.res, res.body), detail: (res.body ?? {}) as Record<string, unknown> };
   return { ok: true, ...(res.body as T) };
 }
 
