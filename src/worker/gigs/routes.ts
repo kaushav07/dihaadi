@@ -21,6 +21,7 @@ import {
   gigLegKm,
   gigLegMinutes,
   gigTarget,
+  gigVehicleKind,
   gigWheels,
   isRainyDay,
   makeOffer,
@@ -80,6 +81,7 @@ async function wheelsFor(
   const own = await gigStore(db).vehicles(playerId);
   const rented =
     row?.rentalDay != null &&
+    row.rentalVehicle === gigVehicleKind(app) &&
     (row.rentalDay === gameDateKey(now) || (gig != null && row.rentalDay === gameDateKey(gig.acceptedAt)));
   return gigWheels(app, own, rented);
 }
@@ -165,10 +167,11 @@ export function gigRoutes(deps: SessionDeps) {
     let bankBalance: number | undefined;
     if (wheels.kind === "rental" && !wheels.paid) {
       if (!body.data.rent) return c.json({ error: "needs_vehicle", vehicle: wheels.vehicle, fee: wheels.fee }, 409);
-      const paid = await store.payRental(playerId, wheels.fee, gameDateKey(now));
+      const paid = await store.payRental(playerId, wheels.fee, gameDateKey(now), wheels.vehicle);
       if (paid === null) {
         const again = await store.get(playerId);
-        if (again?.rentalDay !== gameDateKey(now)) return c.json({ error: "insufficient_funds", fee: wheels.fee }, 402);
+        if (again?.rentalDay !== gameDateKey(now) || again.rentalVehicle !== wheels.vehicle)
+          return c.json({ error: "insufficient_funds", fee: wheels.fee }, 402);
       } else bankBalance = paid;
     }
     const count = (row?.offers ?? 0) + 1;
