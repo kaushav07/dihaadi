@@ -1,10 +1,11 @@
 import type { GameDay } from "./weather";
 
 /**
- * Delhi's festivals on the World Clock's calendar. Fixed-date ones keep their dates; the lunar
- * ones (Holi, Eid, Dussehra, Diwali, Gurpurab) use real dates for 2026-2030 and, for other game
- * years, repeat that five-year cycle, so they always land in the right weeks. Navratri, Durga
- * Puja, Karva Chauth, Bhai Dooj and Chhath are worked out from Dussehra and Diwali.
+ * Delhi's festivals on the World Clock's calendar. Fixed-date ones keep their dates; the moving
+ * ones (Lohri/Sankranti, Holi, both Eids, Dussehra, Karva Chauth, Diwali, Bhai Dooj, Chhath,
+ * Gurpurab) use researched real dates for 2026-2040 and, for other game years, repeat that
+ * fifteen-year run, so they always land in the right weeks. Navratri and Durga Puja are worked
+ * out from Dussehra.
  */
 export const FESTIVAL_IDS = [
   "new-year",
@@ -12,6 +13,7 @@ export const FESTIVAL_IDS = [
   "republic-day",
   "holi",
   "eid",
+  "bakrid",
   "navratri",
   "durga-puja",
   "dussehra",
@@ -134,7 +136,7 @@ export const FESTIVALS: Record<FestivalId, Festival> = {
   },
   eid: {
     id: "eid",
-    name: "Eid",
+    name: "Eid ul-Fitr",
     emoji: "🌙",
     greeting: "Eid Mubarak! Jama Masjid ki galiyon mein sewaiyan aur sheer khurma.",
     lines: [
@@ -145,6 +147,22 @@ export const FESTIVALS: Record<FestivalId, Festival> = {
     decor: ["lanterns"],
     office: { 0: "holiday" },
     sale: 0.1,
+    stall: "Sewaiyan Wala",
+    centres: ["station:jama-masjid", "hub:chandni-chowk"],
+  },
+  bakrid: {
+    id: "bakrid",
+    name: "Bakrid",
+    emoji: "🌙",
+    greeting: "Eid al-Adha Mubarak! Purani Dilli mein aaj daawat hi daawat.",
+    lines: [
+      "Bakrid Mubarak! Shaam ko aana, khana yahin khaana hai.",
+      "Aaj Jama Masjid pe namaz ke baad poora mohalla mil raha hai.",
+      "Padosiyon ko hissa bhejna hai, phir rishtedaaron ko. Din bhar ka kaam hai.",
+    ],
+    decor: ["lanterns"],
+    office: { 0: "holiday" },
+    sale: 0.05,
     stall: "Sewaiyan Wala",
     centres: ["station:jama-masjid", "hub:chandni-chowk"],
   },
@@ -294,23 +312,223 @@ export const FESTIVALS: Record<FestivalId, Festival> = {
   },
 };
 
+/** A month and day, as written in the table below. */
+type MonthDay = `${number}-${number}`;
+
+/**
+ * One real year's moving festivals (month-day). Eid ul-Fitr and Eid al-Adha drift 11 days a
+ * year through the Gregorian calendar, so a year can have two of either (or, the year after,
+ * none of the one that fell in the previous December: never in 2026-2040).
+ */
 type LunarYear = {
-  holi: [number, number];
-  eid: [number, number];
-  dussehra: [number, number];
-  diwali: [number, number];
-  gurpurab: [number, number];
+  sankranti: MonthDay;
+  holi: MonthDay;
+  eid: MonthDay[];
+  bakrid: MonthDay[];
+  dussehra: MonthDay;
+  karvaChauth: MonthDay;
+  diwali: MonthDay;
+  bhaiDooj: MonthDay;
+  chhath: MonthDay;
+  gurpurab: MonthDay;
 };
 
-/** Month and day of the lunar festivals, 2026-2030 (Holi is the day of colours, Eid is Eid ul-Fitr). */
-const LUNAR: readonly LunarYear[] = [
-  { holi: [3, 4], eid: [3, 20], dussehra: [10, 20], diwali: [11, 8], gurpurab: [11, 24] },
-  { holi: [3, 22], eid: [3, 10], dussehra: [10, 9], diwali: [10, 29], gurpurab: [11, 14] },
-  { holi: [3, 11], eid: [2, 27], dussehra: [9, 27], diwali: [10, 17], gurpurab: [11, 2] },
-  { holi: [3, 1], eid: [2, 15], dussehra: [10, 16], diwali: [11, 5], gurpurab: [11, 21] },
-  { holi: [3, 20], eid: [2, 5], dussehra: [10, 6], diwali: [10, 26], gurpurab: [11, 10] },
-];
-const LUNAR_FIRST_YEAR = 2026;
+/**
+ * Real dates for 2026-2040 (timeanddate.com's India holiday lists; Gurpurab from qppstudio.net
+ * and Drik Panchang to 2036, then the Kartik full moon). Sources are in
+ * .claude/notes/seasons-festivals.md. Islamic dates are the tentative moon-sighting ones.
+ */
+const LUNAR: Readonly<Record<number, LunarYear>> = {
+  2026: {
+    sankranti: "1-14",
+    holi: "3-4",
+    eid: ["3-21"],
+    bakrid: ["5-28"],
+    dussehra: "10-20",
+    karvaChauth: "10-29",
+    diwali: "11-8",
+    bhaiDooj: "11-11",
+    chhath: "11-15",
+    gurpurab: "11-24",
+  },
+  2027: {
+    sankranti: "1-14",
+    holi: "3-22",
+    eid: ["3-10"],
+    bakrid: ["5-17"],
+    dussehra: "10-9",
+    karvaChauth: "10-18",
+    diwali: "10-29",
+    bhaiDooj: "10-31",
+    chhath: "11-4",
+    gurpurab: "11-14",
+  },
+  2028: {
+    sankranti: "1-15",
+    holi: "3-11",
+    eid: ["2-27"],
+    bakrid: ["5-6"],
+    dussehra: "9-27",
+    karvaChauth: "10-7",
+    diwali: "10-17",
+    bhaiDooj: "10-19",
+    chhath: "10-23",
+    gurpurab: "11-2",
+  },
+  2029: {
+    sankranti: "1-14",
+    holi: "3-1",
+    eid: ["2-15"],
+    bakrid: ["4-25"],
+    dussehra: "10-16",
+    karvaChauth: "10-26",
+    diwali: "11-5",
+    bhaiDooj: "11-7",
+    chhath: "11-11",
+    gurpurab: "11-21",
+  },
+  2030: {
+    sankranti: "1-14",
+    holi: "3-20",
+    eid: ["2-5"],
+    bakrid: ["4-14"],
+    dussehra: "10-6",
+    karvaChauth: "10-15",
+    diwali: "10-26",
+    bhaiDooj: "10-28",
+    chhath: "11-1",
+    gurpurab: "11-10",
+  },
+  2031: {
+    sankranti: "1-15",
+    holi: "3-9",
+    eid: ["1-25"],
+    bakrid: ["4-3"],
+    dussehra: "10-25",
+    karvaChauth: "11-2",
+    diwali: "11-14",
+    bhaiDooj: "11-16",
+    chhath: "11-20",
+    gurpurab: "11-28",
+  },
+  2032: {
+    sankranti: "1-15",
+    holi: "3-27",
+    eid: ["1-15"],
+    bakrid: ["3-22"],
+    dussehra: "10-14",
+    karvaChauth: "10-21",
+    diwali: "11-2",
+    bhaiDooj: "11-4",
+    chhath: "11-9",
+    gurpurab: "11-17",
+  },
+  2033: {
+    sankranti: "1-14",
+    holi: "3-16",
+    eid: ["1-3", "12-24"],
+    bakrid: ["3-12"],
+    dussehra: "10-3",
+    karvaChauth: "10-11",
+    diwali: "10-22",
+    bhaiDooj: "10-25",
+    chhath: "10-29",
+    gurpurab: "11-6",
+  },
+  2034: {
+    sankranti: "1-14",
+    holi: "3-5",
+    eid: ["12-13"],
+    bakrid: ["3-2"],
+    dussehra: "10-22",
+    karvaChauth: "10-30",
+    diwali: "11-10",
+    bhaiDooj: "11-12",
+    chhath: "11-17",
+    gurpurab: "11-26",
+  },
+  2035: {
+    sankranti: "1-15",
+    holi: "3-24",
+    eid: ["12-2"],
+    bakrid: ["2-19"],
+    dussehra: "10-11",
+    karvaChauth: "10-20",
+    diwali: "10-30",
+    bhaiDooj: "11-1",
+    chhath: "11-6",
+    gurpurab: "11-15",
+  },
+  2036: {
+    sankranti: "1-15",
+    holi: "3-12",
+    eid: ["11-20"],
+    bakrid: ["2-8"],
+    dussehra: "9-29",
+    karvaChauth: "10-8",
+    diwali: "10-18",
+    bhaiDooj: "10-21",
+    chhath: "10-25",
+    gurpurab: "11-4",
+  },
+  2037: {
+    sankranti: "1-14",
+    holi: "3-2",
+    eid: ["11-9"],
+    bakrid: ["1-27"],
+    dussehra: "10-18",
+    karvaChauth: "10-27",
+    diwali: "11-7",
+    bhaiDooj: "11-8",
+    chhath: "11-13",
+    gurpurab: "11-22",
+  },
+  2038: {
+    sankranti: "1-14",
+    holi: "3-21",
+    eid: ["10-30"],
+    bakrid: ["1-17"],
+    dussehra: "10-7",
+    karvaChauth: "10-16",
+    diwali: "10-27",
+    bhaiDooj: "10-29",
+    chhath: "11-2",
+    gurpurab: "11-11",
+  },
+  2039: {
+    sankranti: "1-15",
+    holi: "3-11",
+    eid: ["10-20"],
+    bakrid: ["1-6", "12-27"],
+    dussehra: "10-26",
+    karvaChauth: "11-4",
+    diwali: "11-15",
+    bhaiDooj: "11-17",
+    chhath: "11-21",
+    gurpurab: "11-30",
+  },
+  2040: {
+    sankranti: "1-15",
+    holi: "3-29",
+    eid: ["10-8"],
+    bakrid: ["12-15"],
+    dussehra: "10-15",
+    karvaChauth: "10-23",
+    diwali: "11-4",
+    bhaiDooj: "11-6",
+    chhath: "11-10",
+    gurpurab: "11-18",
+  },
+};
+/** The researched years; outside them the calendar repeats this run as a cycle. */
+export const LUNAR_FIRST_YEAR = 2026;
+export const LUNAR_LAST_YEAR = 2040;
+
+/** The table year whose moving dates a game year uses: itself if researched, else its place in the cycle. */
+export function lunarYearFor(year: number): number {
+  const n = LUNAR_LAST_YEAR - LUNAR_FIRST_YEAR + 1;
+  return LUNAR_FIRST_YEAR + ((((year - LUNAR_FIRST_YEAR) % n) + n) % n);
+}
 
 /** One festival's run of days in a year. */
 export type FestivalSpan = { id: FestivalId; start: GameDay; days: number };
@@ -333,26 +551,30 @@ const spanCache = new Map<number, FestivalSpan[]>();
 export function festivalCalendar(year: number): FestivalSpan[] {
   const cached = spanCache.get(year);
   if (cached) return cached;
-  const n = LUNAR.length;
-  const lunar = LUNAR[(((year - LUNAR_FIRST_YEAR) % n) + n) % n] as LunarYear;
-  const on = ([month, day]: [number, number]): GameDay => ({ year, month, day });
+  const lunar = LUNAR[lunarYearFor(year)] as LunarYear;
+  const on = (md: MonthDay): GameDay => {
+    const [month, day] = md.split("-").map(Number) as [number, number];
+    return { year, month, day };
+  };
   const dussehra = on(lunar.dussehra);
   const diwali = on(lunar.diwali);
   const spans: FestivalSpan[] = [
-    { id: "lohri", start: on([1, 13]), days: 2 },
-    { id: "republic-day", start: on([1, 26]), days: 1 },
+    // Lohri is the night before Makar Sankranti; the kites fly on both.
+    { id: "lohri", start: shift(on(lunar.sankranti), -1), days: 2 },
+    { id: "republic-day", start: on("1-26"), days: 1 },
     { id: "holi", start: shift(on(lunar.holi), -1), days: 2 },
-    { id: "eid", start: on(lunar.eid), days: 1 },
+    ...lunar.eid.map((d): FestivalSpan => ({ id: "eid", start: on(d), days: 1 })),
+    ...lunar.bakrid.map((d): FestivalSpan => ({ id: "bakrid", start: on(d), days: 1 })),
     { id: "navratri", start: shift(dussehra, -9), days: 9 },
     { id: "durga-puja", start: shift(dussehra, -4), days: 5 },
     { id: "dussehra", start: dussehra, days: 1 },
-    { id: "karva-chauth", start: shift(diwali, -11), days: 1 },
+    { id: "karva-chauth", start: on(lunar.karvaChauth), days: 1 },
     { id: "diwali", start: shift(diwali, -2), days: 3 },
-    { id: "bhai-dooj", start: shift(diwali, 2), days: 1 },
-    { id: "chhath", start: shift(diwali, 5), days: 2 },
+    { id: "bhai-dooj", start: on(lunar.bhaiDooj), days: 1 },
+    { id: "chhath", start: on(lunar.chhath), days: 2 },
     { id: "gurpurab", start: on(lunar.gurpurab), days: 1 },
-    { id: "christmas", start: on([12, 24]), days: 2 },
-    { id: "new-year", start: on([12, 31]), days: 2 },
+    { id: "christmas", start: on("12-24"), days: 2 },
+    { id: "new-year", start: on("12-31"), days: 2 },
   ];
   spans.sort((a, b) => dayNumber(a.start) - dayNumber(b.start));
   spanCache.set(year, spans);
