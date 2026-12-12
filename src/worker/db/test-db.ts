@@ -4,6 +4,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+import { is } from "drizzle-orm";
+import { SQLiteRaw } from "drizzle-orm/sqlite-core/query-builders/raw";
 import { drizzle } from "drizzle-orm/sqlite-proxy";
 import type { Db } from ".";
 import * as schema from "./schema";
@@ -29,7 +31,7 @@ export function createTestDb(): Db {
     return { rows: stmt.all(...args) as unknown as unknown[][] };
   };
 
-  return drizzle(
+  const db = drizzle(
     async (sql, params, method) => run(sql, params, method),
     // Like D1's batch: every statement or none.
     async (queries) => {
@@ -45,4 +47,14 @@ export function createTestDb(): Db {
     },
     { schema },
   );
+  // D1's batch binds each item's prepared statement, which `db.run(sql…)` does not have: it
+  // fails there ("reading 'bind'") while this proxy would run it. Refuse it here the same way.
+  const batch = db.batch.bind(db);
+  db.batch = ((queries: Parameters<typeof batch>[0]) => {
+    if (queries.some((q) => is(q, SQLiteRaw))) {
+      return Promise.reject(new TypeError("db.run(sql) cannot be batched on D1: use a query builder"));
+    }
+    return batch(queries);
+  }) as unknown as typeof batch;
+  return db;
 }
