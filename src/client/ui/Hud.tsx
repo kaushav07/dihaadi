@@ -83,7 +83,9 @@ export function Hud({
   const wallet = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 5_000);
+    // A game minute is two real seconds: a slower tick left the clock minutes behind the
+    // cinema's and the stations' boards.
+    const id = setInterval(() => setNow(Date.now()), 1_000);
     const off = onMood(() => setNow(Date.now()));
     return () => {
       clearInterval(id);
