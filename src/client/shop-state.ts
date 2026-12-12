@@ -1,5 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import { moodOf, type Needs, type NeedsMood } from "../shared/needs";
+import type { Place } from "../shared/travel";
 import { type BagItem, fetchLocation, fetchShop, type ShopState } from "./net/api";
 import { toast } from "./toasts";
 
@@ -27,7 +28,7 @@ function publish() {
 }
 
 /** What the rider says on arrival, by where the Player is. */
-export function arrivalLine(item: Pick<BagItem, "name" | "source">, where: "home" | "hub" | "station" | null): string {
+export function arrivalLine(item: Pick<BagItem, "name" | "source">, where: Place["kind"] | null): string {
   const who = item.source === "zeptoh" ? "Zeptoh" : "Zwiggy";
   const how =
     where === "home"
@@ -36,7 +37,9 @@ export function arrivalLine(item: Pick<BagItem, "name" | "source">, where: "home
         ? "Reception calls: a rider is waiting at the office gate"
         : where === "station"
           ? "The rider found you outside the metro gate (after three calls)"
-          : "The rider has arrived";
+          : where === "area"
+            ? 'The rider pinged your live location and found you on the street ("bhaiya, kaunsi gali?")'
+            : "The rider has arrived";
   return `${how}. ${who}: ${item.name} delivered. Open Jhola to eat.`;
 }
 
