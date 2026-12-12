@@ -18,6 +18,8 @@ export const sideQuests = sqliteTable(
     acceptedAt: integer("accepted_at", { mode: "timestamp_ms" }).notNull(),
     doneAt: integer("done_at", { mode: "timestamp_ms" }),
     reward: integer("reward").notNull().default(0),
+    /** Act objectives: how many times the Player has done the act today. */
+    progress: integer("progress").notNull().default(0),
   },
   (t) => [primaryKey({ columns: [t.playerId, t.questId, t.gameDay] })],
 );
