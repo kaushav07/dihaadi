@@ -26,3 +26,13 @@ describe("aisleItems", () => {
     expect(aisleItems(menu, "No such aisle")).toBe(menu.items);
   });
 });
+
+describe("aisle tab styles", () => {
+  it("out-rank the app's `#ui button` and wrap, so the open aisle shows and none hides", async () => {
+    const { readFileSync } = await import("node:fs");
+    const css = readFileSync(new URL("./ShopCounter.css", import.meta.url), "utf8");
+    expect(css).toMatch(/#ui \.shop-aisle \{/);
+    expect(css).toMatch(/#ui \.shop-aisle-on \{[^}]*background: #2a9d8f/);
+    expect(css).toMatch(/\.shop-aisles \{[^}]*flex-wrap: wrap/);
+  });
+});
