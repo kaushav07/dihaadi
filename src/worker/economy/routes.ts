@@ -281,10 +281,13 @@ export function economyRoutes(deps: SessionDeps) {
     // shows where every other buy does, not only on the card tab.
     const note = `EMI shuru: ${item.label} (${rupees(emiMonthly(item.price, months))}/month × ${months})`;
     return {
-      state: {
-        ...s,
-        card: addEmi(state.card, { id: `${item.id}:${month}`, label: item.label, price: item.price, months }),
-      },
+      state: countMilestone(
+        {
+          ...s,
+          card: addEmi(state.card, { id: `${item.id}:${month}`, label: item.label, price: item.price, months }),
+        },
+        "bigBuys",
+      ),
       extra: (g) => [economyStore(db).cardTxn(playerId, g, item.price, note, now)],
     };
   });
