@@ -50,6 +50,10 @@ export class BootScene extends Phaser.Scene {
       const params = new URLSearchParams(location.search);
       const jump = params.get("scene");
       const id = params.get("id");
+      if (jump === "platform" && id) {
+        this.scene.start("station", { stationId: id, level: "platform", lineId: params.get("line") ?? "yellow" });
+        return;
+      }
       if (jump === "map") {
         this.scene.start("map");
         return;

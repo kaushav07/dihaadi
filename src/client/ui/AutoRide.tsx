@@ -4,7 +4,7 @@ import { ncrMap } from "../../shared/map";
 import { type Destination, MAX_HAGGLES, type RideQuote, rideDestinations } from "../../shared/ride";
 import { type Place, placeKey } from "../../shared/travel";
 import { arriveBy, type Bridge } from "../bridge";
-import { placeName } from "../game/places";
+import { placeName, STATION_SUFFIX } from "../game/places";
 import { bump } from "../juice";
 import { bookRide, fetchLocation, quoteRide } from "../net/api";
 import { IN_CLASS } from "../net/in-class";
@@ -26,13 +26,13 @@ type Step =
 const HUB_NAMES = new Set(ncrMap.hubs.map((h) => h.name));
 
 /**
- * Short place names for a driver: "Rajiv Chowk", not "Rajiv Chowk metro station". A station
- * that shares its name with a hub keeps "metro", so the two never read the same in a list.
+ * Short place names for a driver: "Rajiv Chowk", not "Rajiv Chowk metro station"; "Meerut South",
+ * not "Meerut South Namo Bharat station". A station that shares its name with a hub keeps "metro", so the two never read the same in a list.
  */
 export function spokenPlace(place: Place, areaId: string): string {
   const name = placeName(place, areaId);
   if (place.kind === "station") {
-    const short = name.replace(/ metro station$/, "");
+    const short = name.replace(STATION_SUFFIX, "");
     return HUB_NAMES.has(short) ? `${short} metro` : short;
   }
   return name.replace(/^Home \((.+)\)$/, "Ghar ($1)");
