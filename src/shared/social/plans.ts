@@ -26,6 +26,15 @@ export function skipPenalty(status: PlanStatus): number | null {
   return null;
 }
 
+/** What the friend says to a skip: a no before saying yes, and backing out after. */
+export const SKIP_REPLY = {
+  none: "Koi na! Agli baar pakka. Main photo bhejta rahunga, jalte rehna.",
+  accepted: "Arey yaar... theek hai. Agli baar bail mat karna, haan?",
+} as const;
+
+/** What the Player sends when they skip. */
+export const SKIP_MESSAGE = "Sorry yaar, is baar nahi ho payega.";
+
 /**
  * Splitting a bill UPI-style: `ways` people, the Player's share rounded up to the rupee (nobody
  * sends paise), and what the payer is left covering.
