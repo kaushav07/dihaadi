@@ -199,6 +199,22 @@ describe("/api/friends", () => {
       expect(plans.find((p) => p.planId === plan.planId)?.status).toBe("skipped");
     });
 
+    it("a plan said yes to and never kept is a no-show that costs the friend's trust, once", async () => {
+      const { k, plan, id } = await hauzKhasWeekend();
+      await k.call("POST", `/friends/plans/${plan.planId}/accept`);
+      k.clock.now = gameToReal({ ...plan.date, hour: 23, minute: 0 });
+      const plans = (await k.call("GET", "/friends")).body.plans as { planId: string; status: string }[];
+      const row = () =>
+        k.db
+          .select()
+          .from(friendships)
+          .then((r) => r.find((x) => x.playerId === id && x.friendId === "ritika"));
+      expect((await row())?.points).toBe(10 - BAIL_POINTS);
+      expect(plans.length).toBeGreaterThan(0);
+      await k.call("GET", "/friends");
+      expect((await row())?.points).toBe(10 - BAIL_POINTS);
+    });
+
     it("backing out of an accepted plan costs more, and the outing is off", async () => {
       const { k, plan, id } = await hauzKhasWeekend();
       await k.call("POST", `/friends/plans/${plan.planId}/accept`);

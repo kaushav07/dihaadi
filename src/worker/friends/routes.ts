@@ -30,6 +30,7 @@ import {
   reminderOutcome,
 } from "../../shared/social/loan";
 import {
+  BAIL_POINTS,
   billTotal,
   checkPlanAttendance,
   dayKeyOf,
@@ -100,11 +101,18 @@ export function friendRoutes(deps: SessionDeps) {
     const where = await whereNow(db, playerId, now);
     const t = realToGame(now);
     const store = friendStore(db);
-    const [rows, loan, home] = await Promise.all([
+    let [rows, loan, home] = await Promise.all([
       store.friendships(playerId),
       store.loan(playerId),
       storyHome(db, playerId).then((h) => h ?? NO_HOME),
     ]);
+    // A plan said yes to whose window closed without turning up is a no-show: it costs the friend's trust.
+    for (const id of await store.acceptedPlans(playerId)) {
+      const missed = planById(id);
+      if (missed && !planOpen(missed, { ...t, hour: hourOf(t) }))
+        if (await store.skipPlan(playerId, id, missed.friend, "accepted", BAIL_POINTS, now))
+          rows = await store.friendships(playerId);
+    }
     const plans = plansFor(t, levelsOf(rows));
     const planStates = await store.plans(
       playerId,
