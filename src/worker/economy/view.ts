@@ -150,12 +150,11 @@ export function examsView(state: EconomyState, now: number, place: string | null
       today: t.day === today ? t.today : 0,
       canRegister: canRegister(id, month) && !t.attempt && (id === "cat" || t.attempts < UPSC_MAX_ATTEMPTS),
       fee: EXAM_FEES[id],
-      calendar: CALENDAR[id],
     };
   };
   return {
-    upsc: { ...track("upsc"), maxAttempts: UPSC_MAX_ATTEMPTS },
-    cat: { ...track("cat"), tier: mbaTier(state.exams.cat.best) },
+    upsc: { ...track("upsc"), calendar: CALENDAR.upsc, maxAttempts: UPSC_MAX_ATTEMPTS },
+    cat: { ...track("cat"), calendar: CALENDAR.cat, tier: mbaTier(state.exams.cat.best) },
     institutes: INSTITUTES.map((i) => ({ ...i, here: place !== null && i.places.includes(place) })),
     library: {
       name: LIBRARY.name,
