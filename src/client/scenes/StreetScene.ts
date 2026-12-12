@@ -261,7 +261,13 @@ export function tileFrame(scene: Phaser.Scene, id: number): string {
  * A brand emblem as a sign: the 16x16 badge centred on (x, y), on two short posts when it
  * stands on a roof.
  */
-export function addEmblem(scene: Phaser.Scene, x: number, y: number, frame: number, posts: boolean): void {
+export function addEmblem(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  frame: number,
+  posts: boolean,
+): Phaser.GameObjects.Image {
   if (posts) {
     scene.add
       .graphics()
@@ -270,7 +276,7 @@ export function addEmblem(scene: Phaser.Scene, x: number, y: number, frame: numb
       .fillRect(x - 5, y + 7, 2, 5)
       .fillRect(x + 3, y + 7, 2, 5);
   }
-  scene.add.image(x, y, ASSETS.emblems, frame).setDepth(6.1);
+  return scene.add.image(x, y, ASSETS.emblems, frame).setDepth(6.1);
 }
 
 /**

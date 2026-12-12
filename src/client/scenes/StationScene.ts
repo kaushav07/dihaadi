@@ -13,6 +13,7 @@ import type { MetroState } from "../../shared/metro-trip";
 import { placeKey } from "../../shared/travel";
 import type { StreetDoor, StreetNpc } from "../../shared/world/neighbourhood";
 import { generateConcourse, generatePlatform, type StationMap, TRAIN_DOOR_XS } from "../../shared/world/station";
+import { pinBelowHud } from "../game/hud-pin";
 import {
   currentJourney,
   endJourney,
@@ -192,11 +193,11 @@ export class StationScene extends StreetScene {
         if (!line) continue;
         const colour = line.colour;
         const ends = `${stationName(line.stations[0] as string)} ⇄ ${stationName(line.stations.at(-1) as string)}`;
-        addLabel(this, (b.tile.x + 0.5) * TILE, b.tile.y * TILE - 1, TILE * 5, `${line.name} ↑`, {
+        addLabel(this, (b.tile.x + 0.5) * TILE, b.tile.y * TILE, TILE * 5, `${line.name} ↑`, {
           bg: colour,
           fg: "#ffffff",
         });
-        addLabel(this, (b.tile.x + 0.5) * TILE, b.tile.y * TILE + 8, TILE * 5, ends, SIGN_DARK).setScale(0.6);
+        addLabel(this, (b.tile.x + 0.5) * TILE, b.tile.y * TILE + 9, TILE * 5, ends, SIGN_DARK).setScale(0.6);
       }
       for (const d of s.doors) {
         if (d.metro === "counter") this.sign(d, "Customer Care");
@@ -205,16 +206,19 @@ export class StationScene extends StreetScene {
       }
       addLabel(this, 10.5 * TILE, s.gateRow * TILE - 10, TILE * 8, "← Entry · Exit →", SIGN_DARK);
       addLabel(this, 10.5 * TILE, (s.height - 1) * TILE - 2, TILE * 4, "Way out", { bg: "#2e7d32", fg: "#fff" });
-      addLabel(this, 10.5 * TILE, 0.5 * TILE, TILE * 14, `${stationName(this.sd.stationId)}`, SIGN_DARK);
+      // The name sits above the line boards; with the top of the hall cropped it stays under the top bar.
+      pinBelowHud(this, [addLabel(this, 10.5 * TILE, 5, TILE * 14, `${stationName(this.sd.stationId)}`, SIGN_DARK)]);
       return;
     }
     const line = this.line;
     if (!line) return;
     this.drawTracks();
-    addLabel(this, 12 * TILE, 0.5 * TILE, TILE * 16, `${stationName(this.sd.stationId)} · ${line.name}`, {
-      bg: line.colour,
-      fg: "#ffffff",
-    });
+    pinBelowHud(this, [
+      addLabel(this, 12 * TILE, 0.5 * TILE, TILE * 16, `${stationName(this.sd.stationId)} · ${line.name}`, {
+        bg: line.colour,
+        fg: "#ffffff",
+      }),
+    ]);
     const board = s.boards[0]?.tile ?? { x: 12, y: 5 };
     this.add
       .rectangle((board.x - 3.5) * TILE, (board.y - 1.6) * TILE, TILE * 8, TILE * 1.5, 0x101418)

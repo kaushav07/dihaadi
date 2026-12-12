@@ -4,6 +4,7 @@ import { chaiPoint, officeFriends } from "../../shared/social/office";
 import { type Place, presenceLocationId } from "../../shared/travel";
 import { ASSETS } from "../game/assets";
 import { pixelToTile, tileCenter } from "../game/grid";
+import { pinBelowHud } from "../game/hud-pin";
 import { placeName } from "../game/places";
 import { RoomPresence } from "../game/room-presence";
 import { worldHour } from "../game/world-hour";
@@ -42,15 +43,19 @@ export class InteriorScene extends RoomScene {
     );
 
     // The name sits on the top wall, in world space, so it scales with the room.
-    this.add
+    // A room taller than the screen keeps it just under the top bar.
+    const title = this.add
       .text(this.map.widthInPixels / 2, 8, placeName(this.place, null), {
         fontFamily: "system-ui, sans-serif",
         fontSize: "8px",
         color: "#f4f1de",
+        backgroundColor: "#00000066",
+        padding: { x: 3, y: 0 },
         resolution: 4,
       })
       .setOrigin(0.5)
       .setDepth(20);
+    pinBelowHud(this, [title]);
 
     if (this.place.kind === "hub") this.seatFriends(this.place.id);
 

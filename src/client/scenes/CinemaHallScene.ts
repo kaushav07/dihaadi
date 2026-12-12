@@ -159,7 +159,9 @@ export class CinemaHallScene extends MallRoomScene {
     if (!this.screenText) return;
     const now = this.now();
     const phase = screenAt(this.show, now);
-    this.screenText.setText(phase.text);
+    // The hall is taller than the view, so the real screen (and its title) is often cropped under
+    // the top bar: the band names the film too.
+    this.screenText.setText(`${this.show.movie.title}\n${phase.text}`);
     this.clockText.setText(`${showClock(now)} · ends ${showClock(this.show.endsAt)}`);
     const at = this.playerTile();
     if (!this.sat && at.x === this.seat.x && at.y === this.seat.y) {
