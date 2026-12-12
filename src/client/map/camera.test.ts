@@ -6,6 +6,7 @@ import {
   fitBox,
   fitBoxUpTo,
   frame,
+  landmarkMarkPx,
   MAX_ZOOM,
   MIN_ZOOM,
   SIZE_STEP,
@@ -128,5 +129,17 @@ describe("sizeStep", () => {
       expect(Math.abs(Math.log(q / s))).toBeLessThanOrEqual(Math.log(SIZE_STEP) / 2 + 1e-9);
     }
     expect(sizeStep(1.001)).toBe(sizeStep(1.002));
+  });
+});
+
+describe("landmarkMarkPx", () => {
+  it("covers the landmark art as drawn on screen, mostly above its point", () => {
+    for (const s of [0.4, 1, 2.6, 6]) {
+      const k = sizes(s).landmark * s;
+      const m = landmarkMarkPx(s);
+      expect(m.left).toBeCloseTo(15 * k);
+      expect(m.top).toBeGreaterThan(m.bottom * 4);
+    }
+    expect(landmarkMarkPx(4).top).toBeGreaterThan(landmarkMarkPx(1).top);
   });
 });

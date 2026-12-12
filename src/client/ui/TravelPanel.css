@@ -140,5 +140,13 @@
 .travel-stats small {
   display: block;
   color: #16a374;
-  font-size: 11px;
+  font-size: 12px;
+}
+
+/* Landscape phones: the tab bar is one slim row, so the sheet sits lower and gets the height back. */
+@media (max-height: 500px) and (orientation: landscape) {
+  #ui .travel-panel {
+    bottom: 64px;
+    max-height: calc(100vh - 64px - 68px);
+  }
 }

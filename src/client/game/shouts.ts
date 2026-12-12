@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import type { StreetNpc } from "../../shared/world/neighbourhood";
 import { clearOfBubbles, type Showing } from "./bubbles";
-import { TILE_SIZE } from "./constants";
+import { TILE_SIZE, UI_TOP } from "./constants";
 import { tileCenter } from "./grid";
 
 /** How often someone in view calls out, in milliseconds. */
@@ -61,6 +61,9 @@ export function speechBubble(scene: Phaser.Scene, at: { x: number; y: number }, 
   const view = scene.cameras.main.worldView;
   const half = text.displayWidth / 2;
   if (view.width > half * 2) text.x = Phaser.Math.Clamp(text.x, view.x + half, view.right - half);
+  // Near the top of the view it would sit under the HUD: hang it below the speaker instead.
+  const hudBottom = view.y + UI_TOP / scene.cameras.main.zoom;
+  if (text.y - text.displayHeight < hudBottom) text.setOrigin(0.5, 0).setY(at.y + TILE_SIZE / 2);
   scene.tweens.add({
     targets: text,
     y: text.y - 4,

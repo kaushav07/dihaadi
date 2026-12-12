@@ -16,7 +16,7 @@
   display: grid;
   justify-items: center;
   gap: 2px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   animation: app-pop 360ms var(--ease-back) both;
 }
@@ -64,7 +64,7 @@
 }
 .ig-who small {
   color: #6a5f88;
-  font-size: 11px;
+  font-size: 12px;
 }
 #ui .ig-photo {
   position: relative;
