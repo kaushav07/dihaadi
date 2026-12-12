@@ -4,6 +4,7 @@ import { act, errorText, useEconomy } from "../../economy-state";
 import { formatRupees } from "../../juice";
 import { toast } from "../../toasts";
 import "./Economy.css";
+import { Flatmates } from "./Flatmates";
 
 const KIND_LABEL = { pg: "PG", "1rk": "1RK", "2bhk-share": "Shared 2BHK", "3bhk-share": "Shared 3BHK" } as const;
 const STATUS_LINE = {
@@ -14,7 +15,7 @@ const STATUS_LINE = {
 } as const;
 
 /**
- * Ghar: rent, home, the bills and the family. Move between PGs, 1RKs and shared flats (broker, deposit,
+ * Ghar: rent, home, the flatmates, the bills and the family. Move between PGs, 1RKs and shared flats (broker, deposit,
  * 11-month agreements), pay dues, see this month's bijli and paani, the power and the inverter,
  * buy an inverter, an RO or a phone, and book a tanker while water is short (April to July).
  */
@@ -60,6 +61,8 @@ export function Ghar({ bridge }: { bridge: Bridge }) {
           Mood: <strong>{v.mood.label}</strong> ({v.mood.value})
         </p>
       </section>
+
+      {v.flat && <Flatmates bridge={bridge} flat={v.flat} />}
 
       <section class="ec-card">
         <h3>Bijli & paani</h3>
