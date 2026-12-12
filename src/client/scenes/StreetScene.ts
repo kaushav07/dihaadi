@@ -12,7 +12,7 @@ import { WEATHER_INFO } from "../../shared/seasons/weather";
 import { shopForNpc } from "../../shared/shop";
 import { friendsHere } from "../../shared/social/friends";
 import { streetFriends } from "../../shared/social/office";
-import type { Place } from "../../shared/travel";
+import { type Place, placeFromKey, streetKey } from "../../shared/travel";
 import { type AnimalAct, actLine, animalOf, isCreature, namedFor } from "../../shared/world/animals";
 import { brandStyle } from "../../shared/world/brands";
 import { BUMP_LINES, clearDoorways, keepOutTiles, resolveBump, stepOff, stepToward } from "../../shared/world/crowd";
@@ -34,7 +34,7 @@ import { generateStreet, type Street } from "../../shared/world/street";
 import { NPC_SPRITE_COUNT, OVERHEAD_TILES, T } from "../../shared/world/tiles";
 import { isSpotTile, type TransportSpot, transportSpotsFor } from "../../shared/world/transport-spots";
 import type { ZoneLabel } from "../../shared/world/zone-map";
-import { type Bridge, type BridgeEvents, onTheWayLine } from "../bridge";
+import { arriveBy, type Bridge, type BridgeEvents, onTheWayLine } from "../bridge";
 import { ASSETS } from "../game/assets";
 import { STEP_MS, TILE_SIZE, UI_BOTTOM, UI_TOP } from "../game/constants";
 import { type Direction, directionFromVelocity } from "../game/direction";
@@ -43,10 +43,12 @@ import { findPath } from "../game/pathfinding";
 import { placeName } from "../game/places";
 import { speechBubble, startShouts } from "../game/shouts";
 import { registerSign } from "../game/signs";
+import { walkArrivalDoor, walkRefusal } from "../game/walk";
 import { dayHere } from "../game/world-day";
 import { worldHour } from "../game/world-hour";
 import { coverZoom, streetZoom } from "../game/zoom";
 import { reducedMotion } from "../juice";
+import { travelTo } from "../net/api";
 import { joinStreetEvent, petAnimalMood } from "../net/economy";
 import { toast } from "../toasts";
 import { questStatus } from "../ui/quests/store";
@@ -82,7 +84,11 @@ function rideTiles(ride: BridgeEvents["ride:started"]): [number, number] {
   return [T.autoFront, T.autoBack];
 }
 
-export type StreetData = { place: Place; areaId?: string | null; door?: number };
+/**
+ * What the street scene needs. `walkedFrom` is the street key the Player walked in from (through
+ * a street exit): they arrive at this street's exit back there, with the place's banner.
+ */
+export type StreetData = { place: Place; areaId?: string | null; door?: number; walkedFrom?: string };
 /** What the venue scene needs: the street outside, with `door` the street door that was used. */
 export type VenueData = { street: StreetData & { door: number } };
 /**
@@ -201,6 +207,9 @@ export function neighbourhoodFor(data: StreetData): { place: StreetPlace; name: 
   return { place, name, hood: generateStreet(place, { isHomeArea: data.place.kind === "home", name }) };
 }
 
+/** Direction boards at street exits: white on Delhi road-sign green. */
+const WALK_SIGN = { bg: "#0b7a4b", fg: "#f4f1de" };
+
 /** Banners and shop boards in markets and at landmarks: cream on maroon. */
 const ZONE_SIGN = { bg: "#7a1f1f", fg: "#ffe08a" };
 
@@ -219,9 +228,16 @@ export function linesOf(npc: StreetNpc): { name: string; lines: string[] } | und
 /** What the Player arrived through: a door's index, for the tile in front of it, or nothing for the spawn. */
 export type Arrival = { door?: number; banner: string | null };
 
-/** The direction to step to go through a door. */
+/** The direction to step to go through a door: away from its front. */
 function doorStep(door: StreetDoor): Direction {
+  if (door.facing === "left") return "right";
+  if (door.facing === "right") return "left";
   return door.facing === "up" ? "down" : "up";
+}
+
+/** Which way the Player faces arriving through a door: the way its front is, into the room or street. */
+function doorFacing(door: StreetDoor | undefined): Direction {
+  return door?.facing ?? "down";
 }
 
 /** World-space text over a sign or plaque, kept crisp at the camera's zoom. */
@@ -363,10 +379,12 @@ export class StreetScene extends Phaser.Scene {
     this.hood = found.hood;
     this.outlets = found.hood.outlets;
     this.labels = found.hood.labels;
-    const door = this.data_.door;
+    // Walked in from next door: in through the exit that leads back there.
+    const walked = this.data_.walkedFrom ? walkArrivalDoor(found.hood.doors, this.data_.walkedFrom) : null;
+    const door = walked ?? this.data_.door;
+    const name = this.data_.place.kind === "home" ? `${found.name} · Home Area` : found.name;
     // The place-name banner is for arriving, not for stepping back out of a building here.
-    const banner =
-      door !== undefined ? null : this.data_.place.kind === "home" ? `${found.name} · Home Area` : found.name;
+    const banner = door !== undefined && walked === null ? null : name;
     return { ...(door === undefined ? {} : { door }), banner };
   }
 
@@ -380,6 +398,15 @@ export class StreetScene extends Phaser.Scene {
         // The Zone's name over its gate in the bottom wall.
         const at = tileCenter(door.tile);
         addLabel(this, at.x, at.y - 2, 3 * TILE_SIZE - 2, door.label, ZONE_SIGN);
+        continue;
+      }
+      if (door.target === "walk") {
+        // "← Defence Colony" on a green board over the exit; a side wall's board sits just
+        // inside, so it does not hang off the edge of the map.
+        const front = doorFront(door);
+        const side = front.x !== door.tile.x;
+        const at = tileCenter(side ? { x: door.tile.x + (front.x - door.tile.x) * 2.5, y: door.tile.y } : door.tile);
+        addLabel(this, at.x, at.y - (side ? TILE_SIZE / 2 + 2 : 2), 5 * TILE_SIZE - 2, door.label, WALK_SIGN);
         continue;
       }
       if (door.target !== "outlet" && door.target !== "interior") continue;
@@ -483,7 +510,7 @@ export class StreetScene extends Phaser.Scene {
         this.tile,
       );
     if (where && where.zone === null) this.hood = placeFriends(this.hood, this.friendsNow(where.place), this.tile);
-    this.facing = door?.facing === "up" ? "up" : "down";
+    this.facing = doorFacing(door);
     const start = tileCenter(this.tile);
     this.avatar = this.add.sprite(start.x, start.y, ASSETS.avatar, 0);
     this.avatar.setDepth(this.depthFor(this.tile.y));
@@ -1738,10 +1765,69 @@ export class StreetScene extends Phaser.Scene {
       this.leave("venue", { street: { ...this.data_, door: index } } satisfies VenueData);
     else if (door.target === "zone" && door.zone)
       this.leave("zone", { street: { ...this.data_, door: index }, zone: door.zone } satisfies ZoneData);
+    else if (door.target === "walk" && door.walk) this.walkNextDoor(door);
     else if (door.target === "station" && this.data_.place.kind === "station")
       this.leave("station", { stationId: this.data_.place.id });
     else if (door.target === "station" && this.data_.place.kind !== "home")
       this.leave("interior", { place: this.data_.place, door: index } satisfies StreetData);
+  }
+
+  /**
+   * Out through a street exit to the place next door: the server starts the walk (free, a few
+   * World Clock minutes), the Player walks off through the gap, and the next street opens at its
+   * exit back here once the walk is done. A refusal is read off the signpost.
+   */
+  private walkNextDoor(door: StreetDoor): void {
+    if (this.leaving || !door.walk) return;
+    this.leaving = true;
+    this.cancelRoute();
+    this.idle();
+    const from = streetKey(this.data_.place, this.data_.areaId ?? "");
+    const to = placeFromKey(door.walk);
+    if (!to) {
+      this.leaving = false;
+      return;
+    }
+    void travelTo(to, "walk").then((r) => {
+      if (!r.ok) {
+        this.leaving = false;
+        this.say("Signpost", [walkRefusal(r.error)]);
+        return;
+      }
+      const name = door.label.replace(/^\S+ /, "");
+      const next: StreetData = { place: r.place, areaId: this.data_.areaId ?? null, walkedFrom: from };
+      const wait = arriveBy(r) - Date.now();
+      toast(`Paidal chale ${name} ki taraf · ~${r.minutes ?? Math.round(wait / MS_PER_GAME_MINUTE)} min`, "gold", "🚶");
+      const go = () => goTo(this, "street", next);
+      // The server has the Player on the road until the walk's arrival time.
+      const arrive = () => {
+        const left = arriveBy(r) - Date.now();
+        if (left <= 0) go();
+        else this.time.delayedCall(left, go);
+      };
+      if (reducedMotion()) {
+        arrive();
+        return;
+      }
+      // Step into the gap and fade out down the road.
+      const dir = doorStep(door);
+      const d = DELTAS[dir];
+      const out = tileCenter({ x: door.tile.x + d.x, y: door.tile.y + d.y });
+      this.pauseBreath();
+      this.avatar.anims.play(`step-${dir}`, true);
+      this.tweens.add({
+        targets: this.avatar,
+        x: out.x,
+        y: out.y,
+        alpha: 0,
+        duration: STEP_MS * 3,
+        ease: "Linear",
+        onComplete: () => {
+          this.avatar.anims.stop();
+          arrive();
+        },
+      });
+    });
   }
 
   protected leave(key: string, data?: object): void {
