@@ -36,6 +36,14 @@ export type StoryFacts = {
   houseMoves: number;
   /** Promotions at an appraisal, or a switch to a higher rung. */
   promotions: number;
+  /** Big buys: a vehicle from Gaadi, or anything on EMI. */
+  bigPurchases: number;
+  /** Weddings attended (the whole night, not just the invite). */
+  weddingsAttended: number;
+  /** Mummy-Papa's Delhi visits hosted to the goodbye. */
+  familyVisits: number;
+  /** Game days since the Life began in Delhi. */
+  daysInDelhi: number;
 };
 
 export type StoryFact = keyof StoryFacts;
@@ -53,6 +61,10 @@ export const STORY_FACTS: readonly StoryFact[] = [
   "appraisals",
   "houseMoves",
   "promotions",
+  "bigPurchases",
+  "weddingsAttended",
+  "familyVisits",
+  "daysInDelhi",
 ];
 
 /** A fact reaching a number. */
@@ -199,10 +211,92 @@ export const CHAPTERS: readonly Chapter[] = [
     reward: 2000,
     outro: "Ek chhote se kamre se Cyber City ki team tak. Dilli ne sikhaya bhi, banaya bhi. Kahaani jaari hai.",
   },
+  {
+    n: 9,
+    title: "Badi Khareed",
+    where: "{area}",
+    scene: [
+      {
+        who: "Sameer",
+        text: "{company} ki salary aa rahi hai, ab kuch bada le. Scooty? Laptop? Kuch toh jo EMI pe ho.",
+      },
+      { who: "Papa", text: "Beta, kuch bhi lo, par EMI ka hisaab pehle. Aur scooty lo toh helmet pehle." },
+      { who: "{aunty}", text: "Naya kuch aaya toh mithai pehle humein. {home} ka rule hai." },
+    ],
+    goal: {
+      text: "Pehli badi khareed: Gaadi app se gaadi lo, ya kuch EMI pe khareedo.",
+      all: [[{ fact: "bigPurchases", atLeast: 1 }]],
+    },
+    reward: 700,
+    outro: "Delivery wale bhaiya ne bola 'Congratulations sir/ma'am'. Mithai {aunty} ko pahunch gayi.",
+  },
+  {
+    n: 10,
+    title: "Shaadi Mein Zaroor Aana",
+    where: "Chhatarpur / Rajouri Garden",
+    scene: [
+      {
+        who: "Ritika",
+        text: "Shaadi season aa gaya! Invite aaye toh jaana. Buffet, dhol, aur 'beta tumhari kab'. Full package.",
+      },
+      {
+        who: "Bunty",
+        text: "Shagun mein 501 se kam mat dena bhai. Aur sherwani kiraye pe le, Karol Bagh mein milti hai.",
+      },
+    ],
+    goal: {
+      text: "Kisi dost ya cousin ki shaadi attend karo (WhatsUpp pe invite aayega, Nov-Feb).",
+      all: [[{ fact: "weddingsAttended", atLeast: 1 }]],
+    },
+    reward: 1_100,
+    outro: "Pair dukh rahe hain, pet full hai, aur Bua ji ko jawab de diya. Shaadi ho gayi. Kisi aur ki.",
+  },
+  {
+    n: 11,
+    title: "Mummy-Papa Dilli Mein",
+    where: "{area} ka {home}",
+    scene: [
+      { who: "Mummy", text: "Beta, hum aa rahe hain! Tumhara {home} dekhna hai. Aur haan, saaf rakhna." },
+      {
+        who: "{landlord}",
+        text: "Aapke mummy-papa aa rahe hain? Bahut achha. Geyser ka timer unke liye bhi hai, bata dena.",
+      },
+    ],
+    goal: {
+      text: "Mummy-Papa ko Dilli ghumao (family call mein bataayenge kab aa rahe hain).",
+      all: [[{ fact: "familyVisits", atLeast: 1 }]],
+    },
+    reward: 1_500,
+    outro: "Station pe Mummy ne teen baar 'khaana time pe' bola. Bag mein ladoo hain. {home} thoda khaali lagta hai.",
+  },
+  {
+    n: 12,
+    title: "Ek Saal, {area}",
+    where: "{area}",
+    scene: [
+      { who: "Bunty", text: "Bhai, tujhe yaad hai jab tu aaya tha? Charger maanga tha. Ab bhi mera hai, waise." },
+      { who: "Ramesh Bhaiya", text: "Ek saal ho gaya beta. Pehle din chai mein cheeni kam bola tha. Aaj bhi kam." },
+      { who: "You", text: "Ek saal. {company}, {area}, Bunty, Ramesh Bhaiya ki chai. Dilli, tu toh apni ho gayi." },
+    ],
+    goal: {
+      text: "Dilli mein ek saal poora karo (365 game din).",
+      all: [[{ fact: "daysInDelhi", atLeast: 365 }]],
+    },
+    reward: 2_100,
+    outro: "Ek saal pehle ek bag ke saath aaye the. Aaj ek ghar, dost, aur ek shehar hai. Happy Dilli-versary.",
+  },
 ];
 
-/** The Player's real home, for the story's words: what it is, where, and the rent. */
-export type StoryHome = { kind: "single-room" | "pg" | "1rk" | "2bhk-share"; areaName: string; rent: number };
+/**
+ * The Player's real home, for the story's words: what it is, where, the rent, and the company
+ * they work at (when they have a job).
+ */
+export type StoryHome = {
+  kind: "single-room" | "pg" | "1rk" | "2bhk-share";
+  areaName: string;
+  rent: number;
+  companyName?: string;
+};
 
 /** The words for a Player with no Life yet. */
 export const NO_HOME: StoryHome = { kind: "single-room", areaName: "Dilli", rent: 9_000 };
@@ -228,7 +322,7 @@ export function homeOf(
   return { kind: "single-room", areaName, rent: roomRent(life.cityId) };
 }
 
-/** Fills {area}, {home}, {landlord}, {aunty} and {rent} from the Player's real home. */
+/** Fills {area}, {home}, {landlord}, {aunty}, {rent} and {company} from the Player's real life. */
 export function tellLine(text: string, home: StoryHome): string {
   if (!text.includes("{")) return text;
   const words = HOME_WORDS[home.kind];
@@ -237,7 +331,8 @@ export function tellLine(text: string, home: StoryHome): string {
     .replaceAll("{home}", words.home)
     .replaceAll("{landlord}", words.landlord)
     .replaceAll("{aunty}", words.aunty)
-    .replaceAll("{rent}", `₹${home.rent.toLocaleString("en-IN")}`);
+    .replaceAll("{rent}", `₹${home.rent.toLocaleString("en-IN")}`)
+    .replaceAll("{company}", home.companyName ?? "naukri");
 }
 
 /** A chapter as this Player reads it: its words follow where they actually live. */
