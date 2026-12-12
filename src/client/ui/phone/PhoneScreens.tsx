@@ -21,6 +21,7 @@ import { KaamChalu } from "./KaamChalu";
 import { KaamDhanda } from "./KaamDhanda";
 import { OldX } from "./OldX";
 import { Padhai } from "./Padhai";
+import { PassportApp } from "./PassportApp";
 import { PhonePaisa } from "./PhonePaisa";
 import { Rasoi } from "./Rasoi";
 import { Rishte } from "./Rishte";
@@ -77,6 +78,8 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
       return <KaamDhanda bridge={deps.bridge} />;
     case "padhai":
       return <Padhai bridge={deps.bridge} />;
+    case "passport":
+      return <PassportApp />;
     case "ugao":
       return <Ugao bridge={deps.bridge} />;
     case "jugaad":
