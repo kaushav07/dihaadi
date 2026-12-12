@@ -36,6 +36,7 @@ export class CinemaHallScene extends MallRoomScene {
   private hall!: HallData;
   private show!: Show;
   private seat = { x: 0, y: 0 };
+  private title: Phaser.GameObjects.Text | null = null;
   private screenText!: Phaser.GameObjects.Text;
   private clockText!: Phaser.GameObjects.Text;
   private screenBand!: Phaser.GameObjects.Graphics;
@@ -97,10 +98,11 @@ export class CinemaHallScene extends MallRoomScene {
       .setDepth(40)
       .fillStyle(0x05030a, 0.55)
       .fillRect(-pad, 2 * TILE_SIZE + 4, w + pad * 2, this.hood.height * TILE_SIZE + pad);
-    addLabel(this, w / 2, (this.venue.plaque.y + 0.5) * TILE_SIZE, 10 * TILE_SIZE, this.show.movie.title, {
+    this.title = addLabel(this, w / 2, (this.venue.plaque.y + 0.5) * TILE_SIZE, 10 * TILE_SIZE, this.show.movie.title, {
       bg: "#1b1b2f",
       fg: "#ffd166",
     });
+    this.pinPlaque(this.title);
     // What is on screen, on a silver band kept at the top of the view (the hall is taller than the
     // screen, and the Player sits near the back), and the clock under it.
     this.screenBand = this.add.graphics().setDepth(49);
@@ -159,9 +161,8 @@ export class CinemaHallScene extends MallRoomScene {
     if (!this.screenText) return;
     const now = this.now();
     const phase = screenAt(this.show, now);
-    // The hall is taller than the view, so the real screen (and its title) is often cropped under
-    // the top bar: the band names the film too.
-    this.screenText.setText(`${this.show.movie.title}\n${phase.text}`);
+    // The film's name is on its plaque, pinned above the band when the top wall is cropped.
+    this.screenText.setText(phase.text);
     this.clockText.setText(`${showClock(now)} · ends ${showClock(this.show.endsAt)}`);
     const at = this.playerTile();
     if (!this.sat && at.x === this.seat.x && at.y === this.seat.y) {
@@ -176,7 +177,9 @@ export class CinemaHallScene extends MallRoomScene {
     if (!this.screenText) return;
     const cam = this.cameras.main;
     const view = cam.worldView;
-    const top = view.y + UI_TOP / cam.zoom + 2;
+    // Under the top bar, and under the film's plaque when that is pinned there too.
+    const plaqueBottom = this.title ? (this.title.getBottomCenter().y ?? 0) : 0;
+    const top = Math.max(view.y + UI_TOP / cam.zoom + 2, plaqueBottom + 2);
     const width = Math.min(view.width - 8, 14 * TILE_SIZE);
     this.screenText.setWordWrapWidth(width - 8).setPosition(view.centerX, top + 3);
     const height = this.screenText.height + 6;
