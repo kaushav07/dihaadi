@@ -229,13 +229,17 @@
   margin: 0;
   font-style: italic;
 }
-.ec-pick {
-  background: #2e9e5b;
-  color: #fff;
+#ui .ec-pick {
+  background: linear-gradient(#3ad471, var(--green2));
+  box-shadow:
+    0 4px 0 #0c4a24,
+    inset 0 2px 0 rgb(255 255 255 / 0.35);
 }
-.ec-decline {
-  background: #c62828;
-  color: #fff;
+#ui .ec-decline {
+  background: linear-gradient(#ff7a7a, #b81a1a);
+  box-shadow:
+    0 4px 0 #6a0d0d,
+    inset 0 2px 0 rgb(255 255 255 / 0.35);
 }
 @keyframes ec-ring {
   0%,
