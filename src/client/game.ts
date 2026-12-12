@@ -38,6 +38,7 @@ export function startGame(parent: HTMLElement, bridge: Bridge): Phaser.Game {
     ],
   });
   game.registry.set("bridge", bridge);
+  releaseKeysWhileTyping(game);
   // A Ubar booked from Home, the map or a station hall: no street to drive off from, so go
   // straight to the destination's street. Streets and venues play their own ride.
   bridge.on("ride:started", (ride) => {
@@ -55,4 +56,27 @@ export function startGame(parent: HTMLElement, bridge: Bridge): Phaser.Game {
     }
   });
   return game;
+}
+
+/** True for an element the Player types into: a text box, a text area or editable text. */
+export function isTypingTarget(el: EventTarget | null): boolean {
+  if (!(el instanceof HTMLElement)) return false;
+  if (el.isContentEditable || el instanceof HTMLTextAreaElement) return true;
+  return el instanceof HTMLInputElement && !["button", "checkbox", "radio", "range", "submit"].includes(el.type);
+}
+
+/**
+ * Scenes capture W, A, S, D, E and Space for walking, which swallowed those letters in every text
+ * box (WhatsUpp, a typed reply to Mummy). While a text box has focus the game's keyboard is off.
+ */
+function releaseKeysWhileTyping(game: Phaser.Game): void {
+  const sync = () => {
+    const kb = game.input?.keyboard;
+    if (kb) kb.enabled = !isTypingTarget(document.activeElement);
+  };
+  document.addEventListener("focusin", sync);
+  document.addEventListener("focusout", () => setTimeout(sync, 0));
+  game.events.once(Phaser.Core.Events.DESTROY, () => {
+    document.removeEventListener("focusin", sync);
+  });
 }
