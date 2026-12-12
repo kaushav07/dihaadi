@@ -4,12 +4,13 @@ import { DISTRICTS, type District, districtOf } from "./district";
 import { expectPlayable } from "./expect-playable";
 import {
   doorFront,
+  EMPTY,
   generateNeighbourhood,
   NEIGHBOURHOOD_HEIGHT,
   type Neighbourhood,
   type StreetPlace,
 } from "./neighbourhood";
-import { T } from "./tiles";
+import { OVERHEAD_TILES, T } from "./tiles";
 
 /** Every place on the map, by district. */
 const places: StreetPlace[] = [
@@ -68,6 +69,18 @@ describe("district layouts", () => {
       const n = homeIn(d);
       for (const t of tiles) expect(has(n, t), `${d} has tile ${t}`).toBe(true);
     }
+  });
+
+  it("let the Player walk under wires and the viaduct, but not through a boom barrier", () => {
+    for (const d of DISTRICTS) {
+      const n = homeIn(d);
+      n.deco.forEach((id, k) => {
+        if (OVERHEAD_TILES.has(id) && n.build[k] === EMPTY)
+          expect(n.collide[k], `${d} overhead ${id} at ${k}`).toBe(false);
+        if (id === T.boomBarrier) expect(n.collide[k], `${d} boom barrier at ${k}`).toBe(true);
+      });
+    }
+    expect(OVERHEAD_TILES.has(T.boomBarrier)).toBe(false);
   });
 
   it("are the same every time for the same place", () => {
