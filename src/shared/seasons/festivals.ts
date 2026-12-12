@@ -584,15 +584,18 @@ export function festivalCalendar(year: number): FestivalSpan[] {
 /** A festival on a given day, and which of its days it is (0 = the first). */
 export type FestivalDay = { festival: Festival; dayIndex: number };
 
-/** The festivals on a game date (New Year's Day counts the span that started on 31 December). */
+/**
+ * The festivals on a game date (New Year's Day counts the span that started on 31 December). A
+ * one-day festival leads: on Dussehra, the last day of Durga Puja, the day is Dussehra's.
+ */
 export function festivalsOn(d: GameDay): FestivalDay[] {
   const today = dayNumber(d);
-  const out: FestivalDay[] = [];
+  const out: { day: FestivalDay; days: number }[] = [];
   for (const span of [...festivalCalendar(d.year - 1), ...festivalCalendar(d.year)]) {
     const i = today - dayNumber(span.start);
-    if (i >= 0 && i < span.days) out.push({ festival: FESTIVALS[span.id], dayIndex: i });
+    if (i >= 0 && i < span.days) out.push({ day: { festival: FESTIVALS[span.id], dayIndex: i }, days: span.days });
   }
-  return out;
+  return out.sort((a, b) => Number(a.days > 1) - Number(b.days > 1)).map((f) => f.day);
 }
 
 /** What offices do on a game date because of a festival: a holiday beats a half-day; null on an ordinary day. */
