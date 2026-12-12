@@ -1,0 +1,130 @@
+{
+  "id": "audit-analyst",
+  "name": "Audit Analyst",
+  "description": "Ticks every voucher against the ledger, finds the forty rupees nobody can explain, and writes it up before the partner asks.",
+  "skills": [
+    {
+      "skillId": "documentation",
+      "weight": 5
+    },
+    {
+      "skillId": "time-management",
+      "weight": 4
+    },
+    {
+      "skillId": "databases",
+      "weight": 3
+    },
+    {
+      "skillId": "stakeholder-management",
+      "weight": 2
+    },
+    {
+      "skillId": "communication",
+      "weight": 1
+    }
+  ],
+  "workItems": [
+    {
+      "id": "vouching-sample",
+      "title": "Vouch 40 purchase vouchers",
+      "description": "Match each voucher to its bill, its GRN and its approval. One bill is a photo of a photo on WhatsApp.",
+      "urgency": "medium",
+      "baseDeadlineHours": 8,
+      "effort": 3,
+      "skills": ["documentation", "time-management"]
+    },
+    {
+      "id": "bank-reconciliation",
+      "title": "Reconcile the bank statement with the ledger",
+      "description": "The books say ₹12,40,318. The bank says ₹12,40,278. Somewhere in March, forty rupees went for chai.",
+      "urgency": "medium",
+      "baseDeadlineHours": 12,
+      "effort": 3,
+      "skills": ["databases", "documentation"]
+    },
+    {
+      "id": "ledger-scrutiny",
+      "title": "Scrutinise the travel expense ledger",
+      "description": "Somebody claimed a Gurugram-Noida cab every day of Diwali week. The office was shut.",
+      "urgency": "low",
+      "baseDeadlineHours": 24,
+      "effort": 2,
+      "skills": ["documentation"]
+    },
+    {
+      "id": "tds-tick-and-tie",
+      "title": "Tie the TDS ledger to Form 26AS",
+      "description": "Two vendors share a PAN. One of them is the client's brother-in-law. Nobody wants to talk about it.",
+      "urgency": "high",
+      "baseDeadlineHours": 4,
+      "effort": 3,
+      "skills": ["databases", "time-management"]
+    },
+    {
+      "id": "stock-count-sheets",
+      "title": "Type up the stock count sheets",
+      "description": "You counted 312 cartons in a Kundli godown in May. The sheets smell of the godown.",
+      "urgency": "low",
+      "baseDeadlineHours": 12,
+      "effort": 2,
+      "skills": ["documentation", "time-management"]
+    },
+    {
+      "id": "client-pbc-followup",
+      "title": "Chase the client for the PBC list",
+      "description": "The 'Prepared by Client' list is due today. The client's accountant has gone to a wedding in Meerut.",
+      "urgency": "medium",
+      "baseDeadlineHours": 8,
+      "effort": 2,
+      "skills": ["stakeholder-management", "communication"]
+    },
+    {
+      "id": "working-papers-review-notes",
+      "title": "Clear the manager's review notes",
+      "description": "Thirty-one yellow sticky comments on your working papers. Number nine just says '??'.",
+      "urgency": "high",
+      "baseDeadlineHours": 4,
+      "effort": 3,
+      "skills": ["documentation", "time-management"]
+    },
+    {
+      "id": "signing-deadline-ticks",
+      "title": "Finish the ticks before the partner signs",
+      "description": "The partner signs the report at 6. Every schedule needs a tick mark, a cross-reference and your initials.",
+      "urgency": "critical",
+      "baseDeadlineHours": 3,
+      "effort": 4,
+      "skills": ["time-management", "documentation"]
+    }
+  ],
+  "approachText": {
+    "by-the-book": {
+      "label": "Vouch every entry, tick every box",
+      "hint": "Voucher, bill, approval, ledger, for every line. Rewards the Skills the work needs.",
+      "outcomes": {
+        "great": ["Every tick ties. The manager closed your file without a single sticky note."],
+        "ok": ["Done and referenced. Two vouchers are 'awaiting from client', which is audit for 'lost'."],
+        "sloppy": ["You ticked the wrong ledger for an hour. The totals agree, with the wrong company."]
+      }
+    },
+    "quick-hack": {
+      "label": "Sample small, extrapolate big",
+      "hint": "Check five, assume the other ninety-five. Fast, but swings wildly.",
+      "outcomes": {
+        "great": ["Your five samples were the only five that mattered. Professional scepticism, luckily."],
+        "ok": ["Mostly fine. The manager asked for ten more samples and a better reason."],
+        "sloppy": ["The one voucher you skipped was the ₹4 lakh one. It is now a 'management letter point'."]
+      }
+    },
+    "sweet-talk": {
+      "label": "Ask the client's accountant nicely",
+      "hint": "Chai with the client's accounts team, and the papers appear. Rewards people Skills.",
+      "outcomes": {
+        "great": ["One chai and the client's accountant brought every bill, filed in order. Unheard of."],
+        "ok": ["He found most of the bills and promised the rest 'by evening, pakka'."],
+        "sloppy": ["He was so helpful he also explained the books his way. Now the notes disagree with you."]
+      }
+    }
+  }
+}
