@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import type { Season } from "../../shared/seasons/season";
 import type { WorldDay } from "../../shared/seasons/today";
 import type { Weather } from "../../shared/seasons/weather";
+import { T } from "../../shared/world/tiles";
 import { reducedMotion } from "../juice";
 
 /**
@@ -150,5 +151,74 @@ export function holiColours(sprites: Phaser.GameObjects.Sprite[], seed: number):
   const colours = [0xff8fc8, 0x9ee493, 0xffe066, 0x8ecae6, 0xffb38a];
   sprites.forEach((s, i) => {
     if ((i + seed) % 4 !== 3) s.setTint(colours[(i + seed) % colours.length] as number);
+  });
+}
+
+/** How a festival decoration moves: kites bob on the breeze, lights and lanterns twinkle. */
+export type DecorMotion = "bob" | "twinkle";
+
+const MOTION: ReadonlyMap<number, DecorMotion> = new Map([
+  [T.kite, "bob"],
+  [T.stringLights, "twinkle"],
+  [T.starLantern, "twinkle"],
+  [T.eidLantern, "twinkle"],
+]);
+
+/** Whether a deco tile moves, and how; null for one that sits still. */
+export function decorMotion(id: number): DecorMotion | null {
+  return MOTION.get(id) ?? null;
+}
+
+/**
+ * Which of two twinkle phases a light at (x, y) is in, so neighbouring bulbs alternate
+ * like a real string instead of all blinking at once.
+ */
+export function twinklePhase(x: number, y: number): 0 | 1 {
+  return (x + y) % 2 === 0 ? 0 : 1;
+}
+
+/**
+ * Brings the moving decorations to life, cheaply: each is drawn as an image (not a layer
+ * tile), kites share one gentle bob per kite with a staggered start, and lights share just
+ * two alpha tweens (one per phase). No new art, no per-frame code. Reduced motion: still.
+ */
+export function animateDecor(
+  scene: Phaser.Scene,
+  items: { id: number; x: number; y: number }[],
+  frame: (id: number) => string,
+  texture: string,
+  tile: number,
+  depth: number,
+): void {
+  const still = reducedMotion();
+  const phases: [Phaser.GameObjects.Image[], Phaser.GameObjects.Image[]] = [[], []];
+  items.forEach(({ id, x, y }, i) => {
+    const img = scene.add.image(x * tile + tile / 2, y * tile + tile / 2, texture, frame(id)).setDepth(depth);
+    const motion = decorMotion(id);
+    if (still || !motion) return;
+    if (motion === "twinkle") phases[twinklePhase(x, y)].push(img);
+    else
+      scene.tweens.add({
+        targets: img,
+        y: img.y - 2,
+        duration: 900 + (i % 3) * 150,
+        delay: (i * 230) % 900,
+        ease: "Sine.easeInOut",
+        yoyo: true,
+        repeat: -1,
+      });
+  });
+  phases.forEach((group, p) => {
+    if (group.length === 0) return;
+    scene.tweens.add({
+      targets: group,
+      alpha: 0.45,
+      duration: 700,
+      delay: p * 700,
+      ease: "Stepped",
+      easeParams: [2],
+      yoyo: true,
+      repeat: -1,
+    });
   });
 }
