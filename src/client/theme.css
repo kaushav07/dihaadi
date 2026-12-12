@@ -774,7 +774,12 @@ body {
     height: 24px;
   }
   #ui .tab {
-    font-size: 10px;
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  .tabbar {
+    gap: 4px;
+    padding: 6px;
   }
   /* On a phone the balance must show in full: the name gives way to its initial. */
   .hud {
