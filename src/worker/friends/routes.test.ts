@@ -20,6 +20,19 @@ describe("/api/friends", () => {
     expect(body.plans).toEqual([]);
   });
 
+  it("words the friends' messages for the Player's real home", async () => {
+    const k = socialKit();
+    await k.withLife("greater-noida", "greater-noida-west");
+    k.clock.now = at(21);
+    const { body } = await k.call("GET", "/friends");
+    expect(body.home).toEqual({ kind: "single-room", areaName: "Greater Noida West", rent: 7_000 });
+    const threads = body.threads as { friendId: string; status: string; messages: { text: string }[] }[];
+    const bunty = threads.find((t) => t.friendId === "bunty");
+    expect(bunty?.status).toContain("kamra wala, Greater Noida West");
+    expect(bunty?.messages[0]?.text).toContain("Greater Noida West");
+    expect(JSON.stringify(threads)).not.toMatch(/\{(area|home|landlord|aunty|rent)\}/);
+  });
+
   it("chats once a day, and the points add up to a level", async () => {
     const k = socialKit();
     await k.withLife();

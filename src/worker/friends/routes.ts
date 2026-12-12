@@ -29,6 +29,7 @@ import {
   reminderOutcome,
 } from "../../shared/social/loan";
 import { checkPlanAttendance, dayKeyOf, planById, planOpen, plansFor } from "../../shared/social/plans";
+import { NO_HOME, tellLine } from "../../shared/social/story";
 import { placeKey } from "../../shared/travel";
 import { hourOf } from "../../shared/world/hours";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
@@ -37,6 +38,7 @@ import { lifeStore } from "../life/store";
 import { locationStore } from "../location/store";
 import { needsNow } from "../shop/needs-now";
 import { shopStore } from "../shop/store";
+import { storyHome } from "../story/facts";
 import { type FriendshipState, friendStore } from "./store";
 
 const Action = z.enum(FRIEND_ACTIONS);
@@ -84,7 +86,11 @@ export function friendRoutes(deps: SessionDeps) {
     const where = await whereNow(db, playerId, now);
     const t = realToGame(now);
     const store = friendStore(db);
-    const [rows, loan] = await Promise.all([store.friendships(playerId), store.loan(playerId)]);
+    const [rows, loan, home] = await Promise.all([
+      store.friendships(playerId),
+      store.loan(playerId),
+      storyHome(db, playerId).then((h) => h ?? NO_HOME),
+    ]);
     const plans = plansFor(t, levelsOf(rows));
     const planStates = await store.plans(
       playerId,
@@ -119,12 +125,18 @@ export function friendRoutes(deps: SessionDeps) {
       friends,
       plans: plans.map((p) => ({ ...p, status: statusOf(p.planId), open: planOpen(p, t) })),
       loan: { ...loan, offered: loanOffered(buntyLevel, loan), amount: LOAN_AMOUNT },
+      // Where the Player lives, so the friends' words follow it ({home}, {area}, {aunty}...).
+      home,
       threads: friendInbox({
         points: pointsOf(rows),
         plans: plans.map((p) => ({ ...p, status: statusOf(p.planId) })),
         loan,
         dayKey: day.dayKey,
-      }),
+      }).map((t) => ({
+        ...t,
+        status: tellLine(t.status, home),
+        messages: t.messages.map((m) => ({ ...m, text: tellLine(m.text, home) })),
+      })),
     });
   });
 
@@ -241,7 +253,7 @@ export function friendRoutes(deps: SessionDeps) {
     return c.json({
       friendId: friend.id,
       action: a,
-      line: friendLine(friend, a, level),
+      line: tellLine(friendLine(friend, a, level), (await storyHome(db, playerId)) ?? NO_HOME),
       points,
       level,
       levelUp: level > levelOf(row?.points ?? 0),
