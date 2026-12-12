@@ -16,8 +16,6 @@ import {
   fuelNeeded,
   HELMET_PRICE,
   impoundDue,
-  licenceFee,
-  licenceTest,
   listingsFor,
   listingsLeft,
   listingWeek,
@@ -25,7 +23,6 @@ import {
   MODELS,
   ParkingSchema,
   parkingFee,
-  passesLicence,
   type ResaleQuote,
   rcTransferFee,
   resaleQuote,
@@ -51,8 +48,6 @@ const PickBody = z.object({ vehicleId: VehicleId });
 const DriveBody = z.object({ vehicleId: VehicleId, to: PlaceSchema, parking: ParkingSchema });
 /** The value the Player was quoted, so a changed price is never taken silently. */
 const SellBody = z.object({ vehicleId: VehicleId, value: z.number().int().min(0).max(10_000_000) });
-const KindSchema = z.enum(["two-wheeler", "car"]);
-const LicenceBody = z.object({ kind: KindSchema, answers: z.record(z.string().max(40), z.number().int()) });
 
 /** The resale quote for one of the Player's vehicles. */
 function quoteFor(state: VehicleRecord, vehicle: VehicleState, now: number): ResaleQuote {
@@ -99,10 +94,10 @@ const gameDay = (now: number) => {
 /**
  * The Player's own vehicles: `GET /vehicle` (the vehicles, challans, licences and this week's
  * OldX listings), buying one (up to {@link MAX_VEHICLES}), filling up at real NCR prices, PUC
- * and insurance renewals, a helmet, paying challans, the RC transfer, the licence test, getting
+ * and insurance renewals, a helmet, paying challans, the RC transfer, getting
  * a towed vehicle out of the pound, and `POST /vehicle/drive`, which burns fuel, pays the parking
  * and may file challans (or call the towing crane). The Worker works every price out again and
- * charges only that.
+ * charges only that. Licences come from the RTO (`/economy/rto`), into the same `licences` rows.
  */
 export function vehicleRoutes(deps: SessionDeps) {
   const app = new Hono<{ Bindings: Env; Variables: { playerId: string } }>();
@@ -259,39 +254,6 @@ export function vehicleRoutes(deps: SessionDeps) {
     const bankBalance = await vehicleStore(db).release(playerId, vehicle.id, price);
     if (bankBalance === null) return c.json({ error: "insufficient_funds", price }, 402);
     return c.json({ ...view(await vehicleStore(db).get(playerId), now), price, bankBalance }, 201);
-  });
-
-  /** The licence test's questions for a class, today: the same until the game day turns. */
-  app.get("/licence/:kind", async (c) => {
-    const kind = KindSchema.safeParse(c.req.param("kind"));
-    if (!kind.success) return c.json({ error: "invalid_kind" }, 400);
-    const playerId = c.get("playerId");
-    const { day } = gameDay(deps.now());
-    const questions = licenceTest(`${playerId}|${kind.data}|${day}`).map(({ answer: _a, ...q }) => q);
-    return c.json({ kind: kind.data, fee: licenceFee(kind.data), questions });
-  });
-
-  app.post("/licence", async (c) => {
-    const body = LicenceBody.safeParse(await c.req.json().catch(() => null));
-    if (!body.success) return c.json({ error: "invalid_body" }, 400);
-    const playerId = c.get("playerId");
-    const db = deps.db(c.env);
-    const now = deps.now();
-    const life = await lifeStore(db).get(playerId);
-    if (!life) return c.json({ error: "no_life" }, 404);
-    const state = await vehicleStore(db).get(playerId);
-    const { kind, answers } = body.data;
-    if (state.licences.includes(kind)) return c.json({ error: "has_licence" }, 409);
-    const price = licenceFee(kind);
-    const questions = licenceTest(`${playerId}|${kind}|${gameDay(now).day}`);
-    const passed = passesLicence(questions, answers);
-    const bankBalance = await vehicleStore(db).licence(playerId, kind, price, passed, now);
-    if (bankBalance === null) return c.json({ error: "insufficient_funds", price }, 402);
-    const right = questions.filter((q) => answers[q.id] === q.answer).length;
-    return c.json(
-      { ...view(await vehicleStore(db).get(playerId), now), passed, right, of: questions.length, price, bankBalance },
-      201,
-    );
   });
 
   app.post("/challans/:id/pay", async (c) => {

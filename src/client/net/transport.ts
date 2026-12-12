@@ -97,14 +97,6 @@ export const driveTo = (vehicleId: string, to: Place, parking: Parking) =>
       challans: { offence: Offence; amount: number }[];
     }
   >("POST", "/api/vehicle/drive", { vehicleId, to, parking });
-export const licenceTest = (kind: VehicleKind) =>
-  send<{ kind: VehicleKind; fee: number; questions: Omit<LicenceQuestion, "answer">[] }>(
-    "GET",
-    `/api/vehicle/licence/${kind}`,
-  );
-export const takeLicenceTest = (kind: VehicleKind, answers: Record<string, number>) =>
-  send<Changed & { passed: boolean; right: number; of: number }>("POST", "/api/vehicle/licence", { kind, answers });
-
 /** What a failed transport call means, in Hinglish. */
 export const TRANSPORT_ERRORS: Record<string, string> = {
   insufficient_funds: "Bank mein itne paise nahi hain.",
