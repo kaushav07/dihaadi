@@ -7,7 +7,7 @@ import { addGameDays } from "../../shared/jobs/game-time";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
-import { jobs, lives, playerEconomy, playerLocations } from "../db/schema";
+import { jobs, lives, playerEconomy, playerItems, playerLocations } from "../db/schema";
 import { createTestDb } from "../db/test-db";
 
 const BASE = "https://dihaadi.test";
@@ -221,6 +221,8 @@ describe("/api/office", () => {
     const r = await post(cookie, "/santa", { itemId: gift.id });
     expect(r.status).toBe(201);
     expect(r.body.santa?.done?.got).toBeTruthy();
+    const bag = await db.select().from(playerItems).where(eq(playerItems.source, "santa")).all();
+    expect(bag).toHaveLength(1);
     expect(await balance()).toBe(before - gift.price);
     expect((await post(cookie, "/santa", { itemId: gift.id })).body.error).toBe("already_gifted");
   });

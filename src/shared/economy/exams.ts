@@ -1,7 +1,7 @@
 import type { MonthKey } from "../pay-day";
 import { seededRng } from "../world/random";
-import { parseMonth } from "./months";
 import type { Service } from "./civil-services";
+import { parseMonth } from "./months";
 
 /**
  * Exam tracks: the UPSC Civil Services (prelims, mains, interview) and the CAT. Coaching in Old

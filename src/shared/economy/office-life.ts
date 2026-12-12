@@ -366,7 +366,24 @@ export const FUNNY_GIFTS: readonly string[] = [
   "Soan papdi. Of course it's soan papdi.",
 ];
 
-export type Gifted = { office: OfficeLife; cost: number; mood: number; got: string; line: string };
+/** The most the gift you get back is worth: the colleagues who draw your name keep it cheap. */
+const RECEIVED_MAX = 250;
+
+export type Gifted = {
+  office: OfficeLife;
+  cost: number;
+  mood: number;
+  got: string;
+  /** The catalog item that lands in the bag with the funny note. */
+  gotItem: string;
+  line: string;
+};
+
+/** The thing you get from your Secret Santa, a shop item picked the same way every time. */
+export function santaReceived(playerId: string, year: number): string {
+  const cheap = santaOptions().filter((i) => i.price <= RECEIVED_MAX);
+  return seededRng(`santa-item:${playerId}:${year}`).pick(cheap).id;
+}
 
 /** Giving your Secret Santa gift, in December: once a year; you get a funny one back. */
 export function giveSanta(
@@ -387,6 +404,7 @@ export function giveSanta(
     cost: item.price,
     mood: 5,
     got,
+    gotItem: santaReceived(playerId, year),
     line: thoughtful
       ? `Your ${item.name} is the hit of the exchange. You got: ${got}`
       : `Your ${item.name} gets a polite 'aww'. You got: ${got}`,

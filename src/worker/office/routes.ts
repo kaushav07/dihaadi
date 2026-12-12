@@ -1,3 +1,4 @@
+import { and, eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 import { rosterSeed } from "../../shared/attendance";
@@ -30,15 +31,17 @@ import { gameMonthKey, gameMonthOf } from "../../shared/jobs/game-time";
 import { ncrMap } from "../../shared/map";
 import { roles } from "../../shared/roles";
 import type { Company } from "../../shared/schema/companies";
+import { BAG_LIMIT } from "../../shared/shop";
 import { LOOKBACK_GAME_DAYS, workItemsBetween } from "../../shared/work/generate";
 import { dateOf, shiftDate } from "../../shared/work/schedule";
 import { officeTheme } from "../../shared/world/office-theme";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
 import type { Db } from "../db";
-import type { JobRow } from "../db/schema";
-import { economyStore } from "../economy/store";
+import { type JobRow, playerEconomy, playerItems } from "../db/schema";
+import { type Extra, economyStore } from "../economy/store";
 import { syncEconomy } from "../economy/sync";
 import { locationStore } from "../location/store";
+import { shopStore } from "../shop/store";
 import { workStore } from "../work/store";
 
 const RatingBody = z.object({
@@ -185,13 +188,14 @@ export function officeRoutes(deps: SessionDeps) {
   }
 
   type Decision =
-    | { state: EconomyState; moves?: Move[]; result: Record<string, unknown> }
+    | { state: EconomyState; moves?: Move[]; extra?: Extra; result: Record<string, unknown> }
     | { error: string; status: 402 | 403 | 404 | 409 };
 
   function change<S extends z.ZodTypeAny | null>(
     path: string,
     schema: S,
-    decide: (ctx: Ctx & { body: S extends z.ZodTypeAny ? z.infer<S> : undefined }) => Decision,
+    decide: (ctx: Ctx & { body: S extends z.ZodTypeAny ? z.infer<S> : undefined; db: Db; bag: number }) => Decision,
+    opts: { bag?: boolean } = {},
   ) {
     app.post(path, async (c) => {
       let body: unknown;
@@ -205,12 +209,13 @@ export function officeRoutes(deps: SessionDeps) {
       const ctx = await load(db, c.get("playerId"), now);
       if (!ctx) return c.json({ error: "no_life" }, 404);
       if (!ctx.job || !ctx.company) return c.json({ error: "no_job" }, 404);
-      const out = decide({ ...ctx, body: body as never });
+      const bag = opts.bag ? (await shopStore(db).bag(ctx.playerId)).length : 0;
+      const out = decide({ ...ctx, db, bag, body: body as never });
       if ("error" in out) return c.json({ error: out.error }, out.status);
       const moves = out.moves ?? [];
       const need = -moves.reduce((n, m) => n + Math.min(0, m.amount), 0);
       if (need > ctx.balance) return c.json({ error: "insufficient_funds", price: need }, 402);
-      const after = await economyStore(db).commit(ctx.playerId, ctx.rev, out.state, moves, { need });
+      const after = await economyStore(db).commit(ctx.playerId, ctx.rev, out.state, moves, { need, extra: out.extra });
       if (after === null) return c.json({ error: "try_again" }, 409);
       const fresh = await load(db, ctx.playerId, now);
       return c.json({ ...(fresh ? view(fresh) : {}), ...out.result, balance: after }, 201);
@@ -275,20 +280,43 @@ export function officeRoutes(deps: SessionDeps) {
     };
   });
 
-  change("/santa", SantaBody, ({ state, now, playerId, body }) => {
-    const t = realToGame(now);
-    const r = giveSanta(state.office, playerId, t.year, t.month, body.itemId);
-    if ("error" in r) return { error: r.error, status: 409 };
-    const gift = santaOptions().find((i) => i.id === body.itemId);
-    return {
-      state: notify(
-        { ...withOffice(state, r.office), mood: addMood(state.mood, r.mood, now) },
-        { month: month(now), kind: "career", text: `Secret Santa: ${r.line}` },
-      ),
-      moves: [{ amount: -r.cost, note: `Secret Santa gift: ${gift?.name ?? body.itemId}` }],
-      result: { line: r.line, got: r.got },
-    };
-  });
+  change(
+    "/santa",
+    SantaBody,
+    ({ state, now, playerId, body, bag, db }) => {
+      const t = realToGame(now);
+      const r = giveSanta(state.office, playerId, t.year, t.month, body.itemId);
+      if ("error" in r) return { error: r.error, status: 409 };
+      const gift = santaOptions().find((i) => i.id === body.itemId);
+      return {
+        state: notify(
+          { ...withOffice(state, r.office), mood: addMood(state.mood, r.mood, now) },
+          { month: month(now), kind: "career", text: `Secret Santa: ${r.line}` },
+        ),
+        moves: [{ amount: -r.cost, note: `Secret Santa gift: ${gift?.name ?? body.itemId}` }],
+        // The gift you get lands in the bag, unless the bag is full.
+        extra:
+          bag < BAG_LIMIT
+            ? (g) => [
+                db.insert(playerItems).select(
+                  db
+                    .select({
+                      id: sql<string>`${`${playerId}:santa:${t.year}`}`.as("id"),
+                      playerId: sql<string>`${playerId}`.as("player_id"),
+                      itemId: sql<string>`${r.gotItem}`.as("item_id"),
+                      source: sql<string>`'santa'`.as("source"),
+                      availableAt: sql<number>`${now}`.as("available_at"),
+                    })
+                    .from(playerEconomy)
+                    .where(and(eq(playerEconomy.playerId, playerId), g)),
+                ),
+              ]
+            : undefined,
+        result: { line: r.line, got: r.got, gotItem: r.gotItem },
+      };
+    },
+    { bag: true },
+  );
 
   change("/event", ChoiceBody, ({ state, job, now, playerId, body }) => {
     const shift = job && shiftNow(job.workSchedule, rosterSeed(playerId), now);
