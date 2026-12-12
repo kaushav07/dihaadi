@@ -7,7 +7,14 @@ export const npcLines = npcLinesSchema.parse(data);
 /** A character by line set id, "<theme>.<character>", for example "office.hr". */
 export function npcCharacter(lineSetId: string): NpcCharacter | undefined {
   const [theme, id] = lineSetId.split(".");
-  if (theme !== "residential" && theme !== "office" && theme !== "station" && theme !== "venue" && theme !== "zone")
+  if (
+    theme !== "residential" &&
+    theme !== "office" &&
+    theme !== "station" &&
+    theme !== "venue" &&
+    theme !== "zone" &&
+    theme !== "local"
+  )
     return undefined;
   return id ? npcLines[theme][id] : undefined;
 }
