@@ -300,6 +300,14 @@ export function listingsFor(week: string): Listing[] {
   });
 }
 
+/**
+ * The listings still for sale to this Player: an ad they bought from is gone. Their vehicle ids
+ * end in the listing's id (`${playerId}:${listingId}`).
+ */
+export function unsoldListings(listings: Listing[], owned: { id: string }[]): Listing[] {
+  return listings.filter((l) => !owned.some((v) => v.id.endsWith(`:${l.id}`)));
+}
+
 /** The game week a moment falls in, as `year-month-week`, for listings. */
 export function listingWeek(t: { year: number; month: number; day: number }): string {
   return `${t.year}-${t.month}-${Math.floor((t.day - 1) / 7)}`;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { type Listing, MAX_VEHICLES, MODELS } from "../../../shared/vehicle";
+import { type Listing, MAX_VEHICLES, MODELS, unsoldListings } from "../../../shared/vehicle";
 import type { Bridge } from "../../bridge";
 import { formatRupees } from "../../juice";
 import { buyVehicle, fetchVehicle, garageOf, sellVehicle, transportError, type VehicleView } from "../../net/transport";
@@ -135,7 +135,7 @@ export function OldX({ bridge }: { bridge: Bridge }) {
       <h3 class="ub-where">Fresh recommendations near you</h3>
       {error && <p class="ub-error">{error}</p>}
       <ul class="ub-list">
-        {view.listings.map((l, i) => {
+        {unsoldListings(view.listings, view.vehicles).map((l, i) => {
           const spec = MODELS[l.model];
           return (
             <li key={l.id} style={{ animationDelay: `${i * 50}ms` }}>

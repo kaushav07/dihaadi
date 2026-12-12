@@ -27,6 +27,7 @@ import {
   rcTransferFee,
   resaleQuote,
   tankMilli,
+  unsoldListings,
 } from "./vehicle";
 
 describe("own vehicle", () => {
@@ -208,5 +209,16 @@ describe("driveDestinations", () => {
     expect(list.some((d) => d.place.kind === "home")).toBe(true);
     expect(list.filter((d) => d.place.kind === "station").length).toBeLessThanOrEqual(DRIVE_MAX_STATIONS);
     expect(list.some((d) => d.place.kind === "hub" && d.place.id === "connaught-place")).toBe(false);
+  });
+});
+
+describe("unsoldListings", () => {
+  it("drops the ads the Player already bought from, so OldX does not offer them again", () => {
+    const listings = listingsFor("2025-5-0");
+    const bought = listings[1];
+    if (!bought) throw new Error("no listing");
+    const left = unsoldListings(listings, [{ id: `player-1:${bought.id}` }]);
+    expect(left).toHaveLength(listings.length - 1);
+    expect(left.some((l) => l.id === bought.id)).toBe(false);
   });
 });
