@@ -41,6 +41,8 @@ export type Deps = AuthDeps & {
   /** Who is making this request, or null when nobody is signed in. */
   identify: (c: Context<{ Bindings: Env }>) => Promise<Identity | null>;
   /** Development only: meter D1 rows per request, warn over these thresholds, add x-d1-rows-* headers. */
+  /** A uniform [0,1) roll for hidden chance; defaults to crypto. Tests inject one. */
+  random?: () => number;
   meter?: { warnRowsRead?: number; warnRowsWritten?: number };
 };
 
