@@ -2,14 +2,19 @@ import { describe, expect, it } from "vitest";
 import { companies } from "../companies";
 import { newCard, spend } from "./credit-card";
 import { housingOption, newLease } from "./housing";
+import { fundNav, holdingValue } from "./funds";
+import { goldValue } from "./gold";
 import { fdMaturityValue, navOf } from "./invest";
 import {
   countMilestone,
   type EconomyState,
   isStepUp,
   milestonesOf,
+  holdingOf,
   netWorth,
   newEconomy,
+  portfolioValue,
+  withHolding,
   normalizeEconomy,
   notify,
   settleMonth,
@@ -65,6 +70,29 @@ describe("settling a month", () => {
     expect(r.moves[0]?.amount).toBe(fdMaturityValue(state.fds[0] as never));
     expect(r.state.fds).toEqual([]);
     expect(r.state.sip?.units).toBeCloseTo(1_000 / navOf("2027-06"), 3);
+  });
+
+  it("runs SIPs in the other funds too, with their own UPI lines", () => {
+    const state = {
+      ...newEconomy(),
+      funds: { debt: { monthly: 2_000, units: 0, invested: 0, active: true } },
+    };
+    const r = settleMonth(state, { ...ctx, month: "2027-06", balance: 5_000 });
+    expect(r.moves).toEqual([{ amount: -2_000, note: "SIP: Gullak Short Duration Debt Fund" }]);
+    expect(r.state.funds.debt?.invested).toBe(2_000);
+    expect(r.state.funds.debt?.units).toBeCloseTo(2_000 / fundNav("debt", "2027-06"), 3);
+  });
+
+  it("settles the month's returns into a portfolio notice", () => {
+    const state = {
+      ...newEconomy(),
+      funds: { "flexi-cap": { monthly: 0, units: 100, invested: 10_000, active: false } },
+      gold: { digital: 1, coins: 0, invested: 12_360 },
+    };
+    const r = settleMonth(state, { ...ctx, month: "2027-06", balance: 0 });
+    const note = r.state.inbox.find((n) => n.kind === "invest");
+    expect(note?.text).toContain(`₹${portfolioValue(state, "2027-07").toLocaleString("en-IN")}`);
+    expect(r.moves).toEqual([]);
   });
 
   it("bounces the SIP when broke", () => {
@@ -137,5 +165,34 @@ describe("milestones", () => {
     expect(isStepUp("senior", "senior")).toBe(false);
     expect(isStepUp("lead", "junior")).toBe(false);
     expect(isStepUp(null, "lead")).toBe(false);
+  });
+});
+
+describe("fund holdings", () => {
+  it("keeps the index fund in the old SIP field and the rest by id", () => {
+    const h = { monthly: 0, units: 5, invested: 500, active: false };
+    let state = withHolding(newEconomy(), "index", h);
+    expect(state.sip).toEqual(h);
+    state = withHolding(state, "large-cap", h);
+    expect(holdingOf(state, "large-cap")).toEqual(h);
+    state = withHolding(state, "large-cap", null);
+    expect(state.funds).toEqual({});
+  });
+
+  it("counts funds and gold in net worth", () => {
+    const state = {
+      ...newEconomy(),
+      funds: { debt: { monthly: 0, units: 100, invested: 1_000, active: false } },
+      gold: { digital: 0, coins: 2, invested: 25_000 },
+    };
+    const w = netWorth(state, 1_000, "2027-03");
+    expect(w.funds).toBe(holdingValue(state.funds.debt, "debt", "2027-03"));
+    expect(w.gold).toBe(goldValue(state.gold, "2027-03"));
+    expect(w.total).toBe(1_000 + w.funds + w.gold);
+  });
+
+  it("gives old documents an empty fund list", () => {
+    expect(normalizeEconomy({ sip: null } as never).funds).toEqual({});
+    expect(normalizeEconomy({ sip: null } as never).gold).toBeNull();
   });
 });
