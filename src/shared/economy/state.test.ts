@@ -4,6 +4,7 @@ import { newCard, spend } from "./credit-card";
 import { housingOption, newLease } from "./housing";
 import { fdMaturityValue, navOf } from "./invest";
 import {
+  addBachat,
   countMilestone,
   type EconomyState,
   isStepUp,
@@ -137,5 +138,20 @@ describe("milestones", () => {
     expect(isStepUp("senior", "senior")).toBe(false);
     expect(isStepUp("lead", "junior")).toBe(false);
     expect(isStepUp(null, "lead")).toBe(false);
+  });
+});
+
+describe("bazaar bachat", () => {
+  it("starts at nothing, also for old documents", () => {
+    expect(newEconomy().bazaar).toEqual({ bachat: 0, deals: 0, best: null });
+    expect(normalizeEconomy({ ro: true }).bazaar).toEqual({ bachat: 0, deals: 0, best: null });
+  });
+
+  it("adds up savings and keeps the best deal", () => {
+    let s = addBachat(newEconomy(), "Export surplus tee", 140);
+    s = addBachat(s, "Jhumke", 90);
+    s = addBachat(s, "Bridal-season lehenga", 9000);
+    s = addBachat(s, "Phone Cover", 60);
+    expect(s.bazaar).toEqual({ bachat: 9290, deals: 4, best: { item: "Bridal-season lehenga", saved: 9000 } });
   });
 });

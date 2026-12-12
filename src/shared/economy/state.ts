@@ -38,6 +38,12 @@ export type Career = {
   interviewed: string[];
 };
 
+/**
+ * Mol-bhaav at street markets: bachat (rupees saved against the hawkers' first quotes), deals
+ * struck, and the best one.
+ */
+export type Bazaar = { bachat: number; deals: number; best: { item: string; saved: number } | null };
+
 /** Life events counted for the story: appraisals had, promotions won, homes moved into. */
 export type Milestones = { appraisals: number; promotions: number; moves: number };
 
@@ -61,6 +67,7 @@ export type EconomyState = {
   tankerMonth: MonthKey | null;
   inbox: Notice[];
   milestones: Milestones;
+  bazaar: Bazaar;
 };
 
 export const INBOX_LIMIT = 30;
@@ -91,6 +98,7 @@ export function newEconomy(): EconomyState {
     tankerMonth: null,
     inbox: [],
     milestones: { appraisals: 0, promotions: 0, moves: 0 },
+    bazaar: { bachat: 0, deals: 0, best: null },
   };
 }
 
@@ -104,7 +112,15 @@ export function normalizeEconomy(raw: Partial<EconomyState> | null | undefined):
     career: { ...base.career, ...raw.career },
     family: { ...base.family, ...raw.family },
     milestones: { ...base.milestones, ...raw.milestones },
+    bazaar: { ...base.bazaar, ...raw.bazaar },
   };
+}
+
+/** A haggle won: `saved` more bachat, one more deal, and the best one if it beat the record. */
+export function addBachat(state: EconomyState, item: string, saved: number): EconomyState {
+  const b = state.bazaar;
+  const best = !b.best || saved > b.best.saved ? { item, saved } : b.best;
+  return { ...state, bazaar: { bachat: b.bachat + Math.max(0, saved), deals: b.deals + 1, best } };
 }
 
 /** Adds one to a milestone. */
