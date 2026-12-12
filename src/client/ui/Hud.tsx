@@ -5,6 +5,7 @@ import { SEASON_INFO } from "../../shared/seasons/season";
 import type { WorldDay } from "../../shared/seasons/today";
 import { WEATHER_INFO } from "../../shared/seasons/weather";
 import { dayHere } from "../game/world-day";
+import { clockNow } from "../game/world-hour";
 import { countUp, floatText, flyCoins, formatRupees, shake } from "../juice";
 import { type Mood, moodNow, onMood } from "../mood";
 import { refreshMood } from "../net/economy";
@@ -149,7 +150,7 @@ export function Hud({
         <span class="pill-icon pill-icon-date" aria-hidden="true">
           ☕
         </span>
-        <ClockText label={gameClockLabel(now)} />
+        <ClockText label={gameClockLabel(clockNow(now))} />
       </div>
     </div>
   );
