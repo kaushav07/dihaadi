@@ -1,12 +1,12 @@
 import { ncrMap } from "../map";
 import { NPC_SPRITES } from "../world/tiles";
+import type { FriendId } from "./friend-ids";
 
 /**
  * Friends: four recurring people with a Friendship level that rises as the Player meets them,
  * chats, has chai or a meal together, or helps out. Pure rules; the Worker keeps the points.
  */
-export const FRIEND_IDS = ["bunty", "ritika", "sameer", "ramesh"] as const;
-export type FriendId = (typeof FRIEND_IDS)[number];
+export { FRIEND_IDS, type FriendId } from "./friend-ids";
 
 /** What the Player can do with a friend once per game day each (help: once per game week). */
 export const FRIEND_ACTIONS = ["chat", "chai", "eat", "help"] as const;
