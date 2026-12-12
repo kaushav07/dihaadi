@@ -21,7 +21,14 @@ export function TrafficJam({ seed, finish, pass }: GameProps & { pass: number })
 
   useEffect(() => {
     if (over) return;
-    const id = setInterval(() => setSecondsLeft((s) => Math.max(0, s - 0.25)), 250);
+    // Real elapsed time, not timer ticks: late intervals must not stretch the clock.
+    let last = performance.now();
+    const id = setInterval(() => {
+      const now = performance.now();
+      const dt = (now - last) / 1000;
+      last = now;
+      setSecondsLeft((s) => Math.max(0, s - dt));
+    }, 250);
     return () => clearInterval(id);
   }, [over]);
 
