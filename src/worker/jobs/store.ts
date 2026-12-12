@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, lte } from "drizzle-orm";
+import { and, desc, eq, inArray, lte, sql } from "drizzle-orm";
 import { type AtsDecision, offerExpiresAt } from "../../shared/jobs/ats";
 import type { JobPosting } from "../../shared/jobs/postings";
 import type { Stint } from "../../shared/linkedout";
@@ -127,29 +127,33 @@ export function jobsStore(db: Db) {
         .where(and(inArray(jobApplications.id, ids), eq(jobApplications.status, "offered")));
     },
 
-    /** Returns false if the Player already applied to this Posting. */
-    async apply(app: {
-      id: string;
-      playerId: string;
-      posting: JobPosting;
-      appliedAt: Date;
-      decidesAt: Date;
-    }): Promise<boolean> {
+    /**
+     * Applies to a Posting, if the Player has fewer than `maxPending` pending applications. The
+     * count and the insert are one statement (INSERT … SELECT … WHERE count < cap), so simultaneous
+     * applications cannot all pass the cap. One application per Posting, ever.
+     */
+    async apply(
+      app: { id: string; playerId: string; posting: JobPosting; appliedAt: Date; decidesAt: Date },
+      maxPending: number,
+    ): Promise<"applied" | "already_applied" | "too_many_pending"> {
+      const pending = sql`(select count(*) from ${jobApplications}
+        where ${jobApplications.playerId} = ${app.playerId} and ${jobApplications.status} = 'pending')`;
       const rows = await db
         .insert(jobApplications)
-        .values({
-          id: app.id,
-          playerId: app.playerId,
-          postingId: app.posting.id,
-          companyId: app.posting.companyId,
-          posting: app.posting,
-          appliedAt: app.appliedAt,
-          decidesAt: app.decidesAt,
-          status: "pending",
-        })
+        .select(
+          sql`select ${app.id}, ${app.playerId}, ${app.posting.id}, ${app.posting.companyId}, ${JSON.stringify(app.posting)},
+            ${app.appliedAt.getTime()}, ${app.decidesAt.getTime()}, 'pending', null, null, null
+            where ${pending} < ${maxPending}`,
+        )
         .onConflictDoNothing()
         .returning({ id: jobApplications.id });
-      return rows.length > 0;
+      if (rows.length > 0) return "applied";
+      const existing = await db
+        .select({ id: jobApplications.id })
+        .from(jobApplications)
+        .where(and(eq(jobApplications.playerId, app.playerId), eq(jobApplications.postingId, app.posting.id)))
+        .get();
+      return existing ? "already_applied" : "too_many_pending";
     },
 
     /**
