@@ -49,7 +49,7 @@ const DAILY: Record<FriendId, readonly [readonly string[], readonly string[], re
   sameer: [
     [
       "Bhai college group pe koi 'Good Morning' bhejna band karwao.",
-      "Noida mein aaj phir traffic. Main ghar se hi Zwiggy kar raha hoon.",
+      "Noida mein aaj mausam mast hai. Shaam ko chhat pe chai?",
     ],
     [
       "Sector 18 mein naya shawarma wala khula hai. Mission?",

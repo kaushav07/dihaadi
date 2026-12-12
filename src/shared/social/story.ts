@@ -197,7 +197,7 @@ export const CHAPTERS: readonly Chapter[] = [
       all: [[{ fact: "cyberCityVisits", atLeast: 1 }], [{ fact: "promotions", atLeast: 1 }]],
     },
     reward: 2000,
-    outro: "Ek chhote se kamre se Cyber City ki team tak. Dilli ne thakaya bhi, banaya bhi. Kahaani jaari hai.",
+    outro: "Ek chhote se kamre se Cyber City ki team tak. Dilli ne sikhaya bhi, banaya bhi. Kahaani jaari hai.",
   },
 ];
 

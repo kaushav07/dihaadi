@@ -120,7 +120,7 @@ export const FRIENDS: readonly Friend[] = [
       help: [
         "Bhai shift kar raha hoon flat. Bas ek almirah hai. (Teen almirah hain.)",
         "Mera resume dekh le? Usme 'Excel expert' likha hai, tu jaanta hai sach.",
-        "Tere bina ye shehar bas traffic hai, yaar.",
+        "Tere bina ye shehar adhoora lagta hai, yaar.",
       ],
     },
     price: { eat: 180 },
