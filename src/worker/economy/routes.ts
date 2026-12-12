@@ -276,8 +276,11 @@ export function economyRoutes(deps: SessionDeps) {
   change("/fd", FdBody, ({ body, state, month }) => {
     const b = body as z.infer<typeof FdBody>;
     if (state.fds.length >= 5) return { error: "too_many_fds", status: 409 };
+    // Unique among the open FDs: after one is broken the count repeats, so skip ids still in use.
+    let n = state.fds.length;
+    while (state.fds.some((f) => f.id === `fd-${month}-${n}-${b.amount}`)) n++;
     const fd: Fd = {
-      id: `fd-${month}-${state.fds.length}-${b.amount}`,
+      id: `fd-${month}-${n}-${b.amount}`,
       principal: b.amount,
       rate: FD_RATES[b.term as FdTerm],
       term: b.term as FdTerm,
@@ -304,7 +307,8 @@ export function economyRoutes(deps: SessionDeps) {
     const month = gameMonthKey(gameMonthOf(now));
     const value = fdBreakValue(fd, month);
     const state = notify(
-      { ...ctx.state, fds: ctx.state.fds.filter((f) => f.id !== id) },
+      // Only this one FD, even if an older state holds two with the same id.
+      { ...ctx.state, fds: ctx.state.fds.filter((f) => f !== fd) },
       { month, kind: "fd", text: `FD broken early: ${rupees(value)} back (1% penalty).` },
     );
     const after = await economyStore(db).commit(playerId, ctx.rev, state, [{ amount: value, note: "FD broken early" }]);

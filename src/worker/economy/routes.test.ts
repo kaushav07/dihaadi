@@ -189,6 +189,21 @@ describe("/api/economy", () => {
     expect(r.body.balance).toBe(90_000 + (v.savings.sip?.value ?? 0));
   });
 
+  it("gives every FD its own id, so breaking one never takes another with it", async () => {
+    const cookie = await withLife();
+    expect((await post(cookie, "/fd", { amount: 10_000, term: 12 })).status).toBe(201);
+    expect((await post(cookie, "/fd", { amount: 20_000, term: 12 })).status).toBe(201);
+    const first = (await view(cookie)).savings.fds[0]?.id ?? "";
+    expect((await call(cookie, "POST", `/economy/fd/${first}/break`)).status).toBe(201);
+    // Same month, same count and same amount as the one still open.
+    expect((await post(cookie, "/fd", { amount: 20_000, term: 12 })).status).toBe(201);
+    const fds = (await view(cookie)).savings.fds;
+    expect(new Set(fds.map((f) => f.id)).size).toBe(2);
+    expect((await call(cookie, "POST", `/economy/fd/${fds[1]?.id}/break`)).status).toBe(201);
+    expect((await view(cookie)).savings.fds).toHaveLength(1);
+    expect(await balance()).toBe(80_000);
+  });
+
   it("lets only one of two simultaneous spends through when money covers one", async () => {
     const cookie = await withLife(30_000);
     const [a, b] = await Promise.all([
