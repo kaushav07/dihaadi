@@ -573,6 +573,8 @@ export const T = {
   walkExit: 528,
   /** A green Delhi direction board on a pole, beside a walking exit. */
   walkSign: 529,
+  /** A Thandi Sadak ice-cream cart: white box on a tricycle, red stripe, its own snowflake-cone emblem. */
+  thandiCart: 530,
 } as const;
 
 /**
