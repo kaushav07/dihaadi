@@ -387,6 +387,8 @@ describe("/api/economy", () => {
     const r = await post(cookie, "/family/answer", { reply: "ate" });
     expect(r.status).toBe(201);
     expect(r.body.mood.value).toBe(66);
+    // Answered: it no longer rings, even for a fresh read after a reload.
+    expect((await view(cookie)).family.ringing).toBeNull();
     expect((await post(cookie, "/family/answer", { reply: "ate" })).status).toBe(409);
     expect((await post(cookie, "/family/send", { amount: 777 })).status).toBe(409);
     const sent = await post(cookie, "/family/send", { amount: 2_000 });
