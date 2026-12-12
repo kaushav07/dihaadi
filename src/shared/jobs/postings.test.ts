@@ -89,15 +89,19 @@ describe("Job Posting generation", () => {
   it("hires support, QA and data entry freshers into their own Roles, trainees as engineers", () => {
     const roleIds = new Set(roles.map((r) => r.id));
     for (const id of Object.values(FRESHER_TRACK_ROLE)) expect(roleIds, id).toContain(id);
+    for (const c of companies) for (const f of c.freshers) if (f.roleId) expect(roleIds, f.id).toContain(f.roleId);
     for (const posting of postingsInMonth(march).filter((p) => p.jd.fresher)) {
       const opening = companies
         .find((c) => c.id === posting.companyId)
         ?.freshers.find((f) => f.title === posting.jd.title);
-      expect(posting.jd.roleId, posting.jd.title).toBe(FRESHER_TRACK_ROLE[opening?.track ?? "trainee"]);
+      expect(posting.jd.roleId, posting.jd.title).toBe(
+        opening?.roleId ?? FRESHER_TRACK_ROLE[opening?.track ?? "trainee"],
+      );
     }
     const byTitle = (t: string) => postingsInMonth(march).find((p) => p.jd.title.startsWith(t))?.jd.roleId;
     expect(byTitle("Technical Support Associate")).toBe("bpo-support");
     expect(byTitle("Junior QA Tester")).toBe("qa-tester");
+    expect(byTitle("Audit Analyst Trainee")).toBe("audit-analyst");
     expect(byTitle("Data Entry Operator")).toBe("data-entry");
     expect(byTitle("Systems Engineer Trainee")).toBe(HIRING_ROLE_ID);
   });

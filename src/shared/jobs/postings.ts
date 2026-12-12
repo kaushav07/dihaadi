@@ -18,7 +18,8 @@ export const HIRING_ROLE_ID = "software-engineer";
 
 /**
  * The Role a fresher opening hires for, by track. Trainee and web batches write code; support desks,
- * manual QA and data entry have their own Work Items.
+ * manual QA and data entry have their own Work Items. An opening can name its own Role
+ * (`FresherOpening.roleId`), as the audit trainee batch does.
  */
 export const FRESHER_TRACK_ROLE: Record<FresherOpening["track"], string> = {
   trainee: HIRING_ROLE_ID,
@@ -113,7 +114,7 @@ function fresherPostings(company: Company, key: string, role: Role, from: number
       companyId: company.id,
       month: key,
       jd: {
-        roleId: FRESHER_TRACK_ROLE[opening.track] ?? role.id,
+        roleId: opening.roleId ?? FRESHER_TRACK_ROLE[opening.track] ?? role.id,
         // A fresher joins on the first rung above intern, at fresher pay.
         level: "junior",
         title: opening.title,

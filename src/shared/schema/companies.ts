@@ -33,6 +33,8 @@ export const fresherOpeningSchema = z.object({
   id: idSchema,
   title: z.string().min(1),
   track: z.enum(["trainee", "support", "qa", "data-entry", "web"]),
+  /** The Role it hires into when the track's Role does not fit, e.g. an audit trainee batch. */
+  roleId: idSchema.optional(),
   ctcMin: z.number().int().min(FRESHER_CTC_MIN).max(FRESHER_CTC_MAX),
   ctcMax: z.number().int().min(FRESHER_CTC_MIN).max(FRESHER_CTC_MAX),
   /** Minimal: none for support and data entry, a low level of one or two for trainee batches. */
