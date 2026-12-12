@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { arriveBy, createBridge, onTheWayLine } from "./bridge";
+import { arriveBy, createBridge, onTheWayLine, whenPlaying } from "./bridge";
 
 describe("bridge", () => {
   it("delivers events to subscribers", () => {
@@ -71,5 +71,20 @@ describe("onTheWayLine", () => {
   it("says at least one minute is left", () => {
     expect(onTheWayLine(10, 1_000)).toContain("1 min");
     expect(onTheWayLine(5_000, 1_000)).toContain("5 min");
+  });
+
+  it("holds the game's first server calls until a signed-in Player has a Life", async () => {
+    const bridge = createBridge();
+    let ready = false;
+    void whenPlaying(bridge).then(() => {
+      ready = true;
+    });
+    await Promise.resolve();
+    expect(ready).toBe(false);
+    bridge.emit("life:ready", undefined);
+    await Promise.resolve();
+    expect(ready).toBe(true);
+    // A scene that asks after the Life is ready goes straight on.
+    await expect(whenPlaying(bridge)).resolves.toBeUndefined();
   });
 });

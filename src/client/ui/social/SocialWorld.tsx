@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { type FriendAction, friendById, friendLine } from "../../../shared/social/friends";
+import { type StoryHome, tellLine } from "../../../shared/social/story";
 import { zoneById } from "../../../shared/world/zones";
 import type { Bridge } from "../../bridge";
 import { type FriendView, fetchFriends, friendAct, stampHere } from "../../net/social";
@@ -25,7 +26,7 @@ const ERRORS: Record<string, string> = {
  * and every street or Zone entered (`world:entered`) is stamped for the collections.
  */
 export function SocialWorld({ bridge }: { bridge: Bridge }) {
-  const [open, setOpen] = useState<{ view: FriendView; line: string } | null>(null);
+  const [open, setOpen] = useState<{ view: FriendView; line: string; home: StoryHome } | null>(null);
   const [busy, setBusy] = useState(false);
   const openRef = useRef(open);
   openRef.current = open;
@@ -53,11 +54,11 @@ export function SocialWorld({ bridge }: { bridge: Bridge }) {
         const friend = friendById(friendId);
         void fetchFriends().then((state) => {
           const view = state?.friends.find((f) => f.id === friendId);
-          if (!friend || !view) {
+          if (!state || !friend || !view) {
             bridge.emit("dialogue:closed", undefined);
             return;
           }
-          setOpen({ view, line: friendLine(friend, "chat", view.level) });
+          setOpen({ view, home: state.home, line: tellLine(friendLine(friend, "chat", view.level), state.home) });
         });
       }),
     [bridge],
@@ -68,12 +69,21 @@ export function SocialWorld({ bridge }: { bridge: Bridge }) {
       bridge.on(
         "world:entered",
         ({ zone }) => {
-          void stampHere(zone).then((r) => {
-            if (!r.ok) return;
-            const fresh = (r.body.stamped as { kind: string; id: string }[] | undefined) ?? [];
-            const z = fresh.find((s) => s.kind === "zone");
-            if (z) toast(`Dilli Diary: ${zoneById(z.id)?.name ?? z.id} collect hua!`, "blue", "📔");
-          });
+          const stamp = (tries: number): void => {
+            void stampHere(zone).then((r) => {
+              if (!r.ok) return;
+              // Still on the road (the street opened a moment early): try again on arrival.
+              const { arrivesAt, now } = r.body as { arrivesAt?: number; now?: number };
+              if (typeof arrivesAt === "number" && typeof now === "number" && tries > 0) {
+                setTimeout(() => stamp(tries - 1), Math.max(0, arrivesAt - now) + 250);
+                return;
+              }
+              const fresh = (r.body.stamped as { kind: string; id: string }[] | undefined) ?? [];
+              const z = fresh.find((s) => s.kind === "zone");
+              if (z) toast(`Dilli Diary: ${zoneById(z.id)?.name ?? z.id} collect hua!`, "blue", "📔");
+            });
+          };
+          stamp(1);
         },
         { replay: true },
       ),
@@ -91,7 +101,7 @@ export function SocialWorld({ bridge }: { bridge: Bridge }) {
     }
     const state = await fetchFriends();
     const view = state?.friends.find((f) => f.id === open.view.id) ?? open.view;
-    setOpen({ view, line: String(r.body.line ?? "") });
+    setOpen({ view, home: open.home, line: String(r.body.line ?? "") });
     if (r.body.levelUp) toast(`${friendById(view.id)?.name}: ab ${view.levelName}!`, "gold", "🤝");
     bridge.emit("life:changed", undefined);
   }
@@ -106,7 +116,7 @@ export function SocialWorld({ bridge }: { bridge: Bridge }) {
           {friend.avatar} {friend.name}
         </span>
         <span class="quest-title">
-          {friend.role} · {open.view.levelName}
+          {tellLine(friend.role, open.home)} · {open.view.levelName}
         </span>
         <button type="button" class="quest-x" aria-label="Band karo" onClick={close}>
           ×

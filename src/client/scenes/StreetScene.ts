@@ -31,7 +31,7 @@ import {
 } from "../../shared/world/neighbourhood";
 import { npcCharacter, npcLines } from "../../shared/world/npc-lines";
 import { generateStreet, type Street } from "../../shared/world/street";
-import { NPC_SPRITE_COUNT, T } from "../../shared/world/tiles";
+import { NPC_SPRITE_COUNT, OVERHEAD_TILES, T } from "../../shared/world/tiles";
 import { isSpotTile, type TransportSpot, transportSpotsFor } from "../../shared/world/transport-spots";
 import type { ZoneLabel } from "../../shared/world/zone-map";
 import { type Bridge, type BridgeEvents, onTheWayLine } from "../bridge";
@@ -605,6 +605,11 @@ export class StreetScene extends Phaser.Scene {
     const tileset = map.addTilesetImage(ASSETS.tileset, ASSETS.tileset, TILE_SIZE, TILE_SIZE, 0, 0);
     if (!tileset) throw new Error("Tileset missing");
     const moving: { id: number; x: number; y: number }[] = [];
+    // Wires and the viaduct's deck hang overhead: their own layer, above the Player and the NPCs
+    // (depthFor: 10 plus a hundredth a row) and below name tags (11) and speech bubbles.
+    const overhead = map.createBlankLayer("layer-overhead", tileset);
+    if (!overhead) throw new Error("Could not create a street layer");
+    overhead.setDepth(10.99);
     [n.ground, n.build, n.deco].forEach((data, depth) => {
       const layer = map.createBlankLayer(`layer-${depth}`, tileset);
       if (!layer) throw new Error("Could not create a street layer");
@@ -616,6 +621,7 @@ export class StreetScene extends Phaser.Scene {
           if (id === EMPTY) continue;
           // Kites and festival lights are drawn as images instead, so they can bob and twinkle.
           if (data === n.deco && decorMotion(id)) moving.push({ id, x, y });
+          else if (data === n.deco && OVERHEAD_TILES.has(id)) overhead.putTileAt(id, x, y);
           else layer.putTileAt(id, x, y);
         }
     });

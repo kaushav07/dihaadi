@@ -63,6 +63,11 @@ export const ISLAND_MARGIN = 20;
 export const FOG_STEP = 13;
 /** Map units of sea kept between two cities' islands. */
 export const ISLAND_GAP = 12;
+/**
+ * Map units a fog puff keeps from another city's station or hub: a pin zoomed right out is
+ * about 9 units across its middle, so the fog over Noida never laps Okhla Vihar or Jasola.
+ */
+export const FOG_PIN_CLEAR = 12;
 
 /**
  * The Yamuna, in map units, north to south: between Kashmere Gate and Shastri Park,
@@ -130,7 +135,7 @@ export function buildBoard(map: Pick<NcrMap, "cities" | "stations" | "areas" | "
   const byId = new Map(map.stations.map((s) => [s.id, s]));
 
   const names: CityLabel[] = [];
-  const islands: Island[] = map.cities.map((city, ci) => {
+  const shapes = map.cities.map((city) => {
     const pts: Point[] = [
       ...map.stations.filter((s) => stationCity.get(s.id) === city.id),
       ...map.hubs.filter((h) => h.cityId === city.id),
@@ -142,6 +147,12 @@ export function buildBoard(map: Pick<NcrMap, "cities" | "stations" | "areas" | "
     ];
     // Neighbouring cities' stations can be a few units apart: keep a strait of sea between.
     const outline = islandOutline(pts, ISLAND_MARGIN, 72, 2, { points: others, gap: ISLAND_GAP });
+    return { pts, outline };
+  });
+  const islands: Island[] = map.cities.map((city, ci) => {
+    const { pts, outline } = shapes[ci] as (typeof shapes)[number];
+    // Every other city's coast: a fog puff never reaches past its own state into the strait.
+    const otherCoasts = shapes.flatMap((sh, k) => (k === ci ? [] : sh.outline));
     const b = bounds(outline);
     const rnd = seeded(97 + ci * 131);
     const trees: Island["trees"] = [];
@@ -159,8 +170,8 @@ export function buildBoard(map: Pick<NcrMap, "cities" | "stations" | "areas" | "
       trees.push({ x: p.x, y: p.y, r: Math.round((2.2 + rnd() * 2.6) * 10) / 10 });
     }
     // The fog is a cloud bank: the island itself, under a scalloped rim of even puffs along
-    // the coast. Rim puffs sit a little inland and stop short of a neighbour's places, so the
-    // fog over Noida never hides Mayur Vihar.
+    // the coast. Rim puffs sit a little inland and stop short of a neighbour's places and
+    // halfway across the strait, so the fog over Noida never hides Mayur Vihar or Okhla Vihar.
     const foreign: Point[] = [
       ...map.stations.filter((s) => stationCity.get(s.id) !== city.id),
       ...map.hubs.filter((h) => h.cityId !== city.id),
@@ -177,7 +188,8 @@ export function buildBoard(map: Pick<NcrMap, "cities" | "stations" | "areas" | "
       const d = Math.hypot(a.x - centre.x, a.y - centre.y) || 1;
       const p = { x: a.x - ((a.x - centre.x) / d) * r0 * 0.55, y: a.y - ((a.y - centre.y) / d) * r0 * 0.55 };
       const clear = Math.min(...foreign.map((f) => Math.hypot(f.x - p.x, f.y - p.y)), 99);
-      const r = Math.min(r0, clear - 3);
+      const coast = Math.min(...otherCoasts.map((f) => Math.hypot(f.x - p.x, f.y - p.y)), 99);
+      const r = Math.min(r0, clear - FOG_PIN_CLEAR, coast - ISLAND_GAP / 2);
       if (r >= 5) fog.push({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10, r: Math.round(r * 10) / 10 });
     }
     // One lock label per city, on its land: the centre, or its most central place if the centre is at sea.

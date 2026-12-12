@@ -182,6 +182,9 @@ export function GigPartner(props: { bridge: Bridge; app: GigApp; areaId: string;
     const r = await step("cancel");
     if (r) {
       setNote("Cancelled. The algorithm has made a note. In pen.");
+      // Still online: the app finds the next order at once, as "Look again" would. Quietly, since
+      // it may have nothing (or the Player is still on the road) and the screen then says so.
+      if (online) await gigStep("online", { app }).catch(() => null);
       await load();
     }
   }

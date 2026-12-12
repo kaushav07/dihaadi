@@ -176,13 +176,18 @@ body {
   color: #f4f1de;
   font-size: 14px;
 }
+/* On a narrow screen the chips wrap under the logo; "Linked Out" itself never breaks. */
 .lo-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   margin-bottom: 10px;
 }
 .lo-logo {
+  flex: none;
+  white-space: nowrap;
   font-weight: 700;
   font-size: 20px;
   letter-spacing: -0.5px;

@@ -709,7 +709,7 @@ function lot(ctx: Ctx, x: number, band: Band, room: number, nearMarket: boolean)
           const { b: s } = building(ctx, x, band, w, { h: full });
           // Wires strung over the roof edge.
           for (let xx = s.x; xx < s.x + s.w; xx++)
-            if (rng.chance(0.4) && ctx.b.deco[ctx.b.i(xx, s.y)] === EMPTY) ctx.b.overlay(xx, s.y, T.wires, true);
+            if (rng.chance(0.4) && ctx.b.deco[ctx.b.i(xx, s.y)] === EMPTY) ctx.b.overlay(xx, s.y, T.wires, false);
         }
       });
     }

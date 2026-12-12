@@ -3,7 +3,7 @@ import type { ActionError, FriendAction, FriendId } from "../../shared/social/fr
 import type { FriendThread } from "../../shared/social/inbox";
 import type { LoanStatus } from "../../shared/social/loan";
 import type { Plan } from "../../shared/social/plans";
-import type { Chapter, StoryFacts } from "../../shared/social/story";
+import type { Chapter, StoryFacts, StoryHome } from "../../shared/social/story";
 import { apiFetch } from "../api";
 
 /** What every POST here answers: the body, or the error code. */
@@ -45,6 +45,8 @@ export type FriendsState = {
     offered: boolean;
     amount: number;
   };
+  /** The Player's home, for filling {home}, {area}... in the friends' words. */
+  home: StoryHome;
   threads: FriendThread[];
 };
 

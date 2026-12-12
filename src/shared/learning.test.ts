@@ -128,6 +128,24 @@ describe("a new Player's first months", () => {
     }
   }
 
+  // A Player can start in any month, and Level Postings change each month, so the fresher openings
+  // (open every month) must be enough on their own for every Background.
+  it("lets every Background meet a fresher opening whatever month they start in", () => {
+    for (let m = 0; m < 24; m++) {
+      const month = { year: 2027 + Math.floor(m / 12), month: (m % 12) + 1 };
+      const freshers = postingsInMonth(month).filter((p) => p.jd.fresher);
+      for (const degree of degrees) {
+        for (const tier of collegeTiers) {
+          const life = startLife({ degree, collegeTier: tier }, area, new Date(0));
+          expect(
+            reachable(life.skills, freshers).length,
+            `${degree.id} ${tier.id} in ${month.year}-${month.month}`,
+          ).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
   it("gives a Tier-1 B.Tech better trainee offers than a Tier-3 one", () => {
     const btech = degrees.find((d) => d.id === "btech-cse");
     const [t1, , t3] = collegeTiers;

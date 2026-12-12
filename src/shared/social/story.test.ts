@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { CHAPTERS, chapterClaimId, currentChapter, goalMet, goalProgress, STORY_FACTS, tellChapter } from "./story";
+import { FRIENDS } from "./friends";
+import { friendInbox } from "./inbox";
+import {
+  CHAPTERS,
+  chapterClaimId,
+  currentChapter,
+  goalMet,
+  goalProgress,
+  homeOf,
+  STORY_FACTS,
+  tellChapter,
+  tellLine,
+} from "./story";
 
 describe("story chapters", () => {
   it("runs 6 to 8 chapters in order, each with a scene, a goal and a reward", () => {
@@ -74,5 +86,53 @@ describe("tellChapter", () => {
     const told = tellChapter(first, home);
     expect(told.title).toBe("Mayur Vihar ka kamra");
     expect(JSON.stringify(told.scene)).toContain("₹9,000");
+  });
+});
+
+describe("homeOf and tellLine", () => {
+  it("reads a single room in the chosen Area at that city's room rent", () => {
+    expect(homeOf({ areaId: "greater-noida-west", cityId: "greater-noida" })).toEqual({
+      kind: "single-room",
+      areaName: "Greater Noida West",
+      rent: 7_000,
+    });
+  });
+
+  it("follows the Ghar lease once the Player has moved", () => {
+    const home = homeOf(
+      { areaId: "greater-noida-west", cityId: "greater-noida" },
+      { kind: "2bhk-share", areaId: "greater-noida-alpha-1", rent: 14_500 },
+    );
+    expect(home).toEqual({ kind: "2bhk-share", areaName: "Alpha 1", rent: 14_500 });
+    expect(tellLine("{area} ka {home}, {landlord}, {aunty}, rent {rent}", home)).toBe(
+      "Alpha 1 ka flat, Landlord Uncle, Bagal wali Aunty, rent ₹14,500",
+    );
+  });
+
+  it("only says PG when the Player lives in one", () => {
+    const pg = { kind: "pg" as const, areaName: "Laxmi Nagar", rent: 8_000 };
+    const room = { kind: "single-room" as const, areaName: "Laxmi Nagar", rent: 8_000 };
+    expect(tellLine("Aaj {aunty} ne paneer banaya.", pg)).toBe("Aaj PG Aunty ne paneer banaya.");
+    expect(tellLine("Aaj {aunty} ne paneer banaya.", room)).toBe("Aaj Makaan-maalkin Aunty ne paneer banaya.");
+  });
+
+  it("leaves no placeholder and no fixed PG, Sector 62 or rent in Bunty's words", () => {
+    const home = { kind: "1rk" as const, areaName: "Rohini", rent: 11_000 };
+    const bunty = FRIENDS.find((f) => f.id === "bunty");
+    if (!bunty) throw new Error("no Bunty");
+    const threads = friendInbox({ points: { bunty: 400 }, plans: [], loan: null, dayKey: "2026-06-01" });
+    const words = [
+      bunty.role,
+      bunty.whereHint,
+      ...Object.values(bunty.lines).flat(),
+      ...threads.flatMap((t) => t.messages.map((m) => m.text)),
+    ];
+    for (const w of words) {
+      const told = tellLine(w, home);
+      expect(told, w).not.toMatch(/\{(area|home|landlord|aunty|rent)\}/);
+    }
+    const buntyWords = [bunty.role, bunty.whereHint, ...Object.values(bunty.lines).flat()].join(" ");
+    expect(buntyWords).not.toMatch(/\bPG\b|Sector 62|9,000/);
+    expect(tellLine(bunty.role, home)).toBe("Padosi (1RK wala, Rohini)");
   });
 });

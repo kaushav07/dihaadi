@@ -19,6 +19,7 @@ const ctx: ChatContext = {
   atHome: false,
   balance: 12_000,
   rent: 9_000,
+  home: { kind: "pg", areaName: "Noida Sector 62", rent: 9_000 },
   inHand: null,
   hour: 14,
   day: 10,
@@ -80,5 +81,17 @@ describe("Instaglam", () => {
     expect(formatLikes(2210)).toBe("2,210");
     expect(formatLikes(18_420)).toBe("18.4k");
     expect(formatLikes(4_100_000)).toBe("4.1M");
+  });
+});
+
+describe("WhatsUpp follows the real home", () => {
+  it("names the Area, the home kind and the landlord", () => {
+    const flat = { ...ctx, home: { kind: "2bhk-share" as const, areaName: "Indirapuram", rent: 15_000 }, rent: 15_000 };
+    expect(fillChatText("{area} mein {home}, rent ₹{rent}", flat)).toBe("Indirapuram mein flat, rent ₹15,000");
+    const chats = visibleChats(whatsupp.chats, flat);
+    const landlord = chats.find((c) => c.id === "sharma-ji");
+    expect(landlord?.name).toBe("Sharma ji (Landlord Uncle)");
+    expect(JSON.stringify(chats)).not.toMatch(/\{\w+\}/);
+    expect(JSON.stringify(chats)).not.toMatch(/Sector 62|\bPG\b/);
   });
 });

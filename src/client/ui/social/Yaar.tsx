@@ -1,6 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { type FriendAction, friendById, LEVEL_POINTS } from "../../../shared/social/friends";
 import { planWhen } from "../../../shared/social/plans";
+import { tellLine } from "../../../shared/social/story";
 import type { Bridge } from "../../bridge";
 import {
   acceptPlan,
@@ -81,7 +82,7 @@ export function Yaar({ bridge }: { bridge: Bridge }) {
                   {friend.avatar}
                 </span>
                 <span>
-                  <strong>{friend.name}</strong> <small>{friend.role}</small>
+                  <strong>{friend.name}</strong> <small>{tellLine(friend.role, state.home)}</small>
                 </span>
               </div>
               <small>
@@ -107,7 +108,7 @@ export function Yaar({ bridge }: { bridge: Bridge }) {
                   ))}
                 </div>
               ) : (
-                <span>{friend.whereHint}</span>
+                <span>{tellLine(friend.whereHint, state.home)}</span>
               )}
             </article>
           );

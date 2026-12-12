@@ -229,7 +229,7 @@ export function generateMarket(market: Market, opts: MarketOptions = {}): ZoneMa
   }
   for (const x of [cx - 6, cx - 5, cx + 5, cx + 6]) {
     b.overlay(x, 2, T.crowdBarrier, true);
-    b.sign(x, 2, "Delhi Police. Jebkatron se saavdhaan. Aur bhaav se bhi.");
+    b.sign(x, 2, "Swagat hai! Bhaav zaroor karein, muskura ke.");
   }
   const rickshaws = market.stalls.some((s) => NOT_STALLS.has(s.type)) ? [2, 3, 4, W - 5, W - 4, W - 3] : [2, W - 3];
   for (const x of rickshaws) {

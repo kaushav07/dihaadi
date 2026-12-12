@@ -11,6 +11,21 @@ import {
 import { Result } from "./Result";
 import type { GameProps } from "./types";
 
+/** How long the router stays dark before a pattern plays, and how long each step (lit or dark) lasts. */
+export const PATTERN_PAUSE_MS = 800;
+export const PATTERN_STEP_MS = 380;
+const WAITING = -2;
+
+/**
+ * Where a pattern of `length` lights is, `elapsedMs` after it was due: the opening pause ("wait"),
+ * a frame index (even = a light on, odd = the dark gap after it), or "done" for the Player's turn.
+ */
+export function patternFrame(elapsedMs: number, length: number): number | "wait" | "done" {
+  if (elapsedMs < PATTERN_PAUSE_MS) return "wait";
+  const frame = Math.floor((elapsedMs - PATTERN_PAUSE_MS) / PATTERN_STEP_MS);
+  return frame >= length * 2 ? "done" : frame;
+}
+
 const LIGHT_LABEL: Record<Light, string> = { red: "Laal", amber: "Peela", green: "Hara", blue: "Neela" };
 
 /**
@@ -23,29 +38,30 @@ export function WifiFix({ seed, finish, pass }: GameProps & { pass: number }) {
   const [mistakes, setMistakes] = useState(0);
   const [round, setRound] = useState(0);
   const [pressed, setPressed] = useState<Light[]>([]);
-  /** Which step of the pattern is lit while it plays; -1 when it is the Player's turn. */
+  /** Which step of the pattern is lit while it plays; WAITING before it starts; -1 when it is the Player's turn. */
   const [lit, setLit] = useState(-1);
   const [replay, setReplay] = useState(0);
   const [note, setNote] = useState("");
   const seq = puzzle.rounds[round] ?? [];
-  const playing = stage === "reboot" && lit >= 0;
+  const playing = stage === "reboot" && lit !== -1;
 
-  // Play the pattern: light each step in turn.
+  // Play the pattern: a dark beat first (so a new round never starts under the Player's finger),
+  // then light each step in turn.
   useEffect(() => {
     if (stage !== "reboot") return;
-    setLit(0);
-    let i = 0;
+    const start = Date.now();
+    setLit(WAITING);
     const id = setInterval(() => {
-      i++;
-      if (i >= seq.length * 2) {
+      const frame = patternFrame(Date.now() - start, seq.length);
+      if (frame === "done") {
         clearInterval(id);
         setLit(-1);
-      } else setLit(i);
-    }, 380);
+      } else setLit(frame === "wait" ? WAITING : frame);
+    }, 40);
     return () => clearInterval(id);
   }, [stage, round, replay, seq.length]);
 
-  const litLight = playing && lit % 2 === 0 ? (seq[lit / 2] ?? null) : null;
+  const litLight = playing && lit >= 0 && lit % 2 === 0 ? (seq[lit / 2] ?? null) : null;
 
   function pullCable(id: string) {
     if (id === puzzle.cable) {

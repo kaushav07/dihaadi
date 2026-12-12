@@ -11,7 +11,15 @@ import {
   scoreInterview,
   switchHike,
 } from "../../shared/economy/career";
-import { addEmi, canSpend, newCard, payableNow, pay as payCard, spendOn } from "../../shared/economy/credit-card";
+import {
+  addEmi,
+  canSpend,
+  emiMonthly,
+  newCard,
+  payableNow,
+  pay as payCard,
+  spendOn,
+} from "../../shared/economy/credit-card";
 import {
   addMood,
   answerCall,
@@ -269,11 +277,15 @@ export function economyRoutes(deps: SessionDeps) {
     }
     const months = b.months ?? item.emiMonths[0] ?? 6;
     if (!item.emiMonths.includes(months)) return { error: "bad_emi_term", status: 409 };
+    // The UPI history gets a card-flagged line too (the bank balance stays as it is), so the buy
+    // shows where every other buy does, not only on the card tab.
+    const note = `EMI shuru: ${item.label} (${rupees(emiMonthly(item.price, months))}/month × ${months})`;
     return {
       state: {
         ...s,
         card: addEmi(state.card, { id: `${item.id}:${month}`, label: item.label, price: item.price, months }),
       },
+      extra: (g) => [economyStore(db).cardTxn(playerId, g, item.price, note, now)],
     };
   });
 

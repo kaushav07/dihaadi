@@ -176,6 +176,24 @@ describe("/api/quests", () => {
       expect(await balance()).toBe(12250);
     });
 
+    it("pays a finished kite-patang or chai-rush run", async () => {
+      const runs = [
+        { area: "shahdara", place: null, hour: 15, id: "shahdara-kite-fight", reward: 200 },
+        { area: "laxmi-nagar", place: "station:noida-sector-18", hour: 17, id: "noida-18-chai-rush", reward: 160 },
+        { area: "laxmi-nagar", place: "hub:connaught-place", hour: 9, id: "cp-chai-rush", reward: 150 },
+      ];
+      for (const run of runs) {
+        db = createTestDb();
+        const cookie = await withLife(run.area);
+        if (run.place) await moveTo(run.place);
+        now = at(run.hour);
+        expect((await accept(cookie, run.id)).status).toBe(201);
+        const res = await complete(cookie, run.id, { score: 60 });
+        expect(res.status).toBe(200);
+        expect(await res.json()).toMatchObject({ status: "done", reward: run.reward, bankBalance: 12000 + run.reward });
+      }
+    });
+
     it("pays once under a double submit", async () => {
       const cookie = await withLife();
       await moveTo("station:ito");

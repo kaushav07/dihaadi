@@ -358,7 +358,7 @@ export const T = {
   factoryGate: 248,
   /** Dwarka: a society's boundary wall with coping. */
   societyWall: 249,
-  /** Overlay: a boom barrier across a society gate, walk-through. */
+  /** Overlay: a boom barrier across a society gate, solid (the gate beside it is the way in). */
   boomBarrier: 250,
   /** Overlay: a guard cabin. */
   guardCabin: 251,
@@ -569,6 +569,12 @@ export const T = {
   /** Friends' adda: a stool with two kulhads of chai. */
   addaStool: 417,
 } as const;
+
+/**
+ * Overlays that hang overhead (wires, the metro viaduct's deck): walk-through, and drawn above
+ * the Player and the NPCs, who pass underneath.
+ */
+export const OVERHEAD_TILES: ReadonlySet<number> = new Set([T.wires, T.viaductDeck]);
 
 /** Sheets in npcs.png, left to right. */
 export const NPC_SPRITES = {
