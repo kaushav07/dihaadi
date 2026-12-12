@@ -151,3 +151,17 @@ export function planWhen(plan: Pick<PlanTemplate, "weekday" | "hours">): string 
   const f = (h: number) => `${String(h % 24).padStart(2, "0")}:00`;
   return `${day} ${f(plan.hours.from)}-${f(plan.hours.to)}`;
 }
+
+/**
+ * The accepted plan with `friendId` that is on now (its day, its window), if any: meeting the
+ * friend then starts the outing.
+ */
+export function outingNow<P extends Plan & { status: PlanStatus }>(
+  plans: readonly P[],
+  friendId: string,
+  t: Ymd & { hour: number },
+): P | undefined {
+  return plans.find(
+    (p) => p.friend === friendId && p.status === "accepted" && p.dateKey === dayKeyOf(t) && inHours(p.hours, t.hour),
+  );
+}

@@ -6,6 +6,7 @@ import {
   BAIL_POINTS,
   billTotal,
   checkPlanAttendance,
+  outingNow,
   outingShare,
   PLAN_TEMPLATES,
   planById,
@@ -144,5 +145,23 @@ describe("friends out on their outings", () => {
     expect(onOutingHere("ritika", { place: "station:hauz-khas", hour: 12, weekday: 6 })).toBe(false);
     expect(onOutingHere("bunty", { place: "station:hauz-khas", hour: 18, weekday: 6 })).toBe(false);
     expect(onOutingHere("sameer", { place: "station:samaypur-badli", hour: 23, weekday: 6 })).toBe(true);
+  });
+});
+
+describe("the outing on now", () => {
+  it("is the accepted plan with that friend, on its day and in its window", () => {
+    const hkv = planById("hauz-khas@2027-4-10");
+    const pwg = planById("chandni-parathe@2027-4-10");
+    if (!hkv || !pwg) throw new Error("no plan");
+    const plans = [
+      { ...hkv, status: "accepted" as const },
+      { ...pwg, status: "none" as const },
+    ];
+    const sat = { year: 2027, month: 4, day: 10 };
+    expect(outingNow(plans, "ritika", { ...sat, hour: 18 })?.id).toBe("hauz-khas");
+    expect(outingNow(plans, "ritika", { ...sat, hour: 12 })).toBeUndefined();
+    expect(outingNow(plans, "ritika", { year: 2027, month: 4, day: 11, hour: 18 })).toBeUndefined();
+    // Not said yes to: meeting Bunty is just meeting Bunty.
+    expect(outingNow(plans, "bunty", { year: 2027, month: 4, day: 11, hour: 9 })).toBeUndefined();
   });
 });
