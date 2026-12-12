@@ -16,6 +16,7 @@ import { lazy } from "./lazy";
 import { useUnreadCount } from "./Messages";
 import { MetroPanels } from "./MetroPanels";
 import { MetroQuick } from "./MetroQuick";
+import { loadOffice, officePost } from "./OfficeLife";
 import { Panel } from "./Panel";
 import type { PhoneApp } from "./phone/apps";
 import { FamilyCall } from "./phone/FamilyCall";
@@ -103,6 +104,8 @@ function Playing(props: {
 }) {
   const { bridge, auth, name, scene, life, setLife } = props;
   const [overlay, setOverlay] = useState<Overlay>(null);
+  /** The Work app opens on office life (from the office's pantry or your desk). */
+  const [officeOpen, setOfficeOpen] = useState(false);
   /** The phone: put away (null), on its home screen, or in an app. */
   const [phone, setPhone] = useState<PhoneApp | "home" | null>(null);
   const [unread] = useUnreadCount();
@@ -134,11 +137,45 @@ function Playing(props: {
 
   const covered = (on: boolean) => bridge.emit(on ? "panel:opened" : "panel:closed", undefined);
 
-  const open = (next: Overlay) => {
+  const open = (next: Overlay, office = false) => {
     setPhone(null);
+    setOfficeOpen(office);
     setOverlay(next);
     covered(next !== null);
   };
+
+  // In an office tower: the biometric machine punches in; the pantry and your desk open office life.
+  useEffect(
+    () =>
+      bridge.on("office:use", ({ spot }) => {
+        if (spot === "punch") {
+          void officePost("/punch")
+            .then((v) => v && bridge.emit("life:changed", undefined))
+            .catch(() => {});
+          return;
+        }
+        open("work", true);
+      }),
+    [bridge],
+  );
+  // What is on the pantry table today (a birthday cake, Diwali mithai) in the Player's own office.
+  useEffect(
+    () =>
+      bridge.on("office:entered", ({ company }) => {
+        if (!company) return;
+        void loadOffice()
+          .then((v) => {
+            if (v?.company?.id !== company) return;
+            const id = v.event?.id;
+            bridge.emit("office:decor", {
+              company,
+              table: id === "birthday" ? "cake" : id === "diwali" ? "mithai" : null,
+            });
+          })
+          .catch(() => {});
+      }),
+    [bridge],
+  );
 
   const openPhone = (app: PhoneApp | "home" | null) => {
     if (app === "maaps") {
@@ -198,8 +235,8 @@ function Playing(props: {
         </Panel>
       )}
       {overlay && overlay !== "profile" && (
-        <Panel key={overlay} title={APP_TITLES[overlay]} onClose={() => open(null)}>
-          <Laptop bridge={bridge} app={overlay} />
+        <Panel key={`${overlay}:${officeOpen}`} title={APP_TITLES[overlay]} onClose={() => open(null)}>
+          <Laptop bridge={bridge} app={overlay} office={officeOpen} />
         </Panel>
       )}
       <TabBar current={current} unread={unread} onTab={onTab} />
