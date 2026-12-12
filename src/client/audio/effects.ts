@@ -1,7 +1,7 @@
 import { bell, burst, filter, midi, rand, tone } from "./synth";
 
 /** The game's little sounds. All short and soft. */
-export type Sfx = "tap" | "upi" | "credit" | "door" | "step" | "chai" | "ping" | "gig" | "chime";
+export type Sfx = "tap" | "upi" | "credit" | "door" | "step" | "chai" | "ping" | "gig" | "chime" | "dhol";
 
 let stepPitch = false;
 
@@ -51,6 +51,11 @@ export function playSfx(ctx: AudioContext, out: AudioNode, sfx: Sfx): number {
       for (const [i, n] of [72, 76, 79, 84].entries())
         tone(ctx, out, t + i * 0.07, midi(n), { type: "triangle", peak: 0.08, decay: 0.18 });
       return 0.5;
+    case "dhol":
+      // A baraat dhol beat: the deep dhumm of the bass side, then the sharp tilli stick.
+      tone(ctx, out, t, 95, { peak: 0.22, decay: 0.22, to: 55 });
+      burst(ctx, out, t + 0.12, { type: "highpass", freq: 2500, peak: 0.08, decay: 0.05 });
+      return 0.3;
     case "chime":
       // The station chime before an announcement: three soft bells, falling.
       for (const [i, n] of [76, 72, 67].entries()) bell(ctx, out, t + i * 0.42, midi(n), 0.14, 1.4);
