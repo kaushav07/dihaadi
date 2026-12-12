@@ -49,7 +49,7 @@ import { joinStreetEvent } from "../net/economy";
 import { toast } from "../toasts";
 import { questStatus } from "../ui/quests/store";
 import { AVATAR_ROWS } from "./RoomScene";
-import { drawSeasonFx, holiColours } from "./season-fx";
+import { animateDecor, decorMotion, drawSeasonFx, holiColours } from "./season-fx";
 import { goTo } from "./transition";
 
 /**
@@ -588,6 +588,7 @@ export class StreetScene extends Phaser.Scene {
     const map = this.make.tilemap({ tileWidth: TILE_SIZE, tileHeight: TILE_SIZE, width: n.width, height: n.height });
     const tileset = map.addTilesetImage(ASSETS.tileset, ASSETS.tileset, TILE_SIZE, TILE_SIZE, 0, 0);
     if (!tileset) throw new Error("Tileset missing");
+    const moving: { id: number; x: number; y: number }[] = [];
     [n.ground, n.build, n.deco].forEach((data, depth) => {
       const layer = map.createBlankLayer(`layer-${depth}`, tileset);
       if (!layer) throw new Error("Could not create a street layer");
@@ -596,9 +597,13 @@ export class StreetScene extends Phaser.Scene {
       for (let y = 0; y < n.height; y++)
         for (let x = 0; x < n.width; x++) {
           const id = data[y * n.width + x] ?? EMPTY;
-          if (id !== EMPTY) layer.putTileAt(id, x, y);
+          if (id === EMPTY) continue;
+          // Kites and festival lights are drawn as images instead, so they can bob and twinkle.
+          if (data === n.deco && decorMotion(id)) moving.push({ id, x, y });
+          else layer.putTileAt(id, x, y);
         }
     });
+    animateDecor(this, moving, (id) => tileFrame(this, id), ASSETS.tileset, TILE_SIZE, 4);
 
     // Soft shadows to the right of each building, and a dark outline round it, so blocks read as solid.
     const shade = this.add.graphics().setDepth(1);
