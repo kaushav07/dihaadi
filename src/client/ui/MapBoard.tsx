@@ -776,7 +776,19 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
             </g>
             <Labels board={board} homeAt={homeAt} />
             {fogOn && (
-              <g class="mb-fog">
+              // Never over a city already visited: rim puffs of Noida or Faridabad stop at Delhi's coast.
+              <clipPath id="mb-fog-clip">
+                <path
+                  clip-rule="evenodd"
+                  d={`M-99999 -99999H99999V99999H-99999Z ${board.islands
+                    .filter((i) => visited.has(i.cityId))
+                    .map((i) => i.path)
+                    .join(" ")}`}
+                />
+              </clipPath>
+            )}
+            {fogOn && (
+              <g class="mb-fog" clip-path="url(#mb-fog-clip)">
                 {board.islands
                   .filter((i) => !visited.has(i.cityId))
                   .map((i) => (
