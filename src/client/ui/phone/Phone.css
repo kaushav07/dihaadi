@@ -404,6 +404,10 @@
     height: calc(100dvh - 16px);
     border-radius: 40px;
   }
+  /* A panel fills a phone's screen: the phone button would sit on its last lines. */
+  #ui:has(> .scrim) > .phone-fab {
+    display: none;
+  }
   #ui .phone-fab {
     right: 10px;
     bottom: 96px;
