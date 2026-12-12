@@ -1,6 +1,6 @@
 import { type Kitchen, newKitchen } from "../cooking";
-import type { MonthKey } from "../pay-day";
 import { type HorrorState, newHorror } from "../horror/rules";
+import type { MonthKey } from "../pay-day";
 import { newRto, type RtoState } from "../rto";
 import type { Company } from "../schema/companies";
 import { DATING_START, type DatingState } from "../social/dating";

@@ -5,6 +5,7 @@ import { attempt, FULL_RUN_ODDS, type HorrorState, isNight, newHorror, nightKey,
 
 const at = (day: number, hour: number) => gameToReal({ year: 2027, month: 2, day, hour, minute: 0 });
 const pass = () => 0;
+const ch = (i: number) => CHAPTERS[i] as (typeof CHAPTERS)[number];
 
 describe("horror odds", () => {
   it("nine chapter odds multiply to 0.1%", () => {
@@ -17,7 +18,7 @@ describe("horror odds", () => {
     let s: HorrorState = newHorror();
     let last = "";
     for (let i = 0; i < 9; i++) {
-      const r = attempt(s, CHAPTERS[i].correct, at(10 + i, 23), pass);
+      const r = attempt(s, ch(i).correct, at(10 + i, 23), pass);
       if ("error" in r) throw new Error(r.error);
       s = r.state;
       last = r.outcome;
@@ -29,13 +30,13 @@ describe("horror odds", () => {
 
   it("a roll above the odds fails and resets the run", () => {
     const s = { ...newHorror(), chapter: 3 };
-    const r = attempt(s, CHAPTERS[3].correct, at(10, 23), () => 0.99);
+    const r = attempt(s, ch(3).correct, at(10, 23), () => 0.99);
     expect("state" in r && r.state.chapter).toBe(0);
     expect("outcome" in r && r.outcome).toBe("unlucky");
   });
 
   it("a wrong choice fails without a roll", () => {
-    const wrong = CHAPTERS[0].choices.find((c) => c.id !== CHAPTERS[0].correct)?.id ?? "";
+    const wrong = ch(0).choices.find((c) => c.id !== ch(0).correct)?.id ?? "";
     const r = attempt(newHorror(), wrong, at(10, 23), () => {
       throw new Error("rolled");
     });
@@ -56,7 +57,7 @@ describe("horror nights", () => {
     expect(nightKey(at(10, 23))).toBe(nightKey(at(11, 2)));
     const r = attempt(newHorror(), "leave", at(10, 23), pass);
     if (!("state" in r)) throw new Error("no state");
-    expect(attempt(r.state, CHAPTERS[1].correct, at(11, 2), pass)).toEqual({ error: "tonight_done" });
-    expect("state" in attempt(r.state, CHAPTERS[1].correct, at(11, 23), pass)).toBe(true);
+    expect(attempt(r.state, ch(1).correct, at(11, 2), pass)).toEqual({ error: "tonight_done" });
+    expect("state" in attempt(r.state, ch(1).correct, at(11, 23), pass)).toBe(true);
   });
 });
