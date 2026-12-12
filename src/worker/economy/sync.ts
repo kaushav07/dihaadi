@@ -1,6 +1,7 @@
 import type { BatchItem } from "drizzle-orm/batch";
 import { realToGame } from "../../shared/clock";
 import { companies } from "../../shared/companies";
+import { passOut } from "../../shared/economy/civil-services";
 import { bossEventFor } from "../../shared/economy/career";
 import { addMood, callOn, missCall, missedCallText, SEND_OFF } from "../../shared/economy/family";
 import { addMonths } from "../../shared/economy/months";
@@ -133,6 +134,17 @@ export async function syncEconomy(db: Db, playerId: string, now: number): Promis
         boss: null,
       },
     };
+  }
+
+  // The Foundation Course ends: the first posting.
+  const posted = passOut(state.civil, now);
+  if (posted && currentJob) {
+    changed = true;
+    state = notify(
+      { ...state, civil: posted.civil },
+      { month: thisMonth, kind: "career", text: `Passed out of LBSNAA: posted as ${posted.job.title}.` },
+    );
+    extras.push((g) => store.updateJob(playerId, g, posted.job));
   }
 
   // Each ended month.

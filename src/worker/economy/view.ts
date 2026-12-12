@@ -17,6 +17,7 @@ import {
 } from "../../shared/economy/exams";
 import { type FamilyNews, moodAt, moodLabel, REPLIES, ringingAt, SEND_HOME_AMOUNTS } from "../../shared/economy/family";
 import { visitNewsLine } from "../../shared/economy/family-visit";
+import { atLbsnaa, SERVICES } from "../../shared/economy/civil-services";
 import { FUNDS, fundNav, holdingValue, LUMP_MIN } from "../../shared/economy/funds";
 import {
   BUYBACK_SPREAD,
@@ -221,6 +222,14 @@ export function economyView(input: {
     invest: investView(state, now),
     hustles: hustlesView(state, now, input.place ?? null),
     exams: examsView(state, now, input.place ?? null),
+    civil: state.civil
+      ? {
+          ...state.civil,
+          serviceName: SERVICES[state.civil.service].name,
+          next: SERVICES[state.civil.service].next,
+          atLbsnaa: atLbsnaa(state.civil, now),
+        }
+      : null,
     card: state.card
       ? {
           ...state.card,
