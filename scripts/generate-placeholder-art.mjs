@@ -3888,7 +3888,7 @@ function homeTiles(c, at) {
   }
 }
 
-const TILE_COUNT = 448;
+const TILE_COUNT = 560;
 function tileset() {
   const c = new Canvas(TILE * 4, TILE * Math.ceil(TILE_COUNT / 4));
   const at = (i) => [(i % 4) * TILE, Math.floor(i / 4) * TILE];
@@ -3984,7 +3984,72 @@ function tileset() {
   mallShopTiles(c, at);
   socialTiles(c, at);
   homeTiles(c, at);
+  walkTiles(c, at);
   return c;
+}
+
+// 528-559: walking links between streets (an opening in the wall, a green direction board) and
+// India Gate's Thandi Sadak ice-cream cart, with the brand's own emblem (never a real logo).
+function walkTiles(c, at) {
+  // 528 a gap in the boundary wall, paved through, with a bollard either side and footprints.
+  {
+    const [x, y] = at(528);
+    c.rect(x, y, TILE, TILE, 0xcfc6b4);
+    for (let j = 0; j < TILE; j += 4) c.rect(x, y + j, TILE, 1, 0xb9ae98);
+    for (let j = 0; j < TILE; j += 8) {
+      c.rect(x + 5, y + j, 1, 4, 0xb9ae98);
+      c.rect(x + 11, y + j + 4, 1, 4, 0xb9ae98);
+    }
+    for (const bx of [0, 13]) {
+      c.box(x + bx, y + 2, 3, 12, 0xf4f1de, OUTLINE);
+      c.rect(x + bx + 1, y + 5, 1, 2, 0xd62828);
+    }
+    for (const [fx, fy] of [
+      [6, 3],
+      [9, 6],
+      [6, 9],
+      [9, 12],
+    ])
+      c.rect(x + fx, y + fy, 2, 2, 0x8d7b62);
+  }
+  // 529 a green Delhi direction board on two grey poles, white text lines and an arrow.
+  {
+    const [x, y] = at(529);
+    for (const px of [3, 12]) c.rect(x + px, y + 9, 1, 7, 0x6b7280);
+    c.box(x, y + 1, TILE, 9, 0x0b7a4b, 0xf4f1de);
+    c.rect(x + 2, y + 3, 7, 1, 0xf4f1de);
+    c.rect(x + 2, y + 6, 5, 1, 0xf4f1de);
+    // An arrow head on the right.
+    c.rect(x + 9, y + 4, 5, 1, 0xf4f1de);
+    for (const [ax, ay] of [
+      [11, 2],
+      [12, 3],
+      [12, 5],
+      [11, 6],
+    ])
+      c.set(x + ax, y + ay, 0xf4f1de);
+  }
+  // 530 Thandi Sadak cart: a white ice box on a tricycle, red band, a blue sun-shade, and the
+  // brand's emblem (a white snowflake on a blue disc) on the side.
+  {
+    const [x, y] = at(530);
+    c.box(x + 2, y, 12, 3, 0x2563eb, OUTLINE);
+    c.rect(x + 4, y + 1, 8, 1, 0x60a5fa);
+    c.rect(x + 7, y + 3, 1, 2, OUTLINE);
+    c.box(x + 1, y + 5, 14, 7, 0xfafafa, OUTLINE);
+    c.rect(x + 2, y + 10, 12, 1, 0xd62828);
+    c.box(x + 3, y + 6, 5, 4, 0x1d4ed8, OUTLINE);
+    c.set(x + 5, y + 7, 0xffffff);
+    c.set(x + 5, y + 8, 0xffffff);
+    c.set(x + 4, y + 7, 0xffffff);
+    c.set(x + 6, y + 8, 0xffffff);
+    c.rect(x + 9, y + 7, 4, 1, 0xd62828);
+    c.rect(x + 9, y + 9, 3, 1, 0xd62828);
+    for (const wx of [2, 11]) {
+      c.box(x + wx, y + 12, 4, 4, 0x374151, OUTLINE);
+      c.set(x + wx + 1, y + 13, 0x9ca3af);
+    }
+  }
 }
 
 // Avatar sheet: 3 frames per row; rows are down, left, right, up. Frames are 16x16.
