@@ -93,5 +93,28 @@
       "ctcMin": 150000000,
       "ctcMax": 400000000
     }
+  ],
+  "freshers": [
+    {
+      "id": "ads-support-associate",
+      "title": "Ads Support Associate (Chat, Gurugram)",
+      "track": "support",
+      "ctcMin": 300000,
+      "ctcMax": 340000,
+      "skills": [
+        {
+          "skillId": "communication",
+          "minLevel": 2
+        }
+      ]
+    },
+    {
+      "id": "content-review-associate",
+      "title": "Content Review Associate (vendor payroll)",
+      "track": "support",
+      "ctcMin": 240000,
+      "ctcMax": 300000,
+      "skills": []
+    }
   ]
 }

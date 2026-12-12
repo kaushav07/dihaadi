@@ -93,5 +93,28 @@
       "ctcMin": 120000000,
       "ctcMax": 300000000
     }
+  ],
+  "freshers": [
+    {
+      "id": "web-developer-trainee",
+      "title": "Junior Web Developer Trainee",
+      "track": "web",
+      "ctcMin": 320000,
+      "ctcMax": 380000,
+      "skills": [
+        {
+          "skillId": "frontend",
+          "minLevel": 3
+        }
+      ]
+    },
+    {
+      "id": "customer-support-associate",
+      "title": "Customer Support Associate (Chat)",
+      "track": "support",
+      "ctcMin": 220000,
+      "ctcMax": 280000,
+      "skills": []
+    }
   ]
 }

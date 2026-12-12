@@ -93,5 +93,45 @@
       "ctcMin": 60000000,
       "ctcMax": 200000000
     }
+  ],
+  "freshers": [
+    {
+      "id": "power-programmer-trainee",
+      "title": "Graduate Engineer Trainee (Power Programmer batch)",
+      "track": "trainee",
+      "ctcMin": 420000,
+      "ctcMax": 450000,
+      "skills": [
+        {
+          "skillId": "dsa",
+          "minLevel": 5
+        },
+        {
+          "skillId": "backend",
+          "minLevel": 3
+        }
+      ]
+    },
+    {
+      "id": "systems-engineer-trainee",
+      "title": "Systems Engineer Trainee",
+      "track": "trainee",
+      "ctcMin": 320000,
+      "ctcMax": 360000,
+      "skills": [
+        {
+          "skillId": "dsa",
+          "minLevel": 2
+        }
+      ]
+    },
+    {
+      "id": "process-executive",
+      "title": "Process Executive (Voice, Infosus BPM Noida)",
+      "track": "support",
+      "ctcMin": 220000,
+      "ctcMax": 280000,
+      "skills": []
+    }
   ]
 }
