@@ -12,9 +12,12 @@ import {
   stationFixture,
   TRAIN_DOOR_XS,
 } from "../../shared/world/station";
+import { announce } from "../audio";
 import { roomSpot, type Spot } from "../audio/ambience";
+import { nextStop } from "../audio/announce";
 import { pinBelowHud } from "../game/hud-pin";
 import { metroMoment } from "../game/world-day";
+import { arrivingCall, nextStationCall } from "../metro/calls";
 import { gateMedia, gateState } from "../metro/gate";
 import {
   currentJourney,
@@ -76,6 +79,8 @@ export class StationScene extends StreetScene {
   private trains: Train[] = [];
   private boardLabels: { heading: Heading; text: Phaser.GameObjects.Text }[] = [];
   private flaps = new Map<StreetDoor, Phaser.GameObjects.Rectangle[]>();
+  /** When the platform last announced a train (Date.now()), so two at once make one call. */
+  private calledAt = 0;
   /** On board, waiting for the Player to pick a stop. */
   private aboard: Heading | null = null;
 
@@ -369,8 +374,19 @@ export class StationScene extends StreetScene {
         label.text.setText(boardRow(heading === "up" ? "▲" : "▼", terminus, status, ends));
       }
       const train = this.trains.find((t) => t.heading === heading);
-      if (train) this.moveTrain(train, ends ? { phase: "away" } : trainPhase(call, now.minuteOfDay));
+      if (!train) continue;
+      const phase: TrainPhase = ends ? { phase: "away" } : trainPhase(call, now.minuteOfDay);
+      if (train.phase.phase === "away" && phase.phase === "arriving" && this.aboard === null)
+        this.callTrain(heading === "up" ? (line.stations.at(-1) as string) : (line.stations[0] as string));
+      this.moveTrain(train, phase);
     }
+  }
+
+  /** The chime and "train towards … is arriving", once for trains pulling in together. */
+  private callTrain(terminusId: string): void {
+    if (Date.now() - this.calledAt < 8000) return;
+    this.calledAt = Date.now();
+    announce(arrivingCall(terminusId));
   }
 
   /** After the last train: when the first one runs (today's if it is still early, else tomorrow's). */
@@ -596,13 +612,16 @@ export class StationScene extends StreetScene {
       return;
     }
     rememberRide({ lineId: line.id, heading, toStationId: choice.toStationId });
-    toast(
-      choice.premium
-        ? `Premium coach: recliner, vending machine, panoramic window. ${stationName(choice.toStationId)} tak`
-        : `Agla station… ${stationName(choice.toStationId)} tak`,
-      "blue",
-      "🚇",
-    );
+    if (choice.premium)
+      toast(
+        `Premium coach: recliner, vending machine, panoramic window. ${stationName(choice.toStationId)} tak`,
+        "blue",
+        "🚇",
+      );
+    // Doors closing, and the train calls its next stop.
+    const next = nextStop(line.stations, this.sd.stationId, heading);
+    if (next) announce(nextStationCall(next, [line.id], heading));
+    else toast(`${stationName(choice.toStationId)} tak`, "blue", "🚇");
     // Doors close and the train pulls out with the Player, then the map shows the ride.
     const train = this.trains.find((t) => t.heading === heading);
     if (train) {
