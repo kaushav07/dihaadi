@@ -12,7 +12,9 @@
   padding: 10px 12px;
   border: 2px solid var(--line, #3b2a20);
   border-radius: 12px;
-  background: var(--bg3, #fffaf0);
+  /* A light card in the light app view: the game theme's --bg3 is night indigo. */
+  background: #fffaf0;
+  color: #1a1238;
 }
 .ec-card h3 {
   margin: 0;
