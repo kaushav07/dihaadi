@@ -17,6 +17,7 @@ export const PHONE_APPS = [
   "ubar",
   "oldx",
   "gaadi",
+  "rapid-qr",
   "jhola",
   "zwiggy-partner",
   "zeptoh-rider",
@@ -134,6 +135,12 @@ export const APP_LOOKS: Record<PhoneApp, AppLook> = {
     colours: ["#ff9a76", "#b23a12"],
     path: "M5 17a2.5 2.5 0 1 0 0 .1M19 17a2.5 2.5 0 1 0 0 .1M7.5 17h9M9 17l2-6h5l3 6M12 11V7h3",
     header: "#a8340f",
+  },
+  "rapid-qr": {
+    label: "Rapid QR",
+    colours: ["#6f8fe8", "#1f3c88"],
+    path: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2M14 18h2v2M18 18h2v2",
+    header: "#1f3c88",
   },
   zeptoh: {
     label: "Zeptoh",
