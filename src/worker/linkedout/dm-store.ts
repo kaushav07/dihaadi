@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gte, isNull, lt, ne, or } from "drizzle-orm";
+import { and, count, desc, eq, gte, isNull, lt, ne, or, sql } from "drizzle-orm";
 import type { DmChoice } from "../../shared/linkedout";
 import type { Db } from "../db";
 import { conversations, messages, players } from "../db/schema";
@@ -151,32 +151,41 @@ export function dmStore(db: Db) {
     },
 
     /**
-     * Adds a message, starting the conversation if needed: one conversation upsert and one insert.
-     * The sender has read their own message, so their `lastReadAt` moves with it.
+     * Adds a message, starting the conversation if needed: one conversation upsert and one insert,
+     * as one atomic batch, and only while the sender has sent fewer than
+     * {@link MAX_MESSAGES_PER_DAY} today (checked in the same statement, so simultaneous sends
+     * cannot slip past it together). The sender has read their own message, so their
+     * `lastReadAt` moves with it. Null if the daily limit was reached.
      */
-    async send(me: string, other: string, choice: DmChoice, id: string, now: Date): Promise<MessageItem> {
+    async send(me: string, other: string, choice: DmChoice, id: string, now: Date): Promise<MessageItem | null> {
       const key = pairKey(me, other);
       const [lowId, highId] = me < other ? [me, other] : [other, me];
+      const low = side(me, other) === "low";
       const latest = {
         lastMessageAt: now,
         lastSenderId: me,
         lastTemplateId: choice.templateId,
         lastValues: choice.values,
-        ...(side(me, other) === "low" ? { lowLastReadAt: now } : { highLastReadAt: now }),
+        ...(low ? { lowLastReadAt: now } : { highLastReadAt: now }),
       };
-      await db
+      const at = now.getTime();
+      const values = JSON.stringify(choice.values);
+      const underLimit = sql`(select count(*) from ${messages} where ${messages.senderId} = ${me}
+        and ${messages.createdAt} >= ${startOfUtcDay(at)}) < ${MAX_MESSAGES_PER_DAY}`;
+      const conversation = db
         .insert(conversations)
-        .values({ pairKey: key, lowId, highId, ...latest })
+        .select(
+          sql`select ${key}, ${lowId}, ${highId}, ${at}, ${me}, ${choice.templateId}, ${values},
+            ${low ? at : null}, ${low ? null : at} where ${underLimit}`,
+        )
         .onConflictDoUpdate({ target: conversations.pairKey, set: latest });
-      await db.insert(messages).values({
-        id,
-        pairKey: key,
-        senderId: me,
-        templateId: choice.templateId,
-        slotValues: choice.values,
-        createdAt: now,
-      });
-      return { id, senderId: me, createdAt: now.getTime(), ...choice };
+      const message = db
+        .insert(messages)
+        .select(sql`select ${id}, ${key}, ${me}, ${choice.templateId}, ${values}, ${at} where changes() > 0`)
+        .returning({ id: messages.id });
+      const [, sent] = (await db.batch([conversation, message])) as [unknown, { id: string }[]];
+      if (sent.length === 0) return null;
+      return { id, senderId: me, createdAt: at, ...choice };
     },
 
     /** Marks the conversation read for `me`. Writes nothing when it is not unread. */

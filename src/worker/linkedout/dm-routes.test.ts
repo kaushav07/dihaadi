@@ -1,10 +1,13 @@
+import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { dmSlots, dmTemplateSlots, dmTemplates, renderDm } from "../../shared/linkedout";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
+import { conversations, messages } from "../db/schema";
 import { createTestDb } from "../db/test-db";
 import { DM_PAGE_SIZE, MAX_MESSAGES_PER_DAY } from "./dm-store";
+import { pairKey } from "./network-store";
 
 const BASE = "https://dihaadi.test";
 const json = { "content-type": "application/json" };
@@ -174,6 +177,43 @@ describe("direct messages: rate limit", () => {
 
     clock = Math.floor(clock / DAY + 1) * DAY + 1000;
     expect((await say(asha, ravi)).status).toBe(201);
+  });
+
+  it("holds the limit when another message lands between the check and the write", async () => {
+    const [asha, ravi] = [await signIn("Asha"), await signIn("Ravi")];
+    await connect(asha, ravi);
+    for (let i = 1; i < MAX_MESSAGES_PER_DAY; i++) expect((await say(asha, ravi)).status).toBe(201);
+    // A simultaneous send: Asha's last message of the day arrives just as this one is written.
+    const real = db;
+    let landed = false;
+    db = new Proxy(real, {
+      get(target, prop, receiver) {
+        if (prop !== "insert") return Reflect.get(target, prop, receiver);
+        return (table: typeof conversations) => {
+          if (table === conversations && !landed) {
+            landed = true;
+            void real
+              .insert(messages)
+              .values({
+                id: "rival",
+                pairKey: pairKey(asha.id, ravi.id),
+                senderId: asha.id,
+                templateId: "hi",
+                slotValues: {},
+                createdAt: new Date(clock),
+              })
+              .then(() => undefined);
+          }
+          return target.insert(table);
+        };
+      },
+    });
+    const res = await say(asha, ravi);
+    db = real;
+    expect(landed).toBe(true);
+    expect(res.status).toBe(429);
+    const sent = await db.select().from(messages).where(eq(messages.senderId, asha.id));
+    expect(sent).toHaveLength(MAX_MESSAGES_PER_DAY);
   });
 });
 
