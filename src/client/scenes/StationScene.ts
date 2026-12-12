@@ -26,6 +26,7 @@ import {
   stationName,
 } from "../metro/journey";
 import { boardRow, boardText, canBoard, DWELL, LEAVE, type TrainPhase, trainPhase } from "../metro/platform";
+import { tapOutLine } from "../metro/tap-out";
 import { travelTo } from "../net/api";
 import { fetchMetro, metroError, rideTrain, tapIn, tapOut } from "../net/metro";
 import { toast } from "../toasts";
@@ -47,15 +48,6 @@ export type StationData = {
 
 const TILE = 16;
 
-/**
- * What the exit gate says: the journey's fare, what was taken, and what is left on the card. A
- * token's fare was paid at the counter, so only an excess is charged.
- */
-export function tapOutLine(r: { fare: number; charged: number; state: Pick<MetroState, "card"> }): string {
-  if (r.state.card && r.charged > 0) return `Tap out · Kiraya ₹${r.charged} · card mein ₹${r.state.card.balance}`;
-  if (r.charged > 0) return `Token gaya · Excess fare ₹${r.charged} (safar ₹${r.fare})`;
-  return `Token gaya · Safar ₹${r.fare}, pehle hi diya`;
-}
 const SIGN_DARK = { bg: "#1f2a44", fg: "#f4f1de" };
 const BOARD = { bg: "#101418", fg: "#ffb000" };
 /** Boards and signs hang overhead: above people (depth 10 and up), so nobody standing under one hides it. */
@@ -517,16 +509,8 @@ export class StationScene extends StreetScene {
     }
     this.metro = r.state;
     setInsideHint(false);
-    if (byToken) {
-      toast(
-        r.charged > 0 ? `Token jama · excess fare ₹${r.charged}, bank se` : "Token jama. Safar poora!",
-        "gold",
-        "🚇",
-      );
-    } else if (r.charged > 0 || r.state.card) {
-      const left = r.state.card && this.metro.inside === null ? ` · card ₹${r.state.card.balance}` : "";
-      toast(`Kiraya ₹${r.charged}${left}`, "gold", "🚇");
-    }
+    const line = tapOutLine({ byToken, charged: r.charged, state: r.state });
+    if (line) toast(line, "gold", "🚇");
     this.bridge.emit("life:changed", undefined);
     this.openGate(door, true);
     this.passThrough(door, () => this.openGate(door, false));

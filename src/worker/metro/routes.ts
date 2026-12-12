@@ -22,6 +22,7 @@ import { arrivalTime } from "../../shared/travel";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
 import { collectionStore } from "../collections/store";
 import type { Db } from "../db";
+import { inClass } from "../learning/in-class";
 import { lifeStore } from "../life/store";
 import { locationStore } from "../location/store";
 import { metroStore } from "./store";
@@ -182,6 +183,8 @@ export function metroRoutes(deps: SessionDeps) {
     const now = deps.now();
     const at = await atStation(db, playerId, now);
     if ("error" in at) return c.json({ error: at.error }, at.status);
+    const inClassNow = await inClass(db, playerId, now);
+    if (inClassNow) return c.json(inClassNow, 409);
     const system = body.data.system ?? defaultSystem(at.stationId);
     if (!systemsAt(at.stationId).includes(system)) return c.json({ error: "no_gates" }, 409);
     // Metro tokens open only the metro's gates; QR tickets only Namo Bharat's.
@@ -219,6 +222,8 @@ export function metroRoutes(deps: SessionDeps) {
     const now = deps.now();
     const at = await atStation(db, playerId, now);
     if ("error" in at) return c.json({ error: at.error }, at.status);
+    const inClassNow = await inClass(db, playerId, now);
+    if (inClassNow) return c.json(inClassNow, 409);
     const line = ncrMap.lines.find((l) => l.id === body.data.lineId);
     const hops = line ? hopsBetween(line, at.stationId, body.data.toStationId) : null;
     if (!line || !hops) return c.json({ error: "not_on_line" }, 400);

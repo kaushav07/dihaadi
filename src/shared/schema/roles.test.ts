@@ -64,7 +64,7 @@ describe("data/roles", () => {
     expect(new Set(se?.workItems.map((w) => w.urgency))).toEqual(new Set(["low", "medium", "high", "critical"]));
   });
 
-  for (const id of ["bpo-support", "qa-tester", "data-entry"]) {
+  for (const id of ["bpo-support", "qa-tester", "data-entry", "audit-analyst"]) {
     it(`${id} has light work items and words every Approach`, () => {
       const role = roles.find((r) => r.role.id === id)?.role;
       expect(role?.workItems.length).toBeGreaterThanOrEqual(6);

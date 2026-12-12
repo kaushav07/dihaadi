@@ -66,7 +66,7 @@ async function finishDue(db: Db, playerId: string, levels: Record<string, number
  * Learning without a Job (or after work). `GET /learning` is the institute's courses, self-study
  * and the open sitting (finishing it first if its time is up); `POST /learning/enrol` pays for a
  * course at the Laxmi Nagar institute; `POST /learning/self-study` starts free tutorials at home
- * for Energy. Fees, gains and caps come from `shared/learning`, never the client.
+ * for Energy; `POST /learning/cancel` walks out of the open sitting. Fees, gains and caps come from `shared/learning`, never the client.
  */
 export function learningRoutes(deps: SessionDeps & { newId: () => string }) {
   const app = new Hono<{ Bindings: Env; Variables: { playerId: string } }>();
@@ -201,6 +201,17 @@ export function learningRoutes(deps: SessionDeps & { newId: () => string }) {
       return c.json({ error: "busy", ...(busy ? { session: sittingView(busy) } : {}) }, 409);
     }
     return c.json({ session: sittingView({ ...sitting, doneAt: null }), needs: after, now }, 201);
+  });
+
+  /** Leaves class early: the open sitting is dropped (no Skill, no refund), and the Player is free. */
+  app.post("/cancel", async (c) => {
+    const playerId = c.get("playerId");
+    const db = deps.db(c.env);
+    const now = deps.now();
+    const open = await learningStore(db).open(playerId);
+    if (!open || open.endsAt.getTime() <= now) return c.json({ error: "no_session" }, 409);
+    if (!(await learningStore(db).cancel(playerId, open.id, now))) return c.json({ error: "no_session" }, 409);
+    return c.json({ cancelled: sittingView(open), now });
   });
 
   return app;

@@ -8,6 +8,7 @@ import { gameMoment } from "../../shared/metro-rules";
 import { arrivalTime, type Place, PlaceSchema, placeKey } from "../../shared/travel";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
 import type { Db } from "../db";
+import { inClass } from "../learning/in-class";
 import { lifeStore } from "../life/store";
 import { locationStore } from "../location/store";
 
@@ -53,6 +54,8 @@ export function transitRoutes(deps: SessionDeps) {
     const now = deps.now();
     const at = await standing(db, playerId, now);
     if ("error" in at) return c.json({ error: at.error }, at.status);
+    const inClassNow = await inClass(db, playerId, now);
+    if (inClassNow) return c.json(inClassNow, 409);
     const bus = busTrip(ncrMap, body.data.route, at.place, body.data.to, gameMoment(now).minuteOfDay, at.life.areaId);
     if (typeof bus === "string") return c.json({ error: bus }, bus === "no_bus" ? 409 : 400);
     if (body.data.fare !== undefined && body.data.fare !== bus.fare) return c.json({ error: "fare_changed", bus }, 409);
@@ -78,6 +81,8 @@ export function transitRoutes(deps: SessionDeps) {
     const now = deps.now();
     const at = await standing(db, playerId, now);
     if ("error" in at) return c.json({ error: at.error }, at.status);
+    const inClassNow = await inClass(db, playerId, now);
+    if (inClassNow) return c.json(inClassNow, 409);
     if (at.place.kind !== "station") return c.json({ error: "not_at_station" }, 400);
     const dest = erickshawDestinations(ncrMap, at.place, at.life.areaId).find(
       (d) => placeKey(d.place) === placeKey(body.data.to),

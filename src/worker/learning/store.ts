@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull, lte, type SQL, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, lte, type SQL, sql } from "drizzle-orm";
 import type { Needs } from "../../shared/needs";
 import { skills } from "../../shared/skills";
 import type { Db } from "../db";
@@ -38,6 +38,25 @@ export function learningStore(db: Db) {
         .where(and(eq(studySessions.playerId, playerId), isNull(studySessions.doneAt)))
         .get();
       return row ?? null;
+    },
+
+    /**
+     * Walks out of a sitting before its time is up: it is dropped, nothing learned and the fee
+     * kept. False if it already ended or is not open.
+     */
+    async cancel(playerId: string, id: string, now: number): Promise<boolean> {
+      const rows = await db
+        .delete(studySessions)
+        .where(
+          and(
+            eq(studySessions.id, id),
+            eq(studySessions.playerId, playerId),
+            isNull(studySessions.doneAt),
+            gt(studySessions.endsAt, new Date(now)),
+          ),
+        )
+        .returning({ id: studySessions.id });
+      return rows.length > 0;
     },
 
     /** How many times the Player finished each course. */

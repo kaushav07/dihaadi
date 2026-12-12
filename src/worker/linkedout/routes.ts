@@ -3,7 +3,7 @@ import { z } from "zod";
 import {
   achievements,
   computeTenure,
-  DEFAULT_HEADLINE,
+  defaultHeadline,
   headlineTemplates,
   renderHeadline,
   templateSlots,
@@ -98,7 +98,9 @@ export function linkedoutRoutes(deps: SessionDeps & { newId: () => string }) {
       name: parts.player.name,
       avatarUrl: parts.player.avatarUrl,
       headline: {
-        text: (choice && renderHeadline(choice)) ?? DEFAULT_HEADLINE,
+        text:
+          (choice && renderHeadline(choice)) ??
+          defaultHeadline(job ? { title: job.title, companyName: jobView(job, false).companyName } : null),
         templateId: choice?.templateId ?? null,
         values: choice?.values ?? {},
       },

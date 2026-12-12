@@ -34,6 +34,7 @@ import {
   type VehicleState,
 } from "../../shared/vehicle";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
+import { inClass } from "../learning/in-class";
 import { lifeStore } from "../life/store";
 import { locationStore } from "../location/store";
 import { type VehicleRecord, vehicleStore } from "./store";
@@ -339,6 +340,8 @@ export function vehicleRoutes(deps: SessionDeps) {
     if (!life) return c.json({ error: "no_life" }, 404);
     const here = await locationStore(db).get(playerId, now);
     if (here.trip) return c.json({ error: "in_transit" }, 409);
+    const inClassNow = await inClass(db, playerId, now);
+    if (inClassNow) return c.json(inClassNow, 409);
     const state = await vehicleStore(db).get(playerId);
     const vehicle = pick(state, body.data.vehicleId);
     if (!vehicle) return c.json({ error: "no_vehicle" }, 409);

@@ -30,6 +30,7 @@ import { monthSummary, statusOf } from "../../shared/work/summary";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
 import { economyStore } from "../economy/store";
 import { jobsStore } from "../jobs/store";
+import { inClass } from "../learning/in-class";
 import { needsNow } from "../shop/needs-now";
 import { shopStore } from "../shop/store";
 import { workStore } from "./store";
@@ -114,6 +115,8 @@ export function workRoutes(deps: SessionDeps) {
     const now = deps.now();
     const item = findWorkItem(ctx, c.req.param("id"), now);
     if (!item) return c.json({ error: "unknown_item" }, 404);
+    const inClassNow = await inClass(deps.db(c.env), ctx.playerId, now);
+    if (inClassNow) return c.json(inClassNow, 409);
 
     const store = workStore(deps.db(c.env));
     if ((await store.completions(ctx.playerId, [item.id])).size > 0) return c.json({ error: "already_done" }, 409);

@@ -86,6 +86,16 @@ export function needsAt(record: NeedsRecord | null, now: number, energyFactor = 
 }
 
 /**
+ * Energy with its drain paused since `from` (a film's start): the stored value run down only up
+ * to `from`, or not at all if it was written after (popcorn in the interval). Hunger is not
+ * paused; read it from `needsAt`.
+ */
+export function energyPausedFrom(record: NeedsRecord | null, from: number, energyFactor = 1): number {
+  if (!record) return NEEDS_START.energy;
+  return needsAt(record, Math.max(record.at, from), energyFactor).energy;
+}
+
+/**
  * A gap this long (real ms) between two times the Player was seen means they were away. While
  * playing, the HUD re-reads needs every 20 s (and a background tab at least once a minute).
  */

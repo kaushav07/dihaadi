@@ -31,6 +31,7 @@ import { requirePlayer, type SessionDeps } from "../auth/require-player";
 import type { Db } from "../db";
 import type { GigPartnerRow } from "../db/schema";
 import { jobsStore } from "../jobs/store";
+import { inClass } from "../learning/in-class";
 import { lifeStore } from "../life/store";
 import { locationStore } from "../location/store";
 import { gigStore } from "./store";
@@ -117,6 +118,8 @@ export function gigRoutes(deps: SessionDeps) {
     if (!life) return c.json({ error: "no_life" }, 404);
     const now = deps.now();
     if (await onShift(db, playerId, now)) return c.json({ error: "on_shift" }, 409);
+    const inClassNow = await inClass(db, playerId, now);
+    if (inClassNow) return c.json(inClassNow, 409);
     const store = gigStore(db);
     const row = await store.get(playerId);
     if (row?.gig) return c.json({ error: "gig_in_progress", gig: row.gig }, 409);

@@ -235,6 +235,11 @@ export abstract class RoomScene extends Phaser.Scene {
     this.interactables.push({ tile, use });
   }
 
+  /** Takes away what `addInteractableAt` put on that tile. */
+  protected removeInteractableAt(tile: Tile): void {
+    this.interactables = this.interactables.filter((i) => i.tile.x !== tile.x || i.tile.y !== tile.y);
+  }
+
   /** Makes the tile under a named map object usable. */
   protected addInteractable(objectName: string, use: () => void): void {
     const object = this.findObject(objectName);

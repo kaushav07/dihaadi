@@ -99,6 +99,7 @@
       "id": "audit-analyst-trainee",
       "title": "Audit Analyst Trainee",
       "track": "trainee",
+      "roleId": "audit-analyst",
       "ctcMin": 300000,
       "ctcMax": 360000,
       "skills": [

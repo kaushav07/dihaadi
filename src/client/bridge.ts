@@ -152,22 +152,34 @@ export function onTheWayLine(waitMs: number, msPerGameMinute: number): string {
 }
 
 export type Bridge = {
-  on<K extends keyof BridgeEvents>(event: K, handler: Handler<BridgeEvents[K]>): () => void;
+  /**
+   * Subscribe to an event. With `replay`, the handler also gets the last payload emitted before it
+   * subscribed (if any), for UI that mounts after the scene already said where the Player is.
+   */
+  on<K extends keyof BridgeEvents>(
+    event: K,
+    handler: Handler<BridgeEvents[K]>,
+    opts?: { replay?: boolean },
+  ): () => void;
   emit<K extends keyof BridgeEvents>(event: K, payload: BridgeEvents[K]): void;
 };
 
 export function createBridge(): Bridge {
   const handlers = new Map<keyof BridgeEvents, Set<Handler<never>>>();
+  const last = new Map<keyof BridgeEvents, { payload: unknown }>();
   return {
-    on(event, handler) {
+    on(event, handler, opts) {
       const set = handlers.get(event) ?? new Set();
       set.add(handler as Handler<never>);
       handlers.set(event, set);
+      const held = opts?.replay ? last.get(event) : undefined;
+      if (held) handler(held.payload as BridgeEvents[typeof event]);
       return () => {
         set.delete(handler as Handler<never>);
       };
     },
     emit(event, payload) {
+      last.set(event, { payload });
       for (const h of [...(handlers.get(event) ?? [])]) (h as Handler<typeof payload>)(payload);
     },
   };

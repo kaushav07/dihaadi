@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { T } from "../world/tiles";
 import { friendById } from "./friends";
-import { chaiPoint, officeFriends, streetFriends } from "./office";
+import { chaiPoint, friendsLeaving, officeFriends, streetFriends } from "./office";
 
 // 2027-03-03 is a Wednesday (3); Saturday is 6.
 describe("friends at the office", () => {
@@ -9,6 +9,12 @@ describe("friends at the office", () => {
     expect(officeFriends("cyber-city", 11, 3).map((f) => f.id)).toEqual(["ritika"]);
     expect(officeFriends("cyber-city", 20, 3)).toEqual([]);
     expect(officeFriends("cyber-city", 11, 6)).toEqual([]);
+  });
+
+  it("sends a seated friend home when her hours end, and keeps the rest", () => {
+    expect(friendsLeaving(["ritika"], "cyber-city", 18.9, 3)).toEqual([]);
+    expect(friendsLeaving(["ritika"], "cyber-city", 19.05, 3)).toEqual(["ritika"]);
+    expect(friendsLeaving(["ritika", "sameer"], "noida-sector-62", 19.5, 3)).toEqual(["ritika"]);
   });
 
   it("puts Sameer in a Noida office in the evening, after the office buddy", () => {

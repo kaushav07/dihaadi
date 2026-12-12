@@ -2,7 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { formatLevel } from "../../../shared/skill-level";
 import type { Bridge } from "../../bridge";
 import { formatRupees } from "../../juice";
-import { enrolCourse, fetchLearning, type LearningView, selfStudy } from "../../net/api";
+import { cancelClass, enrolCourse, fetchLearning, type LearningView, selfStudy } from "../../net/api";
 import { setNeeds } from "../../shop-state";
 import { toast } from "../../toasts";
 import { phoneTime } from "./Phone";
@@ -19,6 +19,7 @@ const ERRORS: Record<string, string> = {
   in_transit: "You are on the move. Enrol when you get there.",
   not_at_home: "Self-study needs your laptop, and your laptop is at home.",
   too_tired: "Too tired to focus. Eat something or sleep first.",
+  no_session: "The class is already over.",
 };
 
 /** "₹2,499 · 6 h · DSA 3 → 4" for a course card. */
@@ -87,6 +88,22 @@ export function Padhai({ bridge }: { bridge: Bridge }) {
     }
   }
 
+  async function leaveClass() {
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await cancelClass();
+      if (!r.ok) {
+        setError(ERRORS[r.error] ?? `Could not leave (${r.error}).`);
+        return;
+      }
+      toast("Class chhod di. Fees gayi, par ab aap free ho.", "pink", "🎒");
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const { institute, courses, selfStudy: self, session } = view;
   const canEnrol = institute.here && institute.openNow && !session;
   return (
@@ -97,6 +114,14 @@ export function Padhai({ bridge }: { bridge: Bridge }) {
           <small>
             {session.skillName} · done at {phoneTime(session.endsAt)}
           </small>
+          {session.kind === "course" && (
+            <>
+              <small>You are in class: work, gigs and travel wait till it ends.</small>
+              <button type="button" class="ph-cancel" disabled={busy} onClick={() => void leaveClass()}>
+                Class chhodo (no refund)
+              </button>
+            </>
+          )}
         </section>
       )}
       <section class="ph-card">

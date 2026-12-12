@@ -318,6 +318,12 @@ export async function enrolCourse(courseId: string, pay: PayVia = "upi"): Promis
   return { ok: true, ...(body as { session: StudySitting }) };
 }
 
+/** Walks out of the running course (nothing learned, fee kept); the Player is free again. */
+export async function cancelClass(): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { res, body } = await postJson("/api/learning/cancel", {});
+  return res.ok ? { ok: true } : { ok: false, error: errorOf(res, body) };
+}
+
 /** Starts a sitting of free tutorials on the laptop at home, for Energy. */
 export async function selfStudy(skillId: string): Promise<StudyResult> {
   const { res, body } = await postJson("/api/learning/self-study", { skillId });

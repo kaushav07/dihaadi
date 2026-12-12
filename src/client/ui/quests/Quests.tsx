@@ -92,14 +92,18 @@ export function Quests({ bridge }: { bridge: Bridge }) {
   // Visit objectives finish when the Player arrives somewhere (or walks into a Zone).
   useEffect(
     () =>
-      bridge.on("world:entered", ({ place, zone }) => {
-        for (const q of quests) {
-          if (questStatus(q.id) !== "accepted" || !visitReached(q.objective, place, zone)) continue;
-          void handIn(bridge, q, {}).then((r) => {
-            if (r.ok) toast(`${q.title}: ho gaya! +₹${r.reward}`, "green", "✅");
-          });
-        }
-      }),
+      bridge.on(
+        "world:entered",
+        ({ place, zone }) => {
+          for (const q of quests) {
+            if (questStatus(q.id) !== "accepted" || !visitReached(q.objective, place, zone)) continue;
+            void handIn(bridge, q, {}).then((r) => {
+              if (r.ok) toast(`${q.title}: ho gaya! +₹${r.reward}`, "green", "✅");
+            });
+          }
+        },
+        { replay: true },
+      ),
     [bridge],
   );
 

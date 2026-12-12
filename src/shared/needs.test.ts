@@ -4,6 +4,7 @@ import {
   DECAY_PER_GAME_HOUR,
   eat,
   energyMinutesBetween,
+  energyPausedFrom,
   gameMinutesBetween,
   moodOf,
   NEEDS_START,
@@ -112,5 +113,20 @@ describe("needs while away", () => {
     const resumed = resumeAfterOffline(record, T0, back);
     const later = needsAt(resumed, addGameMinutes(back, 60));
     expect(later.bhookh).toBe(resumed.bhookh - DECAY_PER_GAME_HOUR.bhookh);
+  });
+});
+
+describe("energyPausedFrom", () => {
+  const record = { bhookh: 60, energy: 50, at: T0 };
+  const start = addGameMinutes(T0, 60);
+
+  it("runs Energy down only up to the pause", () => {
+    expect(energyPausedFrom(record, start)).toBe(needsAt(record, start).energy);
+    expect(energyPausedFrom(record, start)).toBeGreaterThan(needsAt(record, addGameMinutes(start, 150)).energy);
+  });
+
+  it("keeps a value written after the pause began, and starts fresh without one", () => {
+    expect(energyPausedFrom({ ...record, at: addGameMinutes(start, 30) }, start)).toBe(50);
+    expect(energyPausedFrom(null, start)).toBe(NEEDS_START.energy);
   });
 });

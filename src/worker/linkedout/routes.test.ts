@@ -270,6 +270,14 @@ describe("GET /players/:id", () => {
     expect(other.currentJob).not.toHaveProperty("ctc");
   });
 
+  it("shows the Job's title as the default headline once the Player has a Job", async () => {
+    const asha = await signIn("Asha");
+    await createLife(asha);
+    await giveJob("p1", "infosus");
+    const own = (await (await api(asha, "GET", "/me")).json()) as { headline: { text: string } };
+    expect(own.headline.text).toBe("Systems Engineer @ Infosus");
+  });
+
   it("is 404 for an unknown Player", async () => {
     const cookie = await signIn("Asha");
     expect((await api(cookie, "GET", "/players/nobody")).status).toBe(404);

@@ -4,6 +4,7 @@ import { ncrMap } from "../../shared/map";
 import { metroNetwork } from "../../shared/metro";
 import { arrivalTime, PlaceSchema, planTrip } from "../../shared/travel";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
+import { inClass } from "../learning/in-class";
 import { lifeStore } from "../life/store";
 import { metroStore } from "../metro/store";
 import { locationStore } from "./store";
@@ -39,6 +40,9 @@ export function locationRoutes(deps: SessionDeps) {
     const now = deps.now();
     const here = await store.get(playerId, now);
     if (here.trip) return c.json({ error: "in_transit" }, 409);
+    const inClassNow = await inClass(db, playerId, now);
+    if (inClassNow) return c.json(inClassNow, 409);
+    // Past the fare gates
     // Past the fare gates the only ways out are a train or the exit gates.
     if ((await metroStore(db).get(playerId)).inside) return c.json({ error: "inside_metro" }, 409);
 

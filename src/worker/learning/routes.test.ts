@@ -103,6 +103,39 @@ describe("/api/learning", () => {
     expect((await call(cookie, "POST", "/learning/enrol", { courseId: DSA.id })).status).toBe(409);
   });
 
+  it("keeps the Player in class while a course runs, until it ends or they walk out", async () => {
+    const cookie = await withLife();
+    const before = await lifeOf(cookie);
+    expect((await call(cookie, "POST", "/learning/enrol", { courseId: DSA.id })).status).toBe(201);
+    const travel = () => call(cookie, "POST", "/travel", { to: { kind: "hub", id: "cyber-city" } });
+    const blocked = await travel();
+    expect(blocked.status).toBe(409);
+    expect(await blocked.json()).toEqual(expect.objectContaining({ error: "in_class", course: DSA.name }));
+    expect(
+      ((await (await call(cookie, "POST", "/gigs/online", { app: "zwiggy-partner" })).json()) as { error?: string })
+        .error,
+    ).toBe("in_class");
+
+    const out = await call(cookie, "POST", "/learning/cancel");
+    expect(out.status).toBe(200);
+    expect((await view(cookie)).session).toBeNull();
+    // Walking out teaches nothing and keeps the fee.
+    const after = await lifeOf(cookie);
+    expect(after.skills.dsa).toBe(3);
+    expect(after.bankBalance).toBe(before.bankBalance - DSA.fee);
+    expect((await call(cookie, "POST", "/learning/cancel")).status).toBe(409);
+    expect(((await (await travel()).json()) as { error?: string }).error).not.toBe("in_class");
+  });
+
+  it("lets the Player go once the class is over", async () => {
+    const cookie = await withLife();
+    expect((await call(cookie, "POST", "/learning/enrol", { courseId: DSA.id })).status).toBe(201);
+    now = addGameMinutes(START, DSA.hours * 60);
+    const res = await call(cookie, "POST", "/travel", { to: { kind: "hub", id: "cyber-city" } });
+    expect(((await res.json()) as { error?: string }).error).not.toBe("in_class");
+    expect((await call(cookie, "POST", "/learning/cancel")).status).toBe(409);
+  });
+
   it("refuses a course away from the institute, out of hours, or without the fees", async () => {
     const away = await withLife("dwarka", "Dev");
     const res = await call(away, "POST", "/learning/enrol", { courseId: DSA.id });

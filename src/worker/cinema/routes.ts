@@ -16,7 +16,8 @@ import {
   WATCH_EFFECT,
 } from "../../shared/cinema";
 import { realToGame } from "../../shared/clock";
-import { eat, needsAt } from "../../shared/needs";
+import { moodEnergyFactor } from "../../shared/economy/mood";
+import { eat, energyPausedFrom, needsAt } from "../../shared/needs";
 import type { Mall } from "../../shared/schema/world";
 import type { Place } from "../../shared/travel";
 import { malls, zonesAt } from "../../shared/world/zones";
@@ -24,6 +25,7 @@ import type { SessionDeps } from "../auth/require-player";
 import { requirePlayer } from "../auth/require-player";
 import type { CinemaTicketRow } from "../db/schema";
 import { cardRefused, PayVia, paymentFor } from "../economy/payment";
+import { economyStore } from "../economy/store";
 import { lifeStore } from "../life/store";
 import { locationStore } from "../location/store";
 import { needsNow } from "../shop/needs-now";
@@ -178,7 +180,11 @@ export function cinemaRoutes(deps: SessionDeps & { newId: () => string }) {
     if (!show) return c.json({ error: "no_such_show" }, 404);
     const now = deps.now();
     if (!canFinish(show, now)) return c.json({ error: now < show.endsAt ? "still_running" : "too_late" }, 409);
-    const needs = eat(await needsNow(db, playerId, now), WATCH_EFFECT);
+    // A film is a rest: Energy does not run down in the seat (from the show's start), then the lift.
+    const current = await needsNow(db, playerId, now);
+    const [stored, mood] = await Promise.all([shopStore(db).needsSeen(playerId), economyStore(db).mood(playerId, now)]);
+    const rested = energyPausedFrom(stored?.record ?? null, show.startsAt, moodEnergyFactor(mood));
+    const needs = eat({ ...current, energy: Math.max(current.energy, rested) }, WATCH_EFFECT);
     if (!(await store.watch(playerId, ticket.id, needs, now))) return c.json({ error: "already_watched" }, 409);
     return c.json({ needs, movie: show.movie.title, now });
   });

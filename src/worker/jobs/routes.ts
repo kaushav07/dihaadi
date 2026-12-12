@@ -70,6 +70,12 @@ export function jobView(j: JobRow, own: boolean) {
   };
 }
 
+/** The Postings the Player qualifies for first, each group keeping its order. */
+export function qualifyingFirst<P>(postings: P[], qualifies: (p: P) => boolean): P[] {
+  const yes = postings.filter(qualifies);
+  return [...yes, ...postings.filter((p) => !yes.includes(p))];
+}
+
 /**
  * Job Postings, applications and the current Job. Postings are generated per game month; the
  * ATS decides an application a few game days after it is made, worked out lazily whenever the
@@ -110,21 +116,19 @@ export function jobsRoutes(deps: JobsDeps) {
 
     const now = deps.now();
     const month = gameMonthOf(now);
-    const all = postingsInMonth(month, list).filter(
-      (p) => track === "all" || (track === "fresher") === (p.jd.fresher === true),
-    );
-    const pageItems = all.slice((page - 1) * POSTINGS_PAGE_SIZE, page * POSTINGS_PAGE_SIZE);
     const store = jobsStore(deps.db(c.env));
     const playerId = c.get("playerId");
-    const [statuses, stints] = await Promise.all([
-      store.statusesFor(
-        playerId,
-        pageItems.map((p) => p.id),
-      ),
-      store.stints(playerId),
-    ]);
-    // Whether the Player's CV meets the JD today, so a fresher can see what is in reach.
-    const cv = { skills: c.get("skills"), tenureMonths: computeTenure(stints, now).months };
+    // Whether the Player's CV meets the JD today, so a fresher can see what is in reach: those first.
+    const cv = { skills: c.get("skills"), tenureMonths: computeTenure(await store.stints(playerId), now).months };
+    const all = qualifyingFirst(
+      postingsInMonth(month, list).filter((p) => track === "all" || (track === "fresher") === (p.jd.fresher === true)),
+      (p) => meetsJd(cv, p.jd),
+    );
+    const pageItems = all.slice((page - 1) * POSTINGS_PAGE_SIZE, page * POSTINGS_PAGE_SIZE);
+    const statuses = await store.statusesFor(
+      playerId,
+      pageItems.map((p) => p.id),
+    );
     return c.json({
       month: gameMonthKey(month),
       page,

@@ -7,6 +7,7 @@ import { arriveBy, type Bridge } from "../bridge";
 import { placeName } from "../game/places";
 import { bump } from "../juice";
 import { bookRide, fetchLocation, quoteRide } from "../net/api";
+import { IN_CLASS } from "../net/in-class";
 import { toast } from "../toasts";
 import "./AutoRide.css";
 
@@ -152,6 +153,10 @@ export function AutoRide({ bridge, areaId }: { bridge: Bridge; areaId: string })
       if (failed.error === "fare_changed" && failed.quote) {
         say("driver", `Arre, rate badal gaya. Ab ₹${failed.quote.fare}.`);
         setStep({ ...s, quote: failed.quote });
+      } else if (failed.error === "in_class") {
+        say("driver", "Class chhod ke bhaagoge? Pehle padhai poori karo, phir aana.");
+        toast(IN_CLASS, "pink", "📚");
+        setStep({ at: "done" });
       } else if (failed.error === "insufficient_funds") {
         say("driver", driverLine(autoDrivers.broke, driver));
       } else {

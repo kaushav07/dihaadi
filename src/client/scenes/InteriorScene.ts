@@ -1,13 +1,14 @@
 import Phaser from "phaser";
 import { realToGame } from "../../shared/clock";
-import { chaiPoint, officeFriends } from "../../shared/social/office";
+import type { FriendId } from "../../shared/social/friends";
+import { chaiPoint, friendsLeaving, officeFriends } from "../../shared/social/office";
 import { type Place, presenceLocationId } from "../../shared/travel";
 import { ASSETS } from "../game/assets";
 import { pixelToTile, tileCenter } from "../game/grid";
 import { pinBelowHud } from "../game/hud-pin";
 import { placeName } from "../game/places";
 import { RoomPresence } from "../game/room-presence";
-import { worldHour } from "../game/world-hour";
+import { clockNow, worldHour } from "../game/world-hour";
 import { RoomScene } from "./RoomScene";
 import { npcFrame, type StreetData } from "./StreetScene";
 import { goTo } from "./transition";
@@ -23,6 +24,12 @@ export class InteriorScene extends RoomScene {
   /** The street door the Player came in by, so leaving puts them back outside it. */
   private door: number | undefined;
   private presence: RoomPresence | null = null;
+  /** Friends at the chai point now, to send home when their hours end while the Player stays. */
+  private seated = new Map<
+    FriendId,
+    { tile: { x: number; y: number }; shown: Phaser.GameObjects.Components.Alpha[] }
+  >();
+  private nextLeaveCheck = 0;
 
   constructor() {
     super("interior");
@@ -65,9 +72,11 @@ export class InteriorScene extends RoomScene {
 
   /** The chai point by the door, and each friend in the office on a stool or chair in front of it. */
   private seatFriends(hubId: string): void {
+    this.seated.clear();
+    this.nextLeaveCheck = 0;
     const spawn = this.findObject("spawn");
     if (!spawn) return;
-    const t = realToGame(Date.now());
+    const t = realToGame(clockNow());
     const friends = officeFriends(hubId, worldHour(), t.weekday);
     const point = chaiPoint(
       pixelToTile(spawn.x ?? 0, spawn.y ?? 0),
@@ -79,7 +88,7 @@ export class InteriorScene extends RoomScene {
       if (!friend || !this.placeFurniture(seat.seat, seat.tile.x, seat.tile.y)) continue;
       const at = tileCenter(seat.tile);
       const sprite = this.add.sprite(at.x, at.y - 3, ASSETS.npcs, npcFrame(friend.sprite, "down", 0)).setDepth(8);
-      this.add
+      const name = this.add
         .text(at.x, at.y - 14, friend.name, {
           fontFamily: "system-ui, sans-serif",
           fontSize: "6px",
@@ -90,6 +99,7 @@ export class InteriorScene extends RoomScene {
         })
         .setOrigin(0.5)
         .setDepth(20);
+      this.seated.set(friend.id, { tile: seat.tile, shown: [sprite, name] });
       this.addInteractableAt(seat.tile, () => {
         sprite.setFrame(npcFrame(friend.sprite, "down", 0));
         this.panelOpen = true;
@@ -102,8 +112,23 @@ export class InteriorScene extends RoomScene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
   }
 
+  /** Every few seconds: a friend whose hours are over gets up and goes (the chair stays). */
+  private sendHome(): void {
+    if (this.seated.size === 0 || this.place.kind !== "hub" || this.time.now < this.nextLeaveCheck) return;
+    this.nextLeaveCheck = this.time.now + 2000;
+    const weekday = realToGame(clockNow()).weekday;
+    for (const id of friendsLeaving([...this.seated.keys()], this.place.id, worldHour(), weekday)) {
+      const seat = this.seated.get(id);
+      this.seated.delete(id);
+      if (!seat) continue;
+      this.removeInteractableAt(seat.tile);
+      this.tweens.add({ targets: seat.shown, alpha: 0, duration: 600 });
+    }
+  }
+
   update(): void {
     super.update();
+    this.sendHome();
     this.presence?.update(this.game.loop.delta, this.avatar.x, this.avatar.y, this.facing);
   }
 }

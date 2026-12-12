@@ -12,6 +12,7 @@ import type {
   VehicleState,
 } from "../../shared/vehicle";
 import { apiFetch } from "../api";
+import { IN_CLASS } from "./in-class";
 
 /** Buses, e-rickshaws and the Player's own vehicle, over /api/transit and /api/vehicle. */
 
@@ -108,6 +109,7 @@ export const takeLicenceTest = (kind: VehicleKind, answers: Record<string, numbe
 export const TRANSPORT_ERRORS: Record<string, string> = {
   insufficient_funds: "Bank mein itne paise nahi hain.",
   in_transit: "Aap pehle se raste mein ho.",
+  in_class: IN_CLASS,
   no_bus: "Is time koi bus nahi. Board pe likha hai: 'Agli bus subah'.",
   not_on_route: "Yeh bus wahan nahi jaati.",
   fare_changed: "Agli bus doosri hai (AC/non-AC). Kiraya badal gaya, phir se dekho.",

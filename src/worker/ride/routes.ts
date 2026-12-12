@@ -17,6 +17,7 @@ import { rideSurcharge } from "../../shared/seasons/weather";
 import { arrivalTime, type Place, PlaceSchema, placeKey } from "../../shared/travel";
 import { hourOf } from "../../shared/world/hours";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
+import { inClass } from "../learning/in-class";
 import { lifeStore } from "../life/store";
 import { locationStore } from "../location/store";
 
@@ -98,6 +99,8 @@ export function rideRoutes(deps: SessionDeps) {
     const now = deps.now();
     const here = await store.get(playerId, now);
     if (here.trip) return c.json({ error: "in_transit" }, 409);
+    const inClassNow = await inClass(db, playerId, now);
+    if (inClassNow) return c.json(inClassNow, 409);
     const quote = quoteFor(playerId, life.areaId, here.place, body.data, now);
     if (typeof quote === "string") return c.json({ error: quote }, 400);
     if (quote.outcome === "refused") return c.json({ error: "driver_refused", quote }, 409);
