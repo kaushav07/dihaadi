@@ -84,6 +84,19 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
     [bridge],
   );
 
+  // Escape walks away from the counter, like "Bas, kuch nahi".
+  const isOpen = open !== null;
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(null);
+      bridge.emit("dialogue:closed", undefined);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [bridge, isOpen]);
+
   if (!open) return null;
 
   function close() {

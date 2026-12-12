@@ -42,6 +42,20 @@ export function formatGameTime(real: string | number): string {
   return `${t.day} ${MONTHS[t.month - 1]} ${t.year}, ${hh}:${mm}`;
 }
 
+/** A month key as people say it: "2025-04" is "Apr 2025". */
+export function formatMonthKey(key: string): string {
+  const [year, month] = key.split("-").map(Number);
+  const name = MONTHS[(month ?? 0) - 1];
+  return name && year ? `${name} ${year}` : key;
+}
+
+/** A game date key as people say it: "2025-04-30" is "30 Apr 2025". */
+export function formatGameDateKey(key: string): string {
+  const [year, month, day] = key.split("-").map(Number);
+  const name = MONTHS[(month ?? 0) - 1];
+  return name && year && day ? `${day} ${name} ${year}` : key;
+}
+
 export function formatCtc(ctc: number): string {
   return ctc >= 100_000 ? `₹${(ctc / 100_000).toFixed(1)} LPA` : `₹${ctc.toLocaleString("en-IN")} a year`;
 }
@@ -130,7 +144,7 @@ export function JobPostings() {
       {data === undefined && <p>Loading…</p>}
       {data && (
         <>
-          <p class="lo-muted">Job Postings for {data.month}. New ones open every game month.</p>
+          <p class="lo-muted">Job Postings for {formatMonthKey(data.month)}. New ones open every game month.</p>
           <ul class="lo-cards">
             {data.postings.map((p) => (
               <li key={p.id} class="lo-card">

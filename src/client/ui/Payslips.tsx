@@ -2,6 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import type { LeaveBalance } from "../../shared/attendance";
 import type { Payslip } from "../../shared/payroll";
 import { apiFetch } from "../api";
+import { formatMonthKey } from "./Jobs";
 
 type PayslipView = {
   month: string;
@@ -79,7 +80,7 @@ export function Payslips() {
           <nav class="pay-months">
             {pay.payslips.map((p, i) => (
               <button type="button" key={p.month} aria-current={i === open} onClick={() => setOpen(i)}>
-                {p.month}
+                {formatMonthKey(p.month)}
               </button>
             ))}
           </nav>
@@ -95,7 +96,7 @@ function PayslipTable({ slip }: { slip: PayslipView }) {
   return (
     <table class="pay-table">
       <caption>
-        Payslip {slip.month}
+        Payslip {formatMonthKey(slip.month)}
         {slip.companyName ? ` · ${slip.title} at ${slip.companyName}` : " · no Job"}
       </caption>
       <tbody>
