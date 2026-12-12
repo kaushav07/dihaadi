@@ -26,6 +26,12 @@ import { learningStore } from "./store";
 const EnrolBody = z.object({ courseId: z.string().min(1).max(40), pay: PayVia });
 const SelfStudyBody = z.object({ skillId: z.string().min(1).max(40) });
 
+/** "UPSC prep · library" for an exam sitting's `track:mode`. */
+function examSittingName(id: string): string {
+  const [track, mode] = id.split(":");
+  return `${track === "cat" ? "CAT" : "UPSC"} prep · ${mode ?? "study"}`;
+}
+
 function skillName(id: string): string {
   return allSkills.find((s) => s.id === id)?.name ?? id;
 }
@@ -35,7 +41,12 @@ function sittingView(s: StudySessionRow) {
     id: s.id,
     kind: s.kind,
     courseId: s.courseId,
-    name: s.kind === "course" ? (courseById(s.courseId ?? "")?.name ?? "Course") : SELF_STUDY.name,
+    name:
+      s.kind === "course"
+        ? (courseById(s.courseId ?? "")?.name ?? "Course")
+        : s.kind === "exam"
+          ? examSittingName(s.courseId ?? "")
+          : SELF_STUDY.name,
     skillId: s.skillId,
     skillName: skillName(s.skillId),
     startedAt: s.startedAt.getTime(),
@@ -53,6 +64,7 @@ async function finishDue(db: Db, playerId: string, levels: Record<string, number
   if (!open || open.endsAt.getTime() > now) return { open, levels, learned: null as Learned | null };
   const after = await store.finish(open, now);
   if (!after) return { open: await store.open(playerId), levels, learned: null };
+  if (open.kind === "exam") return { open: null, levels: after, learned: null };
   const learned: Learned = {
     skillId: open.skillId,
     skillName: skillName(open.skillId),

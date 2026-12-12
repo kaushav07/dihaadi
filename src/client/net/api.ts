@@ -283,7 +283,7 @@ export async function finishFilm(ticketId: string): Promise<WatchResult> {
 /** A study sitting as the API shows it. */
 export type StudySitting = {
   id: string;
-  kind: "course" | "self";
+  kind: "course" | "self" | "exam";
   courseId: string | null;
   name: string;
   skillId: string;
