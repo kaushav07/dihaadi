@@ -242,29 +242,25 @@ export function GigPartner(props: { bridge: Bridge; app: GigApp; areaId: string;
               Ride there
             </button>
             {gig.status === "to_pickup" ? (
-              <>
-                <button
-                  type="button"
-                  class="gp-go"
-                  disabled={busy}
-                  onClick={async (e) => {
-                    const el = e.currentTarget;
-                    const r = await step("pickup", {}, el);
-                    if (r) {
-                      setNote(pick(rules.kind === "ride" ? gigLines.rideLines : gigLines.pickupLines, gig.id));
-                      await load();
-                    }
-                  }}
-                >
-                  {rules.kind === "ride" ? "Passenger on board" : "Picked up"}
-                </button>
-              </>
+              <button
+                type="button"
+                class="gp-go"
+                disabled={busy}
+                onClick={async (e) => {
+                  const el = e.currentTarget;
+                  const r = await step("pickup", {}, el);
+                  if (r) {
+                    setNote(pick(rules.kind === "ride" ? gigLines.rideLines : gigLines.pickupLines, gig.id));
+                    await load();
+                  }
+                }}
+              >
+                {rules.kind === "ride" ? "Passenger on board" : "Picked up"}
+              </button>
             ) : (
-              <>
-                <button type="button" class="gp-go" disabled={busy} onClick={(e) => void deliver(e.currentTarget, gig)}>
-                  {rules.kind === "ride" ? "End ride" : "Delivered"}
-                </button>
-              </>
+              <button type="button" class="gp-go" disabled={busy} onClick={(e) => void deliver(e.currentTarget, gig)}>
+                {rules.kind === "ride" ? "End ride" : "Delivered"}
+              </button>
             )}
           </div>
           <div class="gp-actions">
