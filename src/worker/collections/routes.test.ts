@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { collectionStamps } from "../db/schema";
+import { collectionStamps, playerLocations } from "../db/schema";
 import { at, socialKit } from "../friends/test-kit";
 
 describe("/api/collections", () => {
@@ -26,6 +26,33 @@ describe("/api/collections", () => {
     const { body } = await k.call("GET", "/collections");
     expect(body.stations).toBe(1);
     expect((body.badges as { id: string; have: number }[]).find((b) => b.id === "bazaar-wala")?.have).toBe(1);
+  });
+
+  it("stamps nothing, without an error, while the Player is still on the road", async () => {
+    const k = socialKit();
+    await k.withLife();
+    const arrivesAt = k.clock.now + 60_000;
+    await k.db
+      .insert(playerLocations)
+      .values({
+        playerId: await k.playerId(),
+        place: "station:chandni-chowk",
+        tripFrom: "home",
+        departsAt: new Date(k.clock.now),
+        arrivesAt: new Date(arrivesAt),
+      })
+      .onConflictDoUpdate({
+        target: playerLocations.playerId,
+        set: {
+          place: "station:chandni-chowk",
+          tripFrom: "home",
+          departsAt: new Date(k.clock.now),
+          arrivesAt: new Date(arrivesAt),
+        },
+      });
+    const res = await k.call("POST", "/collections/stamp", { zone: "chawri-bazaar" });
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ stamped: [], arrivesAt, now: k.clock.now });
   });
 
   it("ticks a dish when it is eaten at its place", async () => {
