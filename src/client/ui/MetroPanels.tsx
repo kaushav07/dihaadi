@@ -16,6 +16,15 @@ const RECHARGES = [100, 200, 500, 1000];
 type Counter = { stationId: string; machine: "counter" | "tvm" };
 type Alight = { stationId: string; lineId: string; heading: Heading };
 
+/** The counter's header line: the card's balance and the token held, either, both or neither. */
+export function metroHeader(cardBalance: number | null, hasToken: boolean): string {
+  const parts = [
+    ...(cardBalance === null ? [] : [`Smart Card: ${rupees(cardBalance)}`]),
+    ...(hasToken ? ["Token: aapke paas hai"] : []),
+  ];
+  return parts.length > 0 ? parts.join(" · ") : "Na card, na token";
+}
+
 /** Stations by name, for the token's destination list. */
 const STATIONS = [...ncrMap.stations].sort((a, b) => a.name.localeCompare(b.name));
 
@@ -123,8 +132,7 @@ function CounterSheet({ bridge, counter, onClose }: { bridge: Bridge; counter: C
       </button>
       <h2>{title}</h2>
       <p class="travel-note">
-        {stationName(here)} ·{" "}
-        {card ? `Smart Card: ${rupees(card.balance)}` : state?.token ? "Token: aapke paas hai" : "Na card, na token"}
+        {stationName(here)} · {metroHeader(card?.balance ?? null, Boolean(state?.token))}
       </p>
 
       {!state?.inside && (
