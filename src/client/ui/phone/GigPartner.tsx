@@ -11,6 +11,7 @@ import {
 } from "../../../shared/gigs";
 import type { Place } from "../../../shared/travel";
 import { MODELS } from "../../../shared/vehicle";
+import { sfx } from "../../audio";
 import { arriveBy, type Bridge } from "../../bridge";
 import { placeName } from "../../game/places";
 import { burst, formatRupees } from "../../juice";
@@ -317,6 +318,7 @@ export function GigPartner(props: { bridge: Bridge; app: GigApp; areaId: string;
               onClick={async (e) => {
                 const el = e.currentTarget;
                 if (view.offer && (await step("accept", { offerId: view.offer.id }, el))) {
+                  sfx("gig");
                   setNote(null);
                   await load();
                 }
