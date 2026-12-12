@@ -14,6 +14,7 @@ import {
   fuelNeeded,
   fuelPrice,
   listingsFor,
+  listingsLeft,
   listingWeek,
   MODELS,
   parkingFee,
@@ -128,5 +129,22 @@ describe("resaleQuote", () => {
   it("falls back to the model's going rate when the price paid was not kept", () => {
     const q = resaleQuote({ model: "splendor", paid: 0, boughtAt, now: boughtAt, challans: [] });
     expect(q.value).toBe(Math.floor((MODELS.splendor.price * 0.9) / 500) * 500);
+  });
+});
+
+describe("listingsLeft", () => {
+  const week = "2025-5-0";
+  const all = listingsFor(week);
+  const first = all[0] as (typeof all)[number];
+
+  it("drops the listing the Player bought this week", () => {
+    const left = listingsLeft(all, week, { model: first.model, year: first.year, boughtWeek: week });
+    expect(left.some((l) => l.id === first.id)).toBe(false);
+    expect(left.length).toBeLessThan(all.length);
+  });
+
+  it("keeps every listing for a gaadi bought another week, or none owned", () => {
+    expect(listingsLeft(all, week, { model: first.model, year: first.year, boughtWeek: "2025-4-3" })).toEqual(all);
+    expect(listingsLeft(all, week, null)).toEqual(all);
   });
 });

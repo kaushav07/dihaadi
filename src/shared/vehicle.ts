@@ -231,6 +231,19 @@ export function listingWeek(t: { year: number; month: number; day: number }): st
   return `${t.year}-${t.month}-${Math.floor((t.day - 1) / 7)}`;
 }
 
+/**
+ * The week's listings less the one the Player bought this week (each listing is a different
+ * model, so model and year find it): that gaadi stands in their parking now, not on OldX.
+ */
+export function listingsLeft(
+  listings: Listing[],
+  week: string,
+  owned: { model: VehicleModel; year: number; boughtWeek: string } | null,
+): Listing[] {
+  if (!owned || owned.boughtWeek !== week) return listings;
+  return listings.filter((l) => l.model !== owned.model || l.year !== owned.year);
+}
+
 /** What a buyer on OldX pays straight away: a haggle off the value. */
 export const RESALE_HAGGLE = 0.9;
 /** Value lost per game month owned. */

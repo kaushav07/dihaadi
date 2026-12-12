@@ -16,6 +16,7 @@ import {
   fuelNeeded,
   HELMET_PRICE,
   listingsFor,
+  listingsLeft,
   listingWeek,
   MODELS,
   ParkingSchema,
@@ -88,9 +89,11 @@ export function vehicleRoutes(deps: SessionDeps) {
     const state = await vehicleStore(db).get(playerId);
     const here = await locationStore(db).get(playerId, now);
     const week = listingWeek(realToGame(now));
+    const v = state.vehicle;
+    const owned = v ? { model: v.model, year: v.year, boughtWeek: listingWeek(realToGame(v.boughtAt)) } : null;
     return c.json({
       ...view(state, now),
-      listings: listingsFor(week),
+      listings: listingsLeft(listingsFor(week), week, owned),
       cityId: cityOf(ncrMap, here.place, life.areaId),
       now,
     });
