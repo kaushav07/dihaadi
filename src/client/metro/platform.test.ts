@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { APPROACH, boardText, canBoard, DWELL, LEAVE, trainPhase } from "./platform";
+import { APPROACH, BOARD_CHARS, boardLine, boardText, canBoard, DWELL, LEAVE, trainPhase } from "./platform";
 
 describe("train at the platform", () => {
   const call = { at: 600, inMinutes: 0 };
@@ -23,5 +23,22 @@ describe("train at the platform", () => {
     expect(boardText({ at: 610, inMinutes: 7.2, delayed: true }, 602.8)).toBe("8 min fog");
     // Overnight: the first train's time, not "153 min".
     expect(boardText({ at: 1800, inMinutes: 153 }, 1647)).toBe("First 06:00");
+  });
+});
+
+describe("boardLine", () => {
+  it("cuts a long terminus so the status stays on the board", () => {
+    for (const status of ["Doors closing", "No more trains today", "12 min fog", "First 06:00"]) {
+      const line = boardLine("▼", "Sarai Kale Khan - Nizamuddin", status);
+      expect(line.length).toBeLessThanOrEqual(BOARD_CHARS);
+      expect(line.endsWith(status)).toBe(true);
+      expect(line.startsWith("▼ Sarai")).toBe(true);
+    }
+  });
+
+  it("lines statuses up in one column when there is room", () => {
+    const a = boardLine("▲", "Modipuram", "4 min");
+    const b = boardLine("▼", "Sarai Kale Khan - Nizamuddin", "Departing");
+    expect(a.indexOf("4 min")).toBe(b.indexOf("Departing"));
   });
 });

@@ -64,3 +64,16 @@ export function boardText(
   const late = call.delayed ? " fog" : "";
   return mins <= 1 ? `1 min${late}` : `${mins} min${late}`;
 }
+
+/** Characters that fit across a platform's departure board. */
+export const BOARD_CHARS = 33;
+
+/**
+ * One line of the departure board: the heading arrow and terminus, then the status. A long
+ * terminus ("Sarai Kale Khan - Nizamuddin") is cut short so the status never runs off the board.
+ */
+export function boardLine(arrow: string, terminus: string, status: string): string {
+  const room = Math.max(0, BOARD_CHARS - status.length - 1);
+  const where = `${arrow} ${terminus}`.slice(0, Math.min(22, room)).padEnd(Math.min(23, room + 1));
+  return `${where}${status}`;
+}

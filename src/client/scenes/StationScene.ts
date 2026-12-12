@@ -30,7 +30,7 @@ import {
   setInsideHint,
   stationName,
 } from "../metro/journey";
-import { boardText, canBoard, DWELL, LEAVE, type TrainPhase, trainPhase } from "../metro/platform";
+import { boardLine, boardText, canBoard, DWELL, LEAVE, type TrainPhase, trainPhase } from "../metro/platform";
 import { travelTo } from "../net/api";
 import { fetchMetro, metroError, rideTrain, tapIn, tapOut } from "../net/metro";
 import { toast } from "../toasts";
@@ -358,10 +358,8 @@ export class StationScene extends StreetScene {
       const terminus = stationName(heading === "up" ? (line.stations.at(-1) as string) : (line.stations[0] as string));
       const ends = stopIndex(line, this.sd.stationId) === (heading === "up" ? line.stations.length - 1 : 0);
       if (label) {
-        const where = `${heading === "up" ? "▲" : "▼"} ${terminus}`.slice(0, 22).padEnd(23);
-        label.text.setText(
-          ends ? `${where}Terminus` : `${where}${call ? boardText(call, now.minuteOfDay) : this.closedText(line.id)}`,
-        );
+        const status = ends ? "Terminus" : call ? boardText(call, now.minuteOfDay) : this.closedText(line.id);
+        label.text.setText(boardLine(heading === "up" ? "▲" : "▼", terminus, status));
       }
       const train = this.trains.find((t) => t.heading === heading);
       if (train) this.moveTrain(train, ends ? { phase: "away" } : trainPhase(call, now.minuteOfDay));
