@@ -41,12 +41,15 @@ export class InteriorScene extends RoomScene {
       goTo(this, "street", { place: this.place, door: this.door } satisfies StreetData),
     );
 
-    // The name sits on the top wall, in world space, so it scales with the room.
+    // The name hangs as a board just under the top wall, in world space so it scales with the
+    // room: on the wall itself the top bar and the festival lights hid it.
     this.add
-      .text(this.map.widthInPixels / 2, 8, placeName(this.place, null), {
+      .text(this.map.widthInPixels / 2, this.map.tileHeight + 7, placeName(this.place, null), {
         fontFamily: "system-ui, sans-serif",
         fontSize: "8px",
         color: "#f4f1de",
+        backgroundColor: "#3b2a20",
+        padding: { x: 4, y: 1 },
         resolution: 4,
       })
       .setOrigin(0.5)
