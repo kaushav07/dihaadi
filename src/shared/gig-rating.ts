@@ -16,6 +16,14 @@ export function nextStars(stars: number, rating: number): number {
   return Math.round(stars * (1 - WEIGHT) + rating * 100 * WEIGHT);
 }
 
+/** Hundredths of a star a cancelled gig costs: small, but the app remembers. */
+export const CANCEL_PENALTY = 5;
+
+/** The partner rating after cancelling an accepted gig (never below 1.00). */
+export function cancelStars(stars: number): number {
+  return Math.max(100, stars - CANCEL_PENALTY);
+}
+
 export function starsLabel(stars: number): string {
   return (stars / 100).toFixed(2);
 }
