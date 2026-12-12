@@ -250,5 +250,29 @@
     "name": "Badarpur",
     "cityId": "delhi",
     "nearestStationIds": ["badarpur"]
+  },
+  {
+    "id": "defence-colony",
+    "name": "Defence Colony",
+    "cityId": "delhi",
+    "nearestStationIds": ["lajpat-nagar", "jangpura"],
+    "x": 501,
+    "y": 369
+  },
+  {
+    "id": "lodhi-colony",
+    "name": "Lodhi Colony",
+    "cityId": "delhi",
+    "nearestStationIds": ["khan-market", "jor-bagh", "jawaharlal-nehru-stadium"],
+    "x": 490,
+    "y": 352
+  },
+  {
+    "id": "chanakyapuri",
+    "name": "Chanakyapuri",
+    "cityId": "delhi",
+    "nearestStationIds": ["lok-kalyan-marg"],
+    "x": 442,
+    "y": 332
   }
 ]
