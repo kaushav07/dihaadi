@@ -21,11 +21,20 @@ type Step =
   | { at: "quote"; to: Place; quote: RideQuote; haggles: number }
   | { at: "done" };
 
-/** Short place names for a driver: "Rajiv Chowk", not "Rajiv Chowk metro station". */
+/** Hub names that are also a metro station's name (Nehru Place, Cyber City…). */
+const HUB_NAMES = new Set(ncrMap.hubs.map((h) => h.name));
+
+/**
+ * Short place names for a driver: "Rajiv Chowk", not "Rajiv Chowk metro station". A station
+ * that shares its name with a hub keeps "metro", so the two never read the same in a list.
+ */
 export function spokenPlace(place: Place, areaId: string): string {
-  return placeName(place, areaId)
-    .replace(/ metro station$/, "")
-    .replace(/^Home \((.+)\)$/, "Ghar ($1)");
+  const name = placeName(place, areaId);
+  if (place.kind === "station") {
+    const short = name.replace(/ metro station$/, "");
+    return HUB_NAMES.has(short) ? `${short} metro` : short;
+  }
+  return name.replace(/^Home \((.+)\)$/, "Ghar ($1)");
 }
 
 /** Books a ride the server has quoted, then tells the HUD and the game. Returns an error code, or null. */
