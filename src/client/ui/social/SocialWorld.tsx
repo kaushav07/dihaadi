@@ -1,10 +1,22 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import { realToGame } from "../../../shared/clock";
 import { type FriendAction, friendById, friendLine } from "../../../shared/social/friends";
+import { outingNow, outingShare } from "../../../shared/social/plans";
 import { type StoryHome, tellLine } from "../../../shared/social/story";
+import { hourOf } from "../../../shared/world/hours";
 import { zoneById } from "../../../shared/world/zones";
 import type { Bridge } from "../../bridge";
-import { type FriendView, fetchFriends, friendAct, stampHere } from "../../net/social";
+import {
+  type FriendsState,
+  type FriendView,
+  fetchFriends,
+  friendAct,
+  keepPlan,
+  type Outing,
+  stampHere,
+} from "../../net/social";
 import { toast } from "../../toasts";
+import { OutingScene } from "./OutingScene";
 import "./Social.css";
 
 const ACTION_LABEL: Record<FriendAction, string> = {
@@ -19,14 +31,21 @@ const ERRORS: Record<string, string> = {
   already_today: "Aaj ho gaya. Kal phir.",
   already_this_week: "Is hafte ho chuka.",
   not_here: "Woh nikal gaye.",
+  wrong_place: "Plan wali jagah ye nahi hai.",
+  wrong_hour: "Plan ka time abhi nahi hai.",
+  not_accepted: "Is plan ko haan nahi bola tha.",
+  in_transit: "Raste mein ho abhi.",
 };
+
+type Plan = FriendsState["plans"][number];
 
 /**
  * The social side of the street: talking to a friend (`friend:talk`) opens what you can do together,
  * and every street or Zone entered (`world:entered`) is stamped for the collections.
  */
 export function SocialWorld({ bridge }: { bridge: Bridge }) {
-  const [open, setOpen] = useState<{ view: FriendView; line: string; home: StoryHome } | null>(null);
+  const [open, setOpen] = useState<{ view: FriendView; line: string; home: StoryHome; plan?: Plan } | null>(null);
+  const [outing, setOuting] = useState<Outing | null>(null);
   const [busy, setBusy] = useState(false);
   const openRef = useRef(open);
   openRef.current = open;
@@ -34,6 +53,7 @@ export function SocialWorld({ bridge }: { bridge: Bridge }) {
   function close() {
     if (!openRef.current) return;
     setOpen(null);
+    setOuting(null);
     bridge.emit("dialogue:closed", undefined);
   }
 
@@ -58,7 +78,11 @@ export function SocialWorld({ bridge }: { bridge: Bridge }) {
             bridge.emit("dialogue:closed", undefined);
             return;
           }
-          setOpen({ view, home: state.home, line: tellLine(friendLine(friend, "chat", view.level), state.home) });
+          // A plan said yes to, on now: they were waiting for the Player.
+          const t = realToGame(Date.now());
+          const plan = outingNow(state.plans, friendId, { ...t, hour: hourOf(t) });
+          const line = plan ? plan.arrive : friendLine(friend, "chat", view.level);
+          setOpen({ view, home: state.home, line: tellLine(line, state.home), ...(plan ? { plan } : {}) });
         });
       }),
     [bridge],
@@ -106,9 +130,24 @@ export function SocialWorld({ bridge }: { bridge: Bridge }) {
     bridge.emit("life:changed", undefined);
   }
 
+  async function startOuting(plan: Plan) {
+    if (busy) return;
+    setBusy(true);
+    const r = await keepPlan(plan.planId);
+    setBusy(false);
+    if (!r.ok) {
+      toast(ERRORS[r.error] ?? "Abhi nahi ho paaya.", "pink", "😅");
+      return;
+    }
+    setOuting(r.body as unknown as Outing);
+    bridge.emit("life:changed", undefined);
+  }
+
   if (!open) return null;
   const friend = friendById(open.view.id);
   if (!friend) return null;
+  if (outing) return <OutingScene outing={outing} friendId={friend.id} onClose={close} />;
+  const plan = open.plan;
   return (
     <div class="quest-panel" role="dialog" aria-label={friend.name}>
       <div class="quest-head">
@@ -124,6 +163,11 @@ export function SocialWorld({ bridge }: { bridge: Bridge }) {
       </div>
       <p class="quest-line">{open.line}</p>
       <div class="quest-actions">
+        {plan && (
+          <button type="button" class="qg-btn qg-btn-go" disabled={busy} onClick={() => void startOuting(plan)}>
+            🎈 {plan.placeName}, chalo! (aapka hissa ₹{outingShare(plan)})
+          </button>
+        )}
         {open.view.actions.map((a) => (
           <button
             key={a.action}
