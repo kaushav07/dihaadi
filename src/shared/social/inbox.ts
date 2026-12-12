@@ -13,7 +13,7 @@ export type FriendThread = {
 };
 
 const HELLO: Record<FriendId, string> = {
-  bunty: "Bhai main Bunty, tera roommate. Tera charger mere paas hai, FYI. Raat ko PG pe milte hain.",
+  bunty: "Bhai main Bunty, bagal wale {home} se. Tera charger mere paas hai, FYI. Raat ko {area} mein milte hain.",
   ritika: "Hi! Ritika here, same team. Welcome to the chaos. Chai break pe milo, survival tips dungi.",
   sameer: "Oye! Sameer bol raha hoon, college wala. Noida aaya toh bata, shaam ko milte hain.",
   ramesh: "Namaste ji, Ramesh. Gali ke kone wali tapri. Chai garam hai, aa jaiye.",
@@ -24,12 +24,12 @@ const DAILY: Record<FriendId, readonly [readonly string[], readonly string[], re
   bunty: [
     [
       "Bhai doodh khatam. Main nahi laaya. Tu bhi mat laana, dekhte hain kaun pehle tootega.",
-      "Geyser on kar diya hai. Mere liye.",
+      "Tera geyser on kar diya hai. Mere liye.",
     ],
-    ["PG aunty ne aaj rajma banaya. Jaldi aa warna main kha jaunga.", "Bhai tera towel use kar liya. Emergency thi."],
+    ["{aunty} ne aaj rajma banaya. Jaldi aa warna main kha jaunga.", "Bhai tera towel use kar liya. Emergency thi."],
     [
       "Tu kab aayega? Ludo king pe 1v1, haarne wala bartan dhoyega.",
-      "Bhai tu sach mein best roommate hai. Ab bata, Maggi kab bana raha hai?",
+      "Bhai tu sach mein best padosi hai. Ab bata, Maggi kab bana raha hai?",
     ],
   ],
   ritika: [
