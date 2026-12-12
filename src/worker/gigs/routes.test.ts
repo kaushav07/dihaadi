@@ -61,6 +61,12 @@ async function teleport(place: Place) {
     on conflict(player_id) do update set place = excluded.place, trip_from = null, departs_at = null, arrives_at = null`);
 }
 
+/** Gives the Player a vehicle of their own, id "v1". */
+async function ownVehicle(model: string) {
+  await db.run(`insert into vehicles (id, player_id, model, year, fuel, puc_until, insured_until, bought_at)
+    select 'v1', player_id, '${model}', 2020, 3000, 0, 0, 0 from lives`);
+}
+
 const balance = async (cookie: string) =>
   ((await (await call(cookie, "GET", "/life")).json()) as { bankBalance: number }).bankBalance;
 
@@ -164,9 +170,11 @@ describe("/api/gigs", () => {
   it("drives ride gigs to the drop as a trip", async () => {
     const cookie = await withLife();
     await teleport({ kind: "station", id: "rajiv-chowk" });
+    await ownVehicle("activa");
     const offer = await online(cookie, "rapidoo");
     await call(cookie, "POST", "/gigs/accept", { offerId: offer.id });
     await teleport(offer.pickup);
+    // Already at the pickup: nowhere to ride to until the passenger is on board.
     expect((await call(cookie, "POST", "/gigs/drive")).status).toBe(409);
     await call(cookie, "POST", "/gigs/pickup");
     const drive = await call(cookie, "POST", "/gigs/drive");
@@ -177,6 +185,92 @@ describe("/api/gigs", () => {
     now = trip.arrivesAt;
     expect((await call(cookie, "POST", "/gigs/deliver")).status).toBe(200);
     expect(await balance(cookie)).toBeGreaterThan(12000);
+  });
+
+  it("rides a delivery gig on the company e-bike: pickup and drop, no fare, inside the deadline", async () => {
+    const cookie = await withLife();
+    await teleport({ kind: "station", id: "rajiv-chowk" });
+    const offer = await online(cookie);
+    const { gig } = (await (await call(cookie, "POST", "/gigs/accept", { offerId: offer.id })).json()) as {
+      gig: ActiveGig;
+    };
+    const before = await balance(cookie);
+    if (placeKey(offer.pickup) !== "station:rajiv-chowk") {
+      const toPickup = await call(cookie, "POST", "/gigs/ride");
+      expect(toPickup.status).toBe(201);
+      const r = (await toPickup.json()) as { trip: { arrivesAt: number; fare: number }; wheels: { kind: string } };
+      expect(r.wheels.kind).toBe("company-ebike");
+      expect(r.trip.fare).toBe(0);
+      // Still riding: the pickup waits for the arrival.
+      const early = await call(cookie, "POST", "/gigs/pickup");
+      expect(early.status).toBe(409);
+      expect(((await early.json()) as { arrivesAt: number }).arrivesAt).toBe(r.trip.arrivesAt);
+      now = r.trip.arrivesAt;
+    }
+    expect((await call(cookie, "POST", "/gigs/pickup")).status).toBe(200);
+    const toDrop = await call(cookie, "POST", "/gigs/ride");
+    expect(toDrop.status).toBe(201);
+    now = ((await toDrop.json()) as { trip: { arrivesAt: number } }).trip.arrivesAt;
+    expect(now).toBeLessThanOrEqual(gig.deadlineAt);
+    expect(await balance(cookie)).toBe(before);
+    const done = (await (await call(cookie, "POST", "/gigs/deliver")).json()) as { pay: { late: boolean } };
+    expect(done.pay.late).toBe(false);
+    expect(await balance(cookie)).toBeGreaterThan(before);
+  });
+
+  it("rides the Player's own scooter on delivery gigs when they have one", async () => {
+    const cookie = await withLife();
+    await teleport({ kind: "station", id: "rajiv-chowk" });
+    await ownVehicle("activa");
+    const view = (await (await call(cookie, "GET", "/gigs")).json()) as { wheels: Record<string, { kind: string }> };
+    expect(view.wheels["zwiggy-partner"]).toMatchObject({ kind: "own", vehicleId: "v1" });
+    expect(view.wheels["ubar-driver"]).toMatchObject({ kind: "rental", fee: 700, paid: false });
+    // A towed scooter is no use: back to the company e-bike.
+    await db.run("update vehicles set impounded_at = 1");
+    const towed = (await (await call(cookie, "GET", "/gigs")).json()) as { wheels: Record<string, { kind: string }> };
+    expect(towed.wheels["zwiggy-partner"]?.kind).toBe("company-ebike");
+  });
+
+  it("makes ride apps rent a vehicle for the day without one of the Player's own", async () => {
+    const cookie = await withLife();
+    await teleport({ kind: "station", id: "rajiv-chowk" });
+    const refused = await call(cookie, "POST", "/gigs/online", { app: "ubar-driver" });
+    expect(refused.status).toBe(409);
+    expect(await refused.json()).toMatchObject({ error: "needs_vehicle", vehicle: "car", fee: 700 });
+    const rented = await call(cookie, "POST", "/gigs/online", { app: "ubar-driver", rent: true });
+    expect(rented.status).toBe(200);
+    expect(await rented.json()).toMatchObject({ wheels: { kind: "rental", paid: true }, bankBalance: 12000 - 700 });
+    // Paid for the day: going online again costs nothing.
+    await call(cookie, "POST", "/gigs/offline");
+    expect((await call(cookie, "POST", "/gigs/online", { app: "ubar-driver" })).status).toBe(200);
+    expect(await balance(cookie)).toBe(12000 - 700);
+    // The next game day needs fresh rent.
+    await call(cookie, "POST", "/gigs/offline");
+    now = addGameMinutes(START, 24 * 60);
+    expect((await call(cookie, "POST", "/gigs/online", { app: "ubar-driver" })).status).toBe(409);
+  });
+
+  it("refuses the rent without the money for it", async () => {
+    const cookie = await withLife();
+    await db.run("update lives set bank_balance = 100");
+    const res = await call(cookie, "POST", "/gigs/online", { app: "rapidoo", rent: true });
+    expect(res.status).toBe(402);
+    expect(await balance(cookie)).toBe(100);
+  });
+
+  it("cancels an accepted gig with a small rating hit, and lets the partner go offline", async () => {
+    const cookie = await withLife();
+    await teleport({ kind: "station", id: "rajiv-chowk" });
+    const offer = await online(cookie);
+    expect((await call(cookie, "POST", "/gigs/cancel")).status).toBe(409);
+    await call(cookie, "POST", "/gigs/accept", { offerId: offer.id });
+    const res = await call(cookie, "POST", "/gigs/cancel");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ cancelled: offer.id, stars: 475 });
+    const view = (await (await call(cookie, "GET", "/gigs")).json()) as { gig: unknown; stats: { stars: number } };
+    expect(view.gig).toBeNull();
+    expect(view.stats.stars).toBe(475);
+    expect((await call(cookie, "POST", "/gigs/offline")).status).toBe(200);
   });
 
   it("skips offers, stays online, and goes offline only without a gig", async () => {
