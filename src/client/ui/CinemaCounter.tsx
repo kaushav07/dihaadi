@@ -216,8 +216,20 @@ export function CinemaCounter({ bridge, balance }: { bridge: Bridge; balance: nu
             ))}
           </fieldset>
           <p class="cinema-legend">
-            Classic {formatRupees(show.prices.classic)} · Prime {formatRupees(show.prices.prime)} · Recliner{" "}
-            {formatRupees(show.prices.recliner)}
+            {(["classic", "prime", "recliner"] as const).map((tier) => (
+              <span key={tier}>
+                <i class={`cinema-swatch cinema-swatch-${tier}`} aria-hidden="true" />
+                {SEAT_CLASS_NAME[tier]} {formatRupees(show.prices[tier])}
+              </span>
+            ))}
+            <span>
+              <i class="cinema-swatch cinema-swatch-taken" aria-hidden="true" />
+              Sold
+            </span>
+            <span>
+              <i class="cinema-swatch cinema-swatch-picked" aria-hidden="true" />
+              Yours
+            </span>
           </p>
           <div class="cinema-actions">
             <button type="button" class="shop-parcel" onClick={() => (setShowId(null), setSeat(null))}>
