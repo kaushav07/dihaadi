@@ -79,11 +79,11 @@ async function post(cookie: string, path: string, body?: unknown) {
   return { status: res.status, body: (await res.json()) as EconomyView & { error?: string } & Record<string, unknown> };
 }
 
-async function giveJob(level = "junior", ctc = 400_000) {
+async function giveJob(level = "junior", ctc = 400_000, roleId = "software-engineer") {
   await db.insert(jobs).values({
     playerId: "p1",
     companyId: "infosus",
-    roleId: "software-engineer",
+    roleId,
     level,
     title: "Systems Engineer",
     ctc,
@@ -340,6 +340,25 @@ describe("/api/economy", () => {
     const joined = await post(cookie, "/career/accept");
     expect(joined.status).toBe(201);
     expect(joined.body.career.job?.companyId).toBe(opening.companyId);
+  });
+
+  it("a support-desk fresher who switches on KaamDhanda joins the new Company as an engineer", async () => {
+    const cookie = await withLife();
+    await giveJob("junior", 250_000, "bpo-support");
+    const list = (await (await call(cookie, "GET", "/economy/career/openings")).json()) as {
+      openings: { id: string; stretch: boolean; companyId: string }[];
+    };
+    const opening = list.openings.find((o) => o.companyId !== "infosus");
+    if (!opening) throw new Error("no openings elsewhere");
+    const answers = interviewQuestions("p1", opening.id).map((q) => q.answer);
+    expect((await post(cookie, "/career/interview", { openingId: opening.id, answers })).status).toBe(201);
+    const accepted = await post(cookie, "/career/accept");
+    expect(accepted.status).toBe(201);
+    now = (accepted.body.career.notice?.endsAt ?? 0) + 1;
+    await view(cookie);
+    const job = await db.select().from(jobs).where(eq(jobs.playerId, "p1")).get();
+    expect(job?.companyId).toBe(opening.companyId);
+    expect(job?.roleId).toBe("software-engineer");
   });
 
   it("boss events come and the answer moves mood", async () => {

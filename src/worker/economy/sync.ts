@@ -14,6 +14,7 @@ import {
   settleMonth,
 } from "../../shared/economy/state";
 import { gameDateKey, gameMonthKey, gameMonthOf } from "../../shared/jobs/game-time";
+import { HIRING_ROLE_ID } from "../../shared/jobs/postings";
 import { finalSettlement, monthLabel, monthsBetween } from "../../shared/pay-day";
 import type { Db } from "../db";
 import type { JobRow } from "../db/schema";
@@ -102,7 +103,8 @@ export async function syncEconomy(db: Db, playerId: string, now: number): Promis
         const started: JobRow = {
           playerId,
           companyId: company.id,
-          roleId: job?.roleId ?? "software-engineer",
+          // KaamDhanda openings are Level bands, which hire engineers: a support desk switch is a career change.
+          roleId: HIRING_ROLE_ID,
           level: offer.level,
           title: offer.title,
           ctc: offer.ctc,
