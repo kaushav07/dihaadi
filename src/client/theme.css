@@ -331,6 +331,20 @@ body {
 .pill-negative {
   color: #ff8a8a;
 }
+/* On a phone the bar is tight: the money keeps its width (it is written by a count-up with no
+   ellipsis, and spilled over Bhookh/Energy); the name gives way, down to its initial. */
+#ui .pill:has(> .pill-icon-cash) {
+  flex: none;
+}
+@media (max-width: 520px) {
+  #ui .pill:has(> .pill-icon-me) {
+    flex: none;
+    padding-right: 3px;
+  }
+  #ui .pill:has(> .pill-icon-me) .pill-text {
+    display: none;
+  }
+}
 
 /* ---------- Bottom tab bar ---------- */
 .tabbar {
