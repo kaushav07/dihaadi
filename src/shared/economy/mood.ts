@@ -101,3 +101,33 @@ export function petAnimal(
   if (today >= ANIMAL_MOOD_DAILY) return null;
   return { mood: addMood(record, delta, now), log: { ...kept, [key]: dayKey }, delta };
 }
+
+/**
+ * Treats that lift the mood where they are had, by place, and by how much: an ice cream on the
+ * India Gate lawns is nice any day and lovely on a Sunday, with the whole city out on the grass.
+ */
+export const TREAT_MOOD = {
+  "india-gate": { everyday: 3, sunday: 8 },
+} as const;
+export type TreatPlace = keyof typeof TREAT_MOOD;
+
+/** Log key prefix for treats, beside street events and animals in the day's log. */
+const TREAT_KEY = "treat:";
+
+/**
+ * Having a treat at `where` on game day `dayKey`: the lift, once a game day per place (a second
+ * cone is still a cone, but not a second lift). Null when it already lifted today.
+ */
+export function enjoyTreat(
+  record: MoodRecord | null,
+  log: Readonly<Record<string, string>>,
+  where: TreatPlace,
+  sunday: boolean,
+  dayKey: string,
+  now: number,
+): { mood: MoodRecord; log: Record<string, string>; delta: number } | null {
+  const key = `${TREAT_KEY}${where}`;
+  if (log[key] === dayKey) return null;
+  const delta = sunday ? TREAT_MOOD[where].sunday : TREAT_MOOD[where].everyday;
+  return { mood: addMood(record, delta, now), log: { ...log, [key]: dayKey }, delta };
+}

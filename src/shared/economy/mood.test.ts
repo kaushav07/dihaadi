@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { MOOD_REST, moodAt } from "./family";
-import { ANIMAL_MOOD_DAILY, joinEvent, moodBadge, moodEnergyFactor, moodWorkFactor, petAnimal, withMood } from "./mood";
+import {
+  ANIMAL_MOOD_DAILY,
+  enjoyTreat,
+  joinEvent,
+  moodBadge,
+  moodEnergyFactor,
+  moodWorkFactor,
+  petAnimal,
+  TREAT_MOOD,
+  withMood,
+} from "./mood";
 
 describe("mood effects", () => {
   it("nudges work by 5% either way, and not at all in between", () => {
@@ -60,5 +70,30 @@ describe("animals and the mood", () => {
     expect(petAnimal(null, log, "cat", "pet", "s:cat:99", day, 0)).toBeNull();
     const tomorrow = petAnimal(null, log, "cat", "pet", "s:cat:0", "2027-2-11", 0);
     expect(tomorrow?.log).toEqual({ baraat: day, "animal:s:cat:0": "2027-2-11" });
+  });
+});
+
+describe("an ice cream at India Gate", () => {
+  const now = 1_000_000;
+
+  it("lifts the mood, more on a Sunday", () => {
+    const weekday = enjoyTreat(null, {}, "india-gate", false, "2027-3-4", now);
+    const sunday = enjoyTreat(null, {}, "india-gate", true, "2027-3-7", now);
+    expect(weekday?.delta).toBe(TREAT_MOOD["india-gate"].everyday);
+    expect(sunday?.delta).toBe(TREAT_MOOD["india-gate"].sunday);
+    expect(TREAT_MOOD["india-gate"].sunday).toBeGreaterThan(TREAT_MOOD["india-gate"].everyday);
+    expect(moodAt(sunday?.mood ?? null, now)).toBe(moodAt(null, now) + TREAT_MOOD["india-gate"].sunday);
+  });
+
+  it("lifts it once a game day, however many cones", () => {
+    const first = enjoyTreat(null, {}, "india-gate", true, "2027-3-7", now);
+    if (!first) throw new Error("no lift");
+    expect(enjoyTreat(first.mood, first.log, "india-gate", true, "2027-3-7", now)).toBeNull();
+    expect(enjoyTreat(first.mood, first.log, "india-gate", false, "2027-3-8", now)?.delta).toBeGreaterThan(0);
+  });
+
+  it("keeps the street events in the log", () => {
+    const r = enjoyTreat(null, { baraat: "2027-3-7" }, "india-gate", true, "2027-3-7", now);
+    expect(r?.log).toEqual({ baraat: "2027-3-7", "treat:india-gate": "2027-3-7" });
   });
 });
