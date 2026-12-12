@@ -5,7 +5,7 @@ import {
   currentChapter,
   goalMet,
   goalProgress,
-  type StoryHome,
+  NO_HOME,
   tellChapter,
 } from "../../shared/social/story";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
@@ -13,7 +13,6 @@ import { collectionStore } from "../collections/store";
 import { storyFacts, storyHome } from "./facts";
 
 /** Before a Life exists (or if it cannot be read): a plain room, words still read well. */
-const NO_HOME: StoryHome = { kind: "single-room", areaName: "Dilli", rent: 9_000 };
 
 /**
  * The main story. `GET /story` is every chapter (done or not), the current one with its goal

@@ -8,6 +8,7 @@
       "status": "online (always, somehow)",
       "messages": [
         { "from": "them", "text": "Beta khana khaya?" },
+        { "from": "them", "text": "{area} mein {home} kaisa hai? Photo bhej. Parde lagwa lena." },
         { "from": "me", "text": "Haan mummy" },
         { "from": "them", "text": "Kya khaya?" },
         { "from": "me", "text": "Khana" },
@@ -28,11 +29,12 @@
     },
     {
       "id": "sharma-ji",
-      "name": "Sharma ji (Landlord)",
+      "name": "Sharma ji ({landlord})",
       "avatar": "👨‍🦲",
       "colour": "#ffb703",
       "status": "last seen counting rent",
       "messages": [
+        { "from": "them", "text": "Beta, {area} mein swagat hai. {home} saaf rakhna, padosi achhe hain." },
         { "from": "them", "text": "Beta 10 baje ke baad gate band. Rule is rule." },
         { "from": "them", "text": "Geyser 15 min se zyada mat chalana. Bijli ka bill dekha hai?" },
         { "from": "me", "text": "Uncle WiFi nahi chal raha" },

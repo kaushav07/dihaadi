@@ -1,9 +1,7 @@
 import { and, count, eq, gt, sum } from "drizzle-orm";
 import { milestonesOf, normalizeEconomy } from "../../shared/economy/state";
-import { ncrMap } from "../../shared/map";
-import { roomRent } from "../../shared/payroll";
 import { levelOf } from "../../shared/social/friends";
-import type { StoryFacts, StoryHome } from "../../shared/social/story";
+import { homeOf, type StoryFacts, type StoryHome } from "../../shared/social/story";
 import type { Db } from "../db";
 import {
   attendanceMonths,
@@ -103,9 +101,5 @@ export async function storyHome(db: Db, playerId: string): Promise<StoryHome | n
     db.select({ state: playerEconomy.state }).from(playerEconomy).where(eq(playerEconomy.playerId, playerId)).get(),
   ]);
   if (!life) return null;
-  const lease = normalizeEconomy(economy?.state ?? null).lease;
-  const areaId = lease?.areaId ?? life.areaId;
-  const areaName = ncrMap.areas.find((a) => a.id === areaId)?.name ?? areaId;
-  if (lease) return { kind: lease.kind, areaName, rent: lease.rent };
-  return { kind: "single-room", areaName, rent: roomRent(life.cityId) };
+  return homeOf(life, normalizeEconomy(economy?.state ?? null).lease);
 }

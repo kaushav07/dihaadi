@@ -40,28 +40,28 @@ export const FRIENDS: readonly Friend[] = [
   {
     id: "bunty",
     name: "Bunty",
-    role: "Flatmate (PG wala)",
+    role: "Padosi ({home} wala, {area})",
     avatar: "🛏️",
     colour: "#f4a261",
     sprite: NPC_SPRITES.student,
-    whereHint: "PG pe, raat ko ya subah (8 baje tak). Ghar ke bahar gali mein.",
+    whereHint: "{area} mein ghar ke paas, raat ko ya subah (8 baje tak). Bahar gali mein.",
     hours: { from: 19, to: 9 },
     actions: ["chat", "eat", "help"],
     lines: {
       chat: [
         "Bhai, tera charger le raha hoon. Bas 5 minute. (Teen ghante.)",
-        "Aaj PG aunty ne paneer banaya. Asli paneer. Itihaas ban gaya.",
+        "Aaj {aunty} ne paneer banaya. Asli paneer. Itihaas ban gaya.",
         "Tu na mera bhai hai. Sagaa wala. Bas paisa alag alag rakhenge.",
       ],
       eat: [
-        "Maggi do minute mein? Bhai, PG mein do minute matlab aadha ghanta.",
+        "Maggi do minute mein? Bhai, {home} mein do minute matlab aadha ghanta.",
         "Rajma chawal aur IPL. Zindagi set hai.",
         "Tere saath khaana khaake lagta hai ghar pe hoon. Bas mummy ki daant missing hai.",
       ],
       help: [
         "Bhai mera Zwiggy order le aayega neeche se? Guard bhaiya phir se mana kar rahe hain.",
-        "Wifi ka password badal gaya, tu warden se puch ke aa na. Tu uska favourite hai.",
-        "Tu na ho toh is PG mein mera kya hota. Sach mein. (Charger wapas nahi milega.)",
+        "Wifi ka password badal gaya, tu {landlord} se puch ke aa na. Tu uska favourite hai.",
+        "Tu na ho toh is {area} mein mera kya hota. Sach mein. (Charger wapas nahi milega.)",
       ],
     },
     price: { eat: 120 },
@@ -120,7 +120,7 @@ export const FRIENDS: readonly Friend[] = [
       help: [
         "Bhai shift kar raha hoon flat. Bas ek almirah hai. (Teen almirah hain.)",
         "Mera resume dekh le? Usme 'Excel expert' likha hai, tu jaanta hai sach.",
-        "Tere bina ye shehar bas traffic hai, yaar.",
+        "Tere bina ye shehar adhoora lagta hai, yaar.",
       ],
     },
     price: { eat: 180 },
