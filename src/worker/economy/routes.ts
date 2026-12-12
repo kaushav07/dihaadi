@@ -107,7 +107,11 @@ import { type LifeView, lifeStore } from "../life/store";
 import { locationStore } from "../location/store";
 import { needsNow } from "../shop/needs-now";
 import { needsWrite } from "../shop/store";
+import { cricketRoutes } from "./cricket-routes";
+import { flatRoutes } from "./flat-routes";
+import { kitchenRoutes } from "./kitchen-routes";
 import { rishteRoutes } from "./rishte";
+import { rtoRoutes } from "./rto-routes";
 import { type Extra, economyStore, type Loaded } from "./store";
 import { syncEconomy } from "./sync";
 import { economyView, moodView, tankerDue } from "./view";
@@ -200,6 +204,12 @@ export type ChangeFn = (
   decide: Decide,
   opts?: { needs?: boolean; sitting?: boolean },
 ) => void;
+
+/** Names the flat, kitchen, cricket and RTO routes use for the same change contract. */
+export type EconomyCtx = EconomyContext;
+export type ChangeInput = Parameters<Decide>[0];
+export type ChangeOut = Decision;
+export type Change = ChangeFn;
 
 /**
  * The money and life layer: housing, bills, inverter and RO, FDs, SIP, the Udhaar card,
@@ -1155,6 +1165,10 @@ export function economyRoutes(deps: SessionDeps) {
   });
 
   rishteRoutes(app, change, context, deps);
+  flatRoutes(change);
+  kitchenRoutes(change);
+  cricketRoutes(change);
+  rtoRoutes(app, change, deps.now);
 
   return app;
 }

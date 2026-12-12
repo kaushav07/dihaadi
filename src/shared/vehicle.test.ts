@@ -17,7 +17,6 @@ import {
   fuelNeeded,
   fuelPrice,
   impoundDue,
-  licenceFee,
   licenceTest,
   listingsFor,
   listingsLeft,
@@ -132,9 +131,10 @@ describe("own vehicle", () => {
     expect(impoundDue("alto", towedAt, day(3))).toBe(900);
   });
 
-  it("sets a licence test the same all day, and passes on two right of three", () => {
+  it("sets a learner's test of ten the same all day, and passes on six right", () => {
     const qs = licenceTest("p|car|2027-3-1");
-    expect(qs).toHaveLength(3);
+    expect(qs).toHaveLength(10);
+    expect(new Set(qs.map((q) => q.id)).size).toBe(10);
     expect(licenceTest("p|car|2027-3-1")).toEqual(qs);
     const right = Object.fromEntries(qs.map((q) => [q.id, q.answer]));
     expect(passesLicence(qs, right)).toBe(true);
@@ -142,7 +142,8 @@ describe("own vehicle", () => {
     if (!first) throw new Error("no question");
     expect(passesLicence(qs, { ...right, [first.id]: (first.answer + 1) % first.options.length })).toBe(true);
     expect(passesLicence(qs, {})).toBe(false);
-    expect(licenceFee("car")).toBeGreaterThan(licenceFee("two-wheeler"));
+    const five = Object.fromEntries(qs.slice(0, 5).map((q) => [q.id, q.answer]));
+    expect(passesLicence(qs, five)).toBe(false);
   });
 
   it("gives dealer listings the RC in your name, owner ones not", () => {

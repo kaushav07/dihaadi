@@ -55,6 +55,24 @@
         "Geyser 7 baje band ho jaata hai. Main 6:59 pe naha leta hoon. Discipline.",
         "Main Sunday ko ghar ki safai karunga. Ye maine teen Sunday pehle bhi bola tha."
       ]
+    },
+    "sabziwala": {
+      "name": "Sabzi Wala",
+      "lines": [
+        "Aloo, pyaaz, tamatar! Taaza hai, aaj hi mandi se aaya.",
+        "Tamatar mehenga hai bhaiya, baarish ne sab kharab kar diya. Mandi mein hi aag lagi hai.",
+        "Dhaniya free mein, bas muskura do.",
+        "Aloo naya aaya hai, ekdum sasta. Paranthe banao aaj."
+      ]
+    },
+    "gully-kids": {
+      "name": "Mohalle ke Bachche",
+      "lines": [
+        "Bhaiya ek over khelo ge? Rule yaad rakhna: upar gaya toh out! (Chauka app: Gully cricket)",
+        "One tip one hand chalega. Sharma ji ki khidki se door maarna.",
+        "Abhi tuition hai, shaam ko aana. Weekend pe poora din!",
+        "Bat Bunty ka hai, toh Bunty pehle batting karega. Niyam hai."
+      ]
     }
   },
   "office": {

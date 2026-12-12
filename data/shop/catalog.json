@@ -3429,6 +3429,76 @@
       "bhookh": 14,
       "energy": 10,
       "minutes": 6
+    },
+    {
+      "id": "aloo",
+      "name": "Aloo (1 kg)",
+      "emoji": "🥔",
+      "price": 25,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "pyaaz",
+      "name": "Pyaaz (1 kg)",
+      "emoji": "🧅",
+      "price": 40,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "tamatar",
+      "name": "Tamatar (1 kg)",
+      "emoji": "🍅",
+      "price": 30,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "arhar-dal",
+      "name": "Arhar Dal (1 kg)",
+      "emoji": "🫘",
+      "price": 170,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "rajma",
+      "name": "Rajma (1 kg)",
+      "emoji": "🫘",
+      "price": 160,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "chawal",
+      "name": "Chawal, loose (5 kg)",
+      "emoji": "🍚",
+      "price": 300,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "poha",
+      "name": "Poha (500 g)",
+      "emoji": "🥣",
+      "price": 40,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
     }
   ],
   "brands": {
@@ -3518,7 +3588,20 @@
     },
     "kirana": {
       "title": "General Store",
-      "items": ["maggi", "parle-g", "lays", "amul-butter", "bread", "eggs", "atta", "thums-up"]
+      "items": [
+        "maggi",
+        "parle-g",
+        "lays",
+        "amul-butter",
+        "bread",
+        "eggs",
+        "atta",
+        "thums-up",
+        "arhar-dal",
+        "rajma",
+        "chawal",
+        "poha"
+      ]
     },
     "chai": {
       "title": "Chai Tapri",
@@ -3579,7 +3662,8 @@
     "Laptop Wale": ["refurb-laptop", "wireless-mouse", "mech-keyboard"],
     "Repair Wala": ["laptop-service", "tempered-glass"],
     "Kurti Wali": ["atta-kurti", "kids-frock"],
-    "Galleria Cafe": ["galleria-shake", "galleria-brownie"]
+    "Galleria Cafe": ["galleria-shake", "galleria-brownie"],
+    "Sabzi Wala": ["aloo", "pyaaz", "tamatar"]
   },
   "zeptoh": [
     "toned-milk",

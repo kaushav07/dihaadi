@@ -292,7 +292,7 @@ export const CHAPTERS: readonly Chapter[] = [
  * they work at (when they have a job).
  */
 export type StoryHome = {
-  kind: "single-room" | "pg" | "1rk" | "2bhk-share";
+  kind: "single-room" | "pg" | "1rk" | "2bhk-share" | "3bhk-share";
   areaName: string;
   rent: number;
   companyName?: string;
@@ -306,6 +306,7 @@ const HOME_WORDS: Record<StoryHome["kind"], { home: string; landlord: string; au
   pg: { home: "PG", landlord: "PG Aunty", aunty: "PG Aunty" },
   "1rk": { home: "1RK", landlord: "Makaan-maalik Uncle", aunty: "Neeche wali Aunty" },
   "2bhk-share": { home: "flat", landlord: "Landlord Uncle", aunty: "Bagal wali Aunty" },
+  "3bhk-share": { home: "flat", landlord: "Landlord Uncle", aunty: "Bagal wali Aunty" },
 };
 
 /**
