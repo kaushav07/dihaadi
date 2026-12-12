@@ -8,6 +8,8 @@ export type SideQuestState = {
   acceptedAt: number;
   doneAt: number | null;
   reward: number;
+  /** Act objectives: how many times the Player has done the act today. */
+  progress: number;
 };
 
 /** All D1 access for side quests. */
@@ -25,6 +27,7 @@ export function questStore(db: Db) {
         acceptedAt: r.acceptedAt.getTime(),
         doneAt: r.doneAt?.getTime() ?? null,
         reward: r.reward,
+        progress: r.progress,
       }));
     },
 
@@ -41,7 +44,28 @@ export function questStore(db: Db) {
         acceptedAt: r.acceptedAt.getTime(),
         doneAt: r.doneAt?.getTime() ?? null,
         reward: r.reward,
+        progress: r.progress,
       };
+    },
+
+    /**
+     * Counts one act towards an accepted quest, up to `max`, in one statement (two taps at once
+     * both count, neither is lost). Returns the new count, or null if the quest is not on.
+     */
+    async addProgress(playerId: string, questId: string, gameDay: string, max: number): Promise<number | null> {
+      const rows = await db
+        .update(sideQuests)
+        .set({ progress: sql`min(${sideQuests.progress} + 1, ${max})` })
+        .where(
+          and(
+            eq(sideQuests.playerId, playerId),
+            eq(sideQuests.questId, questId),
+            eq(sideQuests.gameDay, gameDay),
+            eq(sideQuests.status, "accepted"),
+          ),
+        )
+        .returning({ progress: sideQuests.progress });
+      return rows[0]?.progress ?? null;
     },
 
     /** Takes the quest on for the day. False if it was already accepted or done today (the primary key refuses). */

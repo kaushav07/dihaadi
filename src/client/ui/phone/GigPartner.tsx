@@ -1,7 +1,16 @@
 import { useEffect, useState } from "preact/hooks";
 import { starsLabel } from "../../../shared/gig-rating";
-import { type ActiveGig, GIG_APPS, type GigApp, type GigOffer, gigLines, type settleGig } from "../../../shared/gigs";
+import {
+  type ActiveGig,
+  GIG_APPS,
+  type GigApp,
+  type GigOffer,
+  type GigWheels,
+  gigLines,
+  type settleGig,
+} from "../../../shared/gigs";
 import type { Place } from "../../../shared/travel";
+import { MODELS } from "../../../shared/vehicle";
 import { arriveBy, type Bridge } from "../../bridge";
 import { placeName } from "../../game/places";
 import { burst, formatRupees } from "../../juice";
@@ -15,12 +24,28 @@ const ERRORS: Record<string, string> = {
   on_shift: gigLines.onShiftLines[0] ?? "You are on shift.",
   in_transit: "You are on the road. Try again when you get there.",
   in_class: IN_CLASS,
-  not_at_pickup: "You are not at the pickup yet. Get to its street (metro, auto, or your own two legs).",
-  not_at_drop: "This is not the drop. The customer is waiting (and typing).",
+  not_at_pickup: "You are not at the pickup yet. Tap 'Ride there' and go.",
+  needs_vehicle: "No wheels, no rides. Use your own, or rent one for the day.",
+  insufficient_funds: "Not enough in the bank for the day's rent.",
+  no_gig: "No gig on right now.",
+  already_there: "You are already there.",
+  not_at_drop: "This is not the drop. The customer is waiting (and typing). Tap 'Ride there'.",
   gig_in_progress: "Finish the gig you have first.",
   offer_gone: "Order assigned to another partner. He was 200 m closer.",
   offline: "You are offline.",
 };
+
+/** "your own Activa", "the company e-bike", "a rented car (₹700 a day)" */
+export function wheelsText(wheels: GigWheels): string {
+  switch (wheels.kind) {
+    case "own":
+      return `your own ${MODELS[wheels.model].name}`;
+    case "company-ebike":
+      return "the company e-bike (free, battery 63%)";
+    case "rental":
+      return `a rented ${wheels.vehicle === "car" ? "CNG cab" : "e-scooter"} (${formatRupees(wheels.fee)} a day${wheels.paid ? ", paid today" : ""})`;
+  }
+}
 
 const pick = (lines: readonly string[], seed: string) =>
   lines[[...seed].reduce((n, ch) => n + ch.charCodeAt(0), 0) % lines.length] ?? "";
@@ -78,7 +103,12 @@ export function GigPartner(props: { bridge: Bridge; app: GigApp; areaId: string;
     try {
       const result = await gigStep<Record<string, unknown>>(name, body);
       if (!result.ok) {
-        setError(ERRORS[result.error] ?? `Could not do that (${result.error}).`);
+        const arrives = result.detail.arrivesAt;
+        setError(
+          result.error === "in_transit" && typeof arrives === "number"
+            ? `Still on the road. You get there at ${phoneTime(arrives)}.`
+            : (ERRORS[result.error] ?? `Could not do that (${result.error}).`),
+        );
         return null;
       }
       if (el) burst(el, 12);
@@ -95,9 +125,10 @@ export function GigPartner(props: { bridge: Bridge; app: GigApp; areaId: string;
   const otherGig = view.gig && view.gig.app !== app ? view.gig : null;
   const online = view.online === app;
 
-  async function goOnline(el: HTMLElement) {
-    const r = await step("online", { app }, el);
+  async function goOnline(el: HTMLElement, rent = false) {
+    const r = await step("online", rent ? { app, rent } : { app }, el);
     if (r) {
+      if (rent) bridge.emit("life:changed", undefined);
       setNote(
         r.offer
           ? null
@@ -125,19 +156,37 @@ export function GigPartner(props: { bridge: Bridge; app: GigApp; areaId: string;
     await load();
   }
 
-  async function drive(el: HTMLElement, active: ActiveGig) {
-    const r = await step("drive", {}, el);
+  /** Rides to the pickup or the drop on the gig's wheels: no fare, the time counts against the deadline. */
+  async function ride(el: HTMLElement, active: ActiveGig) {
+    const r = await step("ride", {}, el);
     if (!r) return;
-    setNote(pick(gigLines.rideLines, active.id));
+    const wheels = r.wheels as GigWheels;
+    if (active.status === "to_drop" && rules.kind === "ride") setNote(pick(gigLines.rideLines, active.id));
+    const car =
+      wheels.kind === "rental"
+        ? wheels.vehicle === "car"
+        : wheels.kind === "own" && MODELS[wheels.model].kind === "car";
     const trip = r.trip as { arrivesAt: number } | undefined;
     bridge.emit("ride:started", {
       to: r.place as Place,
-      mode: app === "ubar-driver" ? "ubar" : "auto",
+      mode: "drive",
+      vehicle: car ? "car" : "two-wheeler",
       areaId,
       ...(trip && typeof r.now === "number" ? { arriveBy: arriveBy({ trip, now: r.now }) } : {}),
     });
     close();
   }
+
+  async function cancel() {
+    if (!window.confirm("Cancel this gig? Your rating drops a little.")) return;
+    const r = await step("cancel");
+    if (r) {
+      setNote("Cancelled. The algorithm has made a note. In pen.");
+      await load();
+    }
+  }
+
+  const wheels = view.wheels?.[app];
 
   const openMap = () => {
     close();
@@ -196,49 +245,40 @@ export function GigPartner(props: { bridge: Bridge; app: GigApp; areaId: string;
             </small>
           </header>
           <Route offer={gig} areaId={areaId} />
+          {wheels && <p class="gp-wheels">On {wheelsText(wheels)}. No fare: the ride is part of the gig.</p>}
           <div class="gp-actions">
+            <button type="button" class="gp-ghost" disabled={busy} onClick={(e) => void ride(e.currentTarget, gig)}>
+              Ride there
+            </button>
             {gig.status === "to_pickup" ? (
-              <>
-                <button type="button" class="gp-ghost" onClick={openMap}>
-                  Open Maaps
-                </button>
-                <button
-                  type="button"
-                  class="gp-go"
-                  disabled={busy}
-                  onClick={async (e) => {
-                    const el = e.currentTarget;
-                    const r = await step("pickup", {}, el);
-                    if (r) {
-                      setNote(pick(rules.kind === "ride" ? gigLines.rideLines : gigLines.pickupLines, gig.id));
-                      await load();
-                    }
-                  }}
-                >
-                  {rules.kind === "ride" ? "Passenger on board" : "Picked up"}
-                </button>
-              </>
+              <button
+                type="button"
+                class="gp-go"
+                disabled={busy}
+                onClick={async (e) => {
+                  const el = e.currentTarget;
+                  const r = await step("pickup", {}, el);
+                  if (r) {
+                    setNote(pick(rules.kind === "ride" ? gigLines.rideLines : gigLines.pickupLines, gig.id));
+                    await load();
+                  }
+                }}
+              >
+                {rules.kind === "ride" ? "Passenger on board" : "Picked up"}
+              </button>
             ) : (
-              <>
-                {rules.kind === "ride" ? (
-                  <button
-                    type="button"
-                    class="gp-ghost"
-                    disabled={busy}
-                    onClick={(e) => void drive(e.currentTarget, gig)}
-                  >
-                    Start ride
-                  </button>
-                ) : (
-                  <button type="button" class="gp-ghost" onClick={openMap}>
-                    Open Maaps
-                  </button>
-                )}
-                <button type="button" class="gp-go" disabled={busy} onClick={(e) => void deliver(e.currentTarget, gig)}>
-                  {rules.kind === "ride" ? "End ride" : "Delivered"}
-                </button>
-              </>
+              <button type="button" class="gp-go" disabled={busy} onClick={(e) => void deliver(e.currentTarget, gig)}>
+                {rules.kind === "ride" ? "End ride" : "Delivered"}
+              </button>
             )}
+          </div>
+          <div class="gp-actions">
+            <button type="button" class="gp-ghost" onClick={openMap}>
+              Open Maaps
+            </button>
+            <button type="button" class="gp-ghost" disabled={busy} onClick={() => void cancel()}>
+              Cancel gig
+            </button>
           </div>
         </section>
       ) : online && view.offer ? (
@@ -297,14 +337,26 @@ export function GigPartner(props: { bridge: Bridge; app: GigApp; areaId: string;
               ? "Be your own boss. Your boss is an algorithm. Pay per km, keep 100%* (*minus everything)."
               : "Deliver happiness. Earn per order + distance + tips + surge. Helmet compulsory, respect optional."}
           </p>
-          <button
-            type="button"
-            class="gp-go"
-            disabled={busy || view.onShift || otherGig !== null}
-            onClick={(e) => void goOnline(e.currentTarget)}
-          >
-            Go online
-          </button>
+          {wheels && <p class="gp-wheels">You ride {wheelsText(wheels)}.</p>}
+          {wheels?.kind === "rental" && !wheels.paid ? (
+            <button
+              type="button"
+              class="gp-go"
+              disabled={busy || view.onShift || otherGig !== null}
+              onClick={(e) => void goOnline(e.currentTarget, true)}
+            >
+              Rent for {formatRupees(wheels.fee)} today and go online
+            </button>
+          ) : (
+            <button
+              type="button"
+              class="gp-go"
+              disabled={busy || view.onShift || otherGig !== null}
+              onClick={(e) => void goOnline(e.currentTarget)}
+            >
+              Go online
+            </button>
+          )}
         </section>
       )}
 

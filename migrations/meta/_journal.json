@@ -183,6 +183,13 @@
       "when": 1797036487181,
       "tag": "0028_study_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "6",
+      "when": 1797038230101,
+      "tag": "0029_gig_rentals_quest_progress",
+      "breakpoints": true
     }
   ]
 }

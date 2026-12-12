@@ -34,7 +34,7 @@ import {
   SIP_MIN,
   sipValue,
 } from "../../shared/economy/invest";
-import { joinEvent } from "../../shared/economy/mood";
+import { joinEvent, petAnimal } from "../../shared/economy/mood";
 import { countMilestone, type EconomyState, type Move, notify, purchase } from "../../shared/economy/state";
 import { addGameDays, gameDateKey, gameMonthKey, gameMonthOf } from "../../shared/jobs/game-time";
 import { isStreetEventId } from "../../shared/seasons/events";
@@ -69,6 +69,12 @@ const InterviewBody = z.object({
 });
 const ReplyBody = z.object({ reply: z.string().min(1).max(20) });
 const MoodEventBody = z.object({ event: z.string().min(1).max(20) });
+const AnimalBody = z.object({
+  animal: z.enum(["dog", "cat", "cow", "pigeon", "monkey"]),
+  act: z.enum(["pet", "feed"]),
+  /** Which one of that kind in the street (the client counts them in street order). */
+  n: z.number().int().min(0).max(15),
+});
 /** World Clock minutes into the next hour that joining the last hour's event still counts. */
 const EVENT_GRACE_MINUTES = 30;
 
@@ -579,6 +585,28 @@ export function economyRoutes(deps: SessionDeps) {
     return {
       state: { ...state, mood: joined.mood, moodEvents: joined.log },
       result: { joined: { event, delta: joined.delta } },
+    };
+  });
+
+  /** Petting a dog or cat, feeding a cow: a small lift, once per animal per game day, where the Player stands. */
+  change("/mood/animal", AnimalBody, ({ body, state, ctx, now }) => {
+    const { animal, act, n } = body as z.infer<typeof AnimalBody>;
+    if (ctx.here.trip) return { error: "in_transit", status: 409 };
+    const street = ctx.here.place.kind === "home" ? `area:${ctx.life.areaId}` : placeKey(ctx.here.place);
+    const d = realToGame(now);
+    const petted = petAnimal(
+      state.mood,
+      state.moodEvents,
+      animal,
+      act,
+      `${street}:${animal}:${n}`,
+      `${d.year}-${d.month}-${d.day}`,
+      now,
+    );
+    if (!petted) return { error: "no_lift", status: 409 };
+    return {
+      state: { ...state, mood: petted.mood, moodEvents: petted.log },
+      result: { animal: { animal, act, delta: petted.delta } },
     };
   });
 

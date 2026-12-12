@@ -481,4 +481,26 @@ describe("mood from street events", () => {
     expect(r.body).toMatchObject({ error: "no_event_here" });
     expect((await post(cookie, "/mood/event", { event: "party" })).status).toBe(404);
   });
+
+  it("lifts the mood a little for petting a dog, once per animal per game day", async () => {
+    const cookie = await withLife();
+    now = gameToReal({ year: 2027, month: 2, day: 10, hour: 10, minute: 0 });
+    const mood = async () =>
+      ((await (await call(cookie, "GET", "/economy/mood")).json()) as { mood: { value: number } }).mood.value;
+    const before = await mood();
+    const r = await post(cookie, "/mood/animal", { animal: "dog", act: "pet", n: 0 });
+    expect(r.status).toBe(201);
+    expect(r.body).toMatchObject({ animal: { animal: "dog", act: "pet", delta: 2 } });
+    expect(await mood()).toBe(before + 2);
+    // The same dog again today: nothing more.
+    expect((await post(cookie, "/mood/animal", { animal: "dog", act: "pet", n: 0 })).status).toBe(409);
+    // Another animal, a cow fed: its own lift.
+    expect((await post(cookie, "/mood/animal", { animal: "cow", act: "feed", n: 0 })).status).toBe(201);
+    expect(await mood()).toBe(before + 5);
+    // A cat cannot be fed for mood; that line promises none.
+    expect((await post(cookie, "/mood/animal", { animal: "cat", act: "feed", n: 0 })).status).toBe(409);
+    // Next game day, the same dog is happy to see you again.
+    now = gameToReal({ year: 2027, month: 2, day: 11, hour: 10, minute: 0 });
+    expect((await post(cookie, "/mood/animal", { animal: "dog", act: "pet", n: 0 })).status).toBe(201);
+  });
 });

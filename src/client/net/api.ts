@@ -1,6 +1,6 @@
 import type { ShowView, TicketView } from "../../shared/cinema";
 import { clockOffset } from "../../shared/clock";
-import type { ActiveGig, GigApp, GigOffer, GigStats } from "../../shared/gigs";
+import type { ActiveGig, GigApp, GigOffer, GigStats, GigWheels } from "../../shared/gigs";
 import type { Needs } from "../../shared/needs";
 import type { RideMode, RideQuote } from "../../shared/ride";
 import type { ShopItem } from "../../shared/schema/shop";
@@ -158,6 +158,8 @@ export async function orderZeptoh(
 
 export type GigView = {
   online: GigApp | null;
+  /** What the Player rides on each app's gigs. */
+  wheels: Record<GigApp, GigWheels>;
   offer: GigOffer | null;
   gig: ActiveGig | null;
   stats: GigStats;
@@ -171,15 +173,16 @@ export async function fetchGigs(): Promise<GigView | null> {
   return res.ok ? ((await res.json()) as GigView) : null;
 }
 
-export type GigCall<T> = ({ ok: true } & T) | { ok: false; error: string };
+export type GigCall<T> = ({ ok: true } & T) | { ok: false; error: string; detail: Record<string, unknown> };
 
-/** One step of a gig (`online`, `skip`, `accept`, `pickup`, `drive`, `deliver`, `offline`). */
+/** One step of a gig (`online`, `skip`, `accept`, `ride`, `pickup`, `deliver`, `cancel`, `offline`). */
 export async function gigStep<T extends Record<string, unknown>>(
   step: string,
   body: unknown = {},
 ): Promise<GigCall<T>> {
   const res = await postJson(`/api/gigs/${step}`, body);
-  if (!res.res.ok) return { ok: false, error: errorOf(res.res, res.body) };
+  if (!res.res.ok)
+    return { ok: false, error: errorOf(res.res, res.body), detail: (res.body ?? {}) as Record<string, unknown> };
   return { ok: true, ...(res.body as T) };
 }
 
@@ -189,6 +192,8 @@ export type SideQuestState = {
   acceptedAt: number;
   doneAt: number | null;
   reward: number;
+  /** Act objectives: acts counted by the server today. */
+  progress: number;
 };
 
 export type QuestsToday = { day: string; hour: number; now: number; quests: SideQuestState[] };
@@ -208,6 +213,12 @@ export async function acceptQuest(id: string): Promise<{ ok: true } | { ok: fals
 export type QuestProof = { score?: number; count?: number; choice?: number };
 
 export type QuestCompleted = { ok: true; reward: number; line: string | null; bankBalance: number };
+
+/** Counts one act (pet, feed, shoo an animal) towards an act quest; the server keeps the count. */
+export async function questAct(id: string, act: string, animal: string): Promise<number | null> {
+  const { res, body } = await postJson(`/api/quests/${id}/act`, { act, animal });
+  return res.ok ? (body as { progress: number }).progress : null;
+}
 
 /** Hands in what the Player did; the server checks it and pays the reward once. */
 export async function completeQuest(

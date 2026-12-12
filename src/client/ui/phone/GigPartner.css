@@ -162,3 +162,8 @@
 .gp-stats strong.gp-low {
   color: #d62828;
 }
+.gp-wheels {
+  margin: 4px 0;
+  font-size: 12px;
+  opacity: 0.8;
+}
