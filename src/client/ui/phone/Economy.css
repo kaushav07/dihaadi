@@ -48,10 +48,11 @@
   border-radius: 8px;
   background: #fff3c4;
 }
+/* The tabs wrap onto a second row rather than hide Net worth and Payslips off the edge. */
 .ec-tabs {
   display: flex;
-  gap: 4px;
-  overflow-x: auto;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 .ec-tabs button {
   flex: none;
