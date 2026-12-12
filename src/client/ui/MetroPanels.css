@@ -116,3 +116,18 @@
   color: #ffb000;
   font: inherit;
 }
+/* The QR sheet as the Rapid QR app's screen: in the phone's flow, not floating over the game. */
+#ui .metro-app {
+  padding: 12px 14px 16px;
+  color: #22170b;
+  font:
+    700 14px var(--font-body, Nunito),
+    sans-serif;
+}
+#ui .metro-app h2 {
+  margin: 0;
+  font:
+    400 22px / 1.05 var(--font-display, "Lilita One"),
+    sans-serif;
+  color: #22170b;
+}

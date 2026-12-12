@@ -74,7 +74,7 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
       return <Gaadi bridge={deps.bridge} areaId={deps.life.areaId} close={deps.close} />;
     case "rapid-qr":
       // Namo Bharat QR tickets on the phone: from any RRTS station, bought from anywhere.
-      return <QrSheet bridge={deps.bridge} fromStationId={null} onClose={deps.close} />;
+      return <QrSheet bridge={deps.bridge} fromStationId={null} onClose={deps.close} inPhone />;
     case "zeptoh":
       return <Zeptoh bridge={deps.bridge} />;
     case "jhola":
