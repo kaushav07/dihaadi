@@ -68,10 +68,14 @@ export function createApp(deps: Deps) {
     });
   }
 
+  // The presence ping costs a Durable Object request (free tier): ask at most once a minute per isolate.
+  let presenceSeen: { ok: boolean; at: number } | null = null;
   app.get("/health", async (c) => {
     const db = await c.env.DB.prepare("select 1 as ok").first<{ ok: number }>();
-    const presence = await deps.presence("health").ping();
-    return c.json({ ok: true, db: db?.ok === 1, presence: presence === "pong" });
+    const now = Date.now();
+    if (!presenceSeen || now - presenceSeen.at > 60_000)
+      presenceSeen = { ok: (await deps.presence("health").ping()) === "pong", at: now };
+    return c.json({ ok: true, db: db?.ok === 1, presence: presenceSeen.ok });
   });
 
   app.route("/auth", authRoutes(deps));
