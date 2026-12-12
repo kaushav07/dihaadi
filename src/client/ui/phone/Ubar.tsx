@@ -2,6 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { realToGame } from "../../../shared/clock";
 import { ncrMap } from "../../../shared/map";
 import { type Destination, type RideQuote, rideDestinations, rideQuote } from "../../../shared/ride";
+import { rideSurcharge } from "../../../shared/seasons/weather";
 import { type Place, placeKey } from "../../../shared/travel";
 import { hourOf } from "../../../shared/world/hours";
 import type { Bridge } from "../../bridge";
@@ -42,7 +43,11 @@ export function Ubar({ bridge, areaId, close }: { bridge: Bridge; areaId: string
   if (!here) return <p class="ub-wait">Finding you… (GPS accuracy: 2 km)</p>;
   if (here.busy) return <p class="ub-wait">{ERRORS.in_transit}</p>;
 
-  const hour = hourOf(realToGame(Date.now()));
+  const t = realToGame(Date.now());
+  const hour = hourOf(t);
+  // Rain (and a waterlogged street here) puts the price up, as the server's quote will.
+  const street = here.place.kind === "home" ? `area:${areaId}` : placeKey(here.place);
+  const weather = rideSurcharge(street, t, hour);
   const list: Destination[] = rideDestinations(ncrMap, here.place, areaId, "ubar");
   const driver = DRIVERS[Math.floor(Date.now() / 600_000) % DRIVERS.length] ?? DRIVERS[0];
 
@@ -92,6 +97,7 @@ export function Ubar({ bridge, areaId, close }: { bridge: Bridge; areaId: string
           <p class="ub-fare">
             {formatRupees(picked.quote.fare)}
             {picked.quote.night && <span class="ub-surge">1.4x surge · it's late</span>}
+            {picked.quote.weather && <span class="ub-surge">{picked.quote.weather}x rain fare</span>}
           </p>
           <p>
             {picked.quote.km} km · about {picked.quote.minutes} min (incl. driver asking "kahan ho?")
@@ -121,7 +127,7 @@ export function Ubar({ bridge, areaId, close }: { bridge: Bridge; areaId: string
           {error && <p class="ub-error">{error}</p>}
           <ul class="ub-list">
             {list.map((d, i) => {
-              const estimate = rideQuote({ seed: "", km: d.km, hour, mode: "ubar", haggles: 0 });
+              const estimate = rideQuote({ seed: "", km: d.km, hour, mode: "ubar", haggles: 0, weather });
               return (
                 <li key={placeKey(d.place)} style={{ animationDelay: `${i * 50}ms` }}>
                   <button type="button" class="ub-row" disabled={busy} onClick={() => void choose(d.place)}>

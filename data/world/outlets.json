@@ -7446,5 +7446,77 @@
       "name": "KFC",
       "kind": "qsr"
     }
+  ],
+  "meerut-partapur": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    }
+  ],
+  "meerut-shatabdi-nagar": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Vishal Mega Mart",
+      "kind": "store"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "meerut-shastri-nagar": [
+    {
+      "name": "KFC",
+      "kind": "qsr"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    },
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    }
+  ],
+  "meerut-sadar": [
+    {
+      "name": "Bikanervala",
+      "kind": "sweets"
+    },
+    {
+      "name": "McDonald's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Big Bazaar",
+      "kind": "store"
+    }
+  ],
+  "meerut-pallavpuram": [
+    {
+      "name": "Domino's",
+      "kind": "qsr"
+    },
+    {
+      "name": "Vishal Mega Mart",
+      "kind": "store"
+    }
+  ],
+  "partapur-industrial-area": [
+    {
+      "name": "Cafe Coffee Day",
+      "kind": "cafe"
+    },
+    {
+      "name": "Haldiram's",
+      "kind": "sweets"
+    }
   ]
 }

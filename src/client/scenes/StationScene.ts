@@ -10,6 +10,7 @@ import {
   stopIndex,
 } from "../../shared/metro-rules";
 import type { MetroState } from "../../shared/metro-trip";
+import { defaultSystem, type GateSystem, gateSystem, systemsAt } from "../../shared/rrts";
 import { placeKey } from "../../shared/travel";
 import type { StreetDoor, StreetNpc } from "../../shared/world/neighbourhood";
 import { generateConcourse, generatePlatform, type StationMap, TRAIN_DOOR_XS } from "../../shared/world/station";
@@ -39,6 +40,8 @@ export type StationData = {
   fromLine?: string;
   /** Platform: just stepped off a train on this track. */
   alight?: Heading;
+  /** Concourse: whose (Namo Bharat's own, or the metro's); left out, the station's first. */
+  system?: GateSystem;
 };
 
 const TILE = 16;
@@ -102,8 +105,11 @@ export class StationScene extends StreetScene {
       this.hood = this.station;
       return { banner: this.sd.alight ? `${stationName(id)} · ${this.line.name}` : null };
     }
-    const lines = linesAt(id).map((l) => ({ id: l.id, name: l.name }));
-    const map = generateConcourse(id, lines);
+    const system = this.concourseSystem;
+    const lines = linesAt(id)
+      .filter((l) => gateSystem(l.id) === system)
+      .map((l) => ({ id: l.id, name: l.name }));
+    const map = generateConcourse(id, lines, { system, interchange: systemsAt(id).length > 1 });
     let spawn = map.spawn;
     if (this.sd.fromLine) {
       const esc = map.doors.find((d) => d.metro === `up:${this.sd.fromLine}`);
@@ -111,7 +117,15 @@ export class StationScene extends StreetScene {
     }
     this.station = { ...map, spawn };
     this.hood = this.station;
-    return { banner: this.sd.fromLine ? null : `${stationName(id)} Metro Station` };
+    const name = system === "rrts" ? "Namo Bharat (RRTS) Station" : "Metro Station";
+    return { banner: this.sd.fromLine ? null : `${stationName(id)} ${name}` };
+  }
+
+  /** Whose concourse this is: as asked, else the line just ridden's, else the station's first. */
+  private get concourseSystem(): GateSystem {
+    const here = systemsAt(this.sd.stationId);
+    const want = this.sd.system ?? (this.sd.fromLine ? gateSystem(this.sd.fromLine) : undefined);
+    return want && here.includes(want) ? want : defaultSystem(this.sd.stationId);
   }
 
   /** Station life: commuters by day; after the last train only the guard and the counter stay. */
@@ -387,8 +401,20 @@ export class StationScene extends StreetScene {
       this.bridge.emit("metro:counter", { stationId: this.sd.stationId, machine: m });
       return;
     }
-    if (m === "gate-in") void this.gateIn(door);
-    else if (m === "gate-out") void this.gateOut(door);
+    if (m === "rrts:counter" || m === "rrts:tvm") {
+      this.bridge.emit("metro:counter", { stationId: this.sd.stationId, machine: "qr" });
+      return;
+    }
+    if (m === "switch:rrts" || m === "switch:dmrc") {
+      this.leave("station", {
+        stationId: this.sd.stationId,
+        level: "concourse",
+        system: m === "switch:rrts" ? "rrts" : "dmrc",
+      } satisfies StationData);
+      return;
+    }
+    if (m === "gate-in" || m === "rrts:gate-in") void this.gateIn(door);
+    else if (m === "gate-out" || m === "rrts:gate-out") void this.gateOut(door);
     else if (m.startsWith("up:"))
       this.leave("station", {
         stationId: this.sd.stationId,
@@ -407,17 +433,33 @@ export class StationScene extends StreetScene {
   private async gateIn(door: StreetDoor): Promise<void> {
     const here = this.sd.stationId;
     const now = gameMoment(Date.now());
-    if (!linesAt(here).some((l) => inService(l, here, now))) {
+    const system = this.concourseSystem;
+    if (!linesAt(here).some((l) => gateSystem(l.id) === system && inService(l, here, now))) {
       this.say("Guard", ["Station band hai bhai. Last train ja chuki. Subah aana."]);
       return;
     }
-    const media = this.metro?.token?.stationId === here ? "token" : this.metro?.card ? "card" : null;
+    const media =
+      system === "rrts"
+        ? this.metro?.qr?.from === here
+          ? "qr"
+          : this.metro?.card
+            ? "card"
+            : null
+        : this.metro?.token?.stationId === here
+          ? "token"
+          : this.metro?.card
+            ? "card"
+            : null;
     if (!media) {
-      this.say("Gate", ["*beep beep* Pehle ticket lo: token ya Smart Card, counter ya TVM se."]);
+      this.say("Gate", [
+        system === "rrts"
+          ? "*beep beep* QR ticket lo (machine ya phone se), ya NCMC card tap karo. Metro token yahan nahi."
+          : "*beep beep* Pehle ticket lo: token ya Smart Card, counter ya TVM se.",
+      ]);
       return;
     }
     this.busy = true;
-    const r = await tapIn(media);
+    const r = await tapIn(media, system);
     this.busy = false;
     if (!r.ok) {
       this.say("Gate", [`*beep beep* ${metroError(r.error)}`]);
@@ -425,7 +467,7 @@ export class StationScene extends StreetScene {
     }
     this.metro = r.state;
     setInsideHint(true);
-    const note = media === "card" ? `Card: ₹${r.state.card?.balance ?? 0}` : "Token andar";
+    const note = media === "card" ? `Card: ₹${r.state.card?.balance ?? 0}` : media === "qr" ? "QR scan" : "Token andar";
     toast(`Tap! ${note}`, "green", "✓");
     this.openGate(door, true);
     this.passThrough(door, () => this.openGate(door, false));
@@ -433,7 +475,7 @@ export class StationScene extends StreetScene {
 
   private async gateOut(door: StreetDoor): Promise<void> {
     this.busy = true;
-    const r = await tapOut();
+    const r = await tapOut(this.concourseSystem);
     this.busy = false;
     if (!r.ok) {
       if (r.error === "card_low") {

@@ -2,7 +2,8 @@
   "$comment": "Lines that price their own way instead of by DMRC distance bands. A ride between two stations of one of these lines costs the difference of their fares from the line's first station, never under `min`. `minutesPerHop` is World Clock minutes a stop (DMRC lines take 2). Sources: .claude/notes/world-research/transport.md.",
   "namo-bharat": {
     "min": 20,
-    "premiumMultiplier": 1.5,
+    "premiumMultiplier": 1.2,
+    "premiumMin": 30,
     "minutesPerHop": 4,
     "fromOrigin": {
       "sarai-kale-khan-nizamuddin": 0,
@@ -12,7 +13,7 @@
       "ghaziabad-rrts": 80,
       "guldhar": 100,
       "duhai": 110,
-      "duhai-depot": 115,
+      "duhai-depot": 110,
       "muradnagar": 120,
       "modinagar-south": 140,
       "modinagar-north": 150,
@@ -21,20 +22,20 @@
       "begumpul": 200,
       "modipuram": 210
     },
-    "source": "Standard fares from Sarai Kale Khan, Feb 2026 (news24online); premium 1.5x after NCRTC's ₹20/₹30 minimums; Duhai Depot interpolated."
+    "source": "Standard fares from Sarai Kale Khan, Feb 2026 (news24online); Duhai Depot ₹110 and premium ₹130 (meerutmetro.in, Apr 2026); premium about 1.2x rounded to ₹10 (SKK-Modipuram ₹210/₹250), never under NCRTC's ₹30 premium minimum."
   },
   "airport-express": {
-    "min": 15,
+    "min": 11,
     "minutesPerHop": 4,
     "fromOrigin": {
       "new-delhi": 0,
-      "shivaji-stadium": 15,
-      "dhaula-kuan": 35,
-      "delhi-aerocity": 55,
-      "igi-airport": 65,
-      "dwarka-sector-21": 70,
+      "shivaji-stadium": 32,
+      "dhaula-kuan": 54,
+      "delhi-aerocity": 60,
+      "igi-airport": 64,
+      "dwarka-sector-21": 68,
       "yashobhoomi-dwarka-sector-25": 75
     },
-    "source": "New Delhi-T3 ₹60 before the Aug 2025 revision (up to +₹5 on this line); intermediate steps are estimates."
+    "source": "DMRC website via Business Standard (25 Aug 2025): AEL fares ₹11-₹75, New Delhi-T3 ₹64, Yashobhoomi ₹75. Shivaji Stadium ₹32 and Dhaula Kuan ₹54 are the pre-revision ₹30/₹50 plus the new band step; Aerocity ₹60 and Dwarka 21 ₹68 are estimates between the confirmed fares."
   }
 }

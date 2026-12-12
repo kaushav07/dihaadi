@@ -7,8 +7,21 @@ export type MetroState = {
   card: { balance: number; deposit: number } | null;
   /** A token bought for one journey, not yet dropped into a gate. */
   token: { stationId: string; fare: number; boughtAt: number } | null;
-  /** Set while the Player is inside the paid area, past the gates. */
-  inside: { stationId: string; enteredAt: number; media: "card" | "token"; tokenFare: number } | null;
+  /** An unused Namo Bharat QR ticket, bought at an RRTS ticket machine or on the phone. */
+  qr: { from: string; to: string; fare: number; premium: boolean; boughtAt: number } | null;
+  /**
+   * Set while the Player is inside the paid area, past the gates: whose gates (`system`), and with
+   * what. `tokenFare` is what a token or QR ticket covers; a QR ticket also names its stop and coach.
+   */
+  inside: {
+    stationId: string;
+    enteredAt: number;
+    media: "card" | "token" | "qr";
+    system: "dmrc" | "rrts";
+    tokenFare: number;
+    qrTo?: string;
+    qrPremium?: boolean;
+  } | null;
 };
 
 /** The lowest fare, charged for leaving at the station you entered. */

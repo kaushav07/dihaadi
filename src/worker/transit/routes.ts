@@ -53,7 +53,7 @@ export function transitRoutes(deps: SessionDeps) {
     const now = deps.now();
     const at = await standing(db, playerId, now);
     if ("error" in at) return c.json({ error: at.error }, at.status);
-    const bus = busTrip(ncrMap, body.data.route, at.place, body.data.to, gameMoment(now).minuteOfDay);
+    const bus = busTrip(ncrMap, body.data.route, at.place, body.data.to, gameMoment(now).minuteOfDay, at.life.areaId);
     if (typeof bus === "string") return c.json({ error: bus }, bus === "no_bus" ? 409 : 400);
     if (body.data.fare !== undefined && body.data.fare !== bus.fare) return c.json({ error: "fare_changed", bus }, 409);
     if (at.life.bankBalance < bus.fare) return c.json({ error: "insufficient_funds", fare: bus.fare }, 402);

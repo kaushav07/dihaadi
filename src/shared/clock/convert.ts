@@ -122,3 +122,23 @@ export function addGameMinutes(realMs: number, minutes: number): number {
     t = monthEnd;
   }
 }
+
+/**
+ * Game minutes between two real instants (0 if `toMs` is not after `fromMs`), the inverse of
+ * {@link addGameMinutes}: stepped month by month, as each game month runs at its own speed.
+ */
+export function gameMinutesBetween(fromMs: number, toMs: number): number {
+  let t = fromMs;
+  let gameMs = 0;
+  while (t < toMs) {
+    const monthIndex = floorDiv(t - WORLD_EPOCH_REAL_MS, REAL_DAY_MS);
+    const year = WORLD_EPOCH_GAME_YEAR + floorDiv(monthIndex, MONTHS_PER_YEAR);
+    const month = floorMod(monthIndex, MONTHS_PER_YEAR) + 1;
+    const monthEnd = WORLD_EPOCH_REAL_MS + (monthIndex + 1) * REAL_DAY_MS;
+    const end = Math.min(monthEnd, toMs);
+    gameMs += (end - t) * daysInMonth(year, month);
+    t = end;
+  }
+  // A game second of slack: real ms are whole, so an instant from gameToReal can sit a hair early.
+  return Math.floor((gameMs + 1000) / MS_PER_GAME_MINUTE);
+}

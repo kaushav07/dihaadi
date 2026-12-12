@@ -5,6 +5,7 @@ import {
   isWaterlogged,
   metroSlowdown,
   rainSpell,
+  rideSurcharge,
   WEATHER_INFO,
   WEATHERS,
   weatherAt,
@@ -77,5 +78,18 @@ describe("gameplay effects", () => {
     expect(autoFareSurcharge("rain", true)).toBeGreaterThan(autoFareSurcharge("rain", false));
     expect(metroSlowdown("fog")).toBeGreaterThan(1);
     expect(metroSlowdown("clear")).toBe(1);
+  });
+
+  it("prices a ride in the rain as the street's weather says, for the phone and the Worker alike", () => {
+    const wet = days(2027, 7).find((d) => rainSpell(d));
+    const spell = wet && rainSpell(wet);
+    if (!wet || !spell) throw new Error("no rainy day");
+    const hour = spell.start + 0.5;
+    const street = "area:laxmi-nagar";
+    expect(rideSurcharge(street, wet, hour)).toBe(
+      autoFareSurcharge(weatherAt(wet, hour), isWaterlogged(street, wet, hour)),
+    );
+    expect(rideSurcharge(street, wet, hour)).toBeGreaterThan(1);
+    expect(rideSurcharge(street, { year: 2027, month: 1, day: 3 }, 14)).toBeLessThanOrEqual(1.1);
   });
 });

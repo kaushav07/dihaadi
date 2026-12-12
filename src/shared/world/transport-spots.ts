@@ -5,16 +5,18 @@ import type { Rng } from "./random";
 import { T } from "./tiles";
 
 /**
- * Where a street's transport waits: a DTC bus stop where a bus route stops (stations and hubs
- * on a route), shared e-rickshaws outside every metro station, and a petrol pump in every hub
+ * Where a street's transport waits: a DTC bus stop where a bus route stops (stations, hubs and
+ * Home areas on a route), shared e-rickshaws outside every metro station, and a petrol pump in every hub
  * and Home street. The Player uses each by facing it from below. Placed where it closes off
  * nothing, like the booths.
  */
 export type TransportSpot = "bus-stop" | "erickshaw" | "fuel-pump";
 
-/** The bus routes stopping at a street's place (Home streets have none). */
+/** The bus routes stopping at a street's place; a Home street's are those through its Area. */
 export function streetBusRoutes(place: StreetPlace) {
-  return place.kind === "area" ? [] : busRoutesAt({ kind: place.kind, id: place.id });
+  return place.kind === "area"
+    ? busRoutesAt({ kind: "home" }, place.id)
+    : busRoutesAt({ kind: place.kind, id: place.id });
 }
 
 const SPOTS: Record<TransportSpot, { tiles: number[]; sign: (place: StreetPlace) => string }> = {

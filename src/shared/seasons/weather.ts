@@ -98,3 +98,11 @@ export function autoFareSurcharge(weather: Weather, waterlogged: boolean): numbe
 export function metroSlowdown(weather: Weather): number {
   return weather === "fog" ? 1.25 : 1;
 }
+
+/**
+ * The weather's surcharge on a ride hailed from `streetKey` (a place key; Home is `area:<id>`)
+ * at game day `d`, `hour`: the same multiplier the Worker charges and the phone estimates.
+ */
+export function rideSurcharge(streetKey: string, d: GameDay, hour: number): number {
+  return autoFareSurcharge(weatherAt(d, hour), isWaterlogged(streetKey, d, hour));
+}

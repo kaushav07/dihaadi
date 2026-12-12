@@ -14,6 +14,7 @@ export const CUT_CHANCE: Readonly<Record<string, readonly [number, number]>> = {
   gurugram: [0.1, 0.3],
   faridabad: [0.15, 0.4],
   ghaziabad: [0.25, 0.6],
+  meerut: [0.3, 0.65],
   "greater-noida": [0.25, 0.65],
 };
 

@@ -1,17 +1,18 @@
 import { useEffect, useState } from "preact/hooks";
-import { busRoutesAt, busTrip, LIVERIES, PINK_NOTE } from "../../shared/bus";
+import { busRoutesAt, busTrip, LIVERIES, PINK_NOTE, stopKey, stopPlace } from "../../shared/bus";
 import { erickshawDestinations, erickshawFare } from "../../shared/erickshaw";
 import { ncrMap } from "../../shared/map";
 import { gameMoment } from "../../shared/metro-rules";
 import type { Destination } from "../../shared/ride";
 import { type Place, placeKey } from "../../shared/travel";
-import { fillUp, fuelPrice, MILLI, MODELS, tankMilli } from "../../shared/vehicle";
+import { fillUp, fuelPrice, MILLI, MODELS, tankMilli, type VehicleState } from "../../shared/vehicle";
 import type { Bridge, BridgeEvents } from "../bridge";
 import { bump } from "../juice";
 import { fetchLocation } from "../net/api";
 import {
   fetchVehicle,
   fuelUp,
+  garageOf,
   type Result,
   renewPapers,
   rideBus,
@@ -36,15 +37,15 @@ type BusOption = {
 };
 
 /** Every ride from this stop on every route through it, as the board at the stop shows them. */
-export function busOptions(place: Place, minuteOfDay: number): BusOption[] {
-  if (place.kind === "home") return [];
+export function busOptions(place: Place, minuteOfDay: number, homeAreaId = ""): BusOption[] {
   const out: BusOption[] = [];
-  for (const route of busRoutesAt(place)) {
+  for (const route of busRoutesAt(place, homeAreaId)) {
     for (const key of route.stops) {
-      if (key === placeKey(place)) continue;
-      const [kind, id] = key.split(":");
-      const to = { kind, id } as Place;
-      const trip = busTrip(ncrMap, route.number, place, to, minuteOfDay);
+      if (key === stopKey(place, homeAreaId)) continue;
+      // Other people's Home streets are stops the bus passes, not places to go.
+      const to = stopPlace(key, homeAreaId);
+      if (!to) continue;
+      const trip = busTrip(ncrMap, route.number, place, to, minuteOfDay, homeAreaId);
       if (typeof trip === "string") continue;
       out.push({
         route: route.number,
@@ -136,10 +137,10 @@ export function TransportSheet({ bridge, areaId }: { bridge: Bridge; areaId: str
         {!here && !note && <p class="auto-ride-wait">…</p>}
         {here && spot === "bus-stop" && (
           <>
-            {busOptions(here, minute).length === 0 && (
+            {busOptions(here, minute, areaId).length === 0 && (
               <p class="auto-ride-wait">Aaj ki aakhri bus ja chuki. Auto le lo.</p>
             )}
-            {busOptions(here, minute).map((o) => (
+            {busOptions(here, minute, areaId).map((o) => (
               <button
                 type="button"
                 key={`${o.route}-${placeKey(o.to)}`}
@@ -191,36 +192,43 @@ export function TransportSheet({ bridge, areaId }: { bridge: Bridge; areaId: str
             }
           />
         )}
-        {here && spot === "fuel-pump" && vehicle && (
-          <PumpChoices
-            view={vehicle}
-            busy={busy}
-            onFuel={(req, el) =>
-              void pay(
-                el,
-                () => fuelUp(req),
-                (r) => {
-                  toast(
-                    `₹${r.rupees} ka ${(r.milli / MILLI).toFixed(2)} daala. Meter zero se shuru tha (dekha?).`,
-                    "green",
-                    "⛽",
-                  );
-                  setVehicle({ ...vehicle, vehicle: r.vehicle, challans: r.challans });
-                },
-              )
-            }
-            onPuc={(el) =>
-              void pay(
-                el,
-                () => renewPapers("puc"),
-                (r) => {
-                  toast("PUC renewed. Dhuan wahi, certificate naya.", "green", "📄");
-                  setVehicle({ ...vehicle, vehicle: r.vehicle, challans: r.challans });
-                },
-              )
-            }
-          />
+        {here && spot === "fuel-pump" && vehicle && vehicle.vehicles.length === 0 && (
+          <p class="auto-ride-wait">Gaadi hi nahi hai? Hawa free hai, le lo. (OldX app pe second-hand milti hai.)</p>
         )}
+        {here &&
+          spot === "fuel-pump" &&
+          vehicle?.vehicles.map((v) => (
+            <PumpChoices
+              key={v.id}
+              vehicle={v}
+              view={vehicle}
+              busy={busy}
+              onFuel={(req, el) =>
+                void pay(
+                  el,
+                  () => fuelUp(v.id, req),
+                  (r) => {
+                    toast(
+                      `₹${r.rupees} ka ${(r.milli / MILLI).toFixed(2)} daala. Meter zero se shuru tha (dekha?).`,
+                      "green",
+                      "⛽",
+                    );
+                    setVehicle({ ...vehicle, ...garageOf(r) });
+                  },
+                )
+              }
+              onPuc={(el) =>
+                void pay(
+                  el,
+                  () => renewPapers(v.id, "puc"),
+                  (r) => {
+                    toast("PUC renewed. Dhuan wahi, certificate naya.", "green", "📄");
+                    setVehicle({ ...vehicle, ...garageOf(r) });
+                  },
+                )
+              }
+            />
+          ))}
         <button type="button" class="auto-choice auto-choice-no" disabled={busy} onClick={close}>
           <span>Rehne do</span>
         </button>
@@ -257,14 +265,15 @@ function ErickshawChoices(props: {
 }
 
 function PumpChoices(props: {
+  vehicle: VehicleState;
   view: VehicleView;
   busy: boolean;
   onFuel: (req: { full: true } | { rupees: number }, el: HTMLElement) => void;
   onPuc: (el: HTMLElement) => void;
 }) {
-  const v = props.view.vehicle;
-  if (!v)
-    return <p class="auto-ride-wait">Gaadi hi nahi hai? Hawa free hai, le lo. (OldX app pe second-hand milti hai.)</p>;
+  const v = props.vehicle;
+  if (v.impoundedAt !== null)
+    return <p class="auto-ride-wait">{MODELS[v.model].name}: crane le gayi. Pound se chhudao (Gaadi app).</p>;
   const spec = MODELS[v.model];
   const unit = spec.fuel === "cng" ? "kg" : "L";
   const price = fuelPrice(spec.fuel, props.view.cityId);

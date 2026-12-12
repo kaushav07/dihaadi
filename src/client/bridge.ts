@@ -83,8 +83,8 @@ export type BridgeEvents = {
    * street holds still until the UI sends `dialogue:closed` or `ride:started`.
    */
   "transport:spot": { spot: "bus-stop" | "erickshaw" | "fuel-pump" };
-  /** Game to UI: the Player walked up to a station's ticket counter or a ticket vending machine. */
-  "metro:counter": { stationId: string; machine: "counter" | "tvm" };
+  /** Game to UI: the Player walked up to a station's ticket counter, a TVM, or Namo Bharat's QR machine. */
+  "metro:counter": { stationId: string; machine: "counter" | "tvm" | "qr" };
   /** Game to UI: the Player stepped aboard a train; ask where to get off. */
   "metro:alight": { stationId: string; lineId: string; heading: Heading };
   /** UI to game: the stop picked to ride to, or null to step back off the train. */

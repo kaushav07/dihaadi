@@ -106,6 +106,8 @@ const BY_CITY: Record<string, District> = {
   noida: "noida",
   "greater-noida": "greater-noida",
   ghaziabad: "ghaziabad",
+  // Meerut reads like Ghaziabad: old bazaars, e-rickshaws, sugar-belt traffic.
+  meerut: "ghaziabad",
   faridabad: "faridabad",
 };
 

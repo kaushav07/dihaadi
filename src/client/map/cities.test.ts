@@ -16,6 +16,9 @@ describe("stationCities", () => {
     expect(cities.get("pari-chowk")).toBe("greater-noida");
     expect(cities.get("escorts-mujesar")).toBe("faridabad");
     expect(cities.get("shaheed-sthal")).toBe("ghaziabad");
+    // The RRTS runs on past Ghaziabad's Modinagar into Meerut's own stations.
+    expect(cities.get("modinagar-north")).toBe("ghaziabad");
+    for (const id of ["meerut-south", "shatabdi-nagar", "begumpul", "modipuram"]) expect(cities.get(id)).toBe("meerut");
     // No Area names these, but their lines run through Delhi.
     expect(cities.get("igi-airport")).toBe("delhi");
     expect(cities.get("dwarka-sector-21")).toBe("delhi");
