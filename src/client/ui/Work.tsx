@@ -32,7 +32,8 @@ type Result = {
 };
 
 const URGENCY_RANK: Record<Urgency, number> = { critical: 3, high: 2, medium: 1, low: 0 };
-const OUTCOME_TITLE = { great: "Shipped. Cleanly.", ok: "Shipped. Mostly.", sloppy: "Shipped. Allegedly." };
+// Every Role says these: a support desk closes tickets, it does not ship code.
+const OUTCOME_TITLE = { great: "Done. Cleanly.", ok: "Done. Mostly.", sloppy: "Done. Allegedly." };
 const ERRORS: Record<string, string> = {
   no_job: "You need a Job first. Look for one in LinkedOut.",
   no_life: "Create a Life first.",
@@ -307,5 +308,5 @@ function celebrate(outcome: string) {
     burst({ x: innerWidth / 2, y: innerHeight / 2 }, 24);
     toast("Shabaash! Great work, Skills up", "green", "★");
   } else if (outcome === "ok") toast("Done. Manager says theek hai.", "gold", "✓");
-  else toast("Shipped it… sloppily. Hope nobody checks.", "pink", "!");
+  else toast("Done… sloppily. Hope nobody checks.", "pink", "!");
 }
