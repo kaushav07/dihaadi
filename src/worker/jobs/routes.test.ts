@@ -7,7 +7,7 @@ import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
 import { createTestDb } from "../db/test-db";
-import { MAX_PENDING, POSTINGS_PAGE_SIZE } from "./routes";
+import { MAX_PENDING, POSTINGS_PAGE_SIZE, qualifyingFirst } from "./routes";
 
 const BASE = "https://dihaadi.test";
 const json = { "content-type": "application/json" };
@@ -119,11 +119,9 @@ describe("GET /postings", () => {
     };
     expect(body.month).toBe("2027-04");
     expect(body.pages).toBe(Math.ceil(postingsInMonth(APRIL).length / POSTINGS_PAGE_SIZE));
-    expect(body.postings.map((p) => p.id)).toEqual(
-      postingsInMonth(APRIL)
-        .slice(0, POSTINGS_PAGE_SIZE)
-        .map((p) => p.id),
-    );
+    const ids = new Set(postingsInMonth(APRIL).map((p) => p.id));
+    expect(body.postings).toHaveLength(POSTINGS_PAGE_SIZE);
+    expect(body.postings.every((p) => ids.has(p.id))).toBe(true);
     expect(body.postings[0]?.companyName).toBeTruthy();
   });
 
@@ -154,6 +152,25 @@ describe("GET /postings", () => {
     expect((await api(cookie, "GET", "/postings?track=nope")).status).toBe(400);
   });
 
+  it("lists the Postings the CV meets first, across every page", async () => {
+    const cookie = await signedInWithLife();
+    type Page = { pages: number; postings: { id: string; youQualify: boolean }[] };
+    const first = (await (await api(cookie, "GET", "/postings")).json()) as Page;
+    const seen: { id: string; youQualify: boolean }[] = [...first.postings];
+    for (let page = 2; page <= first.pages; page++) {
+      seen.push(...((await (await api(cookie, "GET", `/postings?page=${page}`)).json()) as Page).postings);
+    }
+    expect(seen).toHaveLength(postingsInMonth(APRIL).length);
+    expect(new Set(seen.map((p) => p.id)).size).toBe(seen.length);
+    const firstMiss = seen.findIndex((p) => !p.youQualify);
+    expect(firstMiss).toBeGreaterThan(0);
+    expect(seen.slice(firstMiss).every((p) => !p.youQualify)).toBe(true);
+  });
+
+  it("keeps each group's order when putting qualifying Postings first", () => {
+    expect(qualifyingFirst([1, 2, 3, 4, 5, 6], (n) => n % 3 === 0)).toEqual([3, 6, 1, 2, 4, 5]);
+  });
+
   it("opens new Postings the next game month", async () => {
     const cookie = await signedInWithLife();
     now = startOfGameMonth(2027, 5) + 1;
@@ -171,10 +188,10 @@ describe("POST /applications", () => {
     const body = (await res.json()) as Application;
     expect(body.status).toBe("pending");
     expect(new Date(body.decidesAt).getTime()).toBe(atsDecidesAt(START));
-    const listed = (await (await api(cookie, "GET", "/postings")).json()) as {
-      postings: { applicationStatus: string | null }[];
+    const listed = (await (await api(cookie, "GET", `/postings?company=${posting?.companyId}`)).json()) as {
+      postings: { id: string; applicationStatus: string | null }[];
     };
-    expect(listed.postings[0]?.applicationStatus).toBe("pending");
+    expect(listed.postings.find((p) => p.id === posting?.id)?.applicationStatus).toBe("pending");
   });
 
   it("refuses applying twice to one Posting", async () => {
