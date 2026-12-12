@@ -192,12 +192,25 @@ Seasons, festivals and street events (ids 320-351), tileset 352 tiles / 1408px t
 | 334 | Ravan effigy, head \* | 350 | festival stall \*          |
 | 335 | Ravan effigy, body \* | 351 | angithi and chai kettle \* |
 
-Ids 384-415 are reserved. Friends' adda (ids 416-447), tileset 448 tiles / 1792px tall:
+Ids 384-415 are reserved. Friends' adda (ids 416-447):
 
 | Id  | Tile                      |
 | --- | ------------------------- |
 | 416 | red plastic chair \*      |
 | 417 | stool with two kulhads \* |
+
+Office life (ids 592-623, the rest reserved), tileset 624 tiles / 2496px tall:
+
+| Id  | Tile                      | Id  | Tile                          |
+| --- | ------------------------- | --- | ----------------------------- |
+| 592 | standing desk \*          | 600 | birthday cake \*              |
+| 593 | ping-pong table, left \*  | 601 | fire extinguisher \*          |
+| 594 | ping-pong table, right \* | 602 | Diwali mithai boxes \*        |
+| 595 | old teak desk \*          | 603 | heritage terrazzo floor       |
+| 596 | CP colonnade (wall)       | 604 | brick wall with neon          |
+| 597 | balcony railing \*        | 605 | tea-coffee vending machine \* |
+| 598 | arched window (wall)      | 606 | fire assembly point board \*  |
+| 599 | biometric attendance \*   | 607 | your desk \*                  |
 
 \* Overlay tiles: transparent around the object, painted on top of a ground or wall tile.
 
