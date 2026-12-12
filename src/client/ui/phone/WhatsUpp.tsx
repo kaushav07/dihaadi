@@ -1,5 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import type { PhoneLife } from "./usePhoneLife";
+import { addTyped, loadTyped, saveTyped, type TypedMessages } from "./wa-replies";
 import "./WhatsUpp.css";
 
 /** Two letters or an emoji, on the chat's colour. */
@@ -17,13 +18,25 @@ function Avatar({ avatar, colour }: { avatar: string; colour: string }) {
  */
 export function WhatsUpp({ phone }: { phone: PhoneLife }) {
   const [open, setOpen] = useState<string | null>(null);
+  const [typed, setTyped] = useState<TypedMessages>(loadTyped);
+  const [draft, setDraft] = useState("");
   const chat = phone.chats.find((c) => c.id === open);
+  const messages = chat ? [...chat.messages, ...(typed[chat.id] ?? [])] : [];
   const { markRead } = phone;
 
   useEffect(() => {
     if (open) markRead(open);
     // Mark again if a new message shows while it is open.
   }, [open, chat?.messages.length]);
+
+  function send(e: Event) {
+    e.preventDefault();
+    if (!chat || !draft.trim()) return;
+    const next = addTyped(typed, chat.id, draft);
+    setTyped(next);
+    saveTyped(next);
+    setDraft("");
+  }
 
   if (chat) {
     return (
@@ -37,7 +50,7 @@ export function WhatsUpp({ phone }: { phone: PhoneLife }) {
           </span>
         </button>
         <ol class="wa-messages">
-          {chat.messages.map((m, i) => (
+          {messages.map((m, i) => (
             <li key={i} class={`wa-bubble wa-${m.from}`} style={{ animationDelay: `${Math.min(i, 12) * 70}ms` }}>
               {m.text}
               <span class="wa-ticks" aria-hidden="true">
@@ -46,9 +59,20 @@ export function WhatsUpp({ phone }: { phone: PhoneLife }) {
             </li>
           ))}
         </ol>
-        <div class="wa-compose" aria-hidden="true">
-          <span>Type a message… (you won't)</span>
-        </div>
+        <form class="wa-compose" onSubmit={send}>
+          <input
+            class="wa-input"
+            type="text"
+            placeholder="Type a message…"
+            maxLength={300}
+            value={draft}
+            onInput={(e) => setDraft((e.target as HTMLInputElement).value)}
+            aria-label={`Message ${chat.name}`}
+          />
+          <button type="submit" class="wa-send" disabled={!draft.trim()} aria-label="Send">
+            ➤
+          </button>
+        </form>
       </div>
     );
   }
@@ -56,7 +80,7 @@ export function WhatsUpp({ phone }: { phone: PhoneLife }) {
   return (
     <ul class="wa-list">
       {phone.chats.map((c, i) => {
-        const last = c.messages.at(-1);
+        const last = (typed[c.id] ?? []).at(-1) ?? c.messages.at(-1);
         const unread = phone.unread.has(c.id);
         return (
           <li key={c.id} style={{ animationDelay: `${i * 60}ms` }}>
