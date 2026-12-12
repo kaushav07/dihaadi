@@ -46,7 +46,7 @@ import { dayHere } from "../game/world-day";
 import { worldHour } from "../game/world-hour";
 import { coverZoom, streetZoom } from "../game/zoom";
 import { reducedMotion } from "../juice";
-import { joinStreetEvent } from "../net/economy";
+import { joinStreetEvent, petAnimalMood } from "../net/economy";
 import { toast } from "../toasts";
 import { questStatus } from "../ui/quests/store";
 import { AVATAR_ROWS } from "./RoomScene";
@@ -1522,7 +1522,20 @@ export class StreetScene extends Phaser.Scene {
     }
     if (act === "photo") this.cameras.main.flash(180, 255, 255, 255);
     else this.bridge.emit("world:act", { act, animal });
-    const line = namedFor(actLine(animal, act, Math.random() * 10), linesOf(w.npc)?.name);
+    if (act === "pet" || act === "feed") {
+      // The mood is the server's: a small lift, once per animal per game day. Which one of its kind
+      // in this street names the animal.
+      const n = this.walkers.filter((x) => animalOf(x.npc) === animal).indexOf(w);
+      void petAnimalMood(animal, act, Math.max(0, n)).then((r) => {
+        const delta = r.ok ? (r.view.animal as { delta?: number } | undefined)?.delta : undefined;
+        if (delta) toast(`Mood +${delta}`, "gold", act === "feed" ? "😋" : "❤");
+      });
+    }
+    // The line promises no number: the toast says what the mood really did.
+    const line = namedFor(actLine(animal, act, Math.random() * 10), linesOf(w.npc)?.name).replace(
+      /\s*Mood \+\d\.?$/,
+      "",
+    );
     // The menu closed into this line; the street moves again when it is read.
     this.talkingTo = w;
     this.petting = null;

@@ -60,6 +60,11 @@ export async function joinStreetEvent(event: string): Promise<EconomyResult> {
   return economyPost("/mood/event", { event });
 }
 
+/** Petting or feeding an animal in the street: the server lifts the mood, once per animal per game day. */
+export async function petAnimalMood(animal: string, act: "pet" | "feed", n: number): Promise<EconomyResult> {
+  return economyPost("/mood/animal", { animal, act, n });
+}
+
 export async function fetchUpi(before: number | null = null): Promise<UpiTxn[]> {
   const res = await apiFetch(`/api/economy/upi${before ? `?before=${before}` : ""}`);
   return res.ok ? ((await res.json()) as { txns: UpiTxn[] }).txns : [];
