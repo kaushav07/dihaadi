@@ -1,9 +1,12 @@
+import { type Kitchen, newKitchen } from "../cooking";
 import type { MonthKey } from "../pay-day";
+import { newRto, type RtoState } from "../rto";
 import type { Company } from "../schema/companies";
 import { monthBills } from "./bills";
 import { type Appraisal, appraise, CAREER_LADDER, type ReviewInput } from "./career";
 import { type Card, cardOwed, statement } from "./credit-card";
 import { FAMILY_START, type FamilyState, type MoodRecord } from "./family";
+import type { FlatState } from "./flatmates";
 import { chargeRent, type Lease, moveOutRefund } from "./housing";
 import { type Fd, fdMaturityMonth, fdMaturityValue, fdValueAt, type Sip, sipBuy, sipValue } from "./invest";
 import { addMonths, monthsApart, parseMonth } from "./months";
@@ -39,6 +42,15 @@ export type Career = {
   interviewed: string[];
 };
 
+/** A seat bought for a match at the Dilli Gate Stadium. */
+export type Ticket = { matchId: string; stand: string };
+
+/** Cricket: stadium tickets, and the league matches already watched or attended (for their lift). */
+export type CricketState = { tickets: Ticket[]; watched: string[]; attended: string[] };
+
+/** Matches remembered as watched or attended: enough to cover a season's tail. */
+export const CRICKET_MEMORY = 12;
+
 /** Life events counted for the story: appraisals had, promotions won, homes moved into. */
 export type Milestones = { appraisals: number; promotions: number; moves: number };
 
@@ -62,6 +74,13 @@ export type EconomyState = {
   moodEvents: Record<string, string>;
   /** The month a summer tanker was last booked. */
   tankerMonth: MonthKey | null;
+  /** The flatmates, rota and moments of a shared flat; null when not in one. */
+  flat: FlatState | null;
+  /** The kitchen at home: the pantry and the cooking skill. */
+  kitchen: Kitchen;
+  cricket: CricketState;
+  /** The road to a driving licence: learner's licences and the booked driving test. */
+  rto: RtoState;
   inbox: Notice[];
   milestones: Milestones;
 };
@@ -93,6 +112,10 @@ export function newEconomy(): EconomyState {
     mood: null,
     moodEvents: {},
     tankerMonth: null,
+    flat: null,
+    kitchen: newKitchen(),
+    cricket: { tickets: [], watched: [], attended: [] },
+    rto: newRto(),
     inbox: [],
     milestones: { appraisals: 0, promotions: 0, moves: 0 },
   };
@@ -108,6 +131,10 @@ export function normalizeEconomy(raw: Partial<EconomyState> | null | undefined):
     career: { ...base.career, ...raw.career },
     office: { ...base.office, ...raw.office },
     family: { ...base.family, ...raw.family },
+    flat: raw.flat ?? null,
+    kitchen: { ...base.kitchen, ...raw.kitchen },
+    cricket: { ...base.cricket, ...raw.cricket },
+    rto: { ...base.rto, ...raw.rto },
     milestones: { ...base.milestones, ...raw.milestones },
   };
 }
@@ -202,9 +229,23 @@ export function settleMonth(input: EconomyState, ctx: SettleContext): Settled {
   let evicted = false;
   if (state.lease) {
     const bills = monthBills(state.lease, ctx.month, { inverter: state.inverterAt !== null, ro: state.ro });
+    // In a shared flat one flatmate pays the bijli board and the others pay them back on UPI.
+    const mates = state.flat?.mates ?? [];
+    const payer = mates[0]?.name;
     if (bills.electricity) {
       const e = bills.electricity;
-      if (e.share > 0) move(-e.share, `Bijli bill (${e.units} units)`);
+      if (e.share > 0)
+        move(
+          -e.share,
+          payer
+            ? `Bijli split to ${payer} on UPI (1/${mates.length + 1}, ${e.units} units)`
+            : `Bijli bill (${e.units} units)`,
+        );
+      if (payer)
+        say(
+          "bills",
+          `PhonePaisa: ${payer} ne flat ka hisaab bheja. Rent ${rupees(state.lease.rent)} each, bijli ${rupees(e.share)} each. Paid.`,
+        );
       say(
         "bills",
         e.freeScheme
@@ -217,7 +258,11 @@ export function settleMonth(input: EconomyState, ctx: SettleContext): Settled {
     // Next month's rent.
     const rent = chargeRent(state.lease, next, balance);
     if (rent.renewed) say("rent", `Agreement renewed for 11 months. New rent ${rupees(rent.lease.rent)} (+10%).`);
-    if (rent.paid > 0) move(-rent.paid, `Rent to landlord (${parseMonth(next).month}/${parseMonth(next).year})`);
+    if (rent.paid > 0)
+      move(
+        -rent.paid,
+        `${payer ? "Rent share" : "Rent"} to landlord (${parseMonth(next).month}/${parseMonth(next).year})`,
+      );
     if (rent.status === "warning") say("rent", "Landlord: 'Rent nahi aaya beta. Is baar chalo, agli baar time pe.'");
     if (rent.status === "final-notice")
       say("rent", `Final notice: ${rupees(rent.lease.arrears)} due. One more miss and the room goes.`);
