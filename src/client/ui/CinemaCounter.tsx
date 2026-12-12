@@ -8,6 +8,7 @@ import {
   type ShowView,
   seatClass,
   showClock,
+  showWhen,
 } from "../../shared/cinema";
 import type { Bridge } from "../bridge";
 import { refreshEconomy } from "../economy-state";
@@ -166,7 +167,7 @@ export function CinemaCounter({ bridge, balance }: { bridge: Bridge; balance: nu
           {listing.shows.length === 0 && <li class="cinema-loading">Aaj ke saare shows khatam. Kal aana.</li>}
           {listing.shows.map((s, i) => (
             <li key={s.id} class="shop-item" style={{ animationDelay: `${i * 40}ms` }}>
-              <span class="cinema-time">{showClock(s.startsAt)}</span>
+              <span class="cinema-time">{showWhen(s.startsAt, listing.now)}</span>
               <span class="shop-text">
                 <strong>
                   {s.movie.title} <small>({s.movie.rating})</small>
