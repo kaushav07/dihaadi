@@ -56,6 +56,8 @@ export type ReviewInput = {
   qualities: readonly number[];
   /** Boss-event goodwill, -3 to +3. */
   goodwill: number;
+  /** Office life's say, in score points: the manager's mood and the self-review (see office-life.ts). */
+  nudge?: number;
 };
 
 /** The appraisal score, 0-100: attendance 45%, work 55%, nudged by goodwill. */
@@ -64,7 +66,7 @@ export function appraisalScore(input: ReviewInput): number {
   const attendance = days === 0 ? 0.9 : input.paidDays / days;
   const work = input.qualities.length === 0 ? 55 : input.qualities.reduce((a, b) => a + b, 0) / input.qualities.length;
   const goodwill = Math.max(-3, Math.min(3, input.goodwill));
-  return Math.max(0, Math.min(100, Math.round(attendance * 45 + work * 0.55 + goodwill * 4)));
+  return Math.max(0, Math.min(100, Math.round(attendance * 45 + work * 0.55 + goodwill * 4 + (input.nudge ?? 0))));
 }
 
 export function ratingFor(score: number): Rating {

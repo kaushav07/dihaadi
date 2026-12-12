@@ -463,6 +463,11 @@ export class StreetScene extends Phaser.Scene {
     return where ? streetLocationId(where.place, where.zone) : null;
   }
 
+  /** Something in the room used by facing it (an office's punch machine); true when it was used. */
+  protected useTile(_tile: GridTile): boolean {
+    return false;
+  }
+
   /** Whatever shows round the map when the screen is bigger than it. Streets show the plain void. */
   protected drawBackdrop(): void {}
 
@@ -883,6 +888,10 @@ export class StreetScene extends Phaser.Scene {
     const door = this.doorAt(ahead);
     if (door) {
       this.enter(door);
+      return;
+    }
+    if (this.useTile(ahead)) {
+      this.idle();
       return;
     }
     // Staff behind a counter: talk across it.

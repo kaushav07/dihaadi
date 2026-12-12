@@ -128,6 +128,15 @@ export type BridgeEvents = {
    * together; the street holds still until it sends `dialogue:closed`.
    */
   "friend:talk": { friendId: string };
+  /**
+   * Game to UI: the Player used something in an office tower: the biometric machine ("punch"),
+   * the pantry ("pantry") or their desk ("desk"). `company` is the tower's Company, if any.
+   */
+  "office:use": { spot: "punch" | "pantry" | "desk"; company: string | null };
+  /** Game to UI: the Player walked into an office tower (the UI answers with `office:decor`). */
+  "office:entered": { company: string | null };
+  /** UI to game: what is on the pantry table today in the Player's office. */
+  "office:decor": { company: string; table: "cake" | "mithai" | null };
   /** Game to UI: a street or Zone scene started. The quest client completes visit objectives from it. */
   "world:entered": { place: { kind: "area" | "hub" | "station"; id: string }; zone: string | null };
   /** Game to UI: the Player did an action to an animal; counts toward act objectives. */

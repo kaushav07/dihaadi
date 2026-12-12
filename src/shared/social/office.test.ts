@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { T } from "../world/tiles";
+import { generateVenue } from "../world/venue";
 import { friendById } from "./friends";
-import { chaiPoint, friendsLeaving, officeFriends, streetFriends } from "./office";
+import { chaiPoint, friendsLeaving, officeFriends, seatOfficeFriends, streetFriends } from "./office";
 
 // 2027-03-03 is a Wednesday (3); Saturday is 6.
 describe("friends at the office", () => {
@@ -38,5 +39,37 @@ describe("friends at the office", () => {
     ]);
     const all = [...point.furniture.map((f) => f.tile), ...point.seats.map((s) => s.tile)];
     expect(new Set(all.map((t) => `${t.x},${t.y}`)).size).toBe(all.length);
+  });
+});
+
+describe("friends in an office tower", () => {
+  // Tuesday 11:00: Ritika is in.
+  const ritikaIn = officeFriends("connaught-place", 11, 2);
+
+  it("sits Ritika at the chai point of every kind of building", () => {
+    expect(ritikaIn.map((f) => f.id)).toContain("ritika");
+    for (const [hub, city] of [
+      ["cyber-city", "gurugram"],
+      ["noida-sector-62", "noida"],
+      ["connaught-place", "delhi"],
+      ["okhla-industrial-area", "delhi"],
+    ] as const) {
+      const v = generateVenue({ kind: "office", label: "Tower A", hub, city });
+      const seats = v.office?.friendSeats ?? [];
+      const room = seatOfficeFriends(v, seats, ritikaIn);
+      const ritika = room.npcs.find((n) => n.friend === "ritika");
+      expect(ritika?.tile, hub).toEqual(seats[0]);
+      expect(ritika?.seated).toBe(true);
+      expect(ritika?.lineSetId).toBe("zone.friend");
+      expect(room.npcs).toHaveLength(v.npcs.length + ritikaIn.length);
+    }
+  });
+
+  it("seats nobody when nobody is in, and never on someone", () => {
+    const v = generateVenue({ kind: "office", label: "Tower A", hub: "cyber-city", city: "gurugram" });
+    expect(seatOfficeFriends(v, v.office?.friendSeats ?? [], [])).toBe(v);
+    const seat = { x: 2, y: 2 };
+    const busy = { npcs: [{ tile: seat, sprite: 0, lineSetId: "office.employee", wander: false }] };
+    expect(seatOfficeFriends(busy, [seat], ritikaIn).npcs).toHaveLength(1);
   });
 });

@@ -1,3 +1,4 @@
+import type { StreetNpc } from "../world/neighbourhood";
 import { T } from "../world/tiles";
 import { type Friend, type FriendId, friendsHere } from "./friends";
 
@@ -53,4 +54,29 @@ export function chaiPoint(spawn: Tile, friends: readonly FriendId[]): ChaiPoint 
     seat: i === 0 ? T.addaStool : T.addaChair,
   }));
   return { furniture, seats };
+}
+
+/**
+ * Friends in a generated office tower: each one on a seat of its chai point (the office buddy
+ * first, on the stool at the counter), seated and facing the room. Talking to one opens what you
+ * can do together, as in the street. Seats someone already sits on are skipped.
+ */
+export function seatOfficeFriends<M extends { npcs: StreetNpc[] }>(
+  room: M,
+  seats: readonly Tile[],
+  friends: readonly Pick<Friend, "id" | "name" | "sprite">[],
+): M {
+  const taken = new Set(room.npcs.map((n) => `${n.tile.x},${n.tile.y}`));
+  const free = seats.filter((s) => !taken.has(`${s.x},${s.y}`));
+  const seated: StreetNpc[] = friends.slice(0, free.length).map((f, i) => ({
+    tile: { ...(free[i] as Tile) },
+    sprite: f.sprite,
+    name: f.name,
+    lineSetId: "zone.friend",
+    wander: false,
+    seated: true,
+    facing: "down",
+    friend: f.id,
+  }));
+  return seated.length === 0 ? room : { ...room, npcs: [...room.npcs, ...seated] };
 }

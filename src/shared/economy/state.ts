@@ -7,6 +7,7 @@ import { FAMILY_START, type FamilyState, type MoodRecord } from "./family";
 import { chargeRent, type Lease, moveOutRefund } from "./housing";
 import { type Fd, fdMaturityMonth, fdMaturityValue, fdValueAt, type Sip, sipBuy, sipValue } from "./invest";
 import { addMonths, monthsApart, parseMonth } from "./months";
+import { appraisalDrama, appraisalNudge, driftManager, newOfficeLife, type OfficeLife } from "./office-life";
 import { INVERTER_PRICE, RO_PRICE } from "./power";
 
 /**
@@ -53,6 +54,8 @@ export type EconomyState = {
   sip: Sip | null;
   card: Card | null;
   career: Career;
+  /** Office life: the manager's mood, punches, WFH, lunches, Secret Santa, events. */
+  office: OfficeLife;
   family: FamilyState;
   mood: MoodRecord | null;
   /** Street events joined for mood: event id → the game day (`y-m-d`) last joined. */
@@ -85,6 +88,7 @@ export function newEconomy(): EconomyState {
       offer: null,
       interviewed: [],
     },
+    office: newOfficeLife(),
     family: { ...FAMILY_START },
     mood: null,
     moodEvents: {},
@@ -102,6 +106,7 @@ export function normalizeEconomy(raw: Partial<EconomyState> | null | undefined):
     ...base,
     ...raw,
     career: { ...base.career, ...raw.career },
+    office: { ...base.office, ...raw.office },
     family: { ...base.family, ...raw.family },
     milestones: { ...base.milestones, ...raw.milestones },
   };
@@ -248,13 +253,22 @@ export function settleMonth(input: EconomyState, ctx: SettleContext): Settled {
       );
   }
 
-  // March ends: April's appraisal letter.
+  // March ends: April's appraisal letter, with the manager's mood and the self-review in it.
   let appraisal: Appraisal | null = null;
   if (parseMonth(ctx.month).month === 3 && ctx.job && ctx.company && ctx.review) {
     const since = state.career.levelSince ?? ctx.month;
     const monthsAtLevel = Math.max(0, monthsApart(since, next));
-    appraisal = appraise(ctx.job, ctx.company, { ...ctx.review, goodwill: state.career.goodwill }, monthsAtLevel);
+    const year = parseMonth(ctx.month).year;
+    const nudge = appraisalNudge(state.office, year);
+    appraisal = appraise(
+      ctx.job,
+      ctx.company,
+      { ...ctx.review, goodwill: state.career.goodwill, nudge },
+      monthsAtLevel,
+    );
     const a = appraisal;
+    const self = state.office.selfReview?.year === year ? state.office.selfReview.rating : null;
+    const drama = appraisalDrama(self, a.rating, a.hike, `${ctx.playerId}:${ctx.month}`);
     say(
       "career",
       a.promotedTo
@@ -263,6 +277,7 @@ export function settleMonth(input: EconomyState, ctx: SettleContext): Settled {
     );
     state = {
       ...state,
+      office: { ...state.office, letter: { month: next, drama } },
       career: {
         ...state.career,
         goodwill: 0,
@@ -273,6 +288,9 @@ export function settleMonth(input: EconomyState, ctx: SettleContext): Settled {
     state = countMilestone(state, "appraisals");
     if (a.promotedTo) state = countMilestone(state, "promotions");
   }
+
+  // Managers forget, a little: their mood drifts back toward normal each month.
+  if (ctx.job) state = { ...state, office: driftManager(state.office, next) };
 
   return { state: { ...state, settledThrough: ctx.month }, moves, appraisal, evicted };
 }

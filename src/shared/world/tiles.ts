@@ -575,6 +575,38 @@ export const T = {
   walkSign: 529,
   /** A Thandi Sadak ice-cream cart: white box on a tricycle, red stripe, its own snowflake-cone emblem. */
   thandiCart: 530,
+  // Office life (ids 592-623): the hub's own office buildings and what happens in them.
+  /** Overlay: a standing desk (Gurugram glass towers). */
+  standingDesk: 592,
+  /** Overlay: a ping-pong table, left half with a paddle, and right half. */
+  pingPongLeft: 593,
+  pingPongRight: 594,
+  /** Overlay: an old teak desk with a green blotter (a Connaught Place office). */
+  oldDesk: 595,
+  /** Solid: CP's white colonnade, seen from the balcony (on the bottom wall). */
+  colonnadeView: 596,
+  /** Overlay: a wrought-iron balcony railing. */
+  balconyRailing: 597,
+  /** Solid: a tall arched window in a heritage wall. */
+  archWindow: 598,
+  /** Overlay: the biometric attendance machine, where you punch in. */
+  biometric: 599,
+  /** Overlay: a birthday cake on the pantry table. */
+  birthdayCake: 600,
+  /** Overlay: a fire extinguisher. */
+  fireExtinguisher: 601,
+  /** Overlay: Diwali mithai boxes and a diya on a table. */
+  mithaiBox: 602,
+  /** Ground: heritage terrazzo. */
+  terrazzo: 603,
+  /** Solid: exposed brick with a neon squiggle (startup lofts). */
+  neonBrick: 604,
+  /** Overlay: the tea-coffee vending machine of every IT park pantry. */
+  chaiVending: 605,
+  /** Overlay: the fire assembly point board. */
+  assemblyPoint: 606,
+  /** Overlay: your own desk, name plate and mug. */
+  myDesk: 607,
 } as const;
 
 /**

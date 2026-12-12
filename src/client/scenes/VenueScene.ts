@@ -1,14 +1,19 @@
-import type Phaser from "phaser";
+import Phaser from "phaser";
+import { realToGame } from "../../shared/clock";
 import { companies } from "../../shared/companies";
+import { ncrMap } from "../../shared/map";
+import { officeFriends, seatOfficeFriends } from "../../shared/social/office";
 import { brandStyle } from "../../shared/world/brands";
 import { companyEmblem, outletEmblem } from "../../shared/world/emblems";
-import type { StreetDoor, StreetNpc } from "../../shared/world/neighbourhood";
+import type { GridTile, StreetDoor, StreetNpc } from "../../shared/world/neighbourhood";
 import { padFor, padRoom } from "../../shared/world/room-fit";
 import { T } from "../../shared/world/tiles";
-import { generateVenue, type Venue } from "../../shared/world/venue";
+import { generateVenue, type OfficeSpots, type Venue } from "../../shared/world/venue";
 import { roomSpot, type Spot } from "../audio/ambience";
 import { ASSETS } from "../game/assets";
 import { TILE_SIZE, UI_BOTTOM, UI_TOP } from "../game/constants";
+import { tileCenter } from "../game/grid";
+import { clockNow } from "../game/world-hour";
 import { roomFit } from "../game/zoom";
 import {
   type Arrival,
@@ -66,6 +71,9 @@ export class VenueScene extends StreetScene {
   private emblem: number | undefined;
   /** The Outlet this room is, so its staff can sell its menu; none in offices. */
   private outletName: string | null = null;
+  /** In an office tower: its punch machine, chai point, pantry and desk, and whose tower it is. */
+  private office: OfficeSpots | null = null;
+  private company: string | null = null;
 
   constructor() {
     super("venue");
@@ -85,6 +93,9 @@ export class VenueScene extends StreetScene {
       return null;
     }
     const { place, hood } = found;
+    this.office = null;
+    this.company = null;
+    this.outletName = null;
     const outlet = door.outlet === undefined ? undefined : hood.outlets[door.outlet];
     if (outlet) {
       this.venue = generateVenue({ kind: "outlet", outlet, seed: `${place.kind}:${place.id}:${door.outlet}` });
@@ -94,12 +105,26 @@ export class VenueScene extends StreetScene {
       this.outletName = outlet.name;
     } else {
       const company = companies.find((c) => c.name === door.label && c.officeHubId === place.id);
-      this.venue = generateVenue({ kind: "office", label: door.label, ...(company ? { company: company.id } : {}) });
+      const hub = place.kind === "hub" ? ncrMap.hubs.find((h) => h.id === place.id) : undefined;
+      this.venue = generateVenue({
+        kind: "office",
+        label: door.label,
+        ...(company ? { company: company.id } : {}),
+        ...(hub ? { hub: hub.id, city: hub.cityId } : {}),
+      });
+      this.office = this.venue.office ?? null;
+      this.company = company?.id ?? null;
+      // Friends in the office now sit at its chai point (Ritika in office hours).
+      if (hub && this.office) {
+        const friends = officeFriends(hub.id, this.hour, realToGame(clockNow()).weekday);
+        this.venue = seatOfficeFriends(this.venue, this.office.friendSeats, friends);
+      }
       this.plaqueStyle = OFFICE_PLAQUE;
       this.exterior = EXTERIOR.office as number;
       this.emblem = companyEmblem(company?.id);
     }
     this.venue = this.fillScreen(this.venue);
+    this.office = this.venue.office ?? null;
     this.hood = this.venue;
     return { banner: this.venue.title };
   }
@@ -119,7 +144,21 @@ export class VenueScene extends StreetScene {
     const { padW, padH } = roomFit(this.scale.width, free, venue.width, venue.height);
     const { map, shift } = padRoom(venue, padFor(padW, padH));
     const move = <L extends { x: number; y: number }>(l: L): L => ({ ...l, ...shift(l) });
-    return { ...map, plaque: move(venue.plaque), labels: venue.labels.map(move) };
+    const o = venue.office;
+    const office: OfficeSpots | undefined = o && {
+      ...o,
+      punch: shift(o.punch),
+      friendSeats: o.friendSeats.map(shift),
+      pantry: o.pantry.map(shift),
+      eventTable: shift(o.eventTable),
+      desk: o.desk && shift(o.desk),
+    };
+    return {
+      ...map,
+      plaque: move(venue.plaque),
+      labels: venue.labels.map(move),
+      ...(office ? { office } : {}),
+    };
   }
 
   /** Indoors, everyone who works or eats here is here (a room is only open when it is open). */
@@ -207,6 +246,42 @@ export class VenueScene extends StreetScene {
   private emblemBeside(name: Phaser.GameObjects.Text): void {
     if (this.emblem === undefined) return;
     addEmblem(this, name.x - name.displayWidth / 2 - TILE_SIZE / 2 - 1, name.y, this.emblem, false);
+  }
+
+  /** An office's punch machine, pantry and desk open the office life panel. */
+  protected useTile(t: GridTile): boolean {
+    const o = this.office;
+    if (!o) return false;
+    const same = (a: GridTile) => a.x === t.x && a.y === t.y;
+    let spot: "punch" | "pantry" | "desk" | null = null;
+    if (same(o.punch)) spot = "punch";
+    else if (o.desk && same(o.desk)) spot = "desk";
+    else if (same(o.eventTable) || o.pantry.some(same)) spot = "pantry";
+    if (!spot) return false;
+    this.bridge.emit("office:use", { spot, company: this.company });
+    return true;
+  }
+
+  /** In an office, asks the UI what is on the pantry table today, and puts it there. */
+  private decorate(): void {
+    const table = this.office?.eventTable;
+    if (!table) return;
+    const off = this.bridge.on("office:decor", ({ company, table: thing }) => {
+      if (company !== this.company || !thing) return;
+      const at = tileCenter(table);
+      const id = thing === "cake" ? T.birthdayCake : T.mithaiBox;
+      const tex = this.textures.get(ASSETS.tileset);
+      const name = `tile-${id}`;
+      if (!tex.has(name)) tex.add(name, 0, (id % 4) * TILE_SIZE, Math.floor(id / 4) * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+      this.add.image(at.x, at.y, ASSETS.tileset, name).setDepth(5.5);
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, off);
+    this.bridge.emit("office:entered", { company: this.company });
+  }
+
+  create(): void {
+    super.create();
+    this.decorate();
   }
 
   protected enter(door: StreetDoor): void {

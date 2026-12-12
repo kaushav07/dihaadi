@@ -95,6 +95,43 @@ describe("settling a month", () => {
     expect(r.state.milestones.appraisals).toBe(1);
     expect(r.state.milestones.promotions).toBe(r.appraisal?.promotedTo ? 1 : 0);
   });
+
+  describe("with office life", () => {
+    const march = (office: Partial<EconomyState["office"]>) =>
+      settleMonth(
+        { ...newEconomy(), office: { ...newEconomy().office, ...office } },
+        {
+          ...ctx,
+          month: "2028-03",
+          balance: 0,
+          job: { companyId: "infosus", level: "junior", ctc: 400_000, title: "Systems Engineer" },
+          company: infosus,
+          // A score of 64 on work and attendance alone: a middling 3.
+          review: { paidDays: 100, unpaidDays: 0, qualities: [34.5], goodwill: 0 },
+        },
+      );
+
+    it("lets a happy manager lift the rating and a sulking one sink it", () => {
+      const self = { year: 2028, rating: 4 as const };
+      expect(march({ managerMood: 90, selfReview: self }).appraisal?.rating).toBe(4);
+      expect(march({ managerMood: 55, selfReview: self }).appraisal?.rating).toBe(3);
+      expect(march({ managerMood: 5, selfReview: self }).appraisal?.rating).toBe(2);
+    });
+
+    it("sends the letter with a drama line about the self-review", () => {
+      const skipped = march({ managerMood: 55 });
+      expect(skipped.state.office.letter?.month).toBe("2028-04");
+      expect(skipped.state.office.letter?.drama).toContain("skipped the self-review");
+      const bold = march({ managerMood: 55, selfReview: { year: 2028, rating: 5 } });
+      expect(bold.state.office.letter?.drama).toContain("Bell curve");
+    });
+
+    it("lets the manager's mood drift back toward normal each month", () => {
+      const r = march({ managerMood: 95, driftMonth: "2028-03" });
+      expect(r.state.office.managerMood).toBe(87);
+      expect(r.state.office.driftMonth).toBe("2028-04");
+    });
+  });
 });
 
 describe("net worth", () => {
@@ -124,6 +161,12 @@ describe("milestones", () => {
   it("start at zero and count up", () => {
     expect(milestonesOf(newEconomy())).toEqual({ appraisals: 0, promotions: 0, moves: 0 });
     expect(milestonesOf(countMilestone(newEconomy(), "moves")).moves).toBe(1);
+  });
+
+  it("gives older documents a fresh office life", () => {
+    const old = normalizeEconomy({ ...newEconomy(), office: undefined } as never);
+    expect(old.office.managerMood).toBe(60);
+    expect(old.office.punches).toEqual({});
   });
 
   it("read older documents' lease and last appraisal as one each", () => {
