@@ -39,7 +39,11 @@ describe("share card", () => {
       placesVisited: 14,
       stamps: 4,
       totalStamps: STAMPS.length,
-      topStamps: ["India Gate", "Seekh kebab", "Rabri paratha"],
+      topStamps: [
+        { name: "India Gate", art: 744 },
+        { name: "Seekh kebab", art: 741 },
+        { name: "Rabri paratha", art: 742 },
+      ],
       favouriteFood: "Seekh kebab, Bademiya, Delhi Gate",
     });
     const text = JSON.stringify(card);

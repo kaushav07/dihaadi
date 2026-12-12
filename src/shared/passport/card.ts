@@ -16,8 +16,8 @@ export type ShareCard = {
   placesVisited: number;
   stamps: number;
   totalStamps: number;
-  /** Names of the latest stamps, newest first. */
-  topStamps: string[];
+  /** The latest stamps, newest first, with their art tile. */
+  topStamps: { name: string; art: number }[];
   /** Where the latest famous dish was eaten. */
   favouriteFood: string | null;
 };
@@ -69,7 +69,7 @@ export function shareCard(input: CardInput): ShareCard {
     placesVisited: input.placesVisited,
     stamps: earned.length,
     totalStamps: STAMPS.length,
-    topStamps: latestStamps(input.passport, 3).map((s) => s.name),
+    topStamps: latestStamps(input.passport, 3).map((s) => ({ name: s.name, art: s.art })),
     favouriteFood: food ? `${food.name}, ${food.todo}` : null,
   };
 }
