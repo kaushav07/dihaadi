@@ -63,6 +63,9 @@ export function useEconomy(): EconomyView | null {
 
 /** Friendly words for the server's error codes. */
 export const ECONOMY_ERRORS: Record<string, string> = {
+  daytime: "Yeh kahani sirf raat ko khulti hai.",
+  tonight_done: "Aaj raat ki kahani ho chuki. Agli raat aana.",
+  away: "Tum Delhi se door ho. Kahani wapas aane par.",
   no_flatmates: "Flatmates toh shared flat mein milte hain.",
   not_your_chore: "Is hafte ye tumhari baari nahi hai. Rota dekho.",
   nothing_to_answer: "Aaj flat mein sab shaant hai.",
