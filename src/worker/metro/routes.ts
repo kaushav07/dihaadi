@@ -15,7 +15,7 @@ import {
   stationsRidden,
   validRecharge,
 } from "../../shared/metro-rules";
-import { journeyFare } from "../../shared/metro-trip";
+import { journeyFare, tokenStationIds } from "../../shared/metro-trip";
 import { MapId } from "../../shared/schema/map";
 import { arrivalTime } from "../../shared/travel";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
@@ -116,6 +116,7 @@ export function metroRoutes(deps: SessionDeps) {
     const at = await atStation(db, playerId, now);
     if ("error" in at) return c.json({ error: at.error }, at.status);
     if (body.data.toStationId === at.stationId) return c.json({ error: "same_station" }, 400);
+    if (!tokenStationIds(ncrMap, at.stationId).has(body.data.toStationId)) return c.json({ error: "no_route" }, 400);
     const fare = journeyFare(network, at.stationId, body.data.toStationId);
     if (fare === null) return c.json({ error: "no_route" }, 400);
     const store = metroStore(db);

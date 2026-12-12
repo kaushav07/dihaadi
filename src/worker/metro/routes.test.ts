@@ -176,6 +176,17 @@ describe("metro token", () => {
     expect(await out.json()).toMatchObject({ charged: 0, inside: null, token: null });
   });
 
+  it("sells no DMRC token to another operator's station", async () => {
+    const cookie = await atLaxmiNagar();
+    const before = await bank(cookie);
+    for (const toStationId of ["alpha-1", "cyber-city"]) {
+      const res = await call(cookie, "POST", "/metro/token", { toStationId });
+      expect(res.status).toBe(400);
+      expect(await res.json()).toMatchObject({ error: "no_route" });
+    }
+    expect(await bank(cookie)).toBe(before);
+  });
+
   it("charges the excess fare when the token was for a shorter journey", async () => {
     const cookie = await atLaxmiNagar();
     await call(cookie, "POST", "/metro/token", { toStationId: "nirman-vihar" });

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "preact/hooks";
 import { ncrMap } from "../../shared/map";
 import { hasPremium, premiumFare, tableFare } from "../../shared/metro-fares";
 import { CARD, cardFare, gameMoment, type Heading, isPeak, stopsAhead, validRecharge } from "../../shared/metro-rules";
-import { journeyFare, type MetroState } from "../../shared/metro-trip";
+import { journeyFare, type MetroState, tokenStationIds } from "../../shared/metro-trip";
 import type { Bridge } from "../bridge";
 import { currentJourney, lineOf, network, stationName } from "../metro/journey";
 import { buyCard, buyToken, fetchMetro, type MetroResult, metroError, rechargeCard } from "../net/metro";
@@ -76,9 +76,10 @@ function CounterSheet({ bridge, counter, onClose }: { bridge: Bridge; counter: C
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const journey = currentJourney();
+  const sellable = useMemo(() => tokenStationIds(ncrMap, here), [here]);
   const [dest, setDest] = useState(() => {
     const j = journey?.finalStationId;
-    return j && j !== here ? j : (STATIONS.find((s) => s.id !== here)?.id ?? "");
+    return j && sellable.has(j) ? j : (STATIONS.find((s) => sellable.has(s.id))?.id ?? "");
   });
   const [value, setValue] = useState(CARD_VALUES[0] as number);
 
@@ -132,7 +133,7 @@ function CounterSheet({ bridge, counter, onClose }: { bridge: Bridge; counter: C
           <label class="metro-row">
             Kahan tak?
             <select value={dest} onChange={(e) => setDest((e.target as HTMLSelectElement).value)}>
-              {STATIONS.filter((s) => s.id !== here).map((s) => (
+              {STATIONS.filter((s) => sellable.has(s.id)).map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
                 </option>
