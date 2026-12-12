@@ -56,7 +56,7 @@ export function checkInStore(db: Db) {
         .update(lives)
         .set({
           bankBalance: sql`${lives.bankBalance} + ${delta}`,
-          txnNote: delta >= 0 ? "Salary credited (less rent)" : "Room rent",
+          txnNote: delta >= 0 ? "Salary credited (less rent)" : "Room rent (less salary)",
         })
         .where(
           and(
