@@ -15,6 +15,9 @@ body {
   image-rendering: pixelated;
 }
 #ui {
+  /* The game draws edge to edge; the UI keeps clear of the notch, the rounded corners and the home bar. */
+  inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
   pointer-events: none;
 }
 #ui > * {
