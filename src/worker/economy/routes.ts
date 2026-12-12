@@ -1,3 +1,4 @@
+import type { SQL } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
 import { realToGame } from "../../shared/clock";
@@ -52,6 +53,10 @@ import { requirePlayer, type SessionDeps } from "../auth/require-player";
 import type { Db } from "../db";
 import { lifeStore } from "../life/store";
 import { locationStore } from "../location/store";
+import { cricketRoutes } from "./cricket-routes";
+import { flatRoutes } from "./flat-routes";
+import { kitchenRoutes } from "./kitchen-routes";
+import { rtoRoutes } from "./rto-routes";
 import { type Extra, economyStore } from "./store";
 import { syncEconomy } from "./sync";
 import { economyView, moodView, tankerDue } from "./view";
@@ -86,6 +91,47 @@ const AnimalBody = z.object({
 /** World Clock minutes into the next hour that joining the last hour's event still counts. */
 const EVENT_GRACE_MINUTES = 30;
 
+async function context(db: Db, playerId: string, now: number) {
+  const life = await lifeStore(db).get(playerId);
+  if (!life) return null;
+  const synced = await syncEconomy(db, playerId, now);
+  const [job, here] = await Promise.all([economyStore(db).job(playerId), locationStore(db).get(playerId, now)]);
+  return { life, job, here, ...synced };
+}
+
+/** What a change sees: the Life, the Job, where the Player is, and the synced document and balance. */
+export type EconomyCtx = NonNullable<Awaited<ReturnType<typeof context>>>;
+
+export type ChangeInput = {
+  body: unknown;
+  state: EconomyState;
+  balance: number;
+  ctx: EconomyCtx;
+  now: number;
+  month: string;
+  playerId: string;
+  db: Db;
+};
+
+export type ChangeOut =
+  | {
+      state: EconomyState;
+      moves?: Move[];
+      need?: number;
+      extra?: Extra;
+      /** A further condition the save needs (rows of another table still there). */
+      require?: SQL;
+      result?: Record<string, unknown>;
+    }
+  | { error: string; status: 402 | 404 | 409; extra?: Record<string, unknown> };
+
+/** Registers a revision-guarded change at `path` (see economyRoutes). */
+export type Change = (
+  path: string,
+  schema: z.ZodTypeAny | null,
+  decide: (input: ChangeInput) => ChangeOut | Promise<ChangeOut>,
+) => void;
+
 /**
  * The money and life layer: housing, bills, inverter and RO, FDs, SIP, the Udhaar card,
  * appraisals and switching jobs, and family calls. Every route first syncs the economy (months
@@ -94,14 +140,6 @@ const EVENT_GRACE_MINUTES = 30;
 export function economyRoutes(deps: SessionDeps) {
   const app = new Hono<{ Bindings: Env; Variables: { playerId: string } }>();
   app.use(requirePlayer(deps));
-
-  async function context(db: Db, playerId: string, now: number) {
-    const life = await lifeStore(db).get(playerId);
-    if (!life) return null;
-    const synced = await syncEconomy(db, playerId, now);
-    const [job, here] = await Promise.all([economyStore(db).job(playerId), locationStore(db).get(playerId, now)]);
-    return { life, job, here, ...synced };
-  }
 
   async function respond(db: Db, playerId: string, now: number, extra: Record<string, unknown> = {}) {
     const ctx = await context(db, playerId, now);
@@ -116,28 +154,7 @@ export function economyRoutes(deps: SessionDeps) {
    * Runs a change: `decide` gets the synced state and returns the new state, the money moves,
    * how much balance it needs, and any extra statements; or an error. Commits atomically.
    */
-  function change(
-    path: string,
-    schema: z.ZodTypeAny | null,
-    decide: (input: {
-      body: unknown;
-      state: EconomyState;
-      balance: number;
-      ctx: NonNullable<Awaited<ReturnType<typeof context>>>;
-      now: number;
-      month: string;
-      playerId: string;
-      db: Db;
-    }) =>
-      | {
-          state: EconomyState;
-          moves?: Move[];
-          need?: number;
-          extra?: Extra;
-          result?: Record<string, unknown>;
-        }
-      | { error: string; status: 402 | 404 | 409; extra?: Record<string, unknown> },
-  ) {
+  const change: Change = (path, schema, decide) => {
     app.post(path, async (c) => {
       let body: unknown = {};
       if (schema) {
@@ -151,17 +168,21 @@ export function economyRoutes(deps: SessionDeps) {
       const ctx = await context(db, playerId, now);
       if (!ctx) return c.json({ error: "no_life" }, 404);
       const month = gameMonthKey(gameMonthOf(now));
-      const out = decide({ body, state: ctx.state, balance: ctx.balance, ctx, now, month, playerId, db });
+      const out = await decide({ body, state: ctx.state, balance: ctx.balance, ctx, now, month, playerId, db });
       if ("error" in out) return c.json({ error: out.error, ...out.extra }, out.status);
       const moves = out.moves ?? [];
       const spent = -moves.reduce((n, m) => n + Math.min(0, m.amount), 0);
       const need = out.need ?? spent;
       if (need > ctx.balance) return c.json({ error: "insufficient_funds", price: need }, 402);
-      const after = await economyStore(db).commit(playerId, ctx.rev, out.state, moves, { need, extra: out.extra });
+      const after = await economyStore(db).commit(playerId, ctx.rev, out.state, moves, {
+        need,
+        extra: out.extra,
+        require: out.require,
+      });
       if (after === null) return c.json({ error: "try_again" }, 409);
       return c.json((await respond(db, playerId, now, out.result ?? {})) ?? {}, 201);
     });
-  }
+  };
 
   app.get("/", async (c) => {
     const playerId = c.get("playerId");
@@ -637,6 +658,11 @@ export function economyRoutes(deps: SessionDeps) {
       moves: [{ amount: -amount, note: "Sent home to Mummy-Papa" }],
     };
   });
+
+  flatRoutes(change);
+  kitchenRoutes(change);
+  cricketRoutes(change);
+  rtoRoutes(app, change, deps.now);
 
   return app;
 }

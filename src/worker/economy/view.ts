@@ -10,6 +10,7 @@ import { powerAt } from "../../shared/economy/power";
 import { type EconomyState, netWorth, PURCHASES } from "../../shared/economy/state";
 import { gameMonthKey, gameMonthOf } from "../../shared/jobs/game-time";
 import type { JobRow } from "../db/schema";
+import { homeLifeView } from "./home-life-view";
 
 /** Whether a tanker is needed: a flat (not a PG) while water is short (April to July), not booked this month. */
 export function tankerDue(state: EconomyState, month: string): boolean {
@@ -101,6 +102,7 @@ export function economyView(input: {
       sentHome: state.family.sentHome,
       amounts: SEND_HOME_AMOUNTS,
     },
+    ...homeLifeView(input.playerId, state, now),
     inbox: state.inbox,
   };
 }
