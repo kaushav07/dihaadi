@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { addGameMinutes, realToGame } from "../../shared/clock";
 import { ncrMap } from "../../shared/map";
-import { arrivalTime, PlaceSchema, placeKey } from "../../shared/travel";
+import { arrivalTime, canonicalPlace, PlaceSchema, placeKey } from "../../shared/travel";
 import {
   CHALLANS,
   cityOf,
@@ -347,7 +347,8 @@ export function vehicleRoutes(deps: SessionDeps) {
     if (!vehicle) return c.json({ error: "no_vehicle" }, 409);
     if (vehicle.impoundedAt !== null)
       return c.json({ error: "impounded", price: impoundDue(vehicle.model, vehicle.impoundedAt, now) }, 409);
-    const { to, parking } = body.data;
+    const { parking } = body.data;
+    const to = canonicalPlace(body.data.to, life.areaId);
     if (placeKey(to) === placeKey(here.place)) return c.json({ error: "same_place" }, 400);
     const km = driveKm(ncrMap, here.place, to, life.areaId);
     if (km === null) return c.json({ error: "unknown_place" }, 400);
