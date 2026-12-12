@@ -413,6 +413,15 @@ export class StationScene extends StreetScene {
       this.say("Guard", ["Station band hai bhai. Last train ja chuki. Subah aana."]);
       return;
     }
+    if (this.metro?.inside) {
+      // Past the gates already (a ride cut short when the game was closed, so this session
+      // started on the free side): through the gate again, to tap out on the paid side.
+      setInsideHint(true);
+      toast("Aap pehle se gate ke andar ho. Exit gate se tap out karo.", "blue", "🚇");
+      this.openGate(door, true);
+      this.passThrough(door, () => this.openGate(door, false));
+      return;
+    }
     const media = this.metro?.token?.stationId === here ? "token" : this.metro?.card ? "card" : null;
     if (!media) {
       this.say("Gate", ["*beep beep* Pehle ticket lo: token ya Smart Card, counter ya TVM se."]);
