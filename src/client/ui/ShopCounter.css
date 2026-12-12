@@ -62,24 +62,28 @@
   font-size: 13px;
   line-height: 1.35;
 }
+/* Aisle tabs wrap rather than scroll: a hidden last tab (Max's "Home") was never found. */
 .shop-aisles {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
-  overflow-x: auto;
   padding-bottom: 4px;
   flex-shrink: 0;
 }
-.shop-aisle {
+/* `#ui button` would otherwise paint every tab the same blue, so the open aisle did not show. */
+#ui .shop-aisle {
   flex-shrink: 0;
-  padding: 3px 9px;
+  padding: 3px 10px;
+  font: inherit;
   font-size: 12px;
   border-radius: 999px;
   border: 2px solid #e4dcf5;
   background: #fff;
-  color: inherit;
+  box-shadow: none;
+  color: #22170b;
   cursor: pointer;
 }
-.shop-aisle-on {
+#ui .shop-aisle-on {
   background: #2a9d8f;
   border-color: #2a9d8f;
   color: #fff;

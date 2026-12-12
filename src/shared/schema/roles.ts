@@ -20,6 +20,17 @@ export const workItemTemplateSchema = z.object({
 
 export type WorkItemTemplate = z.infer<typeof workItemTemplateSchema>;
 
+const outcomeLinesSchema = z.array(z.string().min(1)).min(1);
+
+/** A Role's own words for a shared Approach: a call centre does not "write the test". */
+export const approachTextSchema = z.object({
+  label: z.string().min(1),
+  hint: z.string().min(1),
+  outcomes: z.object({ great: outcomeLinesSchema, ok: outcomeLinesSchema, sloppy: outcomeLinesSchema }).optional(),
+});
+
+export type ApproachText = z.infer<typeof approachTextSchema>;
+
 export const roleSchema = z.object({
   id: idSchema,
   name: z.string().min(1),
@@ -27,6 +38,8 @@ export const roleSchema = z.object({
   /** Skills that matter for this Role; weight 1 (minor) to 5 (core). */
   skills: z.array(z.object({ skillId: idSchema, weight: z.number().int().min(1).max(5) })).min(1),
   workItems: z.array(workItemTemplateSchema).min(1),
+  /** Role wording for the shared Approaches, by Approach id; the numbers stay the Approach's. */
+  approachText: z.record(idSchema, approachTextSchema).optional(),
 });
 
 export type Role = z.infer<typeof roleSchema>;

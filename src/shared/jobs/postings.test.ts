@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 import { companies } from "../companies";
 import { roles } from "../roles";
 import { skills } from "../skills";
-import { findPosting, HIRING_ROLE_ID, POSTING_LEVELS, POSTINGS_PER_COMPANY, postingsInMonth } from "./postings";
+import {
+  FRESHER_TRACK_ROLE,
+  findPosting,
+  HIRING_ROLE_ID,
+  POSTING_LEVELS,
+  POSTINGS_PER_COMPANY,
+  postingsInMonth,
+} from "./postings";
 
 const march = { year: 2027, month: 3 };
 
@@ -77,6 +84,22 @@ describe("Job Posting generation", () => {
         }
       }
     }
+  });
+
+  it("hires support, QA and data entry freshers into their own Roles, trainees as engineers", () => {
+    const roleIds = new Set(roles.map((r) => r.id));
+    for (const id of Object.values(FRESHER_TRACK_ROLE)) expect(roleIds, id).toContain(id);
+    for (const posting of postingsInMonth(march).filter((p) => p.jd.fresher)) {
+      const opening = companies
+        .find((c) => c.id === posting.companyId)
+        ?.freshers.find((f) => f.title === posting.jd.title);
+      expect(posting.jd.roleId, posting.jd.title).toBe(FRESHER_TRACK_ROLE[opening?.track ?? "trainee"]);
+    }
+    const byTitle = (t: string) => postingsInMonth(march).find((p) => p.jd.title.startsWith(t))?.jd.roleId;
+    expect(byTitle("Technical Support Associate")).toBe("bpo-support");
+    expect(byTitle("Junior QA Tester")).toBe("qa-tester");
+    expect(byTitle("Data Entry Operator")).toBe("data-entry");
+    expect(byTitle("Systems Engineer Trainee")).toBe(HIRING_ROLE_ID);
   });
 
   it("has fresher openings anyone can apply to, at BPO and trainee pay", () => {

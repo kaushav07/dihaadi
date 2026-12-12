@@ -7,8 +7,9 @@ import { achievements } from "../../shared/linkedout";
 import { needsAt, workPenalty } from "../../shared/needs";
 import { roles } from "../../shared/roles";
 import type { WorkItemTemplate } from "../../shared/schema/roles";
+import type { Approach } from "../../shared/schema/work";
 import { skills as allSkills } from "../../shared/skills";
-import { approaches } from "../../shared/work/approaches";
+import { approachesFor } from "../../shared/work/approaches";
 import {
   findWorkItem,
   LOOKBACK_GAME_DAYS,
@@ -35,7 +36,7 @@ import { workStore } from "./store";
 
 const CompleteBody = z.object({ approachId: z.string().min(1).max(40) });
 
-type Vars = { playerId: string; ctx: WorkContext; skills: Record<string, number> };
+type Vars = { playerId: string; ctx: WorkContext; skills: Record<string, number>; approaches: Approach[] };
 
 function skillView(id: string, level: number) {
   const skill = allSkills.find((s) => s.id === id);
@@ -55,8 +56,10 @@ export function workRoutes(deps: SessionDeps) {
     const [skills, job] = await Promise.all([jobs.lifeSkills(playerId), jobs.currentJob(playerId)]);
     if (!skills) return c.json({ error: "no_life" }, 404);
     if (!job) return c.json({ error: "no_job" }, 404);
-    const templates: WorkItemTemplate[] = roles.find((r) => r.id === job.roleId)?.workItems ?? [];
+    const role = roles.find((r) => r.id === job.roleId);
+    const templates: WorkItemTemplate[] = role?.workItems ?? [];
     c.set("skills", skills);
+    c.set("approaches", approachesFor(role));
     c.set("ctx", { playerId, jobStartedAt: job.startedAt.getTime(), schedule: job.workSchedule, templates });
     await next();
   });
@@ -80,7 +83,7 @@ export function workRoutes(deps: SessionDeps) {
     );
     return c.json({
       now,
-      approaches: approaches.map((a) => ({ id: a.id, label: a.label, hint: a.hint })),
+      approaches: c.get("approaches").map((a) => ({ id: a.id, label: a.label, hint: a.hint })),
       items: items.map((item) => {
         const t = template(ctx, item);
         const row = done.get(item.id);
@@ -104,7 +107,7 @@ export function workRoutes(deps: SessionDeps) {
   app.post("/items/:id/complete", async (c) => {
     const body = CompleteBody.safeParse(await c.req.json().catch(() => null));
     if (!body.success) return c.json({ error: "invalid_body" }, 400);
-    const approach = approaches.find((a) => a.id === body.data.approachId);
+    const approach = c.get("approaches").find((a) => a.id === body.data.approachId);
     if (!approach) return c.json({ error: "unknown_approach" }, 400);
 
     const ctx = c.get("ctx");

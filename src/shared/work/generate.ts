@@ -1,5 +1,5 @@
 import { rosterSeed } from "../attendance";
-import { addGameMinutes, startOfGameDay } from "../clock";
+import { addGameMinutes, gameMinutesBetween, startOfGameDay } from "../clock";
 import { pickWeighted, randomInt, seededRandom } from "../jobs/random";
 import type { WorkSchedule } from "../schema/companies";
 import { type Urgency, urgencies, type WorkItemTemplate } from "../schema/roles";
@@ -13,6 +13,9 @@ export const ITEMS_PER_DAY = { min: 2, max: 4 };
 
 /** Work Items never arrive in the last stretch of a shift, so there is time to start. */
 const LAST_ARRIVAL_BEFORE_END_MINUTES = 60;
+
+/** Game minutes after joining mid-shift before the first Work Item lands, when the day's own have all gone by. */
+export const FIRST_DAY_ITEM_AFTER_MINUTES = 20;
 
 /** How many game days back an item can still be open or recently missed: a 72 hour deadline plus a day of slack. */
 export const LOOKBACK_GAME_DAYS = 5;
@@ -53,7 +56,7 @@ export function workItemsForDay(ctx: WorkContext, date: GameDate): WorkItem[] {
   const minutes = Array.from({ length: count }, () => randomInt(random, window.start, latest)).sort((a, b) => a - b);
   const dayStart = startOfGameDay(date.year, date.month, date.day);
   const available = urgencies.filter((u) => ctx.templates.some((t) => t.urgency === u));
-  return minutes.map((minute, i) => {
+  const items = minutes.map((minute, i) => {
     const urgency = pickWeighted(random, available, (u) => URGENCY_WEIGHTS[u]);
     const pool = ctx.templates.filter((t) => t.urgency === urgency);
     const template = pool[Math.floor(random() * pool.length)];
@@ -67,6 +70,24 @@ export function workItemsForDay(ctx: WorkContext, date: GameDate): WorkItem[] {
       deadlineAt: Math.ceil(addGameMinutes(arrivesAt, template.baseDeadlineHours * 60)),
     };
   });
+  // Joined mid-shift after the day's items were handed out: one easy item, so the first day is not an empty inbox.
+  const joined = gameMinutesBetween(dayStart, ctx.jobStartedAt);
+  const firstDay = joined >= window.start && joined < latest && items.every((i) => i.arrivesAt < ctx.jobStartedAt);
+  if (!firstDay) return items;
+  const easy = ctx.templates.filter((t) => t.urgency === "low");
+  const template = (easy.length > 0 ? easy : ctx.templates)[
+    Math.floor(random() * (easy.length || ctx.templates.length))
+  ];
+  if (!template) return items;
+  const arrivesAt = Math.ceil(addGameMinutes(dayStart, Math.min(latest, joined + FIRST_DAY_ITEM_AFTER_MINUTES)));
+  items.push({
+    id: `${key}.${items.length}.${jobTag(ctx)}`,
+    templateId: template.id,
+    urgency: template.urgency,
+    arrivesAt,
+    deadlineAt: Math.ceil(addGameMinutes(arrivesAt, template.baseDeadlineHours * 60)),
+  });
+  return items;
 }
 
 /** Work Items that arrived in `[fromMs, toMs]` (and not before the Job started), oldest first. */

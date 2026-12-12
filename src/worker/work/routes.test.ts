@@ -75,13 +75,13 @@ async function createLife(cookie: string) {
   expect(res.status).toBe(201);
 }
 
-async function giveJob(playerId: string, companyId = "infosus") {
+async function giveJob(playerId: string, companyId = "infosus", roleId = "software-engineer") {
   const company = companies.find((c) => c.id === companyId);
   if (!company) throw new Error(companyId);
   await db.insert(jobs).values({
     playerId,
     companyId,
-    roleId: "software-engineer",
+    roleId,
     level: "junior",
     title: "Systems Engineer",
     ctc: 400000,
@@ -118,6 +118,29 @@ describe("access", () => {
     expect((await api(cookie, "GET", "/items")).status).toBe(200);
     expect((await api(cookie, "GET", "/summary")).status).toBe(200);
   });
+});
+
+describe("fresher Roles", () => {
+  for (const roleId of ["bpo-support", "qa-tester", "data-entry"]) {
+    it(`a ${roleId} Job gets its own Work Items and Approach wording`, async () => {
+      const { cookie, id } = await signIn("Asha");
+      await createLife(cookie);
+      await giveJob(id, "infosus", roleId);
+      const res = await api(cookie, "GET", "/items");
+      const body = (await res.json()) as { items: { id: string; title: string }[]; approaches: { label: string }[] };
+      const own = new Set(roles.find((r) => r.id === roleId)?.workItems.map((w) => w.title));
+      expect(body.items.length).toBeGreaterThan(0);
+      for (const item of body.items) expect(own).toContain(item.title);
+      expect(body.approaches.map((a) => a.label)).not.toContain("Do it properly");
+
+      const open = body.items.find((i) => (i as { status?: string }).status === "open");
+      const done = await api(cookie, "POST", `/items/${open?.id}/complete`, { approachId: "quick-hack" });
+      expect(done.status).toBe(200);
+      const line = ((await done.json()) as { line: string }).line;
+      const text = roles.find((r) => r.id === roleId)?.approachText?.["quick-hack"]?.outcomes;
+      expect([...(text?.great ?? []), ...(text?.ok ?? []), ...(text?.sloppy ?? [])]).toContain(line);
+    });
+  }
 });
 
 describe("GET /items", () => {

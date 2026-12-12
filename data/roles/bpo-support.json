@@ -1,0 +1,143 @@
+{
+  "id": "bpo-support",
+  "name": "Customer Support Associate",
+  "description": "Takes calls and chats from customers who are already angry, and writes a ticket note that the next shift will not read.",
+  "skills": [
+    {
+      "skillId": "communication",
+      "weight": 5
+    },
+    {
+      "skillId": "time-management",
+      "weight": 4
+    },
+    {
+      "skillId": "documentation",
+      "weight": 3
+    },
+    {
+      "skillId": "negotiation",
+      "weight": 3
+    },
+    {
+      "skillId": "stakeholder-management",
+      "weight": 2
+    },
+    {
+      "skillId": "office-politics",
+      "weight": 1
+    }
+  ],
+  "workItems": [
+    {
+      "id": "call-wifi-reboot",
+      "title": "Call: 'Internet nahi chal raha'",
+      "description": "Uncle in Ohio has not tried turning it off and on again. You have a script, a headset and an AHT target of 6 minutes.",
+      "urgency": "low",
+      "baseDeadlineHours": 4,
+      "effort": 2,
+      "skills": ["communication"]
+    },
+    {
+      "id": "call-refund-angry",
+      "title": "Call: refund for a cold pizza",
+      "description": "The customer wants a refund, an apology and the delivery partner's home address. You can offer one of those.",
+      "urgency": "medium",
+      "baseDeadlineHours": 3,
+      "effort": 2,
+      "skills": ["communication", "negotiation"]
+    },
+    {
+      "id": "ticket-notes-backlog",
+      "title": "Write ticket notes for the last 20 calls",
+      "description": "QA samples your notes on Friday. 'Customer happy' is not a note, says the team lead, again.",
+      "urgency": "low",
+      "baseDeadlineHours": 8,
+      "effort": 3,
+      "skills": ["documentation"]
+    },
+    {
+      "id": "chat-three-at-once",
+      "title": "Handle three chats at once",
+      "description": "Concurrency of three: one wants a refund, one wants a human, one is typing 'hello?' every four seconds.",
+      "urgency": "medium",
+      "baseDeadlineHours": 2,
+      "effort": 3,
+      "skills": ["communication", "time-management"]
+    },
+    {
+      "id": "escalation-supervisor",
+      "title": "'Let me speak to your supervisor'",
+      "description": "Your supervisor is on a smoke break. You are the supervisor now.",
+      "urgency": "high",
+      "baseDeadlineHours": 1,
+      "effort": 2,
+      "skills": ["negotiation", "stakeholder-management"]
+    },
+    {
+      "id": "csat-survey-push",
+      "title": "Get a 5-star CSAT before end of shift",
+      "description": "Your incentive depends on customers pressing 5. Customers press 1 when angry and 1 when happy.",
+      "urgency": "medium",
+      "baseDeadlineHours": 6,
+      "effort": 2,
+      "skills": ["communication", "office-politics"]
+    },
+    {
+      "id": "aht-breach",
+      "title": "Bring your average handle time down",
+      "description": "The dashboard turned red. Talk less, solve more, and never say 'umm' on a recorded line.",
+      "urgency": "high",
+      "baseDeadlineHours": 3,
+      "effort": 3,
+      "skills": ["time-management", "communication"]
+    },
+    {
+      "id": "outage-call-storm",
+      "title": "Outage: 400 calls in the queue",
+      "description": "The app is down nationwide. Every caller has the same problem and wants to explain it from the beginning.",
+      "urgency": "critical",
+      "baseDeadlineHours": 2,
+      "effort": 3,
+      "skills": ["communication", "time-management"]
+    },
+    {
+      "id": "knowledge-base-update",
+      "title": "Update the knowledge-base article",
+      "description": "The FAQ still tells people to 'visit our office'. The office moved to Gurugram in 2019.",
+      "urgency": "low",
+      "baseDeadlineHours": 24,
+      "effort": 2,
+      "skills": ["documentation"]
+    }
+  ],
+  "approachText": {
+    "by-the-book": {
+      "label": "Follow the script",
+      "hint": "Greet, verify, empathise, resolve, close. Rewards the Skills the call needs.",
+      "outcomes": {
+        "great": ["Textbook call. QA played your recording in the morning huddle. You pretended to be embarrassed."],
+        "ok": ["Resolved, ticket closed, customer said 'theek hai' in a tone that was not theek."],
+        "sloppy": ["You read the script so fast the customer asked if you were a bot. Ticket reopened."]
+      }
+    },
+    "quick-hack": {
+      "label": "Hold music and pray",
+      "hint": "Put them on hold, ask the next desk, come back confident. Fast, but swings wildly.",
+      "outcomes": {
+        "great": ["The neighbour desk knew the fix. You said it like you always knew. Five stars."],
+        "ok": ["Eight minutes of hold music, one working answer. The customer only sighed twice."],
+        "sloppy": ["The call dropped while on hold. They called back. They asked for you by name."]
+      }
+    },
+    "sweet-talk": {
+      "label": "Charm and goodwill credit",
+      "hint": "Apologise warmly, offer a coupon, get the team lead to sign off. Rewards people Skills.",
+      "outcomes": {
+        "great": ["One coupon, two 'sorry sir's and a customer who now thanks you on OldX."],
+        "ok": ["The coupon calmed them. Finance will ask about the coupon on Monday."],
+        "sloppy": ["You promised a refund you cannot give. The escalation has your Employee ID in the subject line."]
+      }
+    }
+  }
+}
