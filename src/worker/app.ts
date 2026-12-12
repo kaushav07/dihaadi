@@ -11,6 +11,7 @@ import { foodRoutes } from "./food/routes";
 import { friendRoutes } from "./friends/routes";
 import { gigRoutes } from "./gigs/routes";
 import { jobsRoutes } from "./jobs/routes";
+import { learningRoutes } from "./learning/routes";
 import { lifeRoutes } from "./life/routes";
 import { handleError } from "./limits";
 import { linkedoutRoutes } from "./linkedout/routes";
@@ -86,6 +87,7 @@ export function createApp(deps: Deps) {
   app.route("/food", foodRoutes(deps));
   app.route("/metro", metroRoutes(deps));
   app.route("/shop", shopRoutes(deps));
+  app.route("/learning", learningRoutes(deps));
   app.route("/cinema", cinemaRoutes(deps));
   app.route("/gigs", gigRoutes(deps));
   app.route("/quests", questRoutes(deps));
