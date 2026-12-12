@@ -1,3 +1,4 @@
+import { realToGame } from "../clock";
 import { ordinal, type Ymd } from "../social/weddings";
 import { seededRng } from "../world/random";
 
@@ -161,4 +162,16 @@ export function farewellGifts(happiness: number): { money: number; items: string
 export function announceLine(visit: Visit): string {
   const d = visit.from;
   return `Beta, hum ${d.day}/${d.month} ko Dilli aa rahe hain! ${visit.arrival.how}, ${visit.arrival.name}. Kamra saaf rakhna, haan!`;
+}
+
+const ymdAt = (ms: number): Ymd => {
+  const t = realToGame(ms);
+  return { year: t.year, month: t.month, day: t.day };
+};
+
+/** The line Mummy-Papa's calls carry while a visit is still ahead, or null. */
+export function visitNewsLine(playerId: string, now: number, lifeStarted: number): string | null {
+  const today = ymdAt(now);
+  const visit = visitOn(playerId, today, ymdAt(lifeStarted));
+  return visit && visitPhase(visit, today) === "announced" ? announceLine(visit) : null;
 }

@@ -2,7 +2,8 @@ import { companies } from "../../shared/companies";
 import { isWaterShort, monthBills, tankerCost } from "../../shared/economy/bills";
 import { BOSS_EVENTS, nextRung, RATING_LABELS, rungName } from "../../shared/economy/career";
 import { availableLimit, cardLimit, cardOwed, payableNow } from "../../shared/economy/credit-card";
-import { moodAt, moodLabel, REPLIES, ringingAt, SEND_HOME_AMOUNTS } from "../../shared/economy/family";
+import { type FamilyNews, moodAt, moodLabel, REPLIES, ringingAt, SEND_HOME_AMOUNTS } from "../../shared/economy/family";
+import { visitNewsLine } from "../../shared/economy/family-visit";
 import { HOUSING_OPTIONS, moveInCost, moveOutRefund, rentStatus } from "../../shared/economy/housing";
 import { FD_RATES, fdMaturityMonth, fdMaturityValue, fdValueAt, navOf, sipValue } from "../../shared/economy/invest";
 import { moodBadge, moodWorkFactor } from "../../shared/economy/mood";
@@ -24,6 +25,8 @@ export function economyView(input: {
   cityId: string;
   job: JobRow | null;
   now: number;
+  /** When the Life began (real ms), so a family visit is only announced after it. */
+  lifeStarted?: number;
 }) {
   const { state, balance, job, now } = input;
   const month = gameMonthKey(gameMonthOf(now));
@@ -100,6 +103,11 @@ export function economyView(input: {
       missedStreak: state.family.missedStreak,
       sentHome: state.family.sentHome,
       amounts: SEND_HOME_AMOUNTS,
+      /** What the calls bring up: someone special, or a visit being planned (see familyCallLine). */
+      news: {
+        dating: state.rishte.dating.status,
+        visitLine: input.lifeStarted === undefined ? null : visitNewsLine(input.playerId, now, input.lifeStarted),
+      } satisfies FamilyNews,
     },
     inbox: state.inbox,
     /** Mol-bhaav: bachat against the hawkers' first quotes, deals struck, the best one. */
