@@ -178,3 +178,11 @@
     gap: 2px;
   }
 }
+
+/* Landscape phones: the tab bar is one slim row, so the sheet sits lower. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .auto-ride {
+    bottom: 64px;
+    max-height: calc(100vh - 64px - 80px);
+  }
+}

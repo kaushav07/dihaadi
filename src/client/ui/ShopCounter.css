@@ -187,3 +187,11 @@
   font-weight: 700;
   white-space: nowrap;
 }
+
+/* Landscape phones: the tab bar is one slim row, so the counter sits lower and shows more of its menu. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .shop-counter {
+    bottom: 64px;
+    max-height: calc(100vh - 64px - 76px);
+  }
+}

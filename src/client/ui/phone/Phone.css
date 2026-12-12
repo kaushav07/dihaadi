@@ -464,3 +464,10 @@
 #ui .phone small {
   font-size: max(12px, 0.85em);
 }
+
+/* Landscape phones: the tab bar is one slim row, so the phone button sits lower. */
+@media (max-height: 500px) and (orientation: landscape) {
+  #ui .phone-fab {
+    bottom: 64px;
+  }
+}

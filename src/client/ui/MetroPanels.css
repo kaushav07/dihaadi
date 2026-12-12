@@ -116,3 +116,9 @@
   color: #ffb000;
   font: inherit;
 }
+
+@media (max-height: 500px) and (orientation: landscape) {
+  #ui .metro-quick {
+    bottom: 64px;
+  }
+}

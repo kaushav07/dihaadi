@@ -1014,4 +1014,7 @@ body {
   #ui .tab[aria-current="true"] {
     transform: translateY(-3px);
   }
+  #ui .dialogue {
+    bottom: 64px;
+  }
 }
