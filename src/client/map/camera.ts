@@ -38,6 +38,17 @@ export function fitBox(
   return frame({ x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 }, s, vp);
 }
 
+/** Like fitBox, but never closer than `maxS`: the box stays centred in the clear part either way. */
+export function fitBoxUpTo(
+  box: { minX: number; minY: number; maxX: number; maxY: number },
+  vp: Viewport,
+  pad: number,
+  maxS: number,
+): Camera {
+  const s = Math.min(fitBox(box, vp, pad).s, maxS);
+  return frame({ x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 }, s, vp);
+}
+
 export function clampScale(s: number, fitScale: number): number {
   return Math.min(fitScale * MAX_ZOOM, Math.max(fitScale * MIN_ZOOM, s));
 }
@@ -115,6 +126,17 @@ export const SIZE_STEP = 1.05;
  * pin and label on the board (tens of milliseconds), so they follow the zoom in small steps
  * rather than every frame; a 5% step is too small to see.
  */
+/**
+ * Room the Home pin (a 24x32 teardrop above its point, drawn 1.3x a pin) and the "Home" name
+ * under it take on screen at scale `s`, in px round the point: labels keep out of it.
+ */
+export function homeMarkPx(s: number): { left: number; top: number; right: number; bottom: number } {
+  // sizes().pin is in map units per drawn unit; times s it is screen px per drawn unit.
+  const k = sizes(s).pin * s * 1.3;
+  const half = Math.max(12 * k, 16);
+  return { left: half, top: 32 * k + 2, right: half, bottom: 18 };
+}
+
 export function sizeStep(s: number): number {
   return SIZE_STEP ** Math.round(Math.log(s) / Math.log(SIZE_STEP));
 }

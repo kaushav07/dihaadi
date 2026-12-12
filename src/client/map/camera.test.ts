@@ -4,6 +4,7 @@ import {
   clampScale,
   clampToBox,
   fitBox,
+  fitBoxUpTo,
   frame,
   MAX_ZOOM,
   MIN_ZOOM,
@@ -44,6 +45,16 @@ describe("camera", () => {
     expect(br.x).toBeLessThanOrEqual(384.1);
     expect(tl.y).toBeGreaterThanOrEqual(64);
     expect(br.y).toBeLessThanOrEqual(700);
+  });
+
+  it("keeps a short trip centred above the sheet when the zoom is capped", () => {
+    // A trip sheet covering the lower half: a near hop must still be framed above it.
+    const sheet = { ...vp, bottom: 450 };
+    const box = { minX: 485, minY: 272, maxX: 574, maxY: 292 };
+    const cam = fitBoxUpTo(box, sheet, 40, 2);
+    expect(cam.s).toBe(2);
+    const mid = worldToScreen({ x: 529.5, y: 282 }, cam, sheet);
+    expect(mid.y).toBeCloseTo((sheet.top + (sheet.h - sheet.bottom)) / 2, 5);
   });
 
   it("zooms about the pointer", () => {

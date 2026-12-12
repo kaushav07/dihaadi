@@ -87,6 +87,17 @@ export const YAMUNA: readonly Point[] = [
   { x: 706, y: 780 },
 ];
 
+/** A city name placed on the board: its middle and half its width, in map units. */
+export type CityLabel = Point & { halfWidth: number };
+
+/**
+ * Two city names touching. Zoomed right out the names are drawn up to 1.5x (--cl), about 1.5x
+ * `halfWidth` wide and 45 map units tall.
+ */
+export function clashes(a: CityLabel, b: CityLabel): boolean {
+  return Math.abs(a.x - b.x) < (a.halfWidth + b.halfWidth) * 1.5 && Math.abs(a.y - b.y) < 48;
+}
+
 /**
  * Where a city's name goes: in the sea just below or above its island, whichever side is
  * further from the other cities' places, so Ghaziabad's name never lands on Noida.
@@ -95,12 +106,16 @@ export function labelSpot(
   b: { minX: number; minY: number; maxX: number; maxY: number },
   foreign: Point[],
   halfWidth = 0,
+  taken: CityLabel[] = [],
 ): Point {
   const cx = (b.minX + b.maxX) / 2;
-  const spots = [
+  const both = [
     { x: cx, y: b.maxY + 30 },
     { x: cx, y: b.minY - 12 },
   ];
+  // Never on another city's name (Noida's and Greater Noida's both wanted the sea below).
+  const free = both.filter((p) => !taken.some((t) => clashes({ ...p, halfWidth }, t)));
+  const spots = free.length > 0 ? free : both;
   // Measured at both ends of the name as well as its middle.
   const room = (p: Point) =>
     Math.min(
@@ -114,6 +129,7 @@ export function buildBoard(map: Pick<NcrMap, "cities" | "stations" | "areas" | "
   const stationCity = stationCities(map);
   const byId = new Map(map.stations.map((s) => [s.id, s]));
 
+  const names: CityLabel[] = [];
   const islands: Island[] = map.cities.map((city, ci) => {
     const pts: Point[] = [
       ...map.stations.filter((s) => stationCity.get(s.id) === city.id),
@@ -170,6 +186,9 @@ export function buildBoard(map: Pick<NcrMap, "cities" | "stations" | "areas" | "
       : pts.reduce((best, q) =>
           Math.hypot(q.x - centre.x, q.y - centre.y) < Math.hypot(best.x - centre.x, best.y - centre.y) ? q : best,
         );
+    const halfWidth = city.name.length * 8;
+    const label = labelSpot(b, foreign, halfWidth, names);
+    names.push({ ...label, halfWidth });
     return {
       cityId: city.id,
       name: city.name,
@@ -177,7 +196,7 @@ export function buildBoard(map: Pick<NcrMap, "cities" | "stations" | "areas" | "
       outline,
       centre,
       lock: { x: lock.x, y: lock.y },
-      label: labelSpot(b, foreign, city.name.length * 8),
+      label,
       trees,
       fog,
     };

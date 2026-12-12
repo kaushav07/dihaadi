@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import type { StreetNpc } from "../../shared/world/neighbourhood";
+import { clearOfBubbles, type Showing } from "./bubbles";
 import { TILE_SIZE } from "./constants";
 import { tileCenter } from "./grid";
 
@@ -20,19 +21,24 @@ export function shouters(npcs: StreetNpc[]): StreetNpc[] {
 export function startShouts(scene: Phaser.Scene, npcs: StreetNpc[]): void {
   const crowd = shouters(npcs);
   if (crowd.length === 0) return;
+  let showing: Showing[] = [];
   scene.time.addEvent({
     delay: EVERY_MS,
     loop: true,
     callback: () => {
       const view = scene.cameras.main.worldView;
+      const now = scene.time.now;
+      showing = showing.filter((b) => b.until > now);
       const near = crowd.filter((n) => {
         const at = tileCenter(n.tile);
-        return view.contains(at.x, at.y);
+        return view.contains(at.x, at.y) && clearOfBubbles(at, showing, now);
       });
       const who = near[Math.floor(Math.random() * near.length)];
       const line = who?.lines?.[Math.floor(Math.random() * who.lines.length)];
       if (!who || !line) return;
-      speechBubble(scene, tileCenter(who.tile), line);
+      const at = tileCenter(who.tile);
+      showing.push({ ...at, until: now + SHOW_MS });
+      speechBubble(scene, at, line);
     },
   });
 }
@@ -51,6 +57,10 @@ export function speechBubble(scene: Phaser.Scene, at: { x: number; y: number }, 
     })
     .setOrigin(0.5, 1)
     .setDepth(30);
+  // A hawker at the edge of the screen: slide the bubble in so it is not cut off.
+  const view = scene.cameras.main.worldView;
+  const half = text.displayWidth / 2;
+  if (view.width > half * 2) text.x = Phaser.Math.Clamp(text.x, view.x + half, view.right - half);
   scene.tweens.add({
     targets: text,
     y: text.y - 4,

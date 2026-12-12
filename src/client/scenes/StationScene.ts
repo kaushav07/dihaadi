@@ -47,6 +47,8 @@ export type StationData = {
 const TILE = 16;
 const SIGN_DARK = { bg: "#1f2a44", fg: "#f4f1de" };
 const BOARD = { bg: "#101418", fg: "#ffb000" };
+/** Boards and signs hang overhead: above people (depth 10 and up), so nobody standing under one hides it. */
+const BOARD_DEPTH = 20;
 
 type Train = {
   heading: Heading;
@@ -234,7 +236,7 @@ export class StationScene extends StreetScene {
       .rectangle((board.x - 3.5) * TILE, (board.y - 1.6) * TILE, TILE * 8, TILE * 1.5, 0x101418)
       .setOrigin(0)
       .setStrokeStyle(1, 0x3a3f4a)
-      .setDepth(7);
+      .setDepth(BOARD_DEPTH);
     (["up", "down"] as const).forEach((heading, i) => {
       const text = this.add
         .text((board.x - 3.3) * TILE, (board.y - 1.5 + i * 0.7) * TILE, "", {
@@ -243,13 +245,13 @@ export class StationScene extends StreetScene {
           color: BOARD.fg,
           resolution: 4 * Math.max(1, window.devicePixelRatio || 1),
         })
-        .setDepth(8);
+        .setDepth(BOARD_DEPTH + 0.1);
       this.boardLabels.push({ heading, text });
     });
   }
 
   private sign(d: StreetDoor, text: string, dx = 0): void {
-    addLabel(this, (d.tile.x + 0.5 + dx) * TILE, d.tile.y * TILE - 4, TILE * 4, text, SIGN_DARK);
+    addLabel(this, (d.tile.x + 0.5 + dx) * TILE, d.tile.y * TILE - 4, TILE * 4, text, SIGN_DARK).setDepth(BOARD_DEPTH);
   }
 
   /** Two red flaps across a gate; they slide back to let the Player through. */
@@ -438,6 +440,15 @@ export class StationScene extends StreetScene {
       this.say("Guard", ["Station band hai bhai. Last train ja chuki. Subah aana."]);
       return;
     }
+    if (this.metro?.inside) {
+      // Past the gates already (a ride cut short when the game was closed, so this session
+      // started on the free side): through the gate again, to tap out on the paid side.
+      setInsideHint(true);
+      toast("Aap pehle se gate ke andar ho. Exit gate se tap out karo.", "blue", "🚇");
+      this.openGate(door, true);
+      this.passThrough(door, () => this.openGate(door, false));
+      return;
+    }
     const media =
       system === "rrts"
         ? this.metro?.qr?.from === here
@@ -474,6 +485,8 @@ export class StationScene extends StreetScene {
   }
 
   private async gateOut(door: StreetDoor): Promise<void> {
+    // A token is paid for at the counter: the gate only takes it back, plus any excess fare.
+    const byToken = this.metro?.inside?.media === "token";
     this.busy = true;
     const r = await tapOut(this.concourseSystem);
     this.busy = false;
@@ -489,7 +502,13 @@ export class StationScene extends StreetScene {
     }
     this.metro = r.state;
     setInsideHint(false);
-    if (r.charged > 0 || r.state.card) {
+    if (byToken) {
+      toast(
+        r.charged > 0 ? `Token jama · excess fare ₹${r.charged}, bank se` : "Token jama. Safar poora!",
+        "gold",
+        "🚇",
+      );
+    } else if (r.charged > 0 || r.state.card) {
       const left = r.state.card && this.metro.inside === null ? ` · card ₹${r.state.card.balance}` : "";
       toast(`Kiraya ₹${r.charged}${left}`, "gold", "🚇");
     }
