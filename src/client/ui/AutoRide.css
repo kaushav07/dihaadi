@@ -130,6 +130,18 @@
 #ui .auto-ride-choices > .auto-choice-no {
   grid-column: 1 / -1;
 }
+/* "Rehne do" stays in reach at the bottom of a list that scrolls. */
+#ui .auto-ride-choices > .auto-choice-no {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+}
+/* A stop's name over its fare and times, rather than two squeezed columns. */
+#ui .auto-choice-stack {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
 .auto-ride-choices > .auto-ride-wait {
   font-size: 14px;
   font-weight: 800;

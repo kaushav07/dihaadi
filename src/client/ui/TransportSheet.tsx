@@ -143,7 +143,7 @@ export function TransportSheet({ bridge, areaId }: { bridge: Bridge; areaId: str
               <button
                 type="button"
                 key={`${o.route}-${placeKey(o.to)}`}
-                class="auto-choice"
+                class="auto-choice auto-choice-stack"
                 disabled={busy}
                 onClick={(e) => {
                   const el = e.currentTarget;
@@ -248,7 +248,7 @@ function ErickshawChoices(props: {
         <button
           type="button"
           key={placeKey(d.place)}
-          class="auto-choice"
+          class="auto-choice auto-choice-stack"
           disabled={props.busy}
           onClick={(e) => props.onPick(d, e.currentTarget)}
         >
