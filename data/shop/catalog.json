@@ -531,6 +531,56 @@
       "minutes": 10
     },
     {
+      "id": "aloo-parantha",
+      "name": "Aloo Parantha (2) with Aloo-Methi Sabzi",
+      "emoji": "🫓",
+      "price": 80,
+      "kind": "food",
+      "bhookh": 40,
+      "energy": 5,
+      "minutes": 12
+    },
+    {
+      "id": "gobhi-parantha",
+      "name": "Gobhi Parantha (2) with Kaddu Sabzi",
+      "emoji": "🫓",
+      "price": 90,
+      "kind": "food",
+      "bhookh": 40,
+      "energy": 5,
+      "minutes": 12
+    },
+    {
+      "id": "mooli-parantha",
+      "name": "Mooli Parantha (2) with Chutney",
+      "emoji": "🫓",
+      "price": 90,
+      "kind": "food",
+      "bhookh": 38,
+      "energy": 5,
+      "minutes": 12
+    },
+    {
+      "id": "paneer-parantha",
+      "name": "Paneer Parantha (2) with Raita",
+      "emoji": "🫓",
+      "price": 110,
+      "kind": "food",
+      "bhookh": 45,
+      "energy": 6,
+      "minutes": 12
+    },
+    {
+      "id": "rabri-parantha",
+      "name": "Rabri Parantha",
+      "emoji": "🫓",
+      "price": 90,
+      "kind": "food",
+      "bhookh": 30,
+      "energy": 6,
+      "minutes": 10
+    },
+    {
       "id": "sheermal",
       "name": "Sheermal",
       "emoji": "🫓",
@@ -3029,6 +3079,7 @@
     "sagarratna": ["idli-sambar", "masala-dosa", "filter-coffee"],
     "saravanabhavan": ["sb-masala-dosa", "sb-meals", "filter-coffee"],
     "bluetokai": ["bt-latte", "cold-brew", "brownie"],
+    "paranthewaligali": ["aloo-parantha", "gobhi-parantha", "mooli-parantha", "paneer-parantha", "rabri-parantha", "lassi"],
     "karims": ["mutton-burra", "chicken-korma", "seekh-paratha", "sheermal"],
     "motimahal": ["butter-chicken-half", "dal-makhani", "butter-naan"],
     "biryaniblues": ["chicken-biryani", "veg-biryani", "thums-up"],

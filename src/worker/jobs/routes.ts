@@ -154,17 +154,13 @@ export function jobsRoutes(deps: JobsDeps) {
     const playerId = c.get("playerId");
     const store = jobsStore(deps.db(c.env));
     await resolveDue(c.env, playerId, c.get("skills"), now);
-    if ((await store.pendingCount(playerId)) >= MAX_PENDING) return c.json({ error: "too_many_pending" }, 429);
-
     const id = deps.newId();
-    const applied = await store.apply({
-      id,
-      playerId,
-      posting,
-      appliedAt: new Date(now),
-      decidesAt: new Date(atsDecidesAt(now)),
-    });
-    if (!applied) return c.json({ error: "already_applied" }, 409);
+    const applied = await store.apply(
+      { id, playerId, posting, appliedAt: new Date(now), decidesAt: new Date(atsDecidesAt(now)) },
+      MAX_PENDING,
+    );
+    if (applied === "too_many_pending") return c.json({ error: "too_many_pending" }, 429);
+    if (applied === "already_applied") return c.json({ error: "already_applied" }, 409);
     const row = await store.application(playerId, id);
     return row ? c.json(applicationView(row), 201) : c.json({ error: "not_found" }, 404);
   });

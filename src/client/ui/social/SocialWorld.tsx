@@ -69,12 +69,21 @@ export function SocialWorld({ bridge }: { bridge: Bridge }) {
       bridge.on(
         "world:entered",
         ({ zone }) => {
-          void stampHere(zone).then((r) => {
-            if (!r.ok) return;
-            const fresh = (r.body.stamped as { kind: string; id: string }[] | undefined) ?? [];
-            const z = fresh.find((s) => s.kind === "zone");
-            if (z) toast(`Dilli Diary: ${zoneById(z.id)?.name ?? z.id} collect hua!`, "blue", "📔");
-          });
+          const stamp = (tries: number): void => {
+            void stampHere(zone).then((r) => {
+              if (!r.ok) return;
+              // Still on the road (the street opened a moment early): try again on arrival.
+              const { arrivesAt, now } = r.body as { arrivesAt?: number; now?: number };
+              if (typeof arrivesAt === "number" && typeof now === "number" && tries > 0) {
+                setTimeout(() => stamp(tries - 1), Math.max(0, arrivesAt - now) + 250);
+                return;
+              }
+              const fresh = (r.body.stamped as { kind: string; id: string }[] | undefined) ?? [];
+              const z = fresh.find((s) => s.kind === "zone");
+              if (z) toast(`Dilli Diary: ${zoneById(z.id)?.name ?? z.id} collect hua!`, "blue", "📔");
+            });
+          };
+          stamp(1);
         },
         { replay: true },
       ),

@@ -1,4 +1,4 @@
-import { type AnyColumn, and, count, desc, eq, lt, or } from "drizzle-orm";
+import { type AnyColumn, and, count, desc, eq, lt, or, sql } from "drizzle-orm";
 import { isScriptedPlayerId } from "../../shared/scripted-characters";
 import type { Db } from "../db";
 import { connections, follows, players } from "../db/schema";
@@ -62,6 +62,26 @@ export function networkStore(db: Db) {
     if (!row) return "none";
     if (row.status === "accepted") return "connected";
     return row.requesterId === me ? "pending_out" : "pending_in";
+  }
+
+  /**
+   * Records a pending request from `me` to `other`, if `me` has fewer than MAX_PENDING_OUTGOING
+   * waiting. The count and the insert are one statement (INSERT … SELECT … WHERE count < cap), so
+   * simultaneous requests cannot all pass the cap; the primary key refuses a race with a request
+   * from either side. False when nothing was inserted.
+   */
+  async function request(me: string, other: string, now: Date): Promise<boolean> {
+    const pending = sql`(select count(*) from ${connections}
+      where ${connections.requesterId} = ${me} and ${connections.status} = 'pending')`;
+    const inserted = await db
+      .insert(connections)
+      .select(
+        sql`select ${pairKey(me, other)}, ${me}, ${other}, 'pending', ${now.getTime()}, null
+          where ${pending} < ${MAX_PENDING_OUTGOING}`,
+      )
+      .onConflictDoNothing()
+      .returning({ k: connections.pairKey });
+    return inserted.length > 0;
   }
 
   return {
@@ -128,21 +148,15 @@ export function networkStore(db: Db) {
           .returning({ k: connections.pairKey });
         return inserted.length > 0 ? "accepted" : "already_connected";
       }
-      const pending = await db
-        .select({ n: count() })
-        .from(connections)
-        .where(and(eq(connections.requesterId, me), eq(connections.status, "pending")))
-        .get();
-      if ((pending?.n ?? 0) >= MAX_PENDING_OUTGOING) return "too_many_pending";
-      // The primary key refuses a race with a request from either side.
-      const inserted = await db
-        .insert(connections)
-        .values({ pairKey: pairKey(me, other), requesterId: me, addresseeId: other, status: "pending", createdAt: now })
-        .onConflictDoNothing()
-        .returning({ k: connections.pairKey });
-      if (inserted.length > 0) return "sent";
-      return (await state(me, other)) === "pending_out" ? "already_requested" : "request_from_them";
+      if (await request(me, other, now)) return "sent";
+      const after = await state(me, other);
+      if (after === "pending_out") return "already_requested";
+      if (after === "pending_in") return "request_from_them";
+      if (after === "connected") return "already_connected";
+      return "too_many_pending";
     },
+
+    request,
 
     /** Accepts a request `other` sent to `me`. False when there is none. */
     async accept(me: string, other: string, now: Date): Promise<boolean> {

@@ -110,6 +110,9 @@ function Playing(props: {
   const shop = useShop();
   useQuestState();
 
+  // The game waits for this before its first server call (where the Player is, the Home's things).
+  useEffect(() => bridge.emit("life:ready", undefined), [bridge]);
+
   // The economy settles money on its own (rent, bills, Mummy-Papa's send-off): re-read the Life when it differs.
   useEffect(
     () =>

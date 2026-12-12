@@ -40,7 +40,9 @@ export function collectionRoutes(deps: SessionDeps) {
     if (!life) return c.json({ error: "no_life" }, 404);
     const now = deps.now();
     const here = await locationStore(db).get(playerId, now);
-    if (here.trip) return c.json({ error: "in_transit" }, 409);
+    // Still on the road: nothing to stamp yet. Not an error, so the client can simply try again
+    // once it arrives (it says when) without a 409 in the console.
+    if (here.trip) return c.json({ stamped: [], arrivesAt: here.trip.arrivesAt, now });
     const street = here.place.kind === "home" ? { kind: "area" as const, id: life.areaId } : here.place;
     const stamps: Stamp[] = [
       { kind: "place", id: here.place.kind === "home" ? `area:${life.areaId}` : placeKey(here.place) },

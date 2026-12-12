@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import { ticketToUse } from "../../shared/cinema";
 import { HOME } from "../../shared/travel";
 import { generateZone } from "../../shared/world/zone";
+import { type Bridge, whenPlaying } from "../bridge";
 import { ASSETS } from "../game/assets";
 import { TILE_SIZE } from "../game/constants";
 import { fetchCinema, fetchLocation } from "../net/api";
@@ -96,7 +97,9 @@ export class BootScene extends Phaser.Scene {
         return;
       }
     }
-    fetchLocation()
+    // Signed out, or a new Player still making a Life: nothing to ask the server yet.
+    void whenPlaying(this.registry.get("bridge") as Bridge)
+      .then(() => fetchLocation())
       .then((found) => {
         const view = found?.location;
         if (!view || (!view.trip && view.place.kind === "home")) this.scene.start("home");

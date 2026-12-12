@@ -14,6 +14,7 @@ import {
 } from "../../shared/world/station";
 import { pinBelowHud } from "../game/hud-pin";
 import { metroMoment } from "../game/world-day";
+import { gateMedia, gateState } from "../metro/gate";
 import {
   currentJourney,
   endJourney,
@@ -447,6 +448,10 @@ export class StationScene extends StreetScene {
       this.say("Guard", ["Station band hai bhai. Last train ja chuki. Subah aana."]);
       return;
     }
+    // The state may not have arrived yet (straight from the street to the gate): ask before refusing.
+    this.busy = true;
+    this.metro = await gateState(this.metro, system, here, fetchMetro);
+    this.busy = false;
     if (this.metro?.inside) {
       // Past the gates already (a ride cut short when the game was closed, so this session
       // started on the free side): through the gate again, to tap out on the paid side.
@@ -456,18 +461,7 @@ export class StationScene extends StreetScene {
       this.passThrough(door, () => this.openGate(door, false));
       return;
     }
-    const media =
-      system === "rrts"
-        ? this.metro?.qr?.from === here
-          ? "qr"
-          : this.metro?.card
-            ? "card"
-            : null
-        : this.metro?.token?.stationId === here
-          ? "token"
-          : this.metro?.card
-            ? "card"
-            : null;
+    const media = gateMedia(this.metro, system, here);
     if (!media) {
       this.say("Gate", [
         system === "rrts"
