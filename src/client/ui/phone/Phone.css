@@ -465,9 +465,15 @@
   font-size: max(12px, 0.85em);
 }
 
-/* Landscape phones: the tab bar is one slim row, so the phone button sits lower. */
+/* Landscape phones: the tab bar is one slim row, so the phone button sits lower; the phone
+   itself takes the full height (over the tab bar) or its apps would show three lines. */
 @media (max-height: 500px) and (orientation: landscape) {
   #ui .phone-fab {
     bottom: 64px;
+  }
+  .phone {
+    bottom: 8px;
+    height: calc(100dvh - 16px);
+    border-radius: 36px;
   }
 }
