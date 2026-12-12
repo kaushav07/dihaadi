@@ -56,6 +56,7 @@ import type { JobRow } from "../db/schema";
 import type { LifeView } from "../life/store";
 import { lifeStore } from "../life/store";
 import { locationStore } from "../location/store";
+import { rishteRoutes } from "./rishte";
 import { type Extra, economyStore, type Loaded } from "./store";
 import { syncEconomy } from "./sync";
 import { economyView, moodView, tankerDue } from "./view";
@@ -145,7 +146,15 @@ export function economyRoutes(deps: SessionDeps) {
     const ctx = await context(db, playerId, now);
     if (!ctx) return null;
     return {
-      ...economyView({ playerId, state: ctx.state, balance: ctx.balance, cityId: ctx.life.cityId, job: ctx.job, now }),
+      ...economyView({
+        playerId,
+        state: ctx.state,
+        balance: ctx.balance,
+        cityId: ctx.life.cityId,
+        job: ctx.job,
+        now,
+        lifeStarted: ctx.life.createdAt.getTime(),
+      }),
       ...extra,
     };
   }
@@ -661,6 +670,8 @@ export function economyRoutes(deps: SessionDeps) {
       moves: [{ amount: -amount, note: "Sent home to Mummy-Papa" }],
     };
   });
+
+  rishteRoutes(app, change, context, deps);
 
   return app;
 }
