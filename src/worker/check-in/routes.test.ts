@@ -15,8 +15,10 @@ const BASE = "https://dihaadi.test";
 const json = { "content-type": "application/json" };
 const env = { DEV_LOGIN: "1" } as unknown as Env;
 
-/** Game 2027-04-01 00:02, real 2027-01-04 05:31 IST. */
+/** Game 2027-04-01 00:02, 05:31 IST on the real day `realDay(0)`. */
 const START = startOfGameMonth(2027, 4) + 60_000;
+/** The IST real day `n` real days after START. */
+const realDay = (n: number) => istDateKey(START + n * REAL_DAY_MS);
 const SCHEDULE: WorkSchedule = {
   weekOff: { kind: "fixed", days: ["sat", "sun"] },
   shifts: [{ name: "General", start: "10:00", end: "19:00" }],
@@ -106,7 +108,7 @@ describe("POST /api/check-in", () => {
     await createLife(cookie);
     const first = await summary(cookie);
     expect(first).toEqual({
-      day: "2027-01-04",
+      day: realDay(0),
       firstToday: true,
       lastVisit: null,
       daysAway: 0,
@@ -117,7 +119,7 @@ describe("POST /api/check-in", () => {
     now += 3_600_000;
     expect((await summary(cookie)).firstToday).toBe(false);
     now += 3 * REAL_DAY_MS;
-    expect(await summary(cookie)).toMatchObject({ day: "2027-01-07", firstToday: true, lastVisit: "2027-01-04" });
+    expect(await summary(cookie)).toMatchObject({ day: realDay(3), firstToday: true, lastVisit: realDay(0) });
     expect(await summary(cookie)).toMatchObject({ daysAway: 3 });
     expect(await db.select().from(checkIns)).toHaveLength(2);
     expect(await db.select().from(attendance)).toHaveLength(0);
@@ -144,11 +146,11 @@ describe("POST /api/check-in", () => {
     const first = await summary(cookie);
     expect(first.job).toMatchObject({ companyName: "Infosus", leaveBalance: INFOSUS });
 
-    // Away all of 2027-01-05 (IST); back on 2027-01-06.
+    // Away all of the second real day (IST); back on the third.
     now = START + 2 * REAL_DAY_MS;
     const back = await summary(cookie);
     const workdays = workdaysBetween(SCHEDULE, START, now, rosterSeed("p1"));
-    const away = workdays.filter((w) => w.realDay === "2027-01-05").length;
+    const away = workdays.filter((w) => w.realDay === realDay(1)).length;
     expect(away).toBeGreaterThan(0);
     expect(back.daysAway).toBe(2);
     expect(back.job?.resolved).toEqual({
@@ -168,11 +170,11 @@ describe("POST /api/check-in", () => {
     const cookie = await signIn();
     await createLife(cookie);
     await giveJob(START);
-    await db.insert(checkIns).values({ playerId: "p1", day: "2027-01-04", checkedInAt: new Date(START) });
+    await db.insert(checkIns).values({ playerId: "p1", day: realDay(0), checkedInAt: new Date(START) });
     now = START + 2 * REAL_DAY_MS;
     const back = await summary(cookie);
     const workdays = workdaysBetween(SCHEDULE, START, now, rosterSeed("p1"));
-    const present = workdays.filter((w) => w.realDay !== "2027-01-05").length;
+    const present = workdays.filter((w) => w.realDay !== realDay(1)).length;
     expect(back.job?.resolved.present).toBe(present);
   });
 
@@ -247,7 +249,7 @@ describe("POST /api/check-in", () => {
     expect(back.job?.resolved.unpaid).toBeGreaterThan(0);
     const state = await db.select().from(attendance).get();
     expect(state?.processedUntil.getTime()).toBe(now);
-    expect(istDateKey(now)).toBe("2027-01-09");
+    expect(istDateKey(now)).toBe(realDay(5));
   });
 });
 
