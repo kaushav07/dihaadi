@@ -43,6 +43,16 @@ export type StationData = {
 };
 
 const TILE = 16;
+
+/**
+ * What the exit gate says: the journey's fare, what was taken, and what is left on the card. A
+ * token's fare was paid at the counter, so only an excess is charged.
+ */
+export function tapOutLine(r: { fare: number; charged: number; state: Pick<MetroState, "card"> }): string {
+  if (r.state.card && r.charged > 0) return `Tap out · Kiraya ₹${r.charged} · card mein ₹${r.state.card.balance}`;
+  if (r.charged > 0) return `Token gaya · Excess fare ₹${r.charged} (safar ₹${r.fare})`;
+  return `Token gaya · Safar ₹${r.fare}, pehle hi diya`;
+}
 const SIGN_DARK = { bg: "#1f2a44", fg: "#f4f1de" };
 const BOARD = { bg: "#101418", fg: "#ffb000" };
 
@@ -451,10 +461,7 @@ export class StationScene extends StreetScene {
     }
     this.metro = r.state;
     setInsideHint(false);
-    if (r.charged > 0 || r.state.card) {
-      const left = r.state.card && this.metro.inside === null ? ` · card ₹${r.state.card.balance}` : "";
-      toast(`Kiraya ₹${r.charged}${left}`, "gold", "🚇");
-    }
+    toast(tapOutLine(r), "gold", "🚇");
     this.bridge.emit("life:changed", undefined);
     this.openGate(door, true);
     this.passThrough(door, () => this.openGate(door, false));
