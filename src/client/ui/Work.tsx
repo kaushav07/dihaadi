@@ -44,6 +44,15 @@ const ERRORS: Record<string, string> = {
   in_class: IN_CLASS,
 };
 
+/**
+ * Whether a refused completion means the item is gone from the open inbox (done, missed, unknown),
+ * so the detail closes into a fresh inbox. Being in class is not: the item stays, and the reason with it.
+ */
+export function staleAfter(status: number, error: string | undefined): boolean {
+  if (error === "in_class") return false;
+  return status === 409 || status === 410 || status === 404;
+}
+
 /** Open items first (most urgent, then nearest deadline), then the missed and done ones. */
 export function sortInbox(items: ItemView[]): ItemView[] {
   const group = (i: ItemView) => (i.status === "open" ? 0 : i.status === "missed" ? 1 : 2);
@@ -245,7 +254,7 @@ function ItemDetail(props: {
       if (res.ok) return props.onDone((await res.json()) as Result);
       const body = (await res.json().catch(() => ({}))) as { error?: string };
       setError(ERRORS[body.error ?? ""] ?? "That did not work. Try again.");
-      if (res.status === 409 || res.status === 410 || res.status === 404) props.onStale();
+      if (staleAfter(res.status, body.error)) props.onStale();
     } catch {
       setError("That did not work. Try again.");
     } finally {
