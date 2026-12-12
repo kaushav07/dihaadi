@@ -3109,6 +3109,76 @@
       "bhookh": 8,
       "energy": 7,
       "minutes": 4
+    },
+    {
+      "id": "aloo",
+      "name": "Aloo (1 kg)",
+      "emoji": "🥔",
+      "price": 25,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "pyaaz",
+      "name": "Pyaaz (1 kg)",
+      "emoji": "🧅",
+      "price": 40,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "tamatar",
+      "name": "Tamatar (1 kg)",
+      "emoji": "🍅",
+      "price": 30,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "arhar-dal",
+      "name": "Arhar Dal (1 kg)",
+      "emoji": "🫘",
+      "price": 170,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "rajma",
+      "name": "Rajma (1 kg)",
+      "emoji": "🫘",
+      "price": 160,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "chawal",
+      "name": "Chawal, loose (5 kg)",
+      "emoji": "🍚",
+      "price": 300,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
+    },
+    {
+      "id": "poha",
+      "name": "Poha (500 g)",
+      "emoji": "🥣",
+      "price": 40,
+      "kind": "goods",
+      "bhookh": 0,
+      "energy": 0,
+      "minutes": 0
     }
   ],
   "brands": {
@@ -3198,7 +3268,20 @@
     },
     "kirana": {
       "title": "General Store",
-      "items": ["maggi", "parle-g", "lays", "amul-butter", "bread", "eggs", "atta", "thums-up"]
+      "items": [
+        "maggi",
+        "parle-g",
+        "lays",
+        "amul-butter",
+        "bread",
+        "eggs",
+        "atta",
+        "thums-up",
+        "arhar-dal",
+        "rajma",
+        "chawal",
+        "poha"
+      ]
     },
     "chai": {
       "title": "Chai Tapri",
@@ -3242,7 +3325,8 @@
     "Mithai Wala": ["mithai-box", "kaju-katli", "diya-set"],
     "Thekua Wali": ["thekua"],
     "Prasad Wala": ["patka"],
-    "Ice-cream Wala": ["ts-orange-bar", "ts-chocobar", "ts-matka-kulfi", "ts-cone", "ts-cassata"]
+    "Ice-cream Wala": ["ts-orange-bar", "ts-chocobar", "ts-matka-kulfi", "ts-cone", "ts-cassata"],
+    "Sabzi Wala": ["aloo", "pyaaz", "tamatar"]
   },
   "zeptoh": [
     "toned-milk",
