@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { START_OVER_PHRASE } from "../../shared/life";
+import { BAG_LIMIT } from "../../shared/shop";
 import { zwiggyItem } from "../../shared/zwiggy";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
@@ -97,6 +98,24 @@ describe("/api/food", () => {
     await db.run("update lives set bank_balance = 5");
     expect((await call(cookie, "POST", "/food/order", { itemId: "momos" })).status).toBe(402);
     expect(await balance(cookie)).toBe(5);
+  });
+
+  it("refuses a dish the full Jhola has no room for, and takes nothing for it", async () => {
+    const cookie = await withLife();
+    const fill = async (n: number) => {
+      for (let i = 0; i < n; i++)
+        await db.run(`insert into player_items (id, player_id, item_id, source, available_at)
+          select 'item${i}', player_id, 'kirana:parle-g', 'kirana', 0 from lives`);
+    };
+    await fill(BAG_LIMIT - 1);
+    // One slot left: the dish fits.
+    const first = await call(cookie, "POST", "/food/order", { itemId: "momos" });
+    expect(first.status).toBe(201);
+    now = ((await first.json()) as { order: { deliversAt: number } }).order.deliversAt;
+    const full = await call(cookie, "POST", "/food/order", { itemId: "maggi" });
+    expect(full.status).toBe(409);
+    expect(await full.json()).toEqual({ error: "bag_full", limit: BAG_LIMIT });
+    expect(await balance(cookie)).toBe(12000 - MOMOS);
   });
 
   it("lets only one of two simultaneous orders pay", async () => {

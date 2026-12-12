@@ -23,10 +23,17 @@ export function foodStore(db: Db) {
     /**
      * Pays for an order (bank or card) and records it as one atomic D1 batch, or does neither: the
      * payment happens only if the balance or card covers it and no earlier order is still on its way at
-     * `orderedAt`; the order (and the dish in the bag) is written only if the charge changed a row (`changes()`).
+     * `orderedAt` and the Jhola has room for the dish under `limit`; the order (and the dish in the bag) is
+     * written only if the charge changed a row (`changes()`).
      * Returns the new balance, or null if nothing happened (the caller works out why).
      */
-    async placePaid(playerId: string, order: FoodOrder, bagId: string, pay: Payment): Promise<number | null> {
+    async placePaid(
+      playerId: string,
+      order: FoodOrder,
+      bagId: string,
+      pay: Payment,
+      limit: number,
+    ): Promise<number | null> {
       const onTheWay = sql`exists (select 1 from ${foodOrders}
         where ${foodOrders.playerId} = ${playerId}
         and ${foodOrders.deliversAt} > ${order.orderedAt})`;
@@ -50,7 +57,18 @@ export function foodStore(db: Db) {
         sql`select ${bagId}, ${playerId}, ${ZWIGGY_PREFIX + order.itemId}, ${"zwiggy"}, ${order.deliversAt}
             where changes() > 0`,
       );
-      return runPaid(db, pay, [record, bag], sql`not ${onTheWay}`);
+      const room = sql`(select count(*) from ${playerItems} where ${playerItems.playerId} = ${playerId}) < ${limit}`;
+      return runPaid(db, pay, [record, bag], sql`not ${onTheWay} and ${room}`);
+    },
+
+    /** How many things are in the Player's Jhola. */
+    async bagCount(playerId: string): Promise<number> {
+      const row = await db
+        .select({ n: sql<number>`count(*)` })
+        .from(playerItems)
+        .where(eq(playerItems.playerId, playerId))
+        .get();
+      return row?.n ?? 0;
     },
   };
 }

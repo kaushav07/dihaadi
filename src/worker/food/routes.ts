@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { addGameMinutes } from "../../shared/clock";
+import { BAG_LIMIT } from "../../shared/shop";
 import { isDelivered, zwiggyItem } from "../../shared/zwiggy";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
 import { cardRefused, PayVia, paymentFor } from "../economy/payment";
@@ -41,6 +42,8 @@ export function foodRoutes(deps: SessionDeps & { newId: () => string }) {
     const now = deps.now();
     const last = await store.latest(playerId);
     if (last && !isDelivered(last, now)) return c.json({ error: "order_on_the_way" }, 409);
+    // The dish comes in the Jhola, like a counter's or Zeptoh's: it has to fit.
+    if ((await store.bagCount(playerId)) >= BAG_LIMIT) return c.json({ error: "bag_full", limit: BAG_LIMIT }, 409);
     const via = body.data.pay;
     if (via === "upi" && life.bankBalance < item.price) {
       return c.json({ error: "insufficient_funds", price: item.price }, 402);
@@ -49,10 +52,11 @@ export function foodRoutes(deps: SessionDeps & { newId: () => string }) {
     if ("error" in pay) return cardRefused(pay.error);
 
     const order = { itemId: item.id, price: item.price, orderedAt: now, deliversAt: addGameMinutes(now, item.minutes) };
-    const bankBalance = await store.placePaid(playerId, order, deps.newId(), pay);
+    const bankBalance = await store.placePaid(playerId, order, deps.newId(), pay, BAG_LIMIT);
     if (bankBalance === null) {
       const again = await store.latest(playerId);
       if (again && !isDelivered(again, now)) return c.json({ error: "order_on_the_way" }, 409);
+      if ((await store.bagCount(playerId)) >= BAG_LIMIT) return c.json({ error: "bag_full", limit: BAG_LIMIT }, 409);
       if (via === "card") return c.json({ error: "try_again" }, 409);
       return c.json({ error: "insufficient_funds", price: item.price }, 402);
     }
