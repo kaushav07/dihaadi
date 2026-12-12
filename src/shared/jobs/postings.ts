@@ -16,6 +16,18 @@ export const POSTINGS_PER_COMPANY = 4;
 /** The one Role Companies hire for in v0.1. */
 export const HIRING_ROLE_ID = "software-engineer";
 
+/**
+ * The Role a fresher opening hires for, by track. Trainee and web batches write code; support desks,
+ * manual QA and data entry have their own Work Items.
+ */
+export const FRESHER_TRACK_ROLE: Record<FresherOpening["track"], string> = {
+  trainee: HIRING_ROLE_ID,
+  web: HIRING_ROLE_ID,
+  support: "bpo-support",
+  qa: "qa-tester",
+  "data-entry": "data-entry",
+};
+
 /** Levels Postings are opened at; above Lead you get promoted, not hired (post-v0.1). */
 export const POSTING_LEVELS = ["intern", "junior", "mid", "senior", "lead"] as const satisfies readonly LevelId[];
 export type PostingLevel = (typeof POSTING_LEVELS)[number];
@@ -101,7 +113,7 @@ function fresherPostings(company: Company, key: string, role: Role, from: number
       companyId: company.id,
       month: key,
       jd: {
-        roleId: role.id,
+        roleId: FRESHER_TRACK_ROLE[opening.track] ?? role.id,
         // A fresher joins on the first rung above intern, at fresher pay.
         level: "junior",
         title: opening.title,
