@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rosterSeed, shiftOn } from "../attendance";
-import { MS_PER_GAME_HOUR, realToGame, startOfGameDay, startOfGameMonth } from "../clock";
+import { addGameMinutes, MS_PER_GAME_HOUR, realToGame, startOfGameDay, startOfGameMonth } from "../clock";
 import { companies } from "../companies";
 import { roles } from "../roles";
 import type { WorkSchedule } from "../schema/companies";
@@ -116,6 +116,39 @@ describe("workItemsBetween and findWorkItem", () => {
     expect(findWorkItem(ctx, "nonsense", now)).toBeNull();
     expect(findWorkItem(ctx, "2027-02-31.0.abc", now)).toBeNull();
     expect(findWorkItem({ ...ctx, jobStartedAt: JOB_START + 1 }, item.id, now)).toBeNull();
+  });
+});
+
+describe("the first day", () => {
+  it("always hands something to a Player who joins mid-shift, never past the shift", () => {
+    let extra = 0;
+    for (let day = 5; day <= 12; day++) {
+      const date = { year: 2027, month: 4, day };
+      if (isWeekOff(schedule, date)) continue;
+      for (let h = 9.5; h < 17; h += 0.5) {
+        const joined = addGameMinutes(startOfGameDay(2027, 4, day), h * 60);
+        const late = { ...ctx, jobStartedAt: joined };
+        const items = workItemsBetween(late, joined, startOfGameDay(2027, 4, day + 1) - 1);
+        expect(items.length, `${day} ${h}`).toBeGreaterThan(0);
+        for (const item of items) {
+          expect(realToGame(item.arrivesAt).hour).toBeLessThan(18);
+          expect(findWorkItem(late, item.id, item.arrivesAt)).toEqual(item);
+        }
+        if (workItemsForDay(late, date).length > ITEMS_PER_DAY.max || items.length === 1) extra++;
+      }
+    }
+    expect(extra).toBeGreaterThan(0);
+  });
+
+  it("adds nothing when joining before the shift or after its last hour", () => {
+    for (let day = 5; day <= 12; day++) {
+      const date = { year: 2027, month: 4, day };
+      if (isWeekOff(schedule, date)) continue;
+      const morning = { ...ctx, jobStartedAt: addGameMinutes(startOfGameDay(2027, 4, day), 60) };
+      expect(workItemsForDay(morning, date).length).toBeLessThanOrEqual(ITEMS_PER_DAY.max);
+      const evening = { ...ctx, jobStartedAt: addGameMinutes(startOfGameDay(2027, 4, day), 17.5 * 60) };
+      expect(workItemsBetween(evening, evening.jobStartedAt, startOfGameDay(2027, 4, day + 1) - 1)).toEqual([]);
+    }
   });
 });
 
