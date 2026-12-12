@@ -17,6 +17,20 @@ import {
   nextGoldDay,
 } from "../../shared/economy/gold";
 import { HOUSING_OPTIONS, moveInCost, moveOutRefund, rentStatus } from "../../shared/economy/housing";
+import {
+  BRAND_DEALS,
+  dayKey,
+  MARKETS,
+  marketAt,
+  REEL_ENERGY,
+  SPOTS,
+  STALL_ENERGY,
+  STALL_ITEMS,
+  spotAt,
+  stallHour,
+  TUITION,
+  tuitionHour,
+} from "../../shared/economy/hustles";
 import { FD_RATES, fdMaturityMonth, fdMaturityValue, fdValueAt, navOf, sipValue } from "../../shared/economy/invest";
 import { addMonths } from "../../shared/economy/months";
 import { moodBadge, moodWorkFactor } from "../../shared/economy/mood";
@@ -72,6 +86,47 @@ export function investView(state: EconomyState, now: number) {
   };
 }
 
+/** Side hustles as the Jugaad app shows them: what each pays, and whether it can be done here and now. */
+export function hustlesView(state: EconomyState, now: number, place: string | null) {
+  const g = realToGame(now);
+  const today = dayKey(g);
+  const { tuition, reels, stall } = state.hustles;
+  const spot = place ? spotAt(place) : null;
+  const market = place ? marketAt(place) : null;
+  return {
+    tuition: {
+      ...tuition,
+      expected: TUITION.expected,
+      max: TUITION.maxStudents,
+      energy: TUITION.energy,
+      hours: [TUITION.from, TUITION.to] as const,
+      canTeach:
+        tuition.students.length > 0 && place === "home" && tuitionHour(g.weekday, g.hour) && tuition.lastDay !== today,
+      monthly: tuition.students.reduce((n, s) => n + s.fee, 0),
+    },
+    reels: {
+      ...reels,
+      energy: REEL_ENERGY,
+      spots: SPOTS.map((s) => ({ id: s.id, name: s.name })),
+      here: spot?.name ?? null,
+      canShoot: spot !== null && reels.lastDay !== today,
+      nextDeal: BRAND_DEALS.find((d) => !reels.deals.includes(d.followers)) ?? null,
+    },
+    stall: {
+      ...stall,
+      energy: STALL_ENERGY,
+      items: STALL_ITEMS,
+      markets: MARKETS.map((m) => ({ id: m.id, name: m.name, fee: m.fee })),
+      here: market?.name ?? null,
+      canRun:
+        market !== null &&
+        stallHour(g.weekday, g.hour) &&
+        stall.lastDay !== today &&
+        Object.keys(stall.stock).length > 0,
+    },
+  };
+}
+
 /** The whole economy as the phone apps show it. */
 export function economyView(input: {
   playerId: string;
@@ -80,6 +135,8 @@ export function economyView(input: {
   cityId: string;
   job: JobRow | null;
   now: number;
+  /** Where the Player stands (a place key), or null while travelling. */
+  place?: string | null;
 }) {
   const { state, balance, job, now } = input;
   const month = gameMonthKey(gameMonthOf(now));
@@ -118,6 +175,7 @@ export function economyView(input: {
       nav: navOf(month),
     },
     invest: investView(state, now),
+    hustles: hustlesView(state, now, input.place ?? null),
     card: state.card
       ? {
           ...state.card,

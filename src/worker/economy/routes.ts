@@ -45,6 +45,21 @@ import {
 } from "../../shared/economy/gold";
 import { housingOption, moveInCost, moveOutRefund, newLease } from "../../shared/economy/housing";
 import {
+  dayKey,
+  marketAt,
+  nextStudent,
+  REEL_ENERGY,
+  runStall,
+  STALL_ENERGY,
+  STOCK_MAX,
+  shootReel,
+  spotAt,
+  stallHour,
+  stallItem,
+  TUITION,
+  tuitionHour,
+} from "../../shared/economy/hustles";
+import {
   FD_MIN,
   FD_RATES,
   type Fd,
@@ -65,13 +80,17 @@ import {
   withHolding,
 } from "../../shared/economy/state";
 import { addGameDays, gameDateKey, gameMonthKey, gameMonthOf } from "../../shared/jobs/game-time";
+import { eat, NEEDS_START, type Needs } from "../../shared/needs";
 import { isStreetEventId } from "../../shared/seasons/events";
 import { worldDay } from "../../shared/seasons/today";
 import { placeKey } from "../../shared/travel";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
 import type { Db } from "../db";
+import { learningStore, type NewSitting } from "../learning/store";
 import { lifeStore } from "../life/store";
 import { locationStore } from "../location/store";
+import { needsNow } from "../shop/needs-now";
+import { needsWrite } from "../shop/store";
 import { type Extra, economyStore } from "./store";
 import { syncEconomy } from "./sync";
 import { economyView, moodView, tankerDue } from "./view";
@@ -98,6 +117,8 @@ const CoinBody = z.object({
   grams: z.union([z.literal(1), z.literal(2), z.literal(5), z.literal(10)]),
 });
 const SellGoldBody = z.object({ kind: z.enum(["digital", "coins"]) });
+const StudentBody = z.object({ studentId: z.string().min(1).max(20) });
+const StockBody = z.object({ itemId: z.string().min(1).max(20), qty: z.number().int().min(1).max(100) });
 const AmountBody = z.object({ amount: z.number().int().positive().max(10_000_000) });
 const ChoiceBody = z.object({ choice: z.string().min(1).max(40) });
 const InterviewBody = z.object({
@@ -136,7 +157,15 @@ export function economyRoutes(deps: SessionDeps) {
     const ctx = await context(db, playerId, now);
     if (!ctx) return null;
     return {
-      ...economyView({ playerId, state: ctx.state, balance: ctx.balance, cityId: ctx.life.cityId, job: ctx.job, now }),
+      ...economyView({
+        playerId,
+        state: ctx.state,
+        balance: ctx.balance,
+        cityId: ctx.life.cityId,
+        job: ctx.job,
+        now,
+        place: ctx.here.trip ? null : placeKey(ctx.here.place),
+      }),
       ...extra,
     };
   }
@@ -157,15 +186,22 @@ export function economyRoutes(deps: SessionDeps) {
       month: string;
       playerId: string;
       db: Db;
+      /** Needs right now (Energy and Bhookh), read when `opts.needs` is set. */
+      needs: Needs;
     }) =>
       | {
           state: EconomyState;
           moves?: Move[];
           need?: number;
           extra?: Extra;
+          /** Needs after the change (Energy spent), written in the same batch. */
+          needs?: Needs;
+          /** A study sitting to open in the same batch, only if no other sitting is open. */
+          sitting?: NewSitting;
           result?: Record<string, unknown>;
         }
       | { error: string; status: 402 | 404 | 409; extra?: Record<string, unknown> },
+    opts: { needs?: boolean; sitting?: boolean } = {},
   ) {
     app.post(path, async (c) => {
       let body: unknown = {};
@@ -177,16 +213,34 @@ export function economyRoutes(deps: SessionDeps) {
       const playerId = c.get("playerId");
       const db = deps.db(c.env);
       const now = deps.now();
+      if (opts.sitting) {
+        // One sitting at a time: one whose time is up is closed first (a course's level added).
+        const learning = learningStore(db);
+        const open = await learning.open(playerId);
+        if (open && open.endsAt.getTime() > now) return c.json({ error: "busy", endsAt: open.endsAt.getTime() }, 409);
+        if (open) await learning.finish(open, now);
+      }
       const ctx = await context(db, playerId, now);
       if (!ctx) return c.json({ error: "no_life" }, 404);
       const month = gameMonthKey(gameMonthOf(now));
-      const out = decide({ body, state: ctx.state, balance: ctx.balance, ctx, now, month, playerId, db });
+      const needs = opts.needs ? await needsNow(db, playerId, now) : NEEDS_START;
+      const out = decide({ body, state: ctx.state, balance: ctx.balance, ctx, now, month, playerId, db, needs });
       if ("error" in out) return c.json({ error: out.error, ...out.extra }, out.status);
       const moves = out.moves ?? [];
       const spent = -moves.reduce((n, m) => n + Math.min(0, m.amount), 0);
       const need = out.need ?? spent;
       if (need > ctx.balance) return c.json({ error: "insufficient_funds", price: need }, 402);
-      const after = await economyStore(db).commit(playerId, ctx.rev, out.state, moves, { need, extra: out.extra });
+      const { needs: needsAfter, sitting } = out;
+      const extra: Extra = (g) => [
+        ...(out.extra?.(g) ?? []),
+        ...(needsAfter ? [needsWrite(db, playerId, needsAfter, now, g)] : []),
+        ...(sitting ? [learningStore(db).examSitting(sitting, g)] : []),
+      ];
+      const after = await economyStore(db).commit(playerId, ctx.rev, out.state, moves, {
+        need,
+        extra,
+        require: sitting ? learningStore(db).noneOpen(playerId) : undefined,
+      });
       if (after === null) return c.json({ error: "try_again" }, 409);
       return c.json((await respond(db, playerId, now, out.result ?? {})) ?? {}, 201);
     });
@@ -518,6 +572,154 @@ export function economyRoutes(deps: SessionDeps) {
       moves: [{ amount: value, note: kind === "coins" ? "Gold coins sold back" : "Digital gold sold" }],
     };
   });
+
+  // ---- Side hustles: tuition, reels, the weekend stall ----
+
+  /** Where the Player stands, as a place key, or null while travelling. */
+  const standing = (ctx: { here: { place: Parameters<typeof placeKey>[0]; trip: unknown } }) =>
+    ctx.here.trip ? null : placeKey(ctx.here.place);
+
+  /** Spends Energy for a hustle, or says the Player is too tired. */
+  const tiring = (needs: Needs, energy: number) =>
+    needs.energy < energy ? null : eat(needs, { bhookh: 0, energy: -energy });
+
+  change("/hustle/tuition/take", null, ({ state, playerId, month }) => {
+    const t = state.hustles.tuition;
+    if (t.students.length >= TUITION.maxStudents) return { error: "batch_full", status: 409 };
+    const kid = nextStudent(playerId, t.taken);
+    return {
+      state: notify(
+        {
+          ...state,
+          hustles: { ...state.hustles, tuition: { ...t, students: [...t.students, kid], taken: t.taken + 1 } },
+        },
+        {
+          month,
+          kind: "hustle",
+          text: `${kid.name.split(" (")[0]}'s parents agreed: ${kid.subject}, ${rupees(kid.fee)} a month, weekday evenings.`,
+        },
+      ),
+      result: { student: kid },
+    };
+  });
+
+  change("/hustle/tuition/drop", StudentBody, ({ body, state }) => {
+    const { studentId } = body as z.infer<typeof StudentBody>;
+    const t = state.hustles.tuition;
+    if (!t.students.some((s) => s.id === studentId)) return { error: "not_found", status: 404 };
+    return {
+      state: {
+        ...state,
+        hustles: { ...state.hustles, tuition: { ...t, students: t.students.filter((s) => s.id !== studentId) } },
+      },
+    };
+  });
+
+  change(
+    "/hustle/tuition/teach",
+    null,
+    ({ state, ctx, now, needs }) => {
+      const t = state.hustles.tuition;
+      if (t.students.length === 0) return { error: "no_students", status: 409 };
+      if (standing(ctx) !== "home") return { error: "not_at_home", status: 409 };
+      const g = realToGame(now);
+      if (!tuitionHour(g.weekday, g.hour)) return { error: "not_tuition_time", status: 409 };
+      const day = dayKey(g);
+      if (t.lastDay === day) return { error: "already_taught", status: 409 };
+      const after = tiring(needs, TUITION.energy);
+      if (!after) return { error: "too_tired", status: 409 };
+      return {
+        state: { ...state, hustles: { ...state.hustles, tuition: { ...t, sessions: t.sessions + 1, lastDay: day } } },
+        needs: after,
+        result: { taught: { sessions: t.sessions + 1, expected: TUITION.expected } },
+      };
+    },
+    { needs: true },
+  );
+
+  change(
+    "/hustle/reel",
+    null,
+    ({ state, ctx, now, needs, playerId, month }) => {
+      const here = standing(ctx);
+      const spot = here ? spotAt(here) : null;
+      if (!spot) return { error: "no_spot", status: 409 };
+      const day = dayKey(realToGame(now));
+      const reels = state.hustles.reels;
+      if (reels.lastDay === day) return { error: "already_posted", status: 409 };
+      const after = tiring(needs, REEL_ENERGY);
+      if (!after) return { error: "too_tired", status: 409 };
+      const shot = shootReel(reels, spot, playerId, day);
+      let s: EconomyState = { ...state, hustles: { ...state.hustles, reels: shot.reels } };
+      for (const d of shot.deals)
+        s = notify(s, {
+          month,
+          kind: "hustle",
+          text: `${d.followers.toLocaleString("en-IN")} followers! ${d.brand} wants a reel: ${rupees(d.pay)} paid by UPI.`,
+        });
+      return {
+        state: s,
+        needs: after,
+        moves: shot.deals.map((d) => ({ amount: d.pay, note: `Brand deal: ${d.brand} (Instaglam reel)` })),
+        result: { reel: { spot: spot.name, caption: spot.caption, gained: shot.gained, viral: shot.viral } },
+      };
+    },
+    { needs: true },
+  );
+
+  change("/hustle/stall/stock", StockBody, ({ body, state, month }) => {
+    const { itemId, qty } = body as z.infer<typeof StockBody>;
+    const item = stallItem(itemId);
+    if (!item) return { error: "unknown_item", status: 404 };
+    const stall = state.hustles.stall;
+    const have = stall.stock[item.id] ?? 0;
+    if (have + qty > STOCK_MAX) return { error: "too_much_stock", status: 409 };
+    return {
+      state: notify(
+        {
+          ...state,
+          hustles: { ...state.hustles, stall: { ...stall, stock: { ...stall.stock, [item.id]: have + qty } } },
+        },
+        { month, kind: "hustle", text: `Sadar Bazaar wholesale: ${qty} × ${item.name} on the way.` },
+      ),
+      moves: [{ amount: -qty * item.cost, note: `Sadar Bazaar wholesale: ${qty} × ${item.name}` }],
+    };
+  });
+
+  change(
+    "/hustle/stall/run",
+    null,
+    ({ state, ctx, now, needs, playerId, month }) => {
+      const here = standing(ctx);
+      const market = here ? marketAt(here) : null;
+      if (!market) return { error: "no_market", status: 409 };
+      const g = realToGame(now);
+      if (!stallHour(g.weekday, g.hour)) return { error: "market_closed", status: 409 };
+      const stall = state.hustles.stall;
+      if (stall.lastDay === dayKey(g)) return { error: "already_sold", status: 409 };
+      if (Object.keys(stall.stock).length === 0) return { error: "no_stock", status: 409 };
+      const after = tiring(needs, STALL_ENERGY);
+      if (!after) return { error: "too_tired", status: 409 };
+      const day = runStall(stall, market, g, playerId);
+      const what = day.sold.map((x) => `${x.qty} ${x.id}`).join(", ") || "nothing";
+      const moves: Move[] = [{ amount: -market.fee, note: `Stall fee: ${market.name}` }];
+      if (day.revenue > 0) moves.push({ amount: day.revenue, note: `Stall sales at ${market.name}: ${what}` });
+      return {
+        state: notify(
+          { ...state, hustles: { ...state.hustles, stall: day.stall } },
+          {
+            month,
+            kind: "hustle",
+            text: `A day at ${market.name}: sold ${what} for ${rupees(day.revenue)} (stall fee ${rupees(market.fee)}).`,
+          },
+        ),
+        needs: after,
+        moves,
+        result: { stall: { market: market.name, sold: day.sold, revenue: day.revenue, fee: market.fee } },
+      };
+    },
+    { needs: true },
+  );
 
   // ---- Credit card ----
 

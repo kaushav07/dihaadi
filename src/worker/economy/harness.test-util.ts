@@ -4,7 +4,7 @@ import { gameToReal, REAL_DAY_MS } from "../../shared/clock";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
-import { lives, playerLocations } from "../db/schema";
+import { lives, playerLocations, playerNeeds } from "../db/schema";
 import { createTestDb } from "../db/test-db";
 import type { EconomyView } from "./view";
 
@@ -81,6 +81,15 @@ export function economyHarness(start = gameToReal({ year: 2027, month: 2, day: 1
     if (place !== "home") await db.insert(playerLocations).values({ playerId: "p1", place } as never);
   }
 
+  /** Sets Energy (and Bhookh) as of now: a full night's sleep by default. */
+  async function rest(energy = 100) {
+    const at = new Date(clock.now);
+    await db
+      .insert(playerNeeds)
+      .values({ playerId: "p1", bhookh: 80, energy, updatedAt: at, seenAt: at })
+      .onConflictDoUpdate({ target: playerNeeds.playerId, set: { bhookh: 80, energy, updatedAt: at, seenAt: at } });
+  }
+
   /** Sets the World Clock to a game date and hour. */
   function at(year: number, month: number, day: number, hour = 10) {
     clock.now = gameToReal({ year, month, day, hour, minute: 0 });
@@ -91,5 +100,5 @@ export function economyHarness(start = gameToReal({ year: 2027, month: 2, day: 1
     clock.now += n * REAL_DAY_MS;
   };
 
-  return { db, clock, call, setBalance, balance, withLife, view, post, upi, standAt, at, months };
+  return { db, clock, call, setBalance, balance, withLife, view, post, upi, standAt, at, months, rest };
 }
