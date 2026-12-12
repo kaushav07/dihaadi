@@ -2,7 +2,14 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { rosterSeed } from "../../shared/attendance";
 import { addGameMinutes, realToGame } from "../../shared/clock";
-import { countOrder, DAILY_TARGET, nextStars, STARS_START, starvedOfOrders } from "../../shared/gig-rating";
+import {
+  countOrder,
+  DAILY_TARGET,
+  nextStars,
+  ordersToday,
+  STARS_START,
+  starvedOfOrders,
+} from "../../shared/gig-rating";
 import {
   type ActiveGig,
   averageRating,
@@ -39,7 +46,10 @@ function statsOf(row: GigPartnerRow | null, now: number): GigStats {
     rating: averageRating(row?.ratingSum ?? 0, row?.ratingCount ?? 0),
     ratings: row?.ratingCount ?? 0,
     stars: row?.stars ?? STARS_START,
-    today: row?.dayKey === gameDateKey(now) ? row.dayOrders : 0,
+    today:
+      app?.success && row?.dayKey
+        ? ordersToday(app.data, { day: row.dayKey, orders: row.dayOrders }, gameDateKey(now))
+        : 0,
     target: app?.success ? DAILY_TARGET[app.data] : null,
   };
 }

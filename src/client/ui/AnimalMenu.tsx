@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { ACT_LABELS, ACTS, type Animal } from "../../shared/world/animals";
+import { ACT_LABELS, ACTS, type Animal, namedFor } from "../../shared/world/animals";
 import type { Bridge } from "../bridge";
 import "./AutoRide.css";
 
@@ -56,7 +56,7 @@ export function AnimalMenu({ bridge }: { bridge: Bridge }) {
             style={{ animationDelay: `${i * 50}ms` }}
             onClick={() => choose(i)}
           >
-            <span>{ACT_LABELS[open.animal][act]}</span>
+            <span>{namedFor(ACT_LABELS[open.animal][act] ?? "", open.name)}</span>
             <small>{i + 1}</small>
           </button>
         ))}

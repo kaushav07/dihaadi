@@ -13,7 +13,7 @@ import { shopForNpc } from "../../shared/shop";
 import { friendsHere } from "../../shared/social/friends";
 import { streetFriends } from "../../shared/social/office";
 import type { Place } from "../../shared/travel";
-import { type AnimalAct, actLine, animalOf, isCreature } from "../../shared/world/animals";
+import { type AnimalAct, actLine, animalOf, isCreature, namedFor } from "../../shared/world/animals";
 import { brandStyle } from "../../shared/world/brands";
 import { BUMP_LINES, clearDoorways, keepOutTiles, resolveBump, stepOff, stepToward } from "../../shared/world/crowd";
 import { companyEmblem, outletEmblem } from "../../shared/world/emblems";
@@ -856,7 +856,11 @@ export class StreetScene extends Phaser.Scene {
     // Staff behind a counter: walk up to the counter in front of them instead.
     const staff = this.walkerAt(target);
     const below = { x: target.x, y: target.y + 1 };
-    if (staff && !staff.npc.wander && this.isBlocked(below) && !this.walkerAt(below)) target = below;
+    let counter: Walker | undefined;
+    if (staff && !staff.npc.wander && this.isBlocked(below) && !this.walkerAt(below)) {
+      target = below;
+      counter = staff;
+    }
     const door = this.doorAt(target);
     let goal = target;
     let arrive: (() => void) | null = null;
@@ -866,7 +870,7 @@ export class StreetScene extends Phaser.Scene {
       arrive = () => this.step(doorStep(door));
     } else if (this.walkerAt(target) || this.isBlocked(target)) {
       // Someone, a sign or a shop: stop beside it, face it and use it.
-      arrive = () => this.faceAndInteract(target);
+      arrive = () => this.faceAndInteract(target, counter);
     }
     const path = findPath(
       {
@@ -905,13 +909,18 @@ export class StreetScene extends Phaser.Scene {
     done?.();
   }
 
-  private faceAndInteract(t: GridTile): void {
+  /**
+   * Face the tile walked up to and use it. `staff` is who stands behind that counter: the path may
+   * end beside the counter rather than in front of it, so talk to them directly, not to the sign.
+   */
+  private faceAndInteract(t: GridTile, staff?: Walker): void {
     const dx = t.x - this.tile.x;
     const dy = t.y - this.tile.y;
     if (Math.abs(dx) + Math.abs(dy) !== 1) return;
     this.facing = directionFromVelocity(dx, dy, this.facing);
     this.idle();
-    this.interact();
+    if (staff && this.walkers.includes(staff)) this.talkTo(staff);
+    else this.interact();
   }
 
   // ---- People ----
@@ -1513,7 +1522,7 @@ export class StreetScene extends Phaser.Scene {
     }
     if (act === "photo") this.cameras.main.flash(180, 255, 255, 255);
     else this.bridge.emit("world:act", { act, animal });
-    const line = actLine(animal, act, Math.random() * 10);
+    const line = namedFor(actLine(animal, act, Math.random() * 10), linesOf(w.npc)?.name);
     // The menu closed into this line; the street moves again when it is read.
     this.talkingTo = w;
     this.petting = null;

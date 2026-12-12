@@ -9,6 +9,7 @@ import {
   questGiversAt,
   questPlaceKey,
   questsAt,
+  reachableFrom,
   visitReached,
 } from "./engine";
 import { questById, quests } from "./quests";
@@ -131,5 +132,11 @@ describe("festival quests", () => {
     const festive = quests.filter((q) => q.festival);
     expect(new Set(festive.map((q) => q.festival)).size).toBeGreaterThanOrEqual(12);
     for (const q of festive) expect(JSON.stringify(q).toLowerCase()).not.toMatch(/aqi|smog|gas chamber|pollution/);
+  });
+
+  it("offers Area quests only to the people who live in that Area", () => {
+    expect(reachableFrom({ place: "area:shahdara" }, "shahdara")).toBe(true);
+    expect(reachableFrom({ place: "area:shahdara" }, "laxmi-nagar")).toBe(false);
+    expect(reachableFrom({ place: "station:ito" }, "laxmi-nagar")).toBe(true);
   });
 });
