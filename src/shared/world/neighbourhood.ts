@@ -2,6 +2,7 @@ import { companies } from "../companies";
 import type { Outlet, OutletKind } from "../schema/world";
 import { addBooths } from "./booths";
 import { districtOf } from "./district";
+import { LOCAL_SPRITES, localCount, localLineSet, localsFor } from "./locals";
 import { outletsFor } from "./outlets";
 import { type Rng, seededRng } from "./random";
 import { NPC_SPRITES, T } from "./tiles";
@@ -22,20 +23,34 @@ export type GridTile = { x: number; y: number };
  * Where a door leads: the Player's Home, an office tower, the station interior, an Outlet,
  * a Zone's gate (a market or landmark), or (inside a building or Zone) back out to the street.
  */
-export type DoorTarget = "home" | "interior" | "station" | "outlet" | "exit" | "zone" | "metro" | "shop" | "hall";
+export type DoorTarget =
+  | "home"
+  | "interior"
+  | "station"
+  | "outlet"
+  | "exit"
+  | "zone"
+  | "metro"
+  | "shop"
+  | "hall"
+  | "walk";
 /**
  * `outlet` is the index into the neighbourhood's `outlets` when the target is "outlet".
- * Doors face down (the Player walks up into them) unless `facing` is "up", as an exit in
- * a room's bottom wall is. `zone` is the Zone id when the target is "zone". `metro` names a
+ * Doors face down (the Player walks up into them) unless `facing` says otherwise: "up" for an
+ * exit in a room's bottom wall, "left" or "right" for a street exit in a side wall. `zone` is the Zone id when the target is "zone". `metro` names a
  * fixture inside a metro station when the target is "metro" (see shared/world/station.ts).
  */
+/** Which way a door's front is from it; unset is down. */
+export type DoorFacing = "up" | "left" | "right";
 export type StreetDoor = {
   tile: GridTile;
   target: DoorTarget;
   label: string;
   outlet?: number;
-  facing?: "up";
+  facing?: DoorFacing;
   zone?: string;
+  /** The street next door, e.g. `area:defence-colony`, when the target is "walk" (shared/walks.ts). */
+  walk?: string;
   metro?: string;
   /** A mall shop's name, when the target is "shop" (its door in a mall). */
   shop?: string;
@@ -115,9 +130,12 @@ export function themeOf(kind: StreetPlace["kind"]): Theme {
   return kind === "area" ? "residential" : kind === "hub" ? "office" : "station";
 }
 
-/** The walkable tile in front of a door: below it (GBA style), or above an exit facing up. */
-export function doorFront(door: { tile: GridTile; facing?: "up" }): GridTile {
-  return { x: door.tile.x, y: door.tile.y + (door.facing === "up" ? -1 : 1) };
+/** The walkable tile in front of a door: below it (GBA style), or on the side it faces. */
+export function doorFront(door: { tile: GridTile; facing?: DoorFacing }): GridTile {
+  const { x, y } = door.tile;
+  if (door.facing === "left") return { x: x - 1, y };
+  if (door.facing === "right") return { x: x + 1, y };
+  return { x, y: y + (door.facing === "up" ? -1 : 1) };
 }
 
 const STEPS: GridTile[] = [
@@ -554,6 +572,44 @@ function residential(b: Builder, name: string, isHome: boolean): GridTile {
     if (t) b.npc(t.x, t.y, rng.pick(sprites[id] ?? [0]), id, true);
   }
   return spawn;
+}
+
+/**
+ * The lane's regulars in a colony street: the Sabzi Wala with his thela on a footpath, and the
+ * kids with a bat looking for one more player. Placed last, with their own seeded dice, so the
+ * rest of the street is laid out exactly as before; never in front of a door.
+ */
+function mohalla(b: Builder, place: StreetPlace, spawn: GridTile): void {
+  const rng = seededRng(`${place.kind}:${place.id}:mohalla`);
+  const reach = reachableFrom(b, spawn);
+  const fronts = new Set(b.doors.map((d) => b.i(d.tile.x, d.tile.y + 1)));
+  const near = (x: number, y: number) => Math.abs(x - spawn.x) + Math.abs(y - spawn.y) < 3;
+  const spot = (x: number, y: number) =>
+    b.groundAt(x, y) === T.footpath && b.isFree(x, y) && reach.has(b.i(x, y)) && !fronts.has(b.i(x, y)) && !near(x, y);
+  const spots: GridTile[] = [];
+  for (let y = 1; y < b.height - 1; y++)
+    for (let x = 1; x < b.width - 2; x++) if (spot(x, y) && spot(x + 1, y)) spots.push({ x, y });
+  // The thela must not cut anything off: with it in place, only its own tile is lost.
+  const fits = ({ x, y }: GridTile) => {
+    const collide = [...b.collide];
+    collide[b.i(x + 1, y)] = true;
+    const after = reachableFrom({ width: b.width, height: b.height, collide }, spawn);
+    return after.has(b.i(x, y)) && after.size === reach.size - 1;
+  };
+  const at = rng.shuffle(spots).find(fits);
+  if (at) {
+    const { x, y } = at;
+    b.npc(x, y, NPC_SPRITES.uncle, "residential.sabziwala", false);
+    b.overlay(x + 1, y, T.handcart, true);
+    b.sign(x + 1, y, "Sabzi ka thela. Aaj ka rate mandi ke hisaab se. Dhaniya free.");
+  }
+  for (let tries = 0; tries < 200; tries++) {
+    const x = rng.int(1, b.width - 2);
+    const y = rng.int(1, b.height - 2);
+    if (near(x, y) || !b.isFree(x, y) || !reach.has(b.i(x, y)) || fronts.has(b.i(x, y))) continue;
+    b.npc(x, y, NPC_SPRITES.kid, "residential.gully-kids", false);
+    return;
+  }
 }
 
 function tower(b: Builder, x: number, band: Band, w: number, label: string): void {
@@ -1056,6 +1112,30 @@ function moreLife(b: Builder, theme: Theme, spawn: GridTile, marketBands: number
   }
 }
 
+/**
+ * The street's own people (locals.ts): rickshaw wallahs in Chandni Chowk, aspirants in
+ * Mukherjee Nagar, techies in Cyber City. Own seed, so every other person stays where they were.
+ */
+function addLocals(b: Builder, place: StreetPlace, spawn: GridTile, rng: Rng): void {
+  const kinds = localsFor(place);
+  const count = localCount(kinds.length, rng.next());
+  if (count === 0) return;
+  const reach = reachableFrom(b, spawn);
+  const doorFronts = new Set(b.doors.map((d) => b.i(doorFront(d).x, doorFront(d).y)));
+  for (let n = 0; n < count; n++) {
+    // The first kind is the most typical: it turns up twice as often.
+    const kind = (n < kinds.length ? kinds[n] : rng.pick([kinds[0], ...kinds])) as (typeof kinds)[number];
+    for (let tries = 0; tries < 200; tries++) {
+      const x = rng.int(1, b.width - 2);
+      const y = rng.int(1, b.height - 2);
+      if (!b.isFree(x, y) || !reach.has(b.i(x, y)) || doorFronts.has(b.i(x, y))) continue;
+      if (Math.abs(x - spawn.x) + Math.abs(y - spawn.y) < 3) continue;
+      b.npc(x, y, LOCAL_SPRITES[kind], localLineSet(kind), true);
+      break;
+    }
+  }
+}
+
 /** The neighbourhood for a place. Same place and options, same map. */
 export function generateNeighbourhood(place: StreetPlace, opts: NeighbourhoodOptions = {}): Neighbourhood {
   const theme = themeOf(place.kind);
@@ -1085,6 +1165,8 @@ export function generateNeighbourhood(place: StreetPlace, opts: NeighbourhoodOpt
   addBooths(b, spawn, seededRng(`${place.kind}:${place.id}:booths`), { minY: 2, maxY: NEIGHBOURHOOD_HEIGHT - 2 });
   addTransportSpots(b, place, spawn, seededRng(`${place.kind}:${place.id}:transport`));
   moreLife(b, theme, spawn, bands, seededRng(`${place.kind}:${place.id}:people`));
+  if (theme === "residential") mohalla(b, place, spawn);
+  addLocals(b, place, spawn, seededRng(`${place.kind}:${place.id}:locals`));
   return {
     theme,
     width: b.width,

@@ -4,22 +4,30 @@ import { AccountActions } from "../AuthPanel";
 import { Laptop } from "../Laptop";
 import { type Life, LifeSummary } from "../LifePanel";
 import { QrSheet } from "../MetroPanels";
+import { SoundSettings } from "../SoundSettings";
 import { DilliDiary } from "../social/DilliDiary";
 import { Kahaani } from "../social/Kahaani";
 import { Yaar } from "../social/Yaar";
 import { BATTERY, CARRIER, type PhoneApp } from "./apps";
 import { CalendarApp } from "./CalendarApp";
+import { Chauka } from "./Chauka";
 import { Gaadi } from "./Gaadi";
 import { Ghar } from "./Ghar";
 import { GigPartner } from "./GigPartner";
 import { Instaglam } from "./Instaglam";
 import { Jhola } from "./Jhola";
+import { Jugaad } from "./Jugaad";
 import { KaamChalu } from "./KaamChalu";
 import { KaamDhanda } from "./KaamDhanda";
 import { OldX } from "./OldX";
 import { Padhai } from "./Padhai";
+import { PassportApp } from "./PassportApp";
 import { PhonePaisa } from "./PhonePaisa";
+import { Rasoi } from "./Rasoi";
+import { Rishte } from "./Rishte";
+import { Taiyari } from "./Taiyari";
 import { Ubar } from "./Ubar";
+import { Ugao } from "./Ugao";
 import type { PhoneLife } from "./usePhoneLife";
 import { WhatsUpp } from "./WhatsUpp";
 import { Zeptoh } from "./Zeptoh";
@@ -52,6 +60,8 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
       return <Yaar bridge={deps.bridge} />;
     case "kahaani":
       return <Kahaani bridge={deps.bridge} />;
+    case "rishte":
+      return <Rishte bridge={deps.bridge} homeAreaId={deps.life.areaId} />;
     case "diary":
       return <DilliDiary bridge={deps.bridge} />;
     case "paisa":
@@ -60,10 +70,22 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
       );
     case "ghar":
       return <Ghar bridge={deps.bridge} />;
+    case "rasoi":
+      return <Rasoi bridge={deps.bridge} />;
+    case "chauka":
+      return <Chauka bridge={deps.bridge} />;
     case "kaamdhanda":
       return <KaamDhanda bridge={deps.bridge} />;
     case "padhai":
       return <Padhai bridge={deps.bridge} />;
+    case "passport":
+      return <PassportApp />;
+    case "ugao":
+      return <Ugao bridge={deps.bridge} />;
+    case "jugaad":
+      return <Jugaad bridge={deps.bridge} />;
+    case "taiyari":
+      return <Taiyari bridge={deps.bridge} />;
     case "zwiggy":
       return <Zwiggy bridge={deps.bridge} />;
     case "ubar":
@@ -106,6 +128,7 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
               📶 Network <span>{CARRIER}, one bar, full confidence</span>
             </li>
           </ul>
+          <SoundSettings />
           <LifeSummary life={deps.life} onErased={deps.onErased} />
           <AccountActions auth={deps.auth} />
         </div>

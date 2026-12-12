@@ -25,7 +25,10 @@ export const friendships = sqliteTable(
   (t) => [primaryKey({ columns: [t.playerId, t.friendId] })],
 );
 
-/** A weekend plan the Player said yes to (`<template>@<saturday>`), and whether they turned up. */
+/**
+ * A weekend plan the Player answered (`<template>@<saturday>`): said yes to, turned up for, or
+ * skipped (said no, or backed out). `accepted_at` is when they answered.
+ */
 export const friendPlans = sqliteTable(
   "friend_plans",
   {
@@ -33,7 +36,7 @@ export const friendPlans = sqliteTable(
       .notNull()
       .references(() => lives.playerId, { onDelete: "cascade" }),
     planId: text("plan_id").notNull(),
-    status: text("status", { enum: ["accepted", "done"] }).notNull(),
+    status: text("status", { enum: ["accepted", "done", "skipped"] }).notNull(),
     acceptedAt: integer("accepted_at", { mode: "timestamp_ms" }).notNull(),
     doneAt: integer("done_at", { mode: "timestamp_ms" }),
   },

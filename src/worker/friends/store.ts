@@ -1,4 +1,5 @@
 import { and, eq, gte, inArray, type SQL, sql } from "drizzle-orm";
+import type { BatchItem } from "drizzle-orm/batch";
 import type { Needs } from "../../shared/needs";
 import type { FriendAction } from "../../shared/social/friends";
 import type { Loan } from "../../shared/social/loan";
@@ -13,7 +14,7 @@ export type FriendshipState = {
   helpedWeek: string | null;
 };
 
-export type PlanState = { planId: string; status: "accepted" | "done" };
+export type PlanState = { planId: string; status: "accepted" | "done" | "skipped" };
 
 /**
  * All D1 access for Friendships, weekend plans and the loan. Anything that moves money or points
@@ -83,6 +84,28 @@ export function friendStore(db: Db) {
       return paid[0]?.bankBalance ?? null;
     },
 
+    /** Weekend outings kept, all time. */
+    async outingsDone(playerId: string): Promise<number> {
+      const rows = await db
+        .select({ planId: friendPlans.planId })
+        .from(friendPlans)
+        .where(and(eq(friendPlans.playerId, playerId), eq(friendPlans.status, "done")))
+        .all();
+      return rows.length;
+    },
+
+    /**
+     * A statement for another commit's batch: Friendship points up (creating the Friendship) or
+     * down (never below zero), only where `guard` holds.
+     */
+    pointsWrite(playerId: string, friendId: string, delta: number, guard: SQL): BatchItem<"sqlite"> {
+      if (delta >= 0) return addPoints(playerId, friendId, delta, guard);
+      return db
+        .update(friendships)
+        .set({ points: sql`max(0, ${friendships.points} - ${-delta})` })
+        .where(and(eq(friendships.playerId, playerId), eq(friendships.friendId, friendId), guard));
+    },
+
     async plans(playerId: string, planIds: string[]): Promise<PlanState[]> {
       if (planIds.length === 0) return [];
       const rows = await db
@@ -91,6 +114,15 @@ export function friendStore(db: Db) {
         .where(and(eq(friendPlans.playerId, playerId), inArray(friendPlans.planId, planIds)))
         .all();
       return rows;
+    },
+
+    /** The plans said yes to and not yet kept. */
+    async acceptedPlans(playerId: string): Promise<string[]> {
+      const rows = await db
+        .select({ planId: friendPlans.planId })
+        .from(friendPlans)
+        .where(and(eq(friendPlans.playerId, playerId), eq(friendPlans.status, "accepted")));
+      return rows.map((r) => r.planId);
     },
 
     /** Says yes to a plan. False if already accepted. */
@@ -103,28 +135,78 @@ export function friendStore(db: Db) {
       return rows.length > 0;
     },
 
-    /** Marks an accepted plan kept, adds the points and sets the needs, all or nothing. False if it was not open. */
-    async keepPlan(
+    /** The condition "this plan is still only accepted", for a commit that keeps it. */
+    planAccepted(playerId: string, planId: string): SQL {
+      return sql`exists (select 1 from ${friendPlans} where ${friendPlans.playerId} = ${playerId} and ${friendPlans.planId} = ${planId} and ${friendPlans.status} = 'accepted')`;
+    },
+
+    /**
+     * The statements that keep an outing, for an economy commit's `extra`: mark the plan done, add
+     * the Friendship points and set the needs, each only if the commit's save happened (`guard`).
+     */
+    keepOutingWrites(
       playerId: string,
       planId: string,
       friendId: string,
       points: number,
       needs: Needs,
       now: number,
+      guard: SQL,
+    ): BatchItem<"sqlite">[] {
+      return [
+        db
+          .update(friendPlans)
+          .set({ status: "done", doneAt: new Date(now) })
+          .where(
+            and(
+              eq(friendPlans.playerId, playerId),
+              eq(friendPlans.planId, planId),
+              eq(friendPlans.status, "accepted"),
+              guard,
+            ),
+          ),
+        addPoints(playerId, friendId, points, guard),
+        needsWrite(db, playerId, needs, now, guard),
+      ];
+    },
+
+    /**
+     * Skips a plan: says no to one not yet answered (`from` "none") or backs out of one accepted,
+     * and takes `penalty` Friendship points (never below zero), all or nothing. False if the plan
+     * was no longer in the state `from` says.
+     */
+    async skipPlan(
+      playerId: string,
+      planId: string,
+      friendId: string,
+      from: "none" | "accepted",
+      penalty: number,
+      now: number,
     ): Promise<boolean> {
-      const finish = db
-        .update(friendPlans)
-        .set({ status: "done", doneAt: new Date(now) })
-        .where(
-          and(eq(friendPlans.playerId, playerId), eq(friendPlans.planId, planId), eq(friendPlans.status, "accepted")),
-        )
-        .returning({ planId: friendPlans.planId });
-      const [done] = (await db.batch([
-        finish,
-        addPoints(playerId, friendId, points, sql`changes() > 0`),
-        needsWrite(db, playerId, needs, now, sql`changes() > 0`),
-      ])) as [{ planId: string }[], unknown, unknown];
-      return done.length > 0;
+      const answer =
+        from === "none"
+          ? db
+              .insert(friendPlans)
+              .values({ playerId, planId, status: "skipped", acceptedAt: new Date(now) })
+              .onConflictDoNothing()
+              .returning({ planId: friendPlans.planId })
+          : db
+              .update(friendPlans)
+              .set({ status: "skipped" })
+              .where(
+                and(
+                  eq(friendPlans.playerId, playerId),
+                  eq(friendPlans.planId, planId),
+                  eq(friendPlans.status, "accepted"),
+                ),
+              )
+              .returning({ planId: friendPlans.planId });
+      const lose = db
+        .update(friendships)
+        .set({ points: sql`max(0, ${friendships.points} - ${penalty})` })
+        .where(and(eq(friendships.playerId, playerId), eq(friendships.friendId, friendId), sql`changes() > 0`));
+      const [answered] = (await db.batch([answer, lose])) as [{ planId: string }[], unknown];
+      return answered.length > 0;
     },
 
     async loan(playerId: string): Promise<Loan | null> {

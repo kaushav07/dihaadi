@@ -1,0 +1,36 @@
+.tut-hint {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  top: 64px;
+  max-width: 420px;
+  margin: 0 auto;
+  z-index: 40;
+  padding: 10px 12px;
+  background: #fffdf4;
+  color: #1a1238;
+  border: 2px solid #e2a63a;
+  border-radius: 14px;
+  font-size: 14px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+.tut-hint p {
+  margin: 0 0 8px;
+}
+.tut-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.tut-row button {
+  min-height: 32px;
+  min-width: 56px;
+  border: 2px solid #c9b77a;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 13px;
+}
+.tut-row .tut-ok {
+  background: #ffd98a;
+  font-weight: 700;
+}

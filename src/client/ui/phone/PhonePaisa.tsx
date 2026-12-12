@@ -1,10 +1,10 @@
 import { useEffect, useState } from "preact/hooks";
 import { realToGame } from "../../../shared/clock";
-import type { FdTerm } from "../../../shared/economy/invest";
+import { FD_TERMS, type FdTerm } from "../../../shared/economy/invest";
 import type { Bridge } from "../../bridge";
 import { act, errorText, useEconomy } from "../../economy-state";
 import { formatRupees } from "../../juice";
-import { fetchUpi, type UpiTxn } from "../../net/economy";
+import { type EconomyView, fetchUpi, type UpiTxn } from "../../net/economy";
 import { toast } from "../../toasts";
 import { Laptop } from "../Laptop";
 import "./Economy.css";
@@ -71,6 +71,13 @@ function History() {
 }
 
 /** PhonePaisa: the UPI passbook, FDs and the SIP, the Udhaar card, net worth and payslips. */
+/** The bazaar bachat under net worth: rupees saved haggling, and the best deal. */
+export function bachatLine(b: EconomyView["bazaar"] | undefined): string {
+  if (!b || b.deals === 0) return "Bazaar bachat: abhi tak zero. Sarojini bula raha hai. 🛍️";
+  const best = b.best ? ` Best: ${b.best.item}, ${formatRupees(b.best.saved)} bachaye.` : "";
+  return `Bazaar bachat: ${formatRupees(b.bachat)} over ${b.deals} ${b.deals === 1 ? "deal" : "deals"} 🤝.${best}`;
+}
+
 export function PhonePaisa({ bridge, upiId }: { bridge: Bridge; upiId: string }) {
   const [tab, setTab] = useState<Tab>("upi");
   const [fd, setFd] = useState({ amount: 10_000, term: 12 as FdTerm });
@@ -139,7 +146,7 @@ export function PhonePaisa({ bridge, upiId }: { bridge: Bridge; upiId: string })
                 value={fd.term}
                 onChange={(e) => setFd({ ...fd, term: Number((e.target as HTMLSelectElement).value) as FdTerm })}
               >
-                {([6, 12, 24] as const).map((t) => (
+                {FD_TERMS.map((t) => (
                   <option key={t} value={t}>
                     {t} months · {v.savings.rates[t]}%
                   </option>
@@ -297,6 +304,16 @@ export function PhonePaisa({ bridge, upiId }: { bridge: Bridge; upiId: string })
             <li>
               SIP <span>{formatRupees(v.netWorth.sip)}</span>
             </li>
+            {v.netWorth.funds > 0 && (
+              <li>
+                Other funds (Ugao) <span>{formatRupees(v.netWorth.funds)}</span>
+              </li>
+            )}
+            {v.netWorth.gold > 0 && (
+              <li>
+                Gold <span>{formatRupees(v.netWorth.gold)}</span>
+              </li>
+            )}
             <li>
               Rent deposit <span>{formatRupees(v.netWorth.deposit)}</span>
             </li>
@@ -313,6 +330,7 @@ export function PhonePaisa({ bridge, upiId }: { bridge: Bridge; upiId: string })
             </li>
           </ul>
           <p class="ec-muted">Sent home so far: {formatRupees(v.family.sentHome)} ❤️</p>
+          <p class="ec-muted">{bachatLine(v.bazaar)}</p>
         </section>
       )}
 

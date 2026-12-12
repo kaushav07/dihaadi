@@ -1,6 +1,7 @@
 import type { ShowView, TicketView } from "../../shared/cinema";
 import { clockOffset } from "../../shared/clock";
 import type { ActiveGig, GigApp, GigOffer, GigStats, GigWheels } from "../../shared/gigs";
+import type { HaggleMove } from "../../shared/haggle";
 import type { Needs } from "../../shared/needs";
 import type { RideMode, RideQuote } from "../../shared/ride";
 import type { ShopItem } from "../../shared/schema/shop";
@@ -29,15 +30,18 @@ export async function fetchLocation(): Promise<{ location: LocationView; offset:
 }
 
 export type TravelResult =
-  | { ok: true; place: Place; trip: Trip; now: number; bankBalance: number }
+  | { ok: true; place: Place; trip: Trip; now: number; bankBalance: number; minutes?: number }
   | { ok: false; error: string };
 
-/** Starts a metro trip; the server checks the route and takes the fare. */
-export async function travelTo(to: Place): Promise<TravelResult> {
+/**
+ * Starts a trip on foot: to or from a station, or with `mode` "walk" through a street exit to the
+ * place next door. The server checks the way and takes any fare.
+ */
+export async function travelTo(to: Place, mode?: "walk"): Promise<TravelResult> {
   const res = await apiFetch("/api/travel", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ to }),
+    body: JSON.stringify(mode ? { to, mode } : { to }),
   });
   const body = (await res.json().catch(() => ({}))) as { error?: string };
   if (!res.ok) return { ok: false, error: body.error ?? `http_${res.status}` };
@@ -121,12 +125,35 @@ export async function fetchShop(): Promise<ShopState | null> {
 }
 
 export type BuyResult =
-  | { ok: true; item: ShopItem; ate: boolean; needs?: Needs; bankBalance: number; ticked?: string[] }
+  | {
+      ok: true;
+      item: ShopItem;
+      ate: boolean;
+      needs?: Needs;
+      bankBalance: number;
+      ticked?: string[];
+      /** Mood points a treat lifted (an ice cream at India Gate), once a game day. */
+      moodLift?: number;
+      /** A haggle won: what it saved, the bachat so far, and the mood it lifted. */
+      bargain?: { saved: number; bachat: number; mood: number };
+    }
   | { ok: false; error: string };
 
-/** Buys at the counter of `shop`; eats it here unless `eat` is false (goods always go in the bag). */
-export async function buyItem(shop: string, itemId: string, eat: boolean, pay: PayVia = "upi"): Promise<BuyResult> {
-  const { res, body } = await postJson("/api/shop/buy", { shop, itemId, eat, pay });
+/** A haggle to buy with: the game day it began and the Player's moves (shared/haggle.ts). */
+export type HaggleBuy = { day: string; moves: HaggleMove[] };
+
+/**
+ * Buys at the counter of `shop`; eats it here unless `eat` is false (goods always go in the bag).
+ * Goods at a street-market stall are priced by `haggle`, replayed on the server.
+ */
+export async function buyItem(
+  shop: string,
+  itemId: string,
+  eat: boolean,
+  pay: PayVia = "upi",
+  haggle?: HaggleBuy,
+): Promise<BuyResult> {
+  const { res, body } = await postJson("/api/shop/buy", { shop, itemId, eat, pay, ...(haggle ? { haggle } : {}) });
   if (!res.ok) return { ok: false, error: errorOf(res, body) };
   return { ok: true, ...(body as Omit<Extract<BuyResult, { ok: true }>, "ok">) };
 }
@@ -271,7 +298,7 @@ export async function finishFilm(ticketId: string): Promise<WatchResult> {
 /** A study sitting as the API shows it. */
 export type StudySitting = {
   id: string;
-  kind: "course" | "self";
+  kind: "course" | "self" | "exam";
   courseId: string | null;
   name: string;
   skillId: string;

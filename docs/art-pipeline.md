@@ -14,15 +14,15 @@ Match `docs/design/art-style-reference.png`: bright, saturated colours, a dark 1
 
 ## Files
 
-| Purpose                                          | Path                                    |
-| ------------------------------------------------ | --------------------------------------- |
-| Tileset image (4 columns, 16px tiles)            | `public/assets/placeholder/tileset.png` |
-| Avatar sheet (3 columns x 4 rows, 16px frames)   | `public/assets/placeholder/avatar.png`  |
-| NPC sheets (twenty avatar-style sheets in a row) | `public/assets/placeholder/npcs.png`    |
-| Brand emblems (8 columns, 16px frames)           | `public/assets/placeholder/emblems.png` |
-| Home room map (Tiled JSON)                       | `public/assets/maps/home-room.json`     |
-| Asset keys                                       | `src/client/game/assets.ts`             |
-| Loading                                          | `src/client/scenes/BootScene.ts`        |
+| Purpose                                                | Path                                    |
+| ------------------------------------------------------ | --------------------------------------- |
+| Tileset image (4 columns, 16px tiles)                  | `public/assets/placeholder/tileset.png` |
+| Avatar sheet (3 columns x 4 rows, 16px frames)         | `public/assets/placeholder/avatar.png`  |
+| NPC sheets (thirty-three avatar-style sheets in a row) | `public/assets/placeholder/npcs.png`    |
+| Brand emblems (8 columns, 16px frames)                 | `public/assets/placeholder/emblems.png` |
+| Home room map (Tiled JSON)                             | `public/assets/maps/home-room.json`     |
+| Asset keys                                             | `src/client/game/assets.ts`             |
+| Loading                                                | `src/client/scenes/BootScene.ts`        |
 
 Tileset tile ids (0-based; Tiled shows the same ids, the JSON stores id + 1). Ids 0-11 are indoor and used by the Tiled rooms; 12-63 are outdoor and used by the generated neighbourhoods (`src/shared/world/tiles.ts` names them). New tiles are always appended, so existing ids never move.
 
@@ -192,16 +192,86 @@ Seasons, festivals and street events (ids 320-351), tileset 352 tiles / 1408px t
 | 334 | Ravan effigy, head \* | 350 | festival stall \*          |
 | 335 | Ravan effigy, body \* | 351 | angithi and chai kettle \* |
 
-Ids 384-415 are reserved. Friends' adda (ids 416-447), tileset 448 tiles / 1792px tall:
+Ids 384-415 are reserved. Friends' adda (ids 416-447):
 
 | Id  | Tile                      |
 | --- | ------------------------- |
 | 416 | red plastic chair \*      |
 | 417 | stool with two kulhads \* |
 
+Walking links and India Gate (ids 528-559; 448-527 left for other work), tileset 560 tiles / 2240px tall:
+
+| Id                                                                             | Tile                                                     |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| 528                                                                            | street exit: paved gap in the boundary wall, bollards    |
+| 529                                                                            | green Delhi direction board on two poles \*              |
+| 530                                                                            | Thandi Sadak ice-cream cart, its own snowflake emblem \* |
+| Office life (ids 592-623, the rest reserved), tileset 624 tiles / 2496px tall: |
+
+| Id  | Tile                      | Id  | Tile                          |
+| --- | ------------------------- | --- | ----------------------------- |
+| 592 | standing desk \*          | 600 | birthday cake \*              |
+| 593 | ping-pong table, left \*  | 601 | fire extinguisher \*          |
+| 594 | ping-pong table, right \* | 602 | Diwali mithai boxes \*        |
+| 595 | old teak desk \*          | 603 | heritage terrazzo floor       |
+| 596 | CP colonnade (wall)       | 604 | brick wall with neon          |
+| 597 | balcony railing \*        | 605 | tea-coffee vending machine \* |
+| 598 | arched window (wall)      | 606 | fire assembly point board \*  |
+| 599 | biometric attendance \*   | 607 | your desk \*                  |
+
+Bazaars by district, ids 624-655, tileset 656 tiles / 2624px tall:
+
+| Id  | Tile                             |
+| --- | -------------------------------- |
+| 624 | export-surplus clothes heap \*   |
+| 625 | pegboard of tees, Rs 100 card \* |
+| 626 | lehenga mannequin \*             |
+| 627 | sherwani rack \*                 |
+| 628 | phone accessory wall \*          |
+| 629 | suit bolts on a takht \*         |
+| 630 | mehendi stool and cones \*       |
+| 631 | dahi bhalle cart \*              |
+| 632 | spice mounds in pans \*          |
+| 633 | dry fruit sacks \*               |
+| 634 | silver glass counter \*          |
+| 635 | kinari reels \*                  |
+| 636 | paratha tawa \*                  |
+| 637 | jalebi kadhai \*                 |
+| 638 | jhumka board \*                  |
+| 639 | embroidered bag stack \*         |
+| 640 | prayer flag stall \*             |
+| 641 | laptop counter \*                |
+| 642 | repair bench \*                  |
+| 643 | refurb laptop stack \*           |
+| 644 | kurti rack \*                    |
+| 645 | cafe table and parasol \*        |
+| 646 | stone paving (ground)            |
+| 647 | brick lane (ground)              |
+| 648 | square tiles (ground)            |
+| 649 | blue tarp awning \*              |
+| 650 | maroon-gold awning \*            |
+| 651 | saffron awning \*                |
+| 652 | prayer-flag awning \*            |
+| 653 | loaded thela \*                  |
+| 654 | Rs 100 price board \*            |
+| 655 | sack pile \*                     |
+
+Delhi Passport stamps, ids 736-751 (drawn inside the passport book's postmark rings, not in maps), tileset 752 tiles / 3008px tall:
+
+| Id  | Tile                         | Id  | Tile                 |
+| --- | ---------------------------- | --- | -------------------- |
+| 736 | metro train, head on \*      | 744 | India Gate arch \*   |
+| 737 | buffer stop at line's end \* | 745 | sandstone minaret \* |
+| 738 | Namo Bharat train \*         | 746 | lotus on water \*    |
+| 739 | steel thali \*               | 747 | Mughal dome \*       |
+| 740 | momos in a steamer \*        | 748 | rupee note \*        |
+| 741 | seekh kebabs \*              | 749 | gold star medal \*   |
+| 742 | paratha with white butter \* | 750 | clay diya \*         |
+| 743 | chaat in a leaf dona \*      | 751 | two friends \*       |
+
 \* Overlay tiles: transparent around the object, painted on top of a ground or wall tile.
 
-Avatar sheet rows are down, left, right, up. In each row, frame 0 is the idle pose and frames 1 and 2 are the walk steps. `npcs.png` holds twenty sheets in the same layout side by side, so it is 60 frames wide. The order is in `NPC_SPRITES` (`src/shared/world/tiles.ts`): 0 aunty, 1 uncle, 2 office guy, 3 security guard, 4 student, 5 office woman, 6-7 blank (reserved), 8 hawker, 9 tourist, 10 jogger, 11 priest, 12 peacock, 13 monkey, 14 nilgai, 15 deer, 16 duck, 17 dog, 18 cow, 19 kid. The animal sheets use the same rows and frames, drawn four-legged (or winged) inside 16x16.
+Avatar sheet rows are down, left, right, up. In each row, frame 0 is the idle pose and frames 1 and 2 are the walk steps. `npcs.png` holds thirty-three sheets in the same layout side by side, so it is 99 frames wide. The order is in `NPC_SPRITES` (`src/shared/world/tiles.ts`): 0 aunty, 1 uncle, 2 office guy, 3 security guard, 4 student, 5 office woman, 6-7 blank (reserved), 8 hawker, 9 tourist, 10 jogger, 11 priest, 12 peacock, 13 monkey, 14 nilgai, 15 deer, 16 duck, 17 dog, 18 cow, 19 kid, 20 cat, 21 pigeon, 22 dog2, 23 dog walker, 24 rickshaw wallah, 25 porter, 26 UPSC aspirant, 27 coaching tout, 28 gym bro, 29 Punjabi aunty, 30 techie, 31 DU student, 32 chai break. The animal sheets use the same rows and frames, drawn four-legged (or winged) inside 16x16.
 
 `emblems.png` holds original 16x16 pixel badges that evoke a brand (yellow arches on red, a domino tile, a striped bucket), never a copy of a real logo. Frames follow `data/world/emblems.json`: brands, then the parody Companies, then one icon per Outlet kind, which is what any other Outlet shows. `src/shared/world/emblems.ts` matches names to frames. To add a brand, append its id to `brands` (that shifts the Company and kind frames, which are looked up by id, so nothing else changes) and add a painter in `scripts/placeholder-emblems.mjs`.
 

@@ -2,7 +2,9 @@ import type { BatchItem } from "drizzle-orm/batch";
 import { realToGame } from "../../shared/clock";
 import { companies } from "../../shared/companies";
 import { bossEventFor } from "../../shared/economy/career";
+import { passOut } from "../../shared/economy/civil-services";
 import { addMood, callOn, missCall, missedCallText, SEND_OFF } from "../../shared/economy/family";
+import { flatFor, gameWeek, settleWeeks } from "../../shared/economy/flatmates";
 import { addMonths } from "../../shared/economy/months";
 import {
   countMilestone,
@@ -39,6 +41,26 @@ function lastEndedCall(playerId: string, now: number) {
     if (call && (back > 0 || t.hour >= call.to)) return call;
   }
   return null;
+}
+
+/** Notes from settled flat weeks kept in the inbox at most, so a long break does not flood it. */
+const FLAT_NOTES = 3;
+
+/**
+ * The household for the current lease (made for a new shared flat, dropped on leaving one), with
+ * the weeks that ended since it was last seen settled. The same object when nothing changed.
+ */
+export function catchUpFlat(state: EconomyState, playerId: string, now: number): EconomyState {
+  const week = gameWeek(realToGame(now));
+  const household = flatFor(state.flat, state.lease, playerId, week);
+  if (!household) return state.flat === null ? state : { ...state, flat: null };
+  if (household.week >= week) return household === state.flat ? state : { ...state, flat: household };
+  const r = settleWeeks(household, week, playerId);
+  let next: EconomyState = { ...state, flat: r.flat };
+  if (r.mood !== 0) next = { ...next, mood: addMood(next.mood, r.mood, now) };
+  const month = gameMonthKey(gameMonthOf(now));
+  for (const text of r.notes.slice(-FLAT_NOTES)) next = notify(next, { month, kind: "home", text });
+  return next;
 }
 
 /**
@@ -135,6 +157,17 @@ export async function syncEconomy(db: Db, playerId: string, now: number): Promis
     };
   }
 
+  // The Foundation Course ends: the first posting.
+  const posted = passOut(state.civil, now);
+  if (posted && currentJob) {
+    changed = true;
+    state = notify(
+      { ...state, civil: posted.civil },
+      { month: thisMonth, kind: "career", text: `Passed out of LBSNAA: posted as ${posted.job.title}.` },
+    );
+    extras.push((g) => store.updateJob(playerId, g, posted.job));
+  }
+
   // Each ended month.
   const months = state.settledThrough ? monthsBetween(addMonths(state.settledThrough, 1), thisMonth, MAX_MONTHS) : [];
   for (const month of months) {
@@ -203,6 +236,13 @@ export async function syncEconomy(db: Db, playerId: string, now: number): Promis
       },
     );
     moves.push({ amount: SEND_OFF, note: "Mummy-Papa ne bheje: PG ke liye" });
+    changed = true;
+  }
+
+  // The flat: a shared lease brings its flatmates, and each week that ended settles the rota.
+  const flat = catchUpFlat(state, playerId, now);
+  if (flat !== state) {
+    state = flat;
     changed = true;
   }
 

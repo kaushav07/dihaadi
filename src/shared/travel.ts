@@ -4,13 +4,15 @@ import type { MetroNetwork, MetroRoute } from "./metro";
 import { MapId, type NcrMap } from "./schema/map";
 
 /**
- * Where a Player can be on the NCR Map: their Home, a metro station, or a work
- * hub (where Company offices are).
+ * Where a Player can be on the NCR Map: their Home, a metro station, a work
+ * hub (where Company offices are), or another residential Area's street, reached
+ * on foot from a neighbouring place (their own Area is always `home`).
  */
 export const PlaceSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("home") }),
   z.object({ kind: z.literal("station"), id: MapId }),
   z.object({ kind: z.literal("hub"), id: MapId }),
+  z.object({ kind: z.literal("area"), id: MapId }),
 ]);
 export type Place = z.infer<typeof PlaceSchema>;
 
@@ -51,6 +53,19 @@ export function placeFromKey(key: string): Place | null {
 }
 
 /**
+ * The street a place opens onto, as one string: Home is its Area's street (`area:<id>`), the
+ * same key a visited Area has, so the two compare equal.
+ */
+export function streetKey(place: Place, homeAreaId: string): string {
+  return place.kind === "home" ? `area:${homeAreaId}` : placeKey(place);
+}
+
+/** The place as the server stores it: the Player's own Area is always Home. */
+export function canonicalPlace(place: Place, homeAreaId: string): Place {
+  return place.kind === "area" && place.id === homeAreaId ? HOME : place;
+}
+
+/**
  * The live presence room for a place, or null for Home, which is private.
  * Hub and station ids can be the same (`ito`), so the kind is part of the id.
  */
@@ -64,6 +79,7 @@ export function placeStations(map: Pick<NcrMap, "stations" | "areas" | "hubs">, 
     return map.stations.some((s) => s.id === place.id) ? [place.id] : null;
   }
   if (place.kind === "hub") return map.hubs.find((h) => h.id === place.id)?.nearestStationIds ?? null;
+  if (place.kind === "area") return map.areas.find((a) => a.id === place.id)?.nearestStationIds ?? null;
   return map.areas.find((a) => a.id === homeAreaId)?.nearestStationIds ?? null;
 }
 
@@ -87,7 +103,7 @@ export function planTrip(
   const fromStations = placeStations(map, from, homeAreaId);
   const toStations = placeStations(map, to, homeAreaId);
   if (!fromStations || !toStations) return "unknown_place";
-  if (placeKey(from) === placeKey(to)) return "same_place";
+  if (streetKey(from, homeAreaId) === streetKey(to, homeAreaId)) return "same_place";
   const route = network.route(fromStations, toStations);
   if (!route) return "no_route";
   const access = (from.kind === "station" ? 0 : ACCESS_MINUTES) + (to.kind === "station" ? 0 : ACCESS_MINUTES);

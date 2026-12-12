@@ -52,6 +52,18 @@ export const ALL_SEATS: readonly string[] = SEAT_ROWS.flatMap((row) =>
   Array.from({ length: SEATS_PER_ROW }, (_, k) => `${row}${k + 1}`),
 );
 
+/** Two side-by-side free seats for a date, Prime rows first; null if none are left together. */
+export function pairOfSeats(taken: ReadonlySet<string>): [string, string] | null {
+  for (const row of ["E", "D", "F", "G", "C", "B", "A", "H"]) {
+    for (let n = 1; n < SEATS_PER_ROW; n += 2) {
+      const a = `${row}${n}`;
+      const b = `${row}${n + 1}`;
+      if (!taken.has(a) && !taken.has(b)) return [a, b];
+    }
+  }
+  return null;
+}
+
 export function isSeat(seat: string): boolean {
   return ALL_SEATS.includes(seat);
 }

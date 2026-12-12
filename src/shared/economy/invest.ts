@@ -7,9 +7,13 @@ import { addMonths, monthsApart } from "./months";
  * Returns are simulated but deterministic: the fund's NAV for a month is the same for everyone.
  */
 
-export type FdTerm = 6 | 12 | 24;
-/** Yearly rates by term in game months, in percent (around SBI's 2026 retail card). */
-export const FD_RATES: Readonly<Record<FdTerm, number>> = { 6: 5.75, 12: 6.25, 24: 6.4 };
+export const FD_TERMS = [6, 12, 24, 36] as const;
+export type FdTerm = (typeof FD_TERMS)[number];
+/**
+ * Yearly rates by term in game months, in percent: a 2025-style card (big banks paid about
+ * 6.5% for six months up to about 7.25% for three years before the cuts).
+ */
+export const FD_RATES: Readonly<Record<FdTerm, number>> = { 6: 6.5, 12: 6.8, 24: 7, 36: 7.25 };
 export const FD_MIN = 5_000;
 /** Breaking early pays this many percentage points less, on the time actually held. */
 export const FD_BREAK_PENALTY = 1;
@@ -82,12 +86,16 @@ export function navOf(month: MonthKey): number {
 export type Sip = { monthly: number; units: number; invested: number; active: boolean };
 export const SIP_MIN = 500;
 
-/** Buys this month's units: whole rupees in, units to four decimals. */
+/**
+ * Buys this month's units: whole rupees in, units to four decimals rounded down (rounding up
+ * would hand out a sliver of a unit nobody paid for).
+ */
 export function sipBuy(sip: Sip, month: MonthKey): Sip {
-  const units = Math.round((sip.monthly / navOf(month)) * 10_000) / 10_000;
+  const units = Math.floor((sip.monthly / navOf(month)) * 10_000 + 1e-7) / 10_000;
   return { ...sip, units: Math.round((sip.units + units) * 10_000) / 10_000, invested: sip.invested + sip.monthly };
 }
 
+/** What the units are worth this month, in whole rupees rounded down. */
 export function sipValue(sip: Sip, month: MonthKey): number {
-  return Math.round(sip.units * navOf(month));
+  return Math.floor(sip.units * navOf(month) + 1e-6);
 }

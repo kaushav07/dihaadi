@@ -1,6 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import { type FriendAction, friendById, LEVEL_POINTS } from "../../../shared/social/friends";
-import { planWhen } from "../../../shared/social/plans";
+import { outingShare, planWhen } from "../../../shared/social/plans";
 import { tellLine } from "../../../shared/social/story";
 import type { Bridge } from "../../bridge";
 import {
@@ -9,9 +9,9 @@ import {
   type FriendsState,
   fetchFriends,
   friendAct,
-  keepPlan,
   lendLoan,
   remindLoan,
+  skipPlan,
 } from "../../net/social";
 import { toast } from "../../toasts";
 import "./Social.css";
@@ -33,6 +33,8 @@ const ERRORS: Record<string, string> = {
   not_today: "Plan aaj nahi hai.",
   plan_over: "Plan nikal gaya. Agli baar.",
   in_transit: "Raste mein ho abhi.",
+  already_answered: "Iska jawab de diya hai.",
+  not_offered: "Ye plan ab nahi hai.",
 };
 
 /** A friend's progress to the next level, 0 to 100. */
@@ -119,13 +121,13 @@ export function Yaar({ bridge }: { bridge: Bridge }) {
         <h3>Weekend plans</h3>
         {state.plans.length === 0 && <p class="so-empty">Pehle dosti karo. Plans phir aayenge.</p>}
         {state.plans.map((p) => (
-          <article key={p.planId} class={p.status === "done" ? "so-card so-done" : "so-card"}>
+          <article key={p.planId} class={p.status === "done" || p.status === "skipped" ? "so-card so-done" : "so-card"}>
             <strong>
               {friendById(p.friend)?.name}: {p.placeName}
             </strong>
             <p>{p.ask}</p>
             <small>
-              {planWhen(p)} · +{p.energy} energy
+              {planWhen(p)} · {p.placeName} · aapka hissa ~₹{outingShare(p)} (UPI)
             </small>
             {p.status === "none" && p.open && (
               <div class="so-actions">
@@ -137,20 +139,31 @@ export function Yaar({ bridge }: { bridge: Bridge }) {
                 >
                   Haan, chalte hain!
                 </button>
-              </div>
-            )}
-            {p.status === "accepted" && (
-              <div class="so-actions">
-                <button
-                  type="button"
-                  class="so-btn so-btn-go"
-                  disabled={busy}
-                  onClick={() => void run(() => keepPlan(p.planId))}
-                >
-                  Pahunch gaya!
+                <button type="button" class="so-btn" disabled={busy} onClick={() => void run(() => skipPlan(p.planId))}>
+                  Is baar nahi
                 </button>
               </div>
             )}
+            {p.status === "accepted" && (
+              <>
+                <small>
+                  Pakka! Waqt pe {p.placeName} pahuncho, {friendById(p.friend)?.name} wahin milenge. Unse baat karo.
+                </small>
+                {p.open && (
+                  <div class="so-actions">
+                    <button
+                      type="button"
+                      class="so-btn"
+                      disabled={busy}
+                      onClick={() => void run(() => skipPlan(p.planId))}
+                    >
+                      Cancel karna padega
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+            {p.status === "skipped" && <small>Is baar skip kiya.</small>}
             {p.status === "done" && <small>✓ Plan pura hua</small>}
           </article>
         ))}

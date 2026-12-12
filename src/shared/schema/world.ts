@@ -18,6 +18,8 @@ export const npcLinesSchema = z.object({
   venue: z.record(idSchema, npcCharacterSchema),
   /** People and animals in markets and at landmarks. */
   zone: z.record(idSchema, npcCharacterSchema),
+  /** People who make one part of the city feel like itself (shared/world/locals.ts). */
+  local: z.record(idSchema, npcCharacterSchema),
 });
 
 export type NpcCharacter = z.infer<typeof npcCharacterSchema>;
@@ -101,6 +103,8 @@ export const landmarkSchema = z.object({
   features: z.array(z.string().min(1)).min(1),
   /** Metro stations nearby, nearest first; the first one's street has the gate in. */
   nearestStationIds: z.array(idSchema).min(1),
+  /** Other nearby stations whose streets (and their Areas') get a gate in too (India Gate from Khan Market). */
+  gateAt: z.array(idSchema).optional(),
   city: z.string().min(1),
   /** Position on the 0-1000 map grid. */
   x: z.number().min(0).max(1000),

@@ -1,5 +1,14 @@
 import type { Outlet, OutletKind } from "../schema/world";
-import { EMPTY, type GridTile, type StreetDoor, type StreetNpc, type StreetSign, type WalkMap } from "./neighbourhood";
+import {
+  EMPTY,
+  type GridTile,
+  reachableFrom,
+  type StreetDoor,
+  type StreetNpc,
+  type StreetSign,
+  type WalkMap,
+} from "./neighbourhood";
+import { type OfficeTheme, officeTheme } from "./office-theme";
 import { type Rng, seededRng } from "./random";
 import { NPC_SPRITES, T } from "./tiles";
 
@@ -20,12 +29,33 @@ export type Venue = WalkMap & {
   labels: VenueLabel[];
   /** Which layout was used, for tests and notes ("cafe", "cubicles"...). */
   style: string;
+  /** In an office: where its office life happens. */
+  office?: OfficeSpots;
+};
+
+/**
+ * The places in an office the Player uses, the same in every building: the biometric machine to
+ * punch in at, the chai point with a seat for each friend (office buddy first, at the counter),
+ * the pantry counter (birthday cakes, Diwali mithai) with its table, and in a Company's own tower
+ * the Player's desk.
+ */
+export type OfficeSpots = {
+  theme: OfficeTheme;
+  punch: GridTile;
+  friendSeats: GridTile[];
+  pantry: GridTile[];
+  /** The pantry table where an event's cake or mithai goes. */
+  eventTable: GridTile;
+  desk: GridTile | null;
 };
 
 /** The inside of an Outlet. `seed` is unique per place and Outlet, for example "hub:cyber-city:3". */
 export type OutletVenue = { kind: "outlet"; outlet: Outlet; seed: string };
-/** An office tower. `company` is the parody Company's id when the tower is theirs. */
-export type OfficeVenue = { kind: "office"; label: string; company?: string };
+/**
+ * An office tower. `company` is the parody Company's id when the tower is theirs; `hub` and `city`
+ * say which building it is (see office-theme.ts), a Gurugram glass tower when not given.
+ */
+export type OfficeVenue = { kind: "office"; label: string; company?: string; hub?: string; city?: string };
 
 /** The office layouts. The five Companies have their own; other towers get one by seed. */
 export type OfficeStyle = "open" | "cubicles" | "pods" | "training" | "startup" | "consulting";
@@ -571,6 +601,22 @@ export function officeStyle(spec: OfficeVenue): OfficeStyle {
   return seededRng(`office-style:${spec.label}`).pick(["open", "cubicles", "pods", "open", "pods"] as OfficeStyle[]);
 }
 
+/** The building an office tower is in. */
+export function themeOf(spec: OfficeVenue): OfficeTheme {
+  return officeTheme({ hubId: spec.hub, cityId: spec.city, companyId: spec.company });
+}
+
+/**
+ * The work floor for a building: an IT park is all cubicles, a startup loft is a startup, a
+ * heritage floor rows of old desks; a glass tower lays out the Company's way (or the tower's).
+ */
+function workStyleFor(theme: OfficeTheme, style: OfficeStyle): OfficeStyle | "heritage" {
+  if (theme === "itpark") return "cubicles";
+  if (theme === "startup") return "startup";
+  if (theme === "heritage") return "heritage";
+  return style;
+}
+
 /** Office floor plan, top to bottom (rows on a 26-row floor). */
 const OFFICE_HEIGHT = 26;
 /** Glass rooms along the windows: rows 2-5 inside, glass on row 6. */
@@ -584,7 +630,16 @@ const BOTTOM_AISLE = 17;
 const SERVICE_TOP = 18;
 
 type RowKind = "chairDown" | "desk" | "chairUp" | "partition" | "aisle";
-type WorkFloor = { rows: RowKind[]; cluster: number; gap: number; seated: number };
+type WorkFloor = { rows: RowKind[]; cluster: number; gap: number; seated: number; desk?: number };
+
+/** A heritage floor: rows of old teak desks, wide apart under the high ceiling. */
+const HERITAGE_WORK: WorkFloor = {
+  rows: ["desk", "chairUp", "aisle", "desk", "chairUp", "aisle", "desk", "chairUp", "aisle"],
+  cluster: 3,
+  gap: 3,
+  seated: 0.5,
+  desk: T.oldDesk,
+};
 
 /** How each style fills the work floor (rows 8-16): benches, cubicles, pods or training rows. */
 const WORK: Record<OfficeStyle, WorkFloor> = {
@@ -647,6 +702,13 @@ const OFFICE_FLOORS: Record<OfficeStyle, { base: number[]; carpets: number[] }> 
   training: { base: [T.carpetGrey], carpets: [OFFICE_CARPET] },
   startup: { base: [T.concrete], carpets: [T.carpetOrange, T.carpetGreen, T.carpetBlue] },
   consulting: { base: [T.marble], carpets: [T.carpetGrey] },
+};
+
+/** Each building's floor, where it has its own: terrazzo under old desks, an IT park's grey carpet. */
+const THEME_FLOORS: Partial<Record<OfficeTheme, { base: number[]; carpets: number[] }>> = {
+  heritage: { base: [T.terrazzo], carpets: [T.floorWood] },
+  itpark: { base: [T.carpetGrey], carpets: [T.carpetBlue, OFFICE_CARPET] },
+  startup: { base: [T.concrete], carpets: [T.carpetOrange, T.carpetGreen, T.carpetBlue] },
 };
 
 /** Signature floors: Zomatoe's red, Toggle's warm wood under bright carpets. */
@@ -767,7 +829,7 @@ function topRoom(r: Room, x0: number, x1: number, kind: TopRoomKind, name: strin
 }
 
 /** The work floor: clusters of desks on carpet, chairs round them, aisles between. */
-function workFloor(r: Room, work: WorkFloor, carpets: number[]): void {
+function workFloor(r: Room, work: WorkFloor, carpets: number[], standing = false): void {
   const { rows, cluster, gap } = work;
   let zone = 0;
   // As many clusters as fit, centred, so the aisles at both ends match.
@@ -775,7 +837,10 @@ function workFloor(r: Room, work: WorkFloor, carpets: number[]): void {
   const count = Math.floor((room + gap) / (cluster + gap));
   const start = 2 + Math.floor((room - (count * cluster + (count - 1) * gap)) / 2);
   for (let x = start; x + cluster - 1 <= r.width - 3; x += cluster + gap) {
-    const carpet = carpets[zone++ % carpets.length] as number;
+    const carpet = carpets[zone % carpets.length] as number;
+    // In a glass tower the first cluster is standing desks: people stand where chairs would be.
+    const stand = standing && zone === 0;
+    zone++;
     // Each run of non-aisle rows is one block of desks on its own carpet.
     for (let i = 0; i < rows.length; i++) {
       if (rows[i] === "aisle" || (i > 0 && rows[i - 1] !== "aisle")) continue;
@@ -788,18 +853,24 @@ function workFloor(r: Room, work: WorkFloor, carpets: number[]): void {
       for (let xx = x; xx < x + cluster; xx++) {
         switch (rows[i]) {
           case "desk":
-            r.put(xx, y, r.rng.chance(0.3) ? T.workstationMug : T.workstation);
-            r.sign(xx, y, r.rng.pick(DESK_LINES));
+            if (stand) {
+              r.put(xx, y, T.standingDesk);
+              r.sign(xx, y, r.rng.pick(STANDING_LINES));
+              break;
+            }
+            r.put(xx, y, work.desk ?? (r.rng.chance(0.3) ? T.workstationMug : T.workstation));
+            r.sign(xx, y, r.rng.pick(work.desk === T.oldDesk ? OLD_DESK_LINES : DESK_LINES));
             break;
           case "partition":
             r.put(xx, y, T.cubicle);
             break;
           case "chairDown":
-            chair(r, xx, y, work.seated, "office.employee", "down");
+          case "chairUp": {
+            const facing = rows[i] === "chairDown" ? "down" : "up";
+            if (!stand) chair(r, xx, y, work.seated, "office.employee", facing);
+            else if (r.rng.chance(0.5)) r.npc(xx, y, r.rng.pick(STAFF_SPRITES), "office.employee", false, { facing });
             break;
-          case "chairUp":
-            chair(r, xx, y, work.seated, "office.employee", "up");
-            break;
+          }
           default:
             break;
         }
@@ -807,6 +878,18 @@ function workFloor(r: Room, work: WorkFloor, carpets: number[]): void {
     }
   }
 }
+
+const STANDING_LINES = [
+  "Standing desk. Raised once, in 2023, for a LinkedIn photo.",
+  "Standing desk: 'Sitting is the new smoking.' Its owner is sitting on the floor.",
+  "A standing desk with a balance board. Nobody is balancing.",
+];
+
+const OLD_DESK_LINES = [
+  "Teak desk older than the company. A brass bell for the peon, a green blotter, a Rotomac pen.",
+  "Old desk with a glass top. Under the glass: a 1998 calendar and a photo of Sai Baba.",
+  "Files tied with red tape. Literally red tape.",
+];
 
 const DESK_LINES = [
   "A sticky note on the monitor: 'Password: ********'. Helpful.",
@@ -817,7 +900,7 @@ const DESK_LINES = [
 ];
 
 /** Reception: brand wall, receptionist, visitor sofa, guard, glass partition with a door to the floor. */
-function lobby(r: Room, label: string, labels: VenueLabel[]): void {
+function lobby(r: Room, label: string, labels: VenueLabel[]): GridTile {
   const cx = r.spawn.x;
   const bottom = r.height - 2;
   r.floor(cx - 4, SERVICE_TOP, 9, bottom - SERVICE_TOP + 1, T.marble);
@@ -844,21 +927,71 @@ function lobby(r: Room, label: string, labels: VenueLabel[]): void {
   r.put(cx - 3, SERVICE_TOP + 3, T.visitorSofa, false);
   r.npc(cx - 3, SERVICE_TOP + 3, NPC_SPRITES.student, "office.candidate", false, { facing: "down", seated: true });
   r.put(cx - 2, SERVICE_TOP + 3, T.table);
-  r.put(cx - 4, SERVICE_TOP + 1, T.plantPot);
+  // The biometric machine everyone punches in at, inside the gate.
+  const punch = { x: cx - 4, y: SERVICE_TOP + 1 };
+  r.put(punch.x, punch.y, T.biometric);
+  r.sign(punch.x, punch.y, "Biometric attendance. 'Please place your finger again.' (x4)");
   r.put(cx + 4, SERVICE_TOP + 1, T.plantPot);
   r.put(cx + 4, SERVICE_TOP + 4, T.waterCooler);
+  r.place(cx + 4, SERVICE_TOP + 3, T.fireExtinguisher);
+  r.sign(cx + 4, SERVICE_TOP + 3, "Fire extinguisher. Last checked: 'Q3'. Which Q3, nobody knows.");
   r.npc(cx - 1, bottom - 1, NPC_SPRITES.guard, "office.security-guard", false);
+  return punch;
 }
 
-/** Bottom left: the pantry along the aisle, the washrooms in the corner and a printer. */
-function pantryCorner(r: Room, style: OfficeStyle): void {
+/** Each building's pantry, left to right along the aisle, and what the sign says. */
+const PANTRIES: Record<OfficeTheme, { tiles: number[]; line: string }> = {
+  glass: {
+    tiles: [T.coffeeMachine, T.pantry, T.chaiCounter, T.waterCooler],
+    line: "Pantry. Bean-to-cup coffee machine with 14 buttons, all of them make the same latte. Chai: one button, always out.",
+  },
+  itpark: {
+    tiles: [T.chaiVending, T.chaiCounter, T.pantry, T.waterCooler],
+    line: "Pantry. The vending machine's chai: sweet, hot, ₹0. The best thing about Sector 62.",
+  },
+  heritage: {
+    tiles: [T.chaiCounter, T.pantry, T.waterCooler, T.shelf],
+    line: "Pantry. Ramu kaka's brass kettle has made chai here since before the internet.",
+  },
+  startup: {
+    tiles: [T.coffeeMachine, T.chaiCounter, T.pantry, T.waterCooler],
+    line: "Pantry. Pour-over coffee, masala chai, kombucha on tap. Ping-pong balls in the fruit bowl.",
+  },
+};
+
+/**
+ * Bottom left: the pantry along the aisle with the chai point in front of it (a stool at the
+ * counter for the office buddy, chairs either side), the washrooms in the corner and a printer.
+ */
+function pantryCorner(
+  r: Room,
+  style: OfficeStyle,
+  theme: OfficeTheme,
+): { pantry: GridTile[]; seats: GridTile[]; table: GridTile } {
   const right = r.spawn.x - 6;
-  const pantryTiles = [T.chaiCounter, T.coffeeMachine, T.pantry, T.waterCooler];
-  pantryTiles.forEach((tile, i) => {
+  const { tiles, line } = PANTRIES[theme];
+  const pantry: GridTile[] = [];
+  tiles.forEach((tile, i) => {
     if (1 + i > right) return;
     r.put(1 + i, SERVICE_TOP, tile);
-    r.sign(1 + i, SERVICE_TOP, "Pantry. Free chai. 'Free' biscuits locked in HR's drawer.");
+    r.sign(1 + i, SERVICE_TOP, line);
+    pantry.push({ x: 1 + i, y: SERVICE_TOP });
   });
+  // The chai point: friends sit on these, facing the room.
+  const row = SERVICE_TOP + 1;
+  const seats = [
+    { x: 2, y: row },
+    { x: 1, y: row },
+    { x: 3, y: row },
+  ];
+  r.put(2, row, T.addaStool, false);
+  r.put(1, row, T.addaChair, false);
+  r.put(3, row, T.addaChair, false);
+  for (const seat of seats) r.reserve(seat.x, seat.y);
+  // The pantry table, where a birthday cake or Diwali mithai turns up.
+  const table = { x: 4, y: row };
+  r.put(table.x, table.y, T.table);
+  r.sign(table.x, table.y, "Pantry table. Crumbs from a cake nobody admits to finishing.");
   // Washrooms: a block of wall with two doors.
   for (let y = SERVICE_TOP + 3; y <= r.height - 2; y++) for (let x = 1; x <= 5; x++) r.solid(x, y, T.interiorWall);
   r.put(2, SERVICE_TOP + 3, T.washroomDoor);
@@ -866,7 +999,7 @@ function pantryCorner(r: Room, style: OfficeStyle): void {
   r.put(4, SERVICE_TOP + 3, T.washroomDoor);
   r.sign(4, SERVICE_TOP + 3, "Washroom (Ladies). The only queue in the office that moves faster than Jira.");
   // Printer corner, or for consultants an archive of files nobody opens.
-  const archive = style === "consulting";
+  const archive = style === "consulting" || theme === "heritage";
   const corner = archive ? [T.shelf, T.boxes, T.shelf, T.boxes] : [T.printer, T.shelf, T.boxes];
   corner.forEach((tile, i) => {
     const x = 7 + i;
@@ -880,13 +1013,18 @@ function pantryCorner(r: Room, style: OfficeStyle): void {
         : "Printer corner. Status: 'Paper jam'. Status since 2019: 'Paper jam'.",
     );
   });
+  return { pantry, seats, table };
 }
 
 /** Bottom right: the cafeteria, a canteen counter with tables, games for the startups. */
-function cafeteria(r: Room, style: OfficeStyle): void {
+function cafeteria(r: Room, style: OfficeStyle, theme: OfficeTheme): void {
   const left = r.spawn.x + 6;
   const right = r.width - 2;
   if (right - left < 4) return;
+  if (theme === "heritage") {
+    balcony(r, left, right);
+    return;
+  }
   r.floor(left, SERVICE_TOP, right - left + 1, r.height - 2 - SERVICE_TOP + 1, T.floorChecker);
   const kitchen = left + 1;
   r.put(kitchen, SERVICE_TOP, T.coffeeMachine);
@@ -897,8 +1035,10 @@ function cafeteria(r: Room, style: OfficeStyle): void {
     r.put(x, SERVICE_TOP + 1, T.counter);
     r.sign(x, SERVICE_TOP + 1, "Cafeteria. Today: rajma-chawal. Tomorrow: chawal-rajma.");
   }
-  // Tables with people having lunch beside them.
-  for (const y of [SERVICE_TOP + 3, SERVICE_TOP + 5])
+  // Tables with people having lunch beside them (a startup has one row, and ping-pong).
+  const tableRows = theme === "startup" ? [SERVICE_TOP + 3] : [SERVICE_TOP + 3, SERVICE_TOP + 5];
+  if (theme === "startup") gameCorner(r, left);
+  for (const y of tableRows)
     for (let x = left + 1; x <= right - 1; x += 3) {
       r.put(x, y, T.cafeteriaTable);
       if (x + 1 <= right && r.rng.chance(0.4)) {
@@ -913,11 +1053,53 @@ function cafeteria(r: Room, style: OfficeStyle): void {
   } else r.put(right, SERVICE_TOP + 1, T.plantPot);
 }
 
-function officeRoom(spec: OfficeVenue): { room: Room; style: string; labels: VenueLabel[] } {
+/** A startup's lunch corner: a ping-pong table with bean bags round it. */
+function gameCorner(r: Room, left: number): void {
+  const y = SERVICE_TOP + 5;
+  r.put(left + 1, y, T.pingPongLeft);
+  r.put(left + 2, y, T.pingPongRight);
+  for (const x of [left + 1, left + 2])
+    r.sign(x, y, "Ping-pong table. Sprint planning happens here. So do the actual decisions.");
+  for (const x of [left + 4, left + 5]) if (r.place(x, y, T.beanBag)) r.sign(x, y, "Bean bag. Swallows laptops.");
+}
+
+/**
+ * A Connaught Place office's best room: a balcony over the colonnade, with Ramu kaka's chai
+ * counter, a few tables, the railing and the white pillars of the Inner Circle beyond.
+ */
+function balcony(r: Room, left: number, right: number): void {
+  const bottom = r.height - 2;
+  r.floor(left, SERVICE_TOP, right - left + 1, bottom - SERVICE_TOP + 1, T.marble);
+  r.put(left + 1, SERVICE_TOP, T.chaiCounter);
+  r.npc(left + 2, SERVICE_TOP, NPC_SPRITES.uncle, "office.canteen", false, { facing: "down" });
+  r.put(left + 3, SERVICE_TOP, T.counter);
+  for (let x = left + 1; x <= left + 3; x++) r.put(x, SERVICE_TOP + 1, T.counter);
+  for (let x = left + 1; x <= left + 3; x++)
+    r.sign(x, SERVICE_TOP + 1, "Ramu kaka's counter. Chai ₹10, bread pakora ₹20. Prices last revised in 2009.");
+  for (let x = left + 1; x <= right - 1; x += 3) {
+    r.put(x, SERVICE_TOP + 3, T.cafeteriaTable);
+    if (r.rng.chance(0.4))
+      r.npc(x + 1, SERVICE_TOP + 3, r.rng.pick(STAFF_SPRITES), "office.employee", false, { facing: "left" });
+  }
+  // The railing, and past it the colonnade on the outer wall.
+  for (let x = left; x <= right; x++) {
+    r.put(x, bottom, T.balconyRailing);
+    r.sign(
+      x,
+      bottom,
+      "Balcony. Below, the white colonnade of the Inner Circle; pigeons, a shoe-shine stall, Delhi going round.",
+    );
+    r.solid(x, r.height - 1, T.colonnadeView);
+  }
+}
+
+function officeRoom(spec: OfficeVenue): { room: Room; style: string; labels: VenueLabel[]; office: OfficeSpots } {
+  const theme = themeOf(spec);
   const style = officeStyle(spec);
+  const workStyle = workStyleFor(theme, style);
   const rng = seededRng(`office:${spec.label}`);
   const w = rng.int(16, 18) * 2;
-  const floors = OFFICE_FLOORS[style];
+  const floors = THEME_FLOORS[theme] ?? OFFICE_FLOORS[style];
   const signature = spec.company ? COMPANY_FLOORS[spec.company] : undefined;
   const r = new Room(w, OFFICE_HEIGHT, signature?.base ?? rng.pick(floors.base), rng);
   const labels: VenueLabel[] = [];
@@ -952,10 +1134,25 @@ function officeRoom(spec: OfficeVenue): { room: Room; style: string; labels: Ven
       );
   }
   // Windows along the top wall, with a pillar every fourth tile.
-  for (let wx = 1; wx < w - 1; wx++) if (r.deco[r.i(wx, 1)] === EMPTY && wx % 4 !== 0) r.put(wx, 1, T.officeWindow);
+  // A heritage floor has tall arched windows; a startup loft's brick pillars carry neon.
+  const window = theme === "heritage" ? T.archWindow : T.officeWindow;
+  for (let wx = 1; wx < w - 1; wx++) {
+    if (r.deco[r.i(wx, 1)] !== EMPTY) continue;
+    if (wx % 4 !== 0) r.put(wx, 1, window);
+    else if (theme === "startup")
+      r.onWall(wx, T.neonBrick, "Neon on brick: 'HUSTLE'. The H flickers. So does the team.");
+  }
+  if (theme === "heritage")
+    r.sign(
+      Math.floor(w / 2) - 4,
+      1,
+      "Arched windows, ceiling fans 14 feet up, walls a metre thick. Built in the 1930s; the AC arrived in 2004.",
+    );
   for (let wx = 1; wx < w - 1; wx++) r.reserve(wx, TOP_AISLE);
 
-  workFloor(r, WORK[style], signature?.carpets ?? floors.carpets);
+  // A Company's own carpets go wherever it is, except under a heritage floor's teak desks.
+  const carpets = theme === "heritage" ? floors.carpets : (signature?.carpets ?? floors.carpets);
+  workFloor(r, workStyle === "heritage" ? HERITAGE_WORK : WORK[workStyle], carpets, theme === "glass");
   for (let wx = 1; wx < w - 1; wx++) r.reserve(wx, BOTTOM_AISLE);
   // Plants at the ends of the work floor.
   for (const [px, py] of [
@@ -966,21 +1163,61 @@ function officeRoom(spec: OfficeVenue): { room: Room; style: string; labels: Ven
   ] as const)
     r.place(px, py, T.plantPot);
 
-  lobby(r, spec.label, labels);
-  pantryCorner(r, style);
-  cafeteria(r, style);
+  const punch = lobby(r, spec.label, labels);
+  const chai = pantryCorner(r, style, theme);
+  cafeteria(r, style, theme);
+  const desk = spec.company ? myDesk(r) : null;
   if (spec.company === "zomatoe")
     r.onWall(3, T.noticeBoard, "Poster: 'Order kiya? Order karo.' Next to it: 'Desk pe khaana mana hai.'");
   // A few people walking about between meetings.
   crowd(r, rng.int(3, 5), ["office.intern", "office.manager", "office.hr", "office.intern"], STAFF_SPRITES);
-  return { room: r, style, labels };
+  const office: OfficeSpots = {
+    theme,
+    punch,
+    friendSeats: chai.seats,
+    pantry: chai.pantry,
+    eventTable: chai.table,
+    desk,
+  };
+  return { room: r, style, labels, office };
+}
+
+const DESKS: ReadonlySet<number> = new Set([T.workstation, T.workstationMug, T.oldDesk, T.standingDesk]);
+
+/**
+ * The Player's own desk in their Company's tower: the work-floor desk nearest the lobby that can
+ * be walked up to from the side, swapped for one with a name plate.
+ */
+function myDesk(r: Room): GridTile | null {
+  const reach = reachableFrom(r, r.spawn);
+  let best: GridTile | null = null;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  for (let y = WORK_TOP; y <= WORK_BOTTOM; y++)
+    for (let x = 1; x < r.width - 1; x++) {
+      if (!DESKS.has(r.deco[r.i(x, y)] as number)) continue;
+      if (!reach.has(r.i(x - 1, y)) && !reach.has(r.i(x + 1, y))) continue;
+      const distance = Math.abs(x - r.spawn.x) + Math.abs(y - r.spawn.y);
+      if (distance < bestDistance) {
+        best = { x, y };
+        bestDistance = distance;
+      }
+    }
+  if (!best) return null;
+  r.put(best.x, best.y, T.myDesk);
+  const k = r.signs.findIndex((sign) => sign.tile.x === best.x && sign.tile.y === best.y);
+  if (k >= 0) r.signs.splice(k, 1);
+  r.sign(best.x, best.y, "Your desk. Your name plate, your mug, your plant (alive, for now).");
+  return best;
 }
 
 /** A generated interior. Same spec, same room. */
 export function generateVenue(spec: OutletVenue | OfficeVenue): Venue {
-  const { room: r, style, labels } = spec.kind === "outlet" ? outletRoom(spec) : officeRoom(spec);
-  const title = spec.kind === "outlet" ? spec.outlet.name : spec.label;
-  return roomVenue(r, title, style, labels, welcome(spec));
+  if (spec.kind === "office") {
+    const { room, style, labels, office } = officeRoom(spec);
+    return { ...roomVenue(room, spec.label, style, labels, welcome(spec)), office };
+  }
+  const { room: r, style, labels } = outletRoom(spec);
+  return roomVenue(r, spec.outlet.name, style, labels, welcome(spec));
 }
 
 /**

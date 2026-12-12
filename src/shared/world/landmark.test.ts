@@ -35,7 +35,7 @@ describe("generateLandmark", () => {
   it("makes India Gate an arch with the flame, lawns, boats, ice-cream and balloons", () => {
     const m = generateLandmark(landmark("india-gate"));
     expect(m.labels.map((l) => l.text)).toContain("India Gate");
-    for (const t of [T.eternalFlame, T.boat, T.iceCreamCart, T.balloons, T.archway])
+    for (const t of [T.eternalFlame, T.boat, T.thandiCart, T.balloons, T.archway])
       expect(m.deco.includes(t), String(t)).toBe(true);
     expect(m.npcs.some((n) => n.lineSetId === "zone.ice-cream")).toBe(true);
     expect(m.npcs.some((n) => n.lineSetId === "zone.balloon")).toBe(true);

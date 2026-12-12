@@ -2,19 +2,22 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { ncrMap } from "../../shared/map";
 import { metroNetwork } from "../../shared/metro";
-import { arrivalTime, PlaceSchema, planTrip } from "../../shared/travel";
+import { arrivalTime, canonicalPlace, PlaceSchema, planTrip, streetKey } from "../../shared/travel";
+import { walkBetween } from "../../shared/walks";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
 import { inClass } from "../learning/in-class";
 import { lifeStore } from "../life/store";
 import { metroStore } from "../metro/store";
 import { locationStore } from "./store";
 
-const TravelBody = z.object({ to: PlaceSchema });
+/** `walk`: on foot through a street exit to the place next door (shared/walks.ts), free. */
+const TravelBody = z.object({ to: PlaceSchema, mode: z.enum(["metro", "walk"]).optional() });
 
 const network = metroNetwork(ncrMap);
 
 /**
- * Where the signed-in Player is (`GET /location`) and travel by metro (`POST /travel`).
+ * Where the signed-in Player is (`GET /location`) and travel on foot (`POST /travel`): to and from
+ * a station, or with `mode: "walk"` through a street exit to the place next door.
  * Both need a Life. Mounted at the API root, so auth is per route, not `use("*")`.
  */
 export function locationRoutes(deps: SessionDeps) {
@@ -46,7 +49,20 @@ export function locationRoutes(deps: SessionDeps) {
     // Past the fare gates the only ways out are a train or the exit gates.
     if ((await metroStore(db).get(playerId)).inside) return c.json({ error: "inside_metro" }, 409);
 
-    const plan = planTrip(ncrMap, network, life.areaId, here.place, body.data.to);
+    const to = canonicalPlace(body.data.to, life.areaId);
+    if (body.data.mode === "walk") {
+      const from = streetKey(here.place, life.areaId);
+      const target = streetKey(to, life.areaId);
+      if (from === target) return c.json({ error: "same_place" }, 400);
+      const walk = walkBetween(from, target);
+      if (!walk) return c.json({ error: "not_next_door" }, 400);
+      const trip = { from: here.place, to, departsAt: now, arrivesAt: arrivalTime(now, walk.minutes), fare: 0 };
+      const bankBalance = await store.startTripPaid(playerId, trip);
+      if (bankBalance === null) return c.json({ error: "in_transit" }, 409);
+      return c.json({ place: to, trip, now, minutes: walk.minutes, metres: walk.metres, bankBalance }, 201);
+    }
+
+    const plan = planTrip(ncrMap, network, life.areaId, here.place, to);
     if (typeof plan === "string") return c.json({ error: plan }, 400);
     // Riding the metro goes through a station's counter, gates and platform (/api/metro);
     // this route only walks: to a nearby station, or out of one to the place it serves.
@@ -55,7 +71,7 @@ export function locationRoutes(deps: SessionDeps) {
 
     const trip = {
       from: here.place,
-      to: body.data.to,
+      to,
       departsAt: now,
       arrivesAt: arrivalTime(now, plan.minutes),
       fare: plan.fare,

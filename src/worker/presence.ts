@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { type Identity, identitySchema, parseClientMessage, type ServerMessage } from "../shared/presence/protocol";
-import { type Attachment, applyMove, hasRoom, snapshotFor, spawn, toPresent } from "./presence-room";
+import { type Attachment, applyMove, applyPath, hasRoom, snapshotFor, spawn, toPresent } from "./presence-room";
 
 /** Close codes (4000-4999 are free for applications). */
 const CLOSE_REPLACED = 4000;
@@ -67,7 +67,10 @@ export class Presence extends DurableObject<Env> {
       this.leave(ws, CLOSE_BAD_MESSAGE);
       return;
     }
-    const { next, broadcast } = applyMove(current, move, Date.now());
+    const { next, broadcast } =
+      move.type === "path"
+        ? applyPath(current, move.points, move.facing, Date.now())
+        : applyMove(current, move, Date.now());
     if (!broadcast) return;
     ws.serializeAttachment(next);
     this.broadcast(broadcast, ws);

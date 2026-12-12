@@ -1,18 +1,24 @@
 import { useEffect, useState } from "preact/hooks";
-
+import { realToGame } from "../../shared/clock";
+import { canHaggle, type HaggleMove } from "../../shared/haggle";
 import type { ShopItem } from "../../shared/schema/shop";
 import { buyLift, isEdible, type Menu, menuPreview } from "../../shared/shop";
 import { dishById } from "../../shared/social/collections";
 import { outlets as outletData } from "../../shared/world/outlets";
+import { sfx } from "../audio";
 import type { Bridge } from "../bridge";
 import { refreshEconomy } from "../economy-state";
 import { saleNow } from "../game/world-day";
 import { burst, formatRupees } from "../juice";
-import { buyItem, type PayVia } from "../net/api";
+import { buyItem, type HaggleBuy, type PayVia } from "../net/api";
 import { refreshShop, setNeeds } from "../shop-state";
 import { toast } from "../toasts";
+import { beginHaggle, Haggle, type Haggling, haggleBuy, moveHaggle } from "./Haggle";
 import { canPay, PayChoice, useCardAvailable } from "./PayChoice";
 import "./ShopCounter.css";
+
+/** A cup of chai (or any tea): poured with a sound. */
+const CHAI = /\bchai\b|\btea\b|☕|🍵/i;
 
 const ERRORS: Record<string, string> = {
   insufficient_funds: "Card declined. UPI declined. Even the shopkeeper's smile declined.",
@@ -24,6 +30,9 @@ const ERRORS: Record<string, string> = {
   over_limit: "Card limit khatam. Pay by UPI, or pay the card bill first.",
   try_again: "Card machine hung. Ek baar aur try karo.",
   not_on_menu: "'Yeh nahi milta, bhaiya.'",
+  no_deal: "Sauda nahi hua. Phir se bhaav karo.",
+  haggle_expired: "Din badal gaya, bhaav bhi. Phir se poocho.",
+  fixed_price: "Fixed price hai, bhaiya. Sach mein.",
 };
 
 /** "+30 Bhookh, +5 Energy" */
@@ -47,6 +56,12 @@ export function buyLabel(item: Pick<ShopItem, "kind">): string {
   return isEdible(item) ? "Khao" : "Lo";
 }
 
+/** The toast for a haggle won: what it saved, the running bachat and any lift. */
+export function bargainText(b: { saved: number; bachat: number; mood: number }): string {
+  const lift = b.mood > 0 ? ` Mood +${b.mood}.` : "";
+  return `Bachat: ${formatRupees(b.saved)}! Total bazaar bachat ${formatRupees(b.bachat)}.${lift}`;
+}
+
 /** The items on one aisle of a menu, or every item for null (or a menu without aisles). */
 export function aisleItems(menu: Pick<Menu, "items" | "aisles">, aisle: string | null): ShopItem[] {
   const ids = aisle === null ? null : menu.aisles?.find((a) => a.name === aisle)?.items;
@@ -66,19 +81,22 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
   const [via, setVia] = useState<PayVia>("upi");
   const cardAvailable = useCardAvailable();
   const [aisle, setAisle] = useState<string | null>(null);
+  const [haggling, setHaggling] = useState<Haggling | null>(null);
 
   useEffect(
     () =>
       bridge.on("shop:open", ({ shop, name, greeting }) => {
         // The box office has its own counter (CinemaCounter).
         if (shop.startsWith("cinema:")) return;
-        const menu = menuPreview(shop, outletData, saleNow());
+        // The sabziwala charges this month's mandi rate.
+        const menu = menuPreview(shop, outletData, saleNow(), realToGame(Date.now()).month);
         if (!menu || menu.items.length === 0) {
           bridge.emit("dialogue:closed", undefined);
           return;
         }
         setError(null);
         setAisle(null);
+        setHaggling(null);
         setOpen({ menu, name, greeting });
       }),
     [bridge],
@@ -104,12 +122,12 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
     bridge.emit("dialogue:closed", undefined);
   }
 
-  async function buy(item: ShopItem, eat: boolean, el: HTMLElement) {
+  async function buy(item: ShopItem, eat: boolean, el: HTMLElement, haggle?: HaggleBuy) {
     if (!open) return;
     setBusy(item.id);
     setError(null);
     try {
-      const result = await buyItem(open.menu.shop, item.id, eat, via);
+      const result = await buyItem(open.menu.shop, item.id, eat, via, haggle);
       if (!result.ok) {
         setError(ERRORS[result.error] ?? `Could not buy (${result.error}).`);
         return;
@@ -122,15 +140,25 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
         if (dish) toast(`Dilli ka Khana: ${dish.dish} ✓ (${dish.spot})`, "gold", dish.emoji);
       }
       if (result.ate) {
+        if (CHAI.test(`${item.name} ${item.emoji}`)) sfx("chai");
         if (result.needs) setNeeds(result.needs);
         close();
         bridge.emit("eat:start", { emoji: item.emoji, minutes: item.minutes, show: item.kind === "show" });
         toast(`${eatLine(item)} ${gainText(item)}`, "green", item.emoji);
+        if (result.moodLift) {
+          toast(`Lawns pe ice cream, hawa mein gubbare. Mood +${result.moodLift}.`, "gold", "🍦");
+          void refreshEconomy();
+        }
       } else {
         // Something new to wear or use: a small lift, there and then.
         if (result.needs) setNeeds(result.needs);
         const lift = buyLift(item);
         toast(`${item.name} is in your Jhola.${lift ? ` Naya hai, mood fresh: +${lift} Energy.` : ""}`, "gold", "🛍️");
+        if (result.bargain) {
+          toast(bargainText(result.bargain), "green", "🤝");
+          void refreshEconomy();
+        }
+        setHaggling(null);
         void refreshShop();
       }
     } finally {
@@ -139,6 +167,7 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
   }
 
   const { menu } = open;
+  const move = (m: HaggleMove) => setHaggling((h) => (h ? moveHaggle(h, m) : h));
   return (
     <div class="shop-counter" role="dialog" aria-label={menu.title}>
       <div class="shop-head">
@@ -150,7 +179,21 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
         <strong>{open.name}:</strong> {open.greeting}
       </p>
       <PayChoice via={via} onChange={setVia} cardAvailable={cardAvailable} />
-      {menu.aisles && menu.aisles.length > 1 && (
+      {haggling && (
+        <Haggle
+          key={haggling.item.id}
+          haggling={haggling}
+          name={open.name}
+          busy={busy !== null}
+          onMove={move}
+          onDeal={() => {
+            const el = document.querySelector<HTMLElement>(".haggle-ask") ?? document.body;
+            void buy(haggling.item, false, el, haggleBuy(haggling));
+          }}
+          onDone={() => setHaggling(null)}
+        />
+      )}
+      {!haggling && menu.aisles && menu.aisles.length > 1 && (
         <div class="shop-aisles" role="tablist" aria-label="Aisles">
           {[null, ...menu.aisles.map((a) => a.name)].map((name) => (
             <button
@@ -166,9 +209,11 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
           ))}
         </div>
       )}
-      <ul class="shop-menu">
+      <ul class="shop-menu" hidden={haggling !== null}>
         {aisleItems(menu, aisle).map((item, i) => {
           const edible = isEdible(item);
+          const haggle = canHaggle(menu.shop, item);
+          // A haggled price ends somewhere under his quote; let the Player start if they could pay the going rate.
           const short = !canPay(via, item.price, balance, cardAvailable);
           return (
             <li key={item.id} class="shop-item" style={{ animationDelay: `${i * 40}ms` }}>
@@ -185,16 +230,29 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
                       : "Goes in your Jhola"}
                 </small>
               </span>
-              <span class="shop-price">{formatRupees(item.price)}</span>
+              <span class="shop-price" title={haggle ? "Going rate: haggle for it" : undefined}>
+                {haggle ? `~${formatRupees(item.price)}` : formatRupees(item.price)}
+              </span>
               <span class="shop-actions">
-                <button
-                  type="button"
-                  class="shop-buy"
-                  disabled={busy !== null || short}
-                  onClick={(e) => void buy(item, true, e.currentTarget)}
-                >
-                  {busy === item.id ? "…" : buyLabel(item)}
-                </button>
+                {haggle ? (
+                  <button
+                    type="button"
+                    class="shop-haggle"
+                    disabled={busy !== null || short}
+                    onClick={() => setHaggling(beginHaggle(menu.shop, item))}
+                  >
+                    Mol-bhaav
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    class="shop-buy"
+                    disabled={busy !== null || short}
+                    onClick={(e) => void buy(item, true, e.currentTarget)}
+                  >
+                    {busy === item.id ? "…" : buyLabel(item)}
+                  </button>
+                )}
                 {edible && item.kind !== "show" && (
                   <button
                     type="button"
@@ -212,8 +270,8 @@ export function ShopCounter({ bridge, balance }: { bridge: Bridge; balance: numb
         })}
       </ul>
       {error && <p class="shop-error">{error}</p>}
-      <button type="button" class="shop-close" onClick={close}>
-        Bas, kuch nahi
+      <button type="button" class="shop-close" onClick={haggling ? () => setHaggling(null) : close}>
+        {haggling ? "Kuch aur dikhao" : "Bas, kuch nahi"}
       </button>
     </div>
   );

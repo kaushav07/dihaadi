@@ -1,0 +1,106 @@
+{
+  "id": "civil-servant",
+  "name": "Civil Servant",
+  "description": "Moves files, hears the public, inspects the ground and answers to Parliament. The noting sheet is mightier than the sword.",
+  "skills": [
+    { "skillId": "documentation", "weight": 5 },
+    { "skillId": "stakeholder-management", "weight": 5 },
+    { "skillId": "communication", "weight": 4 },
+    { "skillId": "time-management", "weight": 3 },
+    { "skillId": "office-politics", "weight": 2 }
+  ],
+  "workItems": [
+    {
+      "id": "file-noting",
+      "title": "Put up a note on the file",
+      "description": "The file has travelled through four sections. Your note decides if it travels a fifth time.",
+      "urgency": "medium",
+      "baseDeadlineHours": 12,
+      "effort": 2,
+      "skills": ["documentation"]
+    },
+    {
+      "id": "janta-darbar",
+      "title": "Sit through the morning public hearing",
+      "description": "Forty people, forty complaints: a ration card, a drain, a boundary wall, and one man who only wants to be heard.",
+      "urgency": "high",
+      "baseDeadlineHours": 4,
+      "effort": 3,
+      "skills": ["communication", "stakeholder-management"]
+    },
+    {
+      "id": "rti-reply",
+      "title": "Reply to an RTI application",
+      "description": "Thirty days, one question in eleven parts. Part seven asks for the file the RTI is about.",
+      "urgency": "medium",
+      "baseDeadlineHours": 24,
+      "effort": 2,
+      "skills": ["documentation", "time-management"]
+    },
+    {
+      "id": "field-inspection",
+      "title": "Inspect the new anganwadi centre",
+      "description": "The register says forty children. The kids say thirty-eight and a goat. Write it up honestly.",
+      "urgency": "low",
+      "baseDeadlineHours": 24,
+      "effort": 3,
+      "skills": ["stakeholder-management", "documentation"]
+    },
+    {
+      "id": "parliament-question",
+      "title": "Draft the reply to a Parliament question",
+      "description": "Starred question, due by tonight. The Minister will read it aloud, so every comma matters.",
+      "urgency": "critical",
+      "baseDeadlineHours": 4,
+      "effort": 3,
+      "skills": ["documentation", "time-management"]
+    },
+    {
+      "id": "vip-visit",
+      "title": "Arrange the Minister's site visit",
+      "description": "Route, ribbon, scissors, chai and a backup pair of scissors. Somebody always forgets the scissors.",
+      "urgency": "high",
+      "baseDeadlineHours": 8,
+      "effort": 3,
+      "skills": ["stakeholder-management", "office-politics"]
+    },
+    {
+      "id": "review-meeting",
+      "title": "Chair the monthly scheme review",
+      "description": "Every department brings a slide that says 'on track'. Find the one that is not.",
+      "urgency": "medium",
+      "baseDeadlineHours": 8,
+      "effort": 2,
+      "skills": ["communication", "office-politics"]
+    }
+  ],
+  "approachText": {
+    "by-the-book": {
+      "label": "Follow the rules, minute every step",
+      "hint": "GFR, the manual and a clean noting sheet. Rewards the Skills the work needs.",
+      "outcomes": {
+        "great": ["The Secretary signed your note without a single 'pl. discuss'."],
+        "ok": ["Approved, with one 'may be examined further'. Close enough."],
+        "sloppy": ["You quoted last year's circular. The file came back with a polite, deadly 'pl. see'."]
+      }
+    },
+    "quick-hack": {
+      "label": "Call the section officer and fast-track it",
+      "hint": "Skip the queue on the phone. Fast, but swings wildly.",
+      "outcomes": {
+        "great": ["The file moved in a day. The section officer is now your biggest fan."],
+        "ok": ["It moved, mostly. One signature is 'coming after lunch'."],
+        "sloppy": ["The shortcut skipped Finance. Finance noticed. Finance always notices."]
+      }
+    },
+    "sweet-talk": {
+      "label": "Chai with the other departments",
+      "hint": "A cup at the canteen and the inter-departmental files soften. Rewards people Skills.",
+      "outcomes": {
+        "great": ["One chai at the canteen and three departments agreed on the same page. Historic."],
+        "ok": ["They agreed in principle. The principle is still being drafted."],
+        "sloppy": ["Everyone agreed over chai and disagreed in writing the next morning."]
+      }
+    }
+  }
+}

@@ -1,8 +1,10 @@
 import {
   clampPosition,
+  type Facing,
   type Identity,
   MAX_PLAYERS_PER_ROOM,
   MIN_MOVE_INTERVAL_MS,
+  type Point,
   type Position,
   type PresentPlayer,
   type ServerMessage,
@@ -49,6 +51,28 @@ export function applyMove(current: Attachment, move: Position, now: number): Mov
   return {
     next: { ...current, ...p, lastMoveAt: now },
     broadcast: { type: "move", id: current.id, ...p },
+  };
+}
+
+/**
+ * Apply a batched path (streets): throttled like a move, every point clamped and rounded,
+ * repeated points dropped. The Player ends at the last point. Ignored if it goes nowhere new.
+ */
+export function applyPath(current: Attachment, points: readonly Point[], facing: Facing, now: number): MoveResult {
+  if (!moveAllowed(current.lastMoveAt, now)) return { next: current, broadcast: null };
+  const clamped: Point[] = [];
+  for (const p of points) {
+    const { x, y } = clampPosition({ ...p, facing });
+    const last = clamped[clamped.length - 1];
+    if (!last || last.x !== x || last.y !== y) clamped.push({ x, y });
+  }
+  const end = clamped[clamped.length - 1];
+  if (!end) return { next: current, broadcast: null };
+  const still = clamped.length === 1 && end.x === current.x && end.y === current.y;
+  if (still && facing === current.facing) return { next: current, broadcast: null };
+  return {
+    next: { ...current, x: end.x, y: end.y, facing, lastMoveAt: now },
+    broadcast: { type: "path", id: current.id, points: clamped, facing },
   };
 }
 

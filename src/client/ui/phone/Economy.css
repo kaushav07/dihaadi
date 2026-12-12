@@ -31,6 +31,36 @@
   background: linear-gradient(160deg, #1d9b8a, #0c5a52);
   color: #fff;
 }
+/* Ugao, Jugaad and Taiyari: the investing, hustle and exam apps. */
+.ec-ugao {
+  background: linear-gradient(160deg, #2fae62, #137a44);
+  color: #fff;
+}
+.ec-jugaad {
+  background: linear-gradient(160deg, #f0782c, #b83d0c);
+  color: #fff;
+}
+.ec-taiyari {
+  background: linear-gradient(160deg, #8a62d8, #5a33a0);
+  color: #fff;
+}
+.ec-in small,
+.ec-out small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+}
+.ec-meter {
+  height: 8px;
+  border-radius: 999px;
+  background: #e8dcc8;
+  overflow: hidden;
+}
+.ec-meter span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #8a62d8, #2fae62);
+}
 .ec-big {
   font-size: 26px;
   font-weight: 800;
@@ -262,4 +292,22 @@
   40% {
     transform: rotate(2deg);
   }
+}
+/* A row that wraps on a narrow phone: a long select and its button stack instead of overflowing. */
+.ec-wrap {
+  flex-wrap: wrap;
+}
+.ec-wrap select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 28px;
+}
+/* The day's choices in the flat: one per line, easy to tap. */
+.ec-choices {
+  display: grid;
+  gap: 6px;
+}
+.ec-choices button {
+  min-height: 32px;
+  text-align: left;
 }

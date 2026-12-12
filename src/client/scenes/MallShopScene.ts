@@ -9,6 +9,7 @@ import { T } from "../../shared/world/tiles";
 import type { Venue } from "../../shared/world/venue";
 import { generateZone } from "../../shared/world/zone";
 import { malls } from "../../shared/world/zones";
+import type { Spot } from "../audio/ambience";
 import { ASSETS } from "../game/assets";
 import { TILE_SIZE, UI_BOTTOM, UI_TOP } from "../game/constants";
 import { pinBelowHud } from "../game/hud-pin";
@@ -88,6 +89,11 @@ export abstract class MallRoomScene extends StreetScene {
   /** Inside a mall shop or the cinema: festival lights only. */
   protected dressing(): Dressing {
     return "indoors";
+  }
+
+  /** Still the mall's pad and footfall in here. */
+  protected soundSpot(): Spot {
+    return "mall";
   }
 
   protected drawNight(): void {}

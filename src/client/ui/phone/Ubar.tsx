@@ -134,7 +134,13 @@ export function Ubar({ bridge, areaId, close }: { bridge: Bridge; areaId: string
                 <li key={placeKey(d.place)} style={{ animationDelay: `${i * 50}ms` }}>
                   <button type="button" class="ub-row" disabled={busy} onClick={() => void choose(d.place)}>
                     <span class="ub-pin" aria-hidden="true">
-                      {d.place.kind === "home" ? "🏠" : d.place.kind === "hub" ? "🏢" : "🚇"}
+                      {d.place.kind === "home"
+                        ? "🏠"
+                        : d.place.kind === "hub"
+                          ? "🏢"
+                          : d.place.kind === "area"
+                            ? "🏘️"
+                            : "🚇"}
                     </span>
                     <span class="ub-row-text">
                       <strong>{spokenPlace(d.place, areaId)}</strong>

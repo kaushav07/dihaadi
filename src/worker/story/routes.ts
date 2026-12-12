@@ -30,7 +30,7 @@ export function storyRoutes(deps: SessionDeps) {
     const db = deps.db(c.env);
     const playerId = c.get("playerId");
     const [facts, claims, home] = await Promise.all([
-      storyFacts(db, playerId),
+      storyFacts(db, playerId, deps.now()),
       collectionStore(db).claims(playerId),
       storyHome(db, playerId),
     ]);
@@ -54,7 +54,7 @@ export function storyRoutes(deps: SessionDeps) {
     const playerId = c.get("playerId");
     const store = collectionStore(db);
     const [facts, claims, home] = await Promise.all([
-      storyFacts(db, playerId),
+      storyFacts(db, playerId, deps.now()),
       store.claims(playerId),
       storyHome(db, playerId),
     ]);

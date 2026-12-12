@@ -148,3 +148,21 @@ export const BUMP_LINES = [
   "Line mein aao... achha jao.",
   "Oye, dhakka mat do!",
 ] as const;
+
+/** What a local says when pushed past, in their own voice; anyone else uses {@link BUMP_LINES}. */
+const LOCAL_BUMP_LINES: Readonly<Record<string, readonly string[]>> = {
+  "local.rickshaw-wallah": ["Ghanti suni nahi? Tring tring!", "Aaram se, sawari baithi hai."],
+  "local.porter": ["Bachke! Bojh hai sar pe!", "Side, side, bhaiya, mirchi aa rahi hai!"],
+  "local.aspirant": ["Sorry, notes padh raha tha.", "Arre, mera Laxmikanth gira diya!"],
+  "local.coaching-tout": ["Pamphlet toh le jao!", "Demo class free hai, dhakka bhi free!"],
+  "local.gym-bro": ["Oye, shaker sambhal ke, paaji!", "Koi na bro, chest day tha."],
+  "local.punjabi-aunty": ["Hai rabba, dhyaan se puttar!", "Koi gal nahi, kha pi ke chala kar."],
+  "local.techie": ["Sorry, Slack dekh raha tha.", "My bad, call pe hoon."],
+  "local.du-student": ["Sorry yaar, class ke liye late hoon.", "Oops! Chalo, canteen mein milte hain."],
+  "local.chai-break": ["Chai mat girao, boss!", "Arre, kulhad bach gaya. Theek hai."],
+};
+
+/** The lines someone with line set `lineSetId` may say when pushed past. */
+export function bumpLinesFor(lineSetId: string): readonly string[] {
+  return LOCAL_BUMP_LINES[lineSetId] ?? BUMP_LINES;
+}

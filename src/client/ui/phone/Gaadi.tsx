@@ -8,8 +8,6 @@ import {
   driveMinutes,
   fuelNeeded,
   HELMET_PRICE,
-  type LicenceQuestion,
-  licenceFee,
   MILLI,
   MODELS,
   type Parking,
@@ -27,18 +25,17 @@ import {
   driveTo,
   fetchVehicle,
   garageOf,
-  licenceTest,
   payChallan,
   type Result,
   releaseVehicle,
   renewPapers,
-  takeLicenceTest,
   transferRc,
   transportError,
   type VehicleView,
 } from "../../net/transport";
 import { toast } from "../../toasts";
 import { spokenPlace } from "../AutoRide";
+import { RtoSection } from "./Rto";
 import "./Ubar.css";
 
 /** Game days until `until` on the World Clock, for "PUC: 3 days left" (months run at their own speed). */
@@ -50,11 +47,9 @@ export function left(until: number, now: number): string {
 
 const KIND_LABEL: Record<VehicleKind, string> = { "two-wheeler": "Two-wheeler (MCWG)", car: "Car (LMV)" };
 
-type Test = { kind: VehicleKind; fee: number; questions: Omit<LicenceQuestion, "answer">[] };
-
 /**
  * Gaadi: the Player's own vehicles. Pick which to ride; fuel, PUC and insurance (renew here), a
- * helmet, the RC transfer, getting it back from the pound, the licence test, the eChallan list
+ * helmet, the RC transfer, getting it back from the pound, the licence (via the RTO), the eChallan list
  * (pay here), and driving somewhere: pick a place and where to park (a paid lot, dearer at malls,
  * markets and CP, or the street and the towing crane's mercy).
  */
@@ -63,8 +58,6 @@ export function Gaadi({ bridge, areaId, close }: { bridge: Bridge; areaId: strin
   const [here, setHere] = useState<{ place: Place; busy: boolean } | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [parking, setParking] = useState<Parking>("lot");
-  const [test, setTest] = useState<Test | null>(null);
-  const [answers, setAnswers] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -94,86 +87,25 @@ export function Gaadi({ bridge, areaId, close }: { bridge: Bridge; areaId: strin
     }
   }
 
-  async function openTest(kind: VehicleKind) {
-    setError(null);
-    const r = await licenceTest(kind);
-    if (!r.ok) setError(transportError(r.error));
-    else {
-      setTest({ kind: r.kind, fee: r.fee, questions: r.questions });
-      setAnswers({});
-    }
-  }
-
-  async function sitTest(t: Test) {
-    setBusy(true);
-    setError(null);
-    try {
-      const r = await takeLicenceTest(t.kind, answers);
-      if (!r.ok) {
-        setError(transportError(r.error));
-        return;
-      }
-      bridge.emit("life:changed", undefined);
-      setView((old) => (old ? { ...old, ...garageOf(r) } : old));
-      setTest(null);
-      if (r.passed) toast(`Pass! ${r.right}/${r.of}. Licence ghar aa jayega (smart card).`, "gold", "🪪");
-      else toast(`Fail: ${r.right}/${r.of}. Fees gayi. Kal phir aana.`, "pink", "📝");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (test) {
-    return (
-      <section class="ub-confirm">
-        <h3>Licence test: {KIND_LABEL[test.kind]}</h3>
-        <p>Fees {formatRupees(test.fee)} (learner's, test, DL, smart card). Teen sawaal, do sahi chahiye.</p>
-        {test.questions.map((q) => (
-          <fieldset key={q.id} class="ub-actions">
-            <legend>{q.text}</legend>
-            {q.options.map((o, i) => (
-              <button
-                type="button"
-                key={o}
-                class={answers[q.id] === i ? "ub-book" : "ub-cancel"}
-                aria-pressed={answers[q.id] === i}
-                onClick={() => setAnswers({ ...answers, [q.id]: i })}
-              >
-                {o}
-              </button>
-            ))}
-          </fieldset>
-        ))}
-        {error && <p class="ub-error">{error}</p>}
-        <div class="ub-actions">
-          <button type="button" class="ub-cancel" disabled={busy} onClick={() => setTest(null)}>
-            Back
-          </button>
-          <button type="button" class="ub-book" disabled={busy} onClick={() => void sitTest(test)}>
-            {busy ? "Checking…" : `Submit · ${formatRupees(test.fee)}`}
-          </button>
-        </div>
-      </section>
-    );
-  }
-
   const missing = (["two-wheeler", "car"] as const).filter((k) => !view.licences.includes(k));
   const licenceSection = (
-    <section class="ub-confirm">
-      <h3>Driving licence</h3>
-      <p>
-        {view.licences.length > 0
-          ? view.licences.map((k) => KIND_LABEL[k]).join(", ")
-          : "None yet. Checkpoint pe ₹5,000."}
-      </p>
-      <div class="ub-actions">
-        {missing.map((k) => (
-          <button type="button" key={k} class="ub-cancel" disabled={busy} onClick={() => void openTest(k)}>
-            Test: {KIND_LABEL[k]} · {formatRupees(licenceFee(k))}
-          </button>
-        ))}
-      </div>
-    </section>
+    <>
+      <section class="ub-confirm">
+        <h3>Driving licence</h3>
+        <p>
+          {view.licences.length > 0
+            ? view.licences.map((k) => KIND_LABEL[k]).join(", ")
+            : "None yet. Checkpoint pe ₹5,000."}
+        </p>
+      </section>
+      {missing.length > 0 && (
+        <RtoSection
+          bridge={bridge}
+          held={view.licences}
+          onLicence={() => void fetchVehicle().then((r) => r.ok && setView(r))}
+        />
+      )}
+    </>
   );
 
   const v = view.vehicles.find((x) => x.id === picked) ?? view.vehicles[0];

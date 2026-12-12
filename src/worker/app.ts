@@ -17,12 +17,15 @@ import { handleError } from "./limits";
 import { linkedoutRoutes } from "./linkedout/routes";
 import { locationRoutes } from "./location/routes";
 import { metroRoutes } from "./metro/routes";
+import { officeRoutes } from "./office/routes";
+import { passportRoutes } from "./passport/routes";
 import { payRoutes } from "./pay/routes";
 import { questRoutes } from "./quests/routes";
 import { rideRoutes } from "./ride/routes";
 import { shopRoutes } from "./shop/routes";
 import { storyRoutes } from "./story/routes";
 import { transitRoutes } from "./transit/routes";
+import { tutorialRoutes } from "./tutorial/routes";
 import { vehicleRoutes } from "./vehicle/routes";
 import { workRoutes } from "./work/routes";
 
@@ -100,6 +103,9 @@ export function createApp(deps: Deps) {
   app.route("/collections", collectionRoutes(deps));
   app.route("/work", workRoutes(deps));
   app.route("/economy", economyRoutes(deps));
+  app.route("/office", officeRoutes(deps));
+  app.route("/passport", passportRoutes(deps));
+  app.route("/tutorial", tutorialRoutes(deps));
 
   // Live Players at a location (office or metro station) over a WebSocket.
   app.get("/presence/:locationId", async (c) => {

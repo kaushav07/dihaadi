@@ -1,7 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { daysInMonth, realToGame, weekdayOf } from "../../../shared/clock";
 import { friendById } from "../../../shared/social/friends";
-import { planWhen } from "../../../shared/social/plans";
+import { type PlanStatus, planWhen } from "../../../shared/social/plans";
 import { type FriendsState, fetchFriends } from "../../net/social";
 import { phoneTime } from "./Phone";
 import "./CalendarApp.css";
@@ -42,15 +42,18 @@ export type CalendarPlan = {
   when: string;
   place: string;
   friend: string;
-  status: "none" | "accepted" | "done";
+  status: Exclude<PlanStatus, "skipped">;
 };
 
 const SHORT_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-/** The friends' weekend plans as Calendar entries, soonest first; plans already over are dropped. */
+/** The friends' weekend plans as Calendar entries, soonest first; plans over or skipped are dropped. */
 export function calendarPlans(plans: FriendsState["plans"], year: number, month: number): CalendarPlan[] {
   return plans
-    .filter((p) => p.open || p.status === "done")
+    .filter(
+      (p): p is typeof p & { status: CalendarPlan["status"] } =>
+        (p.open || p.status === "done") && p.status !== "skipped",
+    )
     .slice()
     .sort(
       (a, b) =>

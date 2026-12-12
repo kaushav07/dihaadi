@@ -1,0 +1,131 @@
+/* ---------- Mol-bhaav at a stall: the hawker's line, his ask, and the Player's counters ---------- */
+.haggle {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+.haggle-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: #fff;
+  border: 3px solid var(--line);
+  border-radius: 12px;
+}
+.haggle-item small {
+  display: block;
+  font-size: 12px;
+  color: #5b4f7a;
+}
+.haggle-emoji {
+  font-size: 28px;
+}
+.haggle-ask {
+  padding: 4px 10px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  background: var(--gold);
+  color: #2a1400;
+  border: 3px solid var(--line);
+  border-radius: 999px;
+  animation: haggle-pop 260ms var(--ease-back) both;
+}
+@keyframes haggle-pop {
+  from {
+    transform: scale(0.7);
+  }
+}
+.haggle-line {
+  position: relative;
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 1.4;
+  background: #fff8e6;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}
+.haggle-line.haggle-deal {
+  background: #d9f7e5;
+}
+.haggle-line.haggle-callback {
+  background: #ffe9c2;
+}
+.haggle-line.haggle-gone {
+  background: #f3e6e6;
+}
+.haggle-patience {
+  margin: 0;
+  font-size: 12px;
+  color: #3d3360;
+}
+.haggle-chips {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.haggle-slider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.haggle-slider input {
+  flex: 1;
+  min-height: 28px;
+  accent-color: #1f8a4c;
+}
+.haggle-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+#ui .shop-haggle,
+#ui .haggle-chip,
+#ui .haggle-offer,
+#ui .haggle-accept,
+#ui .haggle-walk {
+  min-height: 32px;
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+#ui .shop-haggle {
+  background: #f4a259;
+  color: #2a1400;
+}
+#ui .haggle-chip {
+  background: #e8f0ff;
+  color: #1a1238;
+}
+#ui .haggle-offer {
+  background: #ffe2b8;
+  color: #2a1400;
+  white-space: nowrap;
+}
+#ui .haggle-accept {
+  background: #2fbf71;
+  color: #fff;
+}
+#ui .haggle-walk {
+  background: transparent;
+  color: #1a1238;
+}
+#ui .shop-haggle:disabled,
+#ui .haggle-chip:disabled,
+#ui .haggle-offer:disabled,
+#ui .haggle-accept:disabled,
+#ui .haggle-walk:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

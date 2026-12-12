@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { addGameMinutes, gameToReal } from "../../shared/clock";
+import { TREAT_MOOD } from "../../shared/economy/mood";
+import { haggleDay, haggleSeed, haggleStep, startHaggle } from "../../shared/haggle";
 import { START_OVER_PHRASE } from "../../shared/life";
 import { NEEDS_START } from "../../shared/needs";
 import { shopItem, ZEPTOH } from "../../shared/shop";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
-import { playerItems, playerNeeds } from "../db/schema";
+import { lives, playerItems, playerLocations, playerNeeds } from "../db/schema";
 import { createTestDb } from "../db/test-db";
 
 const BASE = "https://dihaadi.test";
@@ -242,5 +244,130 @@ describe("/api/shop", () => {
     now += 60_000;
     await state(cookie);
     expect((await db.select().from(playerNeeds).get())?.seenAt?.getTime()).toBe(now);
+  });
+});
+
+describe("ice cream on the India Gate lawns", () => {
+  const cart = { shop: "vendor:Ice-cream Wala", itemId: "ts-chocobar" };
+  const mood = async (cookie: string) =>
+    ((await (await call(cookie, "GET", "/economy/mood")).json()) as { mood: { value: number } }).mood.value;
+
+  /** Out on Central Secretariat's street, whose gate opens onto India Gate. */
+  async function atIndiaGate(cookie: string) {
+    const row = await db.select({ playerId: lives.playerId }).from(lives).get();
+    await db.insert(playerLocations).values({ playerId: row?.playerId ?? "", place: "station:central-secretariat" });
+    return cookie;
+  }
+
+  it("lifts the mood once a day, and more on a Sunday", async () => {
+    const cookie = await atIndiaGate(await withLife());
+    // 4 March 2027 on the World Clock is a Thursday.
+    const before = await mood(cookie);
+    const res = await call(cookie, "POST", "/shop/buy", cart);
+    expect(res.status).toBe(201);
+    expect(await res.json()).toMatchObject({ ate: true, moodLift: TREAT_MOOD["india-gate"].everyday });
+    expect(await mood(cookie)).toBe(before + TREAT_MOOD["india-gate"].everyday);
+    const again = await call(cookie, "POST", "/shop/buy", { ...cart, itemId: "ts-cone" });
+    expect(((await again.json()) as { moodLift?: number }).moodLift).toBeUndefined();
+
+    now = gameToReal({ year: 2027, month: 3, day: 7, hour: 17, minute: 0 });
+    const sunday = await call(cookie, "POST", "/shop/buy", cart);
+    expect(await sunday.json()).toMatchObject({ moodLift: TREAT_MOOD["india-gate"].sunday });
+  });
+
+  it("is just an ice cream anywhere else", async () => {
+    const cookie = await withLife();
+    const res = await call(cookie, "POST", "/shop/buy", cart);
+    expect(res.status).toBe(201);
+    expect(((await res.json()) as { moodLift?: number }).moodLift).toBeUndefined();
+  });
+});
+
+describe("/api/shop/buy at a haggling stall", () => {
+  const SHOP = "vendor:Export Surplus Wala";
+  const TEE = shopItem("export-tee")?.price ?? 0;
+  const economy = async (cookie: string) =>
+    (await (await call(cookie, "GET", "/economy")).json()) as {
+      bazaar: { bachat: number; deals: number; best: { item: string; saved: number } | null };
+      mood: { value: number };
+    };
+
+  it("charges the hawker's first quote when the Player does not haggle", async () => {
+    const cookie = await withLife();
+    const before = await balance(cookie);
+    const quote = startHaggle(TEE, haggleSeed(SHOP, "export-tee", haggleDay(now))).setup.quote;
+    const res = await call(cookie, "POST", "/shop/buy", { shop: SHOP, itemId: "export-tee" });
+    expect(res.status).toBe(201);
+    expect(quote).toBeGreaterThan(TEE);
+    expect(await balance(cookie)).toBe(before - quote);
+    expect((await economy(cookie)).bazaar.deals).toBe(0);
+  });
+
+  it("replays the Player's moves for the price, counts the bachat and lifts the mood", async () => {
+    const cookie = await withLife();
+    const day = haggleDay(now);
+    // Creep up from his floor until he gives in.
+    let h = startHaggle(TEE, haggleSeed(SHOP, "export-tee", day));
+    const moves: { kind: "offer"; amount: number }[] = [];
+    while (h.status === "open") {
+      const amount = Math.min(h.ask, (h.offer ?? h.setup.floor - 5) + 5);
+      moves.push({ kind: "offer", amount });
+      h = haggleStep(h, moves[moves.length - 1] as { kind: "offer"; amount: number });
+    }
+    expect(h.status).toBe("deal");
+    const price = h.price ?? 0;
+    const moodBefore = (await economy(cookie)).mood.value;
+    const before = await balance(cookie);
+    const res = await call(cookie, "POST", "/shop/buy", {
+      shop: SHOP,
+      itemId: "export-tee",
+      haggle: { day, moves },
+    });
+    expect(res.status).toBe(201);
+    const body = (await res.json()) as {
+      item: { price: number };
+      bargain: { saved: number; bachat: number; mood: number };
+    };
+    expect(body.item.price).toBe(price);
+    expect(await balance(cookie)).toBe(before - price);
+    expect(body.bargain.saved).toBe(h.setup.quote - price);
+    expect(body.bargain.mood).toBeGreaterThan(0);
+    const after = await economy(cookie);
+    expect(after.bazaar).toEqual({
+      bachat: h.setup.quote - price,
+      deals: 1,
+      best: { item: "Export surplus tee", saved: h.setup.quote - price },
+    });
+    expect(after.mood.value).toBeGreaterThan(moodBefore);
+  });
+
+  it("sells nothing when the haggle ended without a deal, or is stale", async () => {
+    const cookie = await withLife();
+    const before = await balance(cookie);
+    const day = haggleDay(now);
+    const gone = await call(cookie, "POST", "/shop/buy", {
+      shop: SHOP,
+      itemId: "export-tee",
+      haggle: { day, moves: [{ kind: "walk" }] },
+    });
+    expect(gone.status).toBe(409);
+    expect(((await gone.json()) as { error: string }).error).toBe("no_deal");
+    const stale = await call(cookie, "POST", "/shop/buy", {
+      shop: SHOP,
+      itemId: "export-tee",
+      haggle: { day: "2026-1-1", moves: [{ kind: "accept" }] },
+    });
+    expect(((await stale.json()) as { error: string }).error).toBe("haggle_expired");
+    expect(await balance(cookie)).toBe(before);
+  });
+
+  it("does not haggle over food at a cart or at fixed-price shops", async () => {
+    const cookie = await withLife();
+    const haggle = { day: haggleDay(now), moves: [{ kind: "offer", amount: 1 }] };
+    const momos = await call(cookie, "POST", "/shop/buy", { shop: "vendor:Momo Wala", itemId: "momos-plate", haggle });
+    expect(((await momos.json()) as { error: string }).error).toBe("fixed_price");
+    const plain = await call(cookie, "POST", "/shop/buy", { shop: "vendor:Momo Wala", itemId: "momos-plate" });
+    expect(plain.status).toBe(201);
+    expect(((await plain.json()) as { item: { price: number } }).item.price).toBe(shopItem("momos-plate")?.price);
   });
 });

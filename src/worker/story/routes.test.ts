@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { companies } from "../../shared/companies";
 import { housingOption, newLease } from "../../shared/economy/housing";
 import { countMilestone, newEconomy } from "../../shared/economy/state";
-import { attendanceMonths, collectionStamps, friendships, playerEconomy } from "../db/schema";
+import { addGameDays } from "../../shared/jobs/game-time";
+import { attendanceMonths, collectionStamps, friendships, jobs, playerEconomy } from "../db/schema";
 import { socialKit } from "../friends/test-kit";
+import { storyHome } from "./facts";
 
 describe("/api/story", () => {
   it("needs a signed-in Player", async () => {
@@ -40,7 +43,7 @@ describe("/api/story", () => {
     const k = socialKit();
     await k.withLife();
     const { body } = await k.call("GET", "/story");
-    expect((body.chapters as unknown[]).length).toBe(8);
+    expect((body.chapters as unknown[]).length).toBe(12);
     expect(body.current).toMatchObject({ n: 1, met: false, progress: [{ have: 0, need: 1 }] });
     expect((await k.call("POST", "/story/claim")).body).toMatchObject({ error: "not_yet" });
   });
@@ -85,5 +88,53 @@ describe("/api/story", () => {
     await k.db.insert(playerEconomy).values({ playerId: id, state, rev: "r1" });
     const { body } = await k.call("GET", "/story");
     expect(body.facts).toMatchObject({ appraisals: 1, houseMoves: 1, promotions: 1 });
+  });
+
+  it("counts big buys, weddings, family visits and days in Delhi, and names the company", async () => {
+    const k = socialKit();
+    await k.withLife();
+    const id = await k.playerId();
+    const m = newEconomy().milestones;
+    await k.db.insert(playerEconomy).values({
+      playerId: id,
+      state: { ...newEconomy(), milestones: { ...m, bigBuys: 1, weddings: 2, visits: 1 } },
+      rev: "r1",
+    });
+    await k.db.insert(jobs).values({
+      playerId: id,
+      companyId: "infosus",
+      roleId: "sde",
+      level: "L1",
+      title: "Software Engineer",
+      ctc: 600_000,
+      workSchedule: companies.find((c) => c.id === "infosus")?.workSchedule as never,
+      startedAt: new Date(k.clock.now),
+      startedGameDate: "2027-04-08",
+    });
+    k.clock.now = addGameDays(k.clock.now, 400);
+    const { body } = await k.call("GET", "/story");
+    expect(body.facts).toMatchObject({ bigPurchases: 1, weddingsAttended: 2, familyVisits: 1 });
+    expect((body.facts as { daysInDelhi: number }).daysInDelhi).toBeGreaterThanOrEqual(399);
+    expect((body.chapters as unknown[]).length).toBe(12);
+    expect(body.current).toMatchObject({ n: 1 });
+  });
+
+  it("names the Player's company in a later chapter's words", async () => {
+    const k = socialKit();
+    await k.withLife();
+    const id = await k.playerId();
+    await k.db.insert(jobs).values({
+      playerId: id,
+      companyId: "infosus",
+      roleId: "sde",
+      level: "L1",
+      title: "Software Engineer",
+      ctc: 600_000,
+      workSchedule: companies.find((c) => c.id === "infosus")?.workSchedule as never,
+      startedAt: new Date(k.clock.now),
+      startedGameDate: "2027-04-08",
+    });
+    const home = await storyHome(k.db, id);
+    expect(home?.companyName).toBe(companies.find((c) => c.id === "infosus")?.name);
   });
 });

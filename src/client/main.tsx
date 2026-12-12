@@ -1,4 +1,5 @@
 import { render } from "preact";
+import { installAudio } from "./audio";
 import { createBridge } from "./bridge";
 import { App } from "./ui/App";
 
@@ -15,3 +16,5 @@ const bridge = createBridge();
 const game = mustFind("game");
 void import("./game").then(({ startGame }) => startGame(game, bridge));
 render(<App bridge={bridge} />, mustFind("ui"));
+// Sound waits for the first tap or key, then loads its engine as a chunk of its own.
+installAudio();

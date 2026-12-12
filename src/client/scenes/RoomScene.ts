@@ -1,6 +1,8 @@
 import Phaser from "phaser";
 import { indoorFrames } from "../../shared/seasons/dressing";
 import { padFor } from "../../shared/world/room-fit";
+import { setSoundPlace } from "../audio";
+import type { Spot } from "../audio/ambience";
 import type { Bridge } from "../bridge";
 import { ASSETS, LAYERS } from "../game/assets";
 import { UI_BOTTOM, UI_TOP, WALK_SPEED } from "../game/constants";
@@ -68,6 +70,11 @@ export abstract class RoomScene extends Phaser.Scene {
   /** Called at the end of `create`, once the map and avatar exist. */
   protected abstract setupRoom(): void;
 
+  /** What the room sounds like: Home's fan by default. */
+  protected soundSpot(): Spot {
+    return "home";
+  }
+
   /**
    * During a festival, lights or garlands on every other wall tile that faces open floor, drawn
    * as images so the bulbs twinkle as they do outside.
@@ -115,6 +122,7 @@ export abstract class RoomScene extends Phaser.Scene {
 
     this.bridge = this.registry.get("bridge") as Bridge;
     this.bridge.emit("scene:changed", this.scene.key);
+    setSoundPlace(this.soundSpot());
     const offs = [
       this.bridge.on("panel:closed", () => {
         this.panelOpen = false;

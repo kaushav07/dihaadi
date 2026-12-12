@@ -14,7 +14,7 @@ import {
   rideSeed,
 } from "../../shared/ride";
 import { rideSurcharge } from "../../shared/seasons/weather";
-import { arrivalTime, type Place, PlaceSchema, placeKey } from "../../shared/travel";
+import { arrivalTime, canonicalPlace, type Place, PlaceSchema, placeKey, streetKey } from "../../shared/travel";
 import { hourOf } from "../../shared/world/hours";
 import { requirePlayer, type SessionDeps } from "../auth/require-player";
 import { inClass } from "../learning/in-class";
@@ -43,7 +43,7 @@ function quoteFor(
   body: { to: Place; mode: RideMode; driver: number; haggles: number },
   now: number,
 ): RideQuote | QuoteError {
-  if (placeKey(from) === placeKey(body.to)) return "same_place";
+  if (streetKey(from, homeAreaId) === streetKey(body.to, homeAreaId)) return "same_place";
   const km = rideKm(ncrMap, from, body.to, homeAreaId);
   if (km === null) return "unknown_place";
   if (km > rangeKm(body.mode)) return "too_far";
@@ -109,7 +109,7 @@ export function rideRoutes(deps: SessionDeps) {
 
     const trip = {
       from: here.place,
-      to: body.data.to,
+      to: canonicalPlace(body.data.to, life.areaId),
       departsAt: now,
       arrivesAt: arrivalTime(now, quote.minutes),
       fare: quote.fare,

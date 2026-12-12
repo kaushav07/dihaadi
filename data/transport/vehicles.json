@@ -125,13 +125,13 @@
     "insurance": 365
   },
   "licence": {
-    "fee": {
-      "two-wheeler": 650,
-      "car": 900
-    },
-    "questions": 3,
-    "passMark": 2,
-    "$comment": "Delhi: learner's licence ₹150 + LL test ₹50, DL ₹200 + smart card ₹200, driving test ₹50 (2W) / ₹300 (4W). transport.delhi.gov.in, icicilombard.com. The 30-day learner wait is skipped."
+    "learnerFee": 200,
+    "drivingFee": 1000,
+    "questions": 10,
+    "passMark": 6,
+    "waitDays": 30,
+    "learnerValidDays": 180,
+    "$comment": "Delhi via Sarathi-style portal: learner's licence ₹150 + LL test ₹50 = ₹200; online test of 10 questions, 6 to pass; driving test only after 30 days on the LL, within its 6 months; DL ₹200 + smart card ₹200 + test ₹300 + booking ≈ ₹1,000 (rounded). transport.delhi.gov.in."
   },
   "rcTransferFee": {
     "two-wheeler": 500,

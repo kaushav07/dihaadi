@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { START_OVER_PHRASE } from "../../shared/life";
+import { arrivalTime } from "../../shared/travel";
+import { walkMinutes } from "../../shared/walks";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
-import { playerLocations } from "../db/schema";
+import { lives, playerLocations } from "../db/schema";
 import { createTestDb } from "../db/test-db";
 
 const BASE = "https://dihaadi.test";
@@ -152,7 +154,83 @@ describe("/api/location and /api/travel", () => {
   });
 });
 
-async function withLifeFor(cookie: string) {
-  const life = { degreeId: "btech-cse", collegeTierId: "tier-1", cityId: "delhi", areaId: "laxmi-nagar" };
+async function withLifeFor(cookie: string, areaId = "laxmi-nagar") {
+  const life = { degreeId: "btech-cse", collegeTierId: "tier-1", cityId: "delhi", areaId };
   expect((await call(cookie, "POST", "/life", life)).status).toBe(201);
 }
+
+describe("walking to the street next door", () => {
+  const defenceColony = { kind: "area", id: "defence-colony" };
+  const southEx = { kind: "station", id: "south-extension" };
+  type Walked = { place: unknown; trip: { fare: number; arrivesAt: number }; minutes: number; bankBalance: number };
+
+  async function inLajpatNagar(): Promise<string> {
+    const cookie = await signIn();
+    await withLifeFor(cookie, "lajpat-nagar");
+    return cookie;
+  }
+
+  it("walks from Home in Lajpat Nagar into Defence Colony, free, in the real walk's minutes", async () => {
+    const cookie = await inLajpatNagar();
+    const res = await call(cookie, "POST", "/travel", { to: defenceColony, mode: "walk" });
+    expect(res.status).toBe(201);
+    const body = (await res.json()) as Walked;
+    expect(body.place).toEqual(defenceColony);
+    expect(body.trip.fare).toBe(0);
+    expect(body.bankBalance).toBe(12000);
+    expect(body.minutes).toBe(walkMinutes(1500));
+    expect(body.trip.arrivesAt).toBe(arrivalTime(START, walkMinutes(1500)));
+
+    now = body.trip.arrivesAt;
+    expect(await (await call(cookie, "GET", "/location")).json()).toEqual({ place: defenceColony, trip: null, now });
+
+    // On to South Ex, then back the way they came, which is Home.
+    const on = await call(cookie, "POST", "/travel", { to: southEx, mode: "walk" });
+    expect(on.status).toBe(201);
+    now = ((await on.json()) as Walked).trip.arrivesAt;
+    const back = await call(cookie, "POST", "/travel", { to: defenceColony, mode: "walk" });
+    now = ((await back.json()) as Walked).trip.arrivesAt;
+    const home = await call(cookie, "POST", "/travel", { to: { kind: "area", id: "lajpat-nagar" }, mode: "walk" });
+    expect(home.status).toBe(201);
+    expect(((await home.json()) as Walked).place).toEqual({ kind: "home" });
+  });
+
+  it("only walks to a street that is really next door", async () => {
+    const cookie = await inLajpatNagar();
+    const far = await call(cookie, "POST", "/travel", { to: southEx, mode: "walk" });
+    expect(far.status).toBe(400);
+    expect(await far.json()).toEqual({ error: "not_next_door" });
+    const self = await call(cookie, "POST", "/travel", { to: { kind: "area", id: "lajpat-nagar" }, mode: "walk" });
+    expect(await self.json()).toEqual({ error: "same_place" });
+  });
+
+  it("will not walk off mid-trip", async () => {
+    const cookie = await inLajpatNagar();
+    expect((await call(cookie, "POST", "/travel", { to: defenceColony, mode: "walk" })).status).toBe(201);
+    const again = await call(cookie, "POST", "/travel", { to: defenceColony, mode: "walk" });
+    expect(again.status).toBe(409);
+  });
+
+  it("walks out of an Area's street to its own station the usual way", async () => {
+    const cookie = await inLajpatNagar();
+    now = ((await (await call(cookie, "POST", "/travel", { to: defenceColony, mode: "walk" })).json()) as Walked).trip
+      .arrivesAt;
+    const res = await call(cookie, "POST", "/travel", { to: { kind: "station", id: "jangpura" } });
+    expect(res.status).toBe(201);
+    expect(await res.json()).toMatchObject({ trip: { from: defenceColony, fare: 0 } });
+  });
+
+  it("walks even when broke, and leaves no fare note behind", async () => {
+    const cookie = await inLajpatNagar();
+    await db.update(lives).set({ bankBalance: -40 });
+    const res = await call(cookie, "POST", "/travel", { to: defenceColony, mode: "walk" });
+    expect(res.status).toBe(201);
+    const row = await db.select({ note: lives.txnNote, balance: lives.bankBalance }).from(lives).get();
+    expect(row).toEqual({ note: null, balance: -40 });
+  });
+
+  it("refuses an unknown mode", async () => {
+    const cookie = await inLajpatNagar();
+    expect((await call(cookie, "POST", "/travel", { to: defenceColony, mode: "fly" })).status).toBe(400);
+  });
+});

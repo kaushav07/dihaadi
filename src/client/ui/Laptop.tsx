@@ -7,11 +7,11 @@ import { Work } from "./Work";
 export { APP_TITLES, type LaptopApp } from "./laptop-apps";
 
 /** One app from the tab bar. Switching apps remounts them, so each reloads fresh. */
-export function Laptop({ bridge, app }: { bridge: Bridge; app: LaptopApp }) {
+export function Laptop({ bridge, app, office = false }: { bridge: Bridge; app: LaptopApp; office?: boolean }) {
   return (
     <div class="laptop">
       {app === "linkedout" && <LinkedOut />}
-      {app === "work" && <Work bridge={bridge} />}
+      {app === "work" && <Work bridge={bridge} office={office} />}
       {app === "payslips" && <Payslips />}
     </div>
   );

@@ -1,8 +1,12 @@
 import { showClock, ticketToUse } from "../../shared/cinema";
+import { realToGame, weekdayOf } from "../../shared/clock";
+import { dressIndiaGate, indiaGateOuting, type Outing } from "../../shared/world/india-gate";
 import type { StreetDoor, StreetPlace } from "../../shared/world/neighbourhood";
 import { generateZone } from "../../shared/world/zone";
 import type { ZoneMap } from "../../shared/world/zone-map";
 import { zoneById } from "../../shared/world/zones";
+import { type Spot, zoneSpot } from "../audio/ambience";
+import { clockNow, worldHour } from "../game/world-hour";
 import { fetchCinema } from "../net/api";
 import type { HallData } from "./CinemaHallScene";
 import type { MallRoomData } from "./MallShopScene";
@@ -15,6 +19,12 @@ import {
   streetPlaceOf,
   type ZoneData,
 } from "./StreetScene";
+
+/** Whether it is a Sunday morning or evening on the World Clock (dev `?date=` pins it). */
+function sundayOuting(): Outing | null {
+  const d = realToGame(clockNow());
+  return indiaGateOuting(weekdayOf(d.year, d.month, d.day), worldHour());
+}
 
 /**
  * A Zone: a market or a landmark (India Gate, Sanjay Lake, a fort, a forest...) entered
@@ -39,7 +49,9 @@ export class ZoneScene extends StreetScene {
   }
 
   protected buildMap(): Arrival | null {
-    const map = generateZone(this.zone.zone);
+    const base = generateZone(this.zone.zone);
+    const outing = this.zone.zone === "india-gate" ? sundayOuting() : null;
+    const map = base && outing ? dressIndiaGate(base, outing) : base;
     if (!map) {
       this.scene.start("street", this.zone.street);
       return null;
@@ -48,7 +60,8 @@ export class ZoneScene extends StreetScene {
     this.hood = map;
     this.checkingTicket = false;
     const inner = this.zone.inner;
-    return inner !== undefined && map.doors[inner] ? { door: inner, banner: null } : { banner: map.name };
+    if (inner !== undefined && map.doors[inner]) return { door: inner, banner: null };
+    return { banner: outing ? `${map.name} · Sunday ${outing === "morning" ? "subah" : "shaam"}` : map.name };
   }
 
   /**
@@ -57,6 +70,11 @@ export class ZoneScene extends StreetScene {
    */
   protected dressing(): Dressing {
     return zoneById(this.zone.zone)?.kind === "mall" ? "indoors" : "zone";
+  }
+
+  /** A market murmurs, a park has birds or crickets, a mall plays its pad. */
+  protected soundSpot(): Spot {
+    return zoneSpot(zoneById(this.zone.zone));
   }
 
   protected worldPlace(): { place: StreetPlace; zone: string | null } | null {

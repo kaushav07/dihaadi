@@ -56,6 +56,8 @@ export type ReviewInput = {
   qualities: readonly number[];
   /** Boss-event goodwill, -3 to +3. */
   goodwill: number;
+  /** Office life's say, in score points: the manager's mood and the self-review (see office-life.ts). */
+  nudge?: number;
 };
 
 /** The appraisal score, 0-100: attendance 45%, work 55%, nudged by goodwill. */
@@ -64,7 +66,7 @@ export function appraisalScore(input: ReviewInput): number {
   const attendance = days === 0 ? 0.9 : input.paidDays / days;
   const work = input.qualities.length === 0 ? 55 : input.qualities.reduce((a, b) => a + b, 0) / input.qualities.length;
   const goodwill = Math.max(-3, Math.min(3, input.goodwill));
-  return Math.max(0, Math.min(100, Math.round(attendance * 45 + work * 0.55 + goodwill * 4)));
+  return Math.max(0, Math.min(100, Math.round(attendance * 45 + work * 0.55 + goodwill * 4 + (input.nudge ?? 0))));
 }
 
 export function ratingFor(score: number): Rating {
@@ -289,15 +291,47 @@ export function applyLevel(level: string | null): LevelId {
   return levelIds.includes(level as LevelId) ? (level as LevelId) : "junior";
 }
 
-/** Four openings a game month, from companies other than your own. */
+/**
+ * A good CAT percentile's extra opening: an MBA-track role one rung up, at a band lifted 25%
+ * (40% from the 97th percentile), that needs only a fair interview, not a stretch one.
+ */
+export const MBA_UPLIFT = { mba: 0.25, top: 0.4 } as const;
+
+function mbaOpening(
+  month: string,
+  pool: readonly Company[],
+  base: LevelId,
+  tier: keyof typeof MBA_UPLIFT,
+): Opening | null {
+  const rng = seededRng(`kaamdhanda:mba:${month}`);
+  const company = pool.length > 0 ? rng.pick(pool) : null;
+  const level = nextRung(base) ?? base;
+  const band = company ? bandOf(company, level) : undefined;
+  if (!company || !band) return null;
+  const lift = 1 + MBA_UPLIFT[tier];
+  return {
+    id: `${month}.mba.${company.id}`,
+    companyId: company.id,
+    companyName: company.name,
+    level,
+    title: tier === "top" ? "Associate Product Manager (MBA track)" : "Management Trainee (MBA track)",
+    ctcMin: roundCtc(band.ctcMin * lift),
+    ctcMax: roundCtc(band.ctcMax * lift),
+    stretch: false,
+  };
+}
+
+/** Four openings a game month, from companies other than your own; a fifth on the MBA track after a good CAT. */
 export function openingsFor(
   month: string,
   companies: readonly Company[],
   current: { companyId: string; level: string } | null,
+  mba: keyof typeof MBA_UPLIFT | null = null,
 ): Opening[] {
   const rng = seededRng(`kaamdhanda:${month}`);
   const pool = companies.filter((c) => c.id !== current?.companyId);
   const base = applyLevel(current?.level ?? null);
+  const extra = mba ? mbaOpening(month, pool, base, mba) : null;
   return rng
     .shuffle(pool)
     .slice(0, 4)
@@ -315,7 +349,8 @@ export function openingsFor(
         ctcMax: band?.ctcMax ?? 0,
         stretch: up !== null,
       };
-    });
+    })
+    .concat(extra ? [extra] : []);
 }
 
 export type Question = { id: string; q: string; options: readonly string[]; answer: number };

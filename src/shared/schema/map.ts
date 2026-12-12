@@ -44,12 +44,36 @@ export const WalkingLinkSchema = z.object({
   note: z.string().min(1),
 });
 
+/**
+ * A place's street, as a key: `area:<id>`, `hub:<id>` or `station:<id>` (the same key a Home Area's
+ * street has, see `streetKey` in shared/travel.ts).
+ */
+export const StreetKey = z.string().regex(/^(area|hub|station):[a-z0-9]+(-[a-z0-9]+)*$/, "must be <kind>:<id>");
+
+/**
+ * Two streets that really are next door to each other in Delhi NCR, walked between through an exit
+ * at the street's edge (Lajpat Nagar to Defence Colony). `metres` is the real walk, for its time.
+ */
+export const StreetWalkSchema = z.object({
+  a: StreetKey,
+  b: StreetKey,
+  metres: z.number().int().min(100).max(3000),
+  note: z.string().min(1),
+});
+export type StreetWalk = z.infer<typeof StreetWalkSchema>;
+
 /** A place where a Home can be. */
 export const AreaSchema = z.object({
   id: MapId,
   name: z.string().min(1),
   cityId: MapId,
   nearestStationIds: z.array(MapId).min(1),
+  /**
+   * Where the Area itself is, when it is not right by its first station (Defence Colony sits
+   * between Lajpat Nagar and Jangpura). Used to point street exits the right way.
+   */
+  x: coordinate.optional(),
+  y: coordinate.optional(),
 });
 
 /** A work hub where Companies have offices. */

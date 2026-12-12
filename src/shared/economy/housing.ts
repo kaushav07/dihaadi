@@ -2,13 +2,23 @@ import type { MonthKey } from "../pay-day";
 import { monthsApart } from "./months";
 
 /**
- * Housing: a PG with food, a 1RK, or a room in a shared 2BHK, on an 11-month agreement.
+ * Housing: a PG with food, a 1RK, or a room in a shared 2BHK or 3BHK, on an 11-month agreement.
  * Flats cost a broker fee (one month's rent) and a two-month security deposit; PGs take one
  * month's deposit and no broker. Rent goes up about 10% at each renewal. Pure; numbers in
  * .claude/notes/world-research/life-economy.md.
  */
 
-export type HousingKind = "pg" | "1rk" | "2bhk-share";
+export type HousingKind = "pg" | "1rk" | "2bhk-share" | "3bhk-share";
+
+/** Whether a kind of home is a room in a shared flat (with flatmates). */
+export function isSharedFlat(kind: HousingKind): boolean {
+  return kind === "2bhk-share" || kind === "3bhk-share";
+}
+
+/** How many people share the flat's bills: you and one flatmate in a 2BHK, two in a 3BHK. */
+export function sharersOf(kind: HousingKind): number {
+  return kind === "3bhk-share" ? 3 : kind === "2bhk-share" ? 2 : 1;
+}
 
 export type HousingOption = {
   id: string;
@@ -112,6 +122,39 @@ export const HOUSING_OPTIONS: readonly HousingOption[] = [
     foodIncluded: false,
     billsIncluded: false,
     blurb: "Society with a gym nobody uses. Maid, cook and flatmate drama included.",
+  },
+  {
+    id: "3bhk-laxmi-nagar",
+    kind: "3bhk-share",
+    cityId: "delhi",
+    areaId: "laxmi-nagar",
+    name: "Shared 3BHK, Laxmi Nagar (Vikas Marg side)",
+    rent: 7_500,
+    foodIncluded: false,
+    billsIncluded: false,
+    blurb: "Three rooms, one bathroom queue at 9 am. Metro is 5 minutes, the fridge is a battlefield.",
+  },
+  {
+    id: "3bhk-noida-50",
+    kind: "3bhk-share",
+    cityId: "noida",
+    areaId: "noida-sector-50",
+    name: "Shared 3BHK, Noida Sector 50",
+    rent: 9_000,
+    foodIncluded: false,
+    billsIncluded: false,
+    blurb: "Society flat, park downstairs, two flatmates and a chore chart nobody follows.",
+  },
+  {
+    id: "3bhk-dlf-phase-3",
+    kind: "3bhk-share",
+    cityId: "gurugram",
+    areaId: "gurugram-dlf-phase-3",
+    name: "Shared 3BHK, DLF Phase 3",
+    rent: 12_000,
+    foodIncluded: false,
+    billsIncluded: false,
+    blurb: "Walk to Cyber City. Flatmates work three different shifts; the geyser works one.",
   },
 ];
 

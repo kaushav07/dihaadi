@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { clearDoorways, keepOutTiles, resolveBump, stepOff, stepToward } from "./crowd";
+import { BUMP_LINES, bumpLinesFor, clearDoorways, keepOutTiles, resolveBump, stepOff, stepToward } from "./crowd";
+import { LOCAL_KINDS, localLineSet } from "./locals";
 import type { GridTile, StreetNpc, WalkMap } from "./neighbourhood";
 
 const open = () => true;
@@ -123,5 +124,14 @@ describe("stepToward / stepOff", () => {
   it("finds any way off a doorway", () => {
     expect(stepOff({ x: 2, y: 2 }, only({ x: 1, y: 2 }))).toEqual({ x: -1, y: 0 });
     expect(stepOff({ x: 2, y: 2 }, shut)).toBeNull();
+  });
+});
+
+describe("bumpLinesFor", () => {
+  it("lets locals grumble in their own voice, and everyone else in Delhi's", () => {
+    expect(bumpLinesFor("local.porter")).toContain("Bachke! Bojh hai sar pe!");
+    expect(bumpLinesFor("zone.shopper")).toBe(BUMP_LINES);
+    for (const kind of LOCAL_KINDS) expect(bumpLinesFor(localLineSet(kind)).length, kind).toBeGreaterThan(0);
+    for (const kind of LOCAL_KINDS) expect(bumpLinesFor(localLineSet(kind)), kind).not.toBe(BUMP_LINES);
   });
 });

@@ -56,6 +56,21 @@ describe("zones", () => {
     expect(zonesAt({ kind: "station", id: "janpath" }).map((z) => z.id)).toContain("tibetan-market-janpath");
   });
 
+  it("opens India Gate from Khan Market and Lodhi Colony too, and Nehru Park from Chanakyapuri", () => {
+    expect(zonesAt({ kind: "station", id: "khan-market" }).map((z) => z.id)).toContain("india-gate");
+    expect(zonesAt({ kind: "area", id: "lodhi-colony" }).map((z) => z.id)).toContain("india-gate");
+    expect(zonesAt({ kind: "area", id: "chanakyapuri" }).map((z) => z.id)).toContain("nehru-park");
+    // Still once per street.
+    const cs = zonesAt({ kind: "station", id: "central-secretariat" }).map((z) => z.id);
+    expect(cs.filter((id) => id === "india-gate")).toHaveLength(1);
+  });
+
+  it("only adds gates at stations a landmark is near", () => {
+    for (const z of zones)
+      if (z.kind === "landmark")
+        for (const id of z.landmark.gateAt ?? []) expect(z.landmark.nearestStationIds, z.id).toContain(id);
+  });
+
   it("gives every mall a gate at its nearest station, and at its Area when it names one", () => {
     for (const mall of malls) {
       const station = mall.nearestStationIds[0] as string;

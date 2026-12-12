@@ -1,6 +1,6 @@
 import { FRIENDS, type FriendId, LEVEL_NAMES, levelOf, lineBand } from "./friends";
 import { LOAN_ASK, LOAN_DECLINED, LOAN_FRIEND, LOAN_RETURN, type Loan, loanExcuse, loanOffered } from "./loan";
-import type { Plan } from "./plans";
+import { type Plan, type PlanStatus, SKIP_MESSAGE, SKIP_REPLY } from "./plans";
 
 /** One friend's thread on the phone, worked out from the Friendship state (nothing is stored). */
 export type FriendThread = {
@@ -79,7 +79,7 @@ function hash(s: string): number {
 export type InboxInput = {
   points: Partial<Record<FriendId, number>>;
   /** This weekend's plans, with the Player's answer if any. */
-  plans: (Plan & { status: "none" | "accepted" | "done" })[];
+  plans: (Plan & { status: PlanStatus })[];
   loan: Loan | null;
   dayKey: string;
 };
@@ -97,6 +97,11 @@ export function friendInbox(input: InboxInput): FriendThread[] {
     for (const plan of input.plans) {
       if (plan.friend !== f.id) continue;
       messages.push({ from: "them", text: plan.ask });
+      if (plan.status === "skipped") {
+        messages.push({ from: "me", text: SKIP_MESSAGE });
+        messages.push({ from: "them", text: SKIP_REPLY.none });
+        continue;
+      }
       if (plan.status !== "none") messages.push({ from: "me", text: `Done! ${plan.placeName} pe milte hain.` });
       if (plan.status === "done") messages.push({ from: "them", text: plan.arrive });
     }

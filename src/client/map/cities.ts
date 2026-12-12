@@ -67,5 +67,6 @@ export function placeCity(
 ): string | null {
   if (place.kind === "station") return stationCity.get(place.id) ?? null;
   if (place.kind === "hub") return map.hubs.find((h) => h.id === place.id)?.cityId ?? null;
+  if (place.kind === "area") return map.areas.find((a) => a.id === place.id)?.cityId ?? null;
   return homeAreaId ? (map.areas.find((a) => a.id === homeAreaId)?.cityId ?? null) : null;
 }

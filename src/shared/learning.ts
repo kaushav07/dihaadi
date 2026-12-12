@@ -139,6 +139,7 @@ export function canStillLearn(level: number, skillId: string, upTo: number): boo
 /** Whether the Player is at the institute: Laxmi Nagar metro, or Home in Laxmi Nagar. */
 export function atInstitute(place: Place, homeAreaId: string): boolean {
   if (place.kind === "station") return place.id === INSTITUTE.stationId;
+  if (place.kind === "area") return place.id === INSTITUTE.areaId;
   return place.kind === "home" && homeAreaId === INSTITUTE.areaId;
 }
 

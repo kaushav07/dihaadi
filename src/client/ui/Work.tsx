@@ -7,6 +7,7 @@ import { burst } from "../juice";
 import { IN_CLASS } from "../net/in-class";
 import { toast } from "../toasts";
 import { formatGameTime } from "./Jobs";
+import { loadOffice, ManagerChip, OfficeLife, type OfficeView } from "./OfficeLife";
 
 type Urgency = "low" | "medium" | "high" | "critical";
 type SkillView = { id: string; name: string; level: number; maxLevel: number };
@@ -65,7 +66,9 @@ export function sortInbox(items: ItemView[]): ItemView[] {
 }
 
 /** The Work app on the laptop: an inbox of Work Items, each handled with one of a few approaches. */
-export function Work({ bridge }: { bridge: Bridge }) {
+export function Work({ bridge, office = false }: { bridge: Bridge; office?: boolean }) {
+  const [showOffice, setShowOffice] = useState(office);
+  const [officeView, setOfficeView] = useState<OfficeView | null>(null);
   const [inbox, setInbox] = useState<Inbox | null>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -95,6 +98,9 @@ export function Work({ bridge }: { bridge: Bridge }) {
 
   useEffect(() => {
     void load();
+    void loadOffice()
+      .then(setOfficeView)
+      .catch(() => {});
   }, []);
   // Countdowns move with the World Clock, so repaint every few seconds; no request is made.
   useEffect(() => {
@@ -104,6 +110,19 @@ export function Work({ bridge }: { bridge: Bridge }) {
 
   const now = clock + offset;
   const item = inbox?.items.find((i) => i.id === openId) ?? null;
+
+  if (showOffice)
+    return (
+      <OfficeLife
+        bridge={bridge}
+        onClose={() => {
+          setShowOffice(false);
+          void loadOffice()
+            .then(setOfficeView)
+            .catch(() => {});
+        }}
+      />
+    );
 
   // Not having a Job yet is where every Life starts, not an error: no red, nothing to retry.
   if (error === ERRORS.no_job) {
@@ -194,6 +213,7 @@ export function Work({ bridge }: { bridge: Bridge }) {
     <div class="work">
       <header class="work-bar">
         <h3>Inbox</h3>
+        <ManagerChip view={officeView} onOpen={() => setShowOffice(true)} />
         <button type="button" onClick={() => void load()}>
           Refresh
         </button>

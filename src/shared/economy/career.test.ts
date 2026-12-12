@@ -96,6 +96,20 @@ describe("KaamDhanda", () => {
     expect(applyLevel(null)).toBe("junior");
   });
 
+  it("adds an MBA-track opening after a good CAT, a rung up and better paid", () => {
+    const plain = openingsFor("2027-04", companies, { companyId: "infosus", level: "junior" });
+    const mba = openingsFor("2027-04", companies, { companyId: "infosus", level: "junior" }, "mba");
+    const top = openingsFor("2027-04", companies, { companyId: "infosus", level: "junior" }, "top");
+    expect(mba).toHaveLength(5);
+    expect(mba.slice(0, 4)).toEqual(plain);
+    const extra = mba[4];
+    expect(extra?.title).toContain("MBA track");
+    expect(extra?.stretch).toBe(false);
+    expect(extra?.level).not.toBe("junior");
+    expect(extra?.companyId).not.toBe("infosus");
+    expect(top[4]?.ctcMin ?? 0).toBeGreaterThan(extra?.ctcMin ?? 0);
+  });
+
   it("interviews are 5 fixed questions and the score sets the hike", () => {
     const qs = interviewQuestions("p1", "2027-04.toggle.0");
     expect(qs).toHaveLength(QUIZ_LENGTH);

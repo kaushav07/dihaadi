@@ -1,16 +1,20 @@
 import {
   type ErrorCode,
   MIN_MOVE_INTERVAL_MS,
+  type Point,
   type Position,
   type PresentPlayer,
   parseServerMessage,
 } from "../../shared/presence/protocol";
+import type { PathBatch } from "../../shared/presence/street";
 
 /** Events a scene can listen to. No rendering happens here. */
 export type PresenceEvents = {
   snapshot: { self: string; players: PresentPlayer[] };
   join: PresentPlayer;
   move: { id: string } & Position;
+  /** Another Player walked these points (streets), ending facing `facing`. */
+  path: { id: string; points: Point[]; facing: Position["facing"] };
   leave: { id: string };
   /** The server refused or replaced us; the client will not reconnect on its own. */
   error: ErrorCode;
@@ -98,6 +102,15 @@ export class PresenceClient {
     this.flushSoon();
   }
 
+  /**
+   * Send a batched street path now (see `PathBatcher`, which decides how often). Dropped while not
+   * connected: on reconnecting the caller starts its batches over from where the Player is.
+   */
+  sendPath(batch: PathBatch): void {
+    if (this.socket?.readyState !== WebSocket.OPEN) return;
+    this.socket.send(JSON.stringify({ type: "path", ...batch }));
+  }
+
   private flushSoon() {
     if (this.sendTimer !== undefined) return;
     const wait = Math.max(0, this.lastSentAt + MIN_MOVE_INTERVAL_MS - Date.now());
@@ -145,6 +158,9 @@ export class PresenceClient {
           this.emit("move", move);
           break;
         }
+        case "path":
+          this.emit("path", { id: message.id, points: message.points, facing: message.facing });
+          break;
         case "leave":
           this.emit("leave", { id: message.id });
           break;

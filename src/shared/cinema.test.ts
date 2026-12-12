@@ -8,6 +8,7 @@ import {
   MOVIES,
   PRICE_CAP,
   PRICE_FLOOR,
+  pairOfSeats,
   RUNTIME_MINUTES,
   screenAt,
   seatClass,
@@ -163,5 +164,15 @@ describe("showWhen", () => {
     const now = gameToReal({ year: 2025, month: 5, day: 1, hour: 22, minute: 0 });
     expect(showWhen(addGameMinutes(now, 60), now)).toBe("23:00");
     expect(showWhen(addGameMinutes(now, 12 * 60), now)).toBe("Kal 10:00");
+  });
+});
+
+describe("pairOfSeats", () => {
+  it("picks two side-by-side Prime seats, skipping taken ones", () => {
+    expect(pairOfSeats(new Set())).toEqual(["E1", "E2"]);
+    expect(pairOfSeats(new Set(["E1", "E4"]))).toEqual(["E5", "E6"]);
+  });
+  it("is null when no pair is left", () => {
+    expect(pairOfSeats(new Set(ALL_SEATS.filter((_, i) => i % 2 === 0)))).toBeNull();
   });
 });
