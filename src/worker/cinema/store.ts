@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import type { Needs } from "../../shared/needs";
 import type { Db } from "../db";
 import { type CinemaTicketRow, cinemaTickets, lives } from "../db/schema";
