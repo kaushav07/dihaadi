@@ -136,35 +136,37 @@ export function TravelPanel({ bridge }: { bridge: Bridge }) {
         <p class="travel-lines">No trip from where you are right now.</p>
       )}
       {error && <p class="travel-error">{error}</p>}
-      {choice.here ? (
-        <button
-          type="button"
-          class="travel-go travel-go-gold"
-          onClick={() => {
-            setChoice(null);
-            bridge.emit("map:enter", choice.place);
-          }}
-        >
-          Andar chalo
-        </button>
-      ) : (
-        plan &&
-        (plan.hops === 0 ? (
-          <button type="button" class="travel-go" disabled={busy} onClick={() => go(choice)}>
-            {busy ? "Chal rahe…" : "Paidal chalo!"}
+      <div class="travel-actions">
+        {choice.here ? (
+          <button
+            type="button"
+            class="travel-go travel-go-gold"
+            onClick={() => {
+              setChoice(null);
+              bridge.emit("map:enter", choice.place);
+            }}
+          >
+            Andar chalo
           </button>
         ) : (
-          <MetroButtons
-            busy={busy}
-            metro={metro}
-            fare={plan.fare}
-            startName={plan.fromStationId ? stationName(plan.fromStationId) : ""}
-            atStation={plan.from?.kind === "station"}
-            onWalk={() => ride(choice, "walk")}
-            onQuick={() => ride(choice, "quick")}
-          />
-        ))
-      )}
+          plan &&
+          (plan.hops === 0 ? (
+            <button type="button" class="travel-go" disabled={busy} onClick={() => go(choice)}>
+              {busy ? "Chal rahe…" : "Paidal chalo!"}
+            </button>
+          ) : (
+            <MetroButtons
+              busy={busy}
+              metro={metro}
+              fare={plan.fare}
+              startName={plan.fromStationId ? stationName(plan.fromStationId) : ""}
+              atStation={plan.from?.kind === "station"}
+              onWalk={() => ride(choice, "walk")}
+              onQuick={() => ride(choice, "quick")}
+            />
+          ))
+        )}
+      </div>
     </div>
   );
 }
