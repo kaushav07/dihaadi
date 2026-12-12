@@ -6,6 +6,7 @@ export * from "./economy";
 export * from "./food";
 export * from "./gigs";
 export * from "./jobs";
+export * from "./learning";
 export * from "./life";
 export * from "./linkedout";
 export * from "./location";

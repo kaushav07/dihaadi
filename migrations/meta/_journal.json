@@ -169,6 +169,13 @@
       "when": 1797031720999,
       "tag": "0026_linkedout_titles",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1797036383706,
+      "tag": "0028_study_sessions",
+      "breakpoints": true
     }
   ]
 }
