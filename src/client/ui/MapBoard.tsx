@@ -4,6 +4,8 @@ import { ncrMap } from "../../shared/map";
 import { metroNetwork } from "../../shared/metro";
 import { HOME, type LocationView, type Place, placeKey } from "../../shared/travel";
 import { outletsFor } from "../../shared/world/outlets";
+import { announce } from "../audio";
+import type { Announcement } from "../audio/announce";
 import type { Bridge } from "../bridge";
 import { UI_BOTTOM, UI_TOP } from "../game/constants";
 import { placeName, placePoint, STATION_SUFFIX } from "../game/places";
@@ -37,6 +39,7 @@ import { type BoardModel, buildBoard } from "../map/model";
 import { pickNearest } from "../map/pick";
 import { along, type RouteShape, routeShape } from "../map/route";
 import { loadVisited, markVisited } from "../map/visited";
+import { rideCall } from "../metro/calls";
 import { fetchLife, fetchLocation } from "../net/api";
 import { toast } from "../toasts";
 import { LandmarkArt } from "./map-icons";
@@ -387,17 +390,23 @@ export function MapBoard({ bridge }: { bridge: Bridge }) {
     );
     trainFlip.current?.setAttribute("transform", flip ? "scale(-1 1)" : "");
     stripe.current?.setAttribute("fill", ride.shape.colours[at.segment] ?? "#ffffff");
-    // A hop and a ripple at each station the train reaches.
+    // A hop and a ripple at each station the train reaches. Coming back to the map mid-ride
+    // passes several at once: only the latest call is made.
+    let call: Announcement | null = null;
     for (const idx of ride.shape.stops) {
       if (idx <= ride.hopped || idx > at.segment || progress >= 1) continue;
       ride.hopped = idx;
+      const k = ride.shape.stops.indexOf(idx);
+      // Leaving a stop: the train calls the next one if it is the last or an interchange.
+      call = k > 0 ? rideCall(ride.shape.stopIds, k) : null;
       if (idx === 0) continue;
-      const id = ride.shape.stopIds[ride.shape.stops.indexOf(idx)];
+      const id = ride.shape.stopIds[k];
       const pin = id ? svg.current?.querySelector(`[data-st="${id}"] .mb-pin`) : null;
       if (pin) replay(pin, "mb-hop");
       const p = ride.shape.points[idx];
       if (p) ripple(p, ride.shape.colours[idx] ?? "#fff");
     }
+    if (call) announce(call);
     if (!reduce && t - ride.puffAt > 140) {
       ride.puffAt = t;
       puff(at.p);
