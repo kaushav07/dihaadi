@@ -69,7 +69,11 @@ export function gameWeek(d: { year: number; month: number; day: number }): numbe
 }
 
 /** The household for a new lease: as many flatmates as the flat has other rooms, seeded. */
-export function newFlat(lease: Pick<Lease, "optionId" | "startMonth" | "kind">, playerId: string, week: number) {
+export function newFlat(
+  lease: Pick<Lease, "optionId" | "startMonth" | "kind">,
+  playerId: string,
+  week: number,
+): FlatState {
   const rng = seededRng(`flat|${playerId}|${leaseKey(lease)}`);
   const names = rng.shuffle(NAMES);
   const traits = rng.shuffle(TRAITS);
@@ -79,7 +83,7 @@ export function newFlat(lease: Pick<Lease, "optionId" | "startMonth" | "kind">, 
     trait: traits[i] as Trait,
     bond: 0,
   }));
-  return { lease: leaseKey(lease), mates, week, done: [], answered: null } satisfies FlatState;
+  return { lease: leaseKey(lease), mates, week, done: [], answered: null };
 }
 
 /** Who does which chore in a week: the jobs turn round the household, one step a week. */
