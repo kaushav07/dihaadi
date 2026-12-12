@@ -10,6 +10,7 @@ import {
   nextRung,
   offerCtc,
   openingsFor,
+  QUESTIONS,
   QUIZ_LENGTH,
   ratingFor,
   rungName,
@@ -108,6 +109,20 @@ describe("KaamDhanda", () => {
     expect(switchHike(3, false)).toBe(0.15);
     expect(switchHike(3, true)).toBeNull();
     expect(switchHike(2, false)).toBeNull();
+  });
+
+  it("shuffles each question's options, keeping the right answer right and the order fixed", () => {
+    const places = new Set<number>();
+    for (let n = 0; n < 20; n++) {
+      const qs = interviewQuestions(`p${n}`, "2027-04.toggle.0");
+      expect(interviewQuestions(`p${n}`, "2027-04.toggle.0")).toEqual(qs);
+      for (const q of qs) {
+        const original = QUESTIONS.find((o) => o.id === q.id);
+        expect(q.options[q.answer]).toBe(original?.options[original.answer]);
+        places.add(q.answer);
+      }
+    }
+    expect(places).toEqual(new Set([0, 1, 2]));
   });
 
   it("offers stay in the band and never below current pay", () => {
