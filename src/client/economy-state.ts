@@ -30,6 +30,14 @@ export async function act(path: string, body: unknown = {}): Promise<EconomyResu
   return result;
 }
 
+/** Calls `listener` with every new view (a change made, or a re-read); returns the unsubscribe. */
+export function onEconomy(listener: Listener): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 export function useEconomy(): EconomyView | null {
   const [state, setState] = useState(view);
   useEffect(() => {
