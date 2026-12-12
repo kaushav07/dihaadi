@@ -202,7 +202,11 @@ export const CHAPTERS: readonly Chapter[] = [
 ];
 
 /** The Player's real home, for the story's words: what it is, where, and the rent. */
-export type StoryHome = { kind: "single-room" | "pg" | "1rk" | "2bhk-share"; areaName: string; rent: number };
+export type StoryHome = {
+  kind: "single-room" | "pg" | "1rk" | "2bhk-share" | "3bhk-share";
+  areaName: string;
+  rent: number;
+};
 
 /** The words for a Player with no Life yet. */
 export const NO_HOME: StoryHome = { kind: "single-room", areaName: "Dilli", rent: 9_000 };
@@ -212,6 +216,7 @@ const HOME_WORDS: Record<StoryHome["kind"], { home: string; landlord: string; au
   pg: { home: "PG", landlord: "PG Aunty", aunty: "PG Aunty" },
   "1rk": { home: "1RK", landlord: "Makaan-maalik Uncle", aunty: "Neeche wali Aunty" },
   "2bhk-share": { home: "flat", landlord: "Landlord Uncle", aunty: "Bagal wali Aunty" },
+  "3bhk-share": { home: "flat", landlord: "Landlord Uncle", aunty: "Bagal wali Aunty" },
 };
 
 /**

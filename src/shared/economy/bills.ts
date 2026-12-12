@@ -1,5 +1,5 @@
 import type { MonthKey } from "../pay-day";
-import type { HousingKind } from "./housing";
+import { type HousingKind, sharersOf } from "./housing";
 import { isSummer } from "./months";
 
 /**
@@ -65,12 +65,12 @@ function slabCharge(units: number, slabs: Slabs): number {
   return total;
 }
 
-/** Units a home uses in a month; a shared 2BHK's are the whole flat's (split later). */
+/** Units a home uses in a month; a shared flat's are the whole flat's (split later). */
 export function monthlyUnits(kind: HousingKind, month: MonthKey, appliances: { inverter: boolean }): number {
   if (kind === "pg") return 0;
   const summer = isSummer(month);
-  const base = kind === "1rk" ? 90 : 240;
-  const cooling = summer ? (kind === "1rk" ? 110 : 320) : 0;
+  const base = kind === "1rk" ? 90 : kind === "2bhk-share" ? 240 : 330;
+  const cooling = summer ? (kind === "1rk" ? 110 : kind === "2bhk-share" ? 320 : 450) : 0;
   return base + cooling + (appliances.inverter ? 15 : 0);
 }
 
@@ -89,7 +89,7 @@ export type ElectricityBill = {
 
 /**
  * The month's electricity bill. Delhi: nothing to pay up to 200 units, half off (up to ₹800)
- * from 201 to 400, none above. A shared flat splits the bill two ways.
+ * from 201 to 400, none above. A shared flat splits the bill between the flatmates.
  */
 export function electricityBill(cityId: string, units: number, sharers = 1): ElectricityBill {
   const tariff = TARIFFS[cityId] ?? UP;
@@ -133,9 +133,9 @@ export function isWaterShort(month: number | MonthKey): boolean {
   return WATER_SHORT_MONTHS.includes(m);
 }
 
-/** A private tanker while water is short: the 1RK pays it all, the flatmates split it. */
+/** A private tanker while water is short: the 1RK pays it all (₹1,200), flatmates split ₹1,600 or ₹1,800. */
 export function tankerCost(kind: HousingKind): number {
-  return kind === "2bhk-share" ? 800 : 1_200;
+  return kind === "2bhk-share" ? 800 : kind === "3bhk-share" ? 600 : 1_200;
 }
 
 export type MonthBills = { electricity: ElectricityBill | null; water: number };
@@ -148,7 +148,7 @@ export function monthBills(
   if (home.kind === "pg") return { electricity: null, water: 0 };
   const units = monthlyUnits(home.kind, month, appliances);
   return {
-    electricity: electricityBill(home.cityId, units, home.kind === "2bhk-share" ? 2 : 1),
+    electricity: electricityBill(home.cityId, units, sharersOf(home.kind)),
     water: drinkingWaterCost(home.kind, appliances.ro),
   };
 }

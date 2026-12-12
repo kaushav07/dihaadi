@@ -5,7 +5,7 @@ import { formatRupees } from "../../juice";
 import { toast } from "../../toasts";
 import "./Economy.css";
 
-const KIND_LABEL = { pg: "PG", "1rk": "1RK", "2bhk-share": "Shared 2BHK" } as const;
+const KIND_LABEL = { pg: "PG", "1rk": "1RK", "2bhk-share": "Shared 2BHK", "3bhk-share": "Shared 3BHK" } as const;
 const STATUS_LINE = {
   ok: null,
   warning: "Landlord warning: rent is late.",
