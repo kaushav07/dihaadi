@@ -6,6 +6,7 @@ import { HOME, type Place } from "../../../shared/travel";
 import { hourOf } from "../../../shared/world/hours";
 import { apiFetch } from "../../api";
 import type { Bridge } from "../../bridge";
+import { useEconomy } from "../../economy-state";
 import { placeName } from "../../game/places";
 import { fetchLocation } from "../../net/api";
 import { fetchFriends } from "../../net/social";
@@ -42,6 +43,7 @@ export function usePhoneLife(bridge: Bridge, life: Life, name: string) {
   const [now, setNow] = useState(() => Date.now());
   const [seen, setSeen] = useState(readSeen);
   const [friendThreads, setFriendThreads] = useState<FriendThread[]>([]);
+  const economy = useEconomy();
 
   useEffect(() => {
     let live = true;
@@ -84,7 +86,8 @@ export function usePhoneLife(bridge: Bridge, life: Life, name: string) {
     place: placeName(place, life.areaId).replace(/ metro station$/, ""),
     atHome: place.kind === "home",
     balance: life.bankBalance,
-    rent: roomRent(life.cityId),
+    // The lease from the Ghar app once the Player has moved; the single room's rent until then.
+    rent: economy?.home.lease?.rent ?? roomRent(life.cityId),
     inHand: facts.inHand,
     hour: hourOf(t),
     day: t.day,
