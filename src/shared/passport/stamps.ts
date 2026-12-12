@@ -200,6 +200,15 @@ const LIFE: StampDef[] = [
     have: (f) => (f.events.has("raat-ka-raja") ? 1 : 0),
   },
   {
+    id: "life:mall-ka-bhoot",
+    page: "life",
+    name: "Mall ka Bhoot",
+    todo: "Raat ki Dilli ka Aakhri Show poora karo. Purane malls ki kahani, thodi kismat.",
+    art: STAMP_ART.star,
+    need: 1,
+    have: (f) => (f.events.has("mall-ka-bhoot") ? 1 : 0),
+  },
+  {
     id: "life:first-salary",
     page: "life",
     name: "Pehli Salary",
