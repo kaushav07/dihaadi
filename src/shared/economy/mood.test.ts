@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MOOD_REST, moodAt } from "./family";
-import { joinEvent, moodBadge, moodEnergyFactor, moodWorkFactor, withMood } from "./mood";
+import { ANIMAL_MOOD_DAILY, joinEvent, moodBadge, moodEnergyFactor, moodWorkFactor, petAnimal, withMood } from "./mood";
 
 describe("mood effects", () => {
   it("nudges work by 5% either way, and not at all in between", () => {
@@ -39,5 +39,26 @@ describe("joining a street event", () => {
     expect(moodEnergyFactor(90)).toBe(0.9);
     expect(moodEnergyFactor(MOOD_REST)).toBe(1);
     expect(moodEnergyFactor(20)).toBe(1.1);
+  });
+});
+
+describe("animals and the mood", () => {
+  const day = "2027-2-10";
+
+  it("lifts the mood by what the line promises, once per animal a day", () => {
+    const first = petAnimal(null, {}, "dog", "pet", "s:dog:0", day, 0);
+    expect(first?.delta).toBe(2);
+    expect(petAnimal(first?.mood ?? null, first?.log ?? {}, "dog", "pet", "s:dog:0", day, 0)).toBeNull();
+    expect(petAnimal(null, {}, "cow", "feed", "s:cow:0", day, 0)?.delta).toBe(3);
+    expect(petAnimal(null, {}, "dog", "feed", "s:dog:0", day, 0)).toBeNull();
+  });
+
+  it("stops after the day's lot of animals, keeps street events, and forgets yesterday's animals", () => {
+    let log: Record<string, string> = { baraat: day };
+    for (let n = 0; n < ANIMAL_MOOD_DAILY; n++)
+      log = petAnimal(null, log, "cat", "pet", `s:cat:${n}`, day, 0)?.log ?? log;
+    expect(petAnimal(null, log, "cat", "pet", "s:cat:99", day, 0)).toBeNull();
+    const tomorrow = petAnimal(null, log, "cat", "pet", "s:cat:0", "2027-2-11", 0);
+    expect(tomorrow?.log).toEqual({ baraat: day, "animal:s:cat:0": "2027-2-11" });
   });
 });

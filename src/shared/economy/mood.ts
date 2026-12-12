@@ -1,4 +1,5 @@
 import type { StreetEventId } from "../seasons/events";
+import type { Animal } from "../world/animals";
 import { addMood, type MoodRecord } from "./family";
 
 /**
@@ -57,4 +58,46 @@ export function joinEvent(
   const delta = MOOD_EVENTS[event];
   if (delta === undefined || log[event] === dayKey) return null;
   return { mood: addMood(record, delta, now), log: { ...log, [event]: dayKey }, delta };
+}
+
+/** What the street's animals do for the mood, by animal and act: the lift their lines promise. */
+export const ANIMAL_MOOD: Readonly<Partial<Record<Animal, Partial<Record<"pet" | "feed", number>>>>> = {
+  dog: { pet: 2 },
+  cat: { pet: 1 },
+  cow: { pet: 2, feed: 3 },
+  pigeon: { feed: 1 },
+  monkey: { feed: 1 },
+};
+
+/** The most animals that lift the mood in one game day: a street full of dogs is lovely, not a cure. */
+export const ANIMAL_MOOD_DAILY = 6;
+
+/** Log key prefix for animals, so a day's log can be pruned without touching street events. */
+const ANIMAL_KEY = "animal:";
+
+/**
+ * Petting or feeding one animal (`who` names it: street, kind and which one) on game day `dayKey`:
+ * a small mood lift, once per animal per game day and for at most {@link ANIMAL_MOOD_DAILY} animals
+ * a day. Earlier days' animals drop out of the log. Null when there is no lift (wrong act for the
+ * animal, already done today, or the day's lot used up).
+ */
+export function petAnimal(
+  record: MoodRecord | null,
+  log: Readonly<Record<string, string>>,
+  animal: Animal,
+  act: "pet" | "feed",
+  who: string,
+  dayKey: string,
+  now: number,
+): { mood: MoodRecord; log: Record<string, string>; delta: number } | null {
+  const delta = ANIMAL_MOOD[animal]?.[act];
+  if (delta === undefined) return null;
+  const kept = Object.fromEntries(
+    Object.entries(log).filter(([key, day]) => !key.startsWith(ANIMAL_KEY) || day === dayKey),
+  );
+  const key = `${ANIMAL_KEY}${who}`;
+  if (kept[key] === dayKey) return null;
+  const today = Object.keys(kept).filter((k) => k.startsWith(ANIMAL_KEY)).length;
+  if (today >= ANIMAL_MOOD_DAILY) return null;
+  return { mood: addMood(record, delta, now), log: { ...kept, [key]: dayKey }, delta };
 }
