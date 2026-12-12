@@ -404,8 +404,9 @@
     height: calc(100dvh - 16px);
     border-radius: 40px;
   }
-  /* A panel fills a phone's screen: the phone button would sit on its last lines. */
-  #ui:has(> .scrim) > .phone-fab {
+  /* A panel or a bottom sheet fills a phone's width: the phone button would sit on its last
+     lines, or peek out at the edge. */
+  #ui:has(> .scrim, > .shop-counter, > .travel-panel, > .auto-ride, > .dialogue) > .phone-fab {
     display: none;
   }
   #ui .phone-fab {
