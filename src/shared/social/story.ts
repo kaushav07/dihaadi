@@ -1,5 +1,5 @@
 /**
- * The main story: from a fresher in a Noida Sector 62 PG to a team lead at Cyber City, in eight
+ * The main story: from a fresher in their first room to a team lead at Cyber City, in eight
  * chapters. Each chapter opens with a short scene and has a goal; the next one opens once the
  * goal is met and claimed.
  *
@@ -75,19 +75,25 @@ export type Chapter = {
 export const CHAPTERS: readonly Chapter[] = [
   {
     n: 1,
-    title: "Sector 62 ka PG",
-    where: "Noida Sector 62",
+    title: "{area} ka {home}",
+    where: "{area}",
     scene: [
-      { who: "PG Aunty", text: "Beta, khaana 8 baje, gate 11 baje band. Aur geyser 10 minute se zyada nahi." },
-      { who: "Bunty", text: "Tu naya roommate? Main Bunty. Tera wala bed khidki ke paas hai. Khidki band nahi hoti." },
-      { who: "You", text: "Ghar se itni door... chalo. Dilli, aa gaya main. (Noida. Technically.)" },
+      {
+        who: "{landlord}",
+        text: "Beta, rent {rent}, 1 tareekh tak. Gate 11 baje band. Aur geyser 10 minute se zyada nahi.",
+      },
+      {
+        who: "Bunty",
+        text: "Tu naya padosi? Main Bunty, bagal wala {home}. Teri khidki band nahi hoti. Meri bhi nahi.",
+      },
+      { who: "You", text: "Ghar se itni door... chalo. {area}, aa gaya main." },
     ],
     goal: {
       text: "Bunty ya kisi dost se dosti karo (Jaan-pehchaan tak).",
       all: [[{ fact: "bestFriendLevel", atLeast: 1 }]],
     },
     reward: 200,
-    outro: "Ek dost ban gaya. PG ab thoda ghar jaisa lagta hai. Thoda.",
+    outro: "Ek dost ban gaya. {home} ab thoda ghar jaisa lagta hai. Thoda.",
   },
   {
     n: 2,
@@ -119,7 +125,7 @@ export const CHAPTERS: readonly Chapter[] = [
     title: "Dilli Darshan",
     where: "Poori NCR",
     scene: [
-      { who: "Sameer", text: "Bhai Noida-office-PG, bas? Dilli dekhi hai? Chandni Chowk ke parathe khaaye hain?" },
+      { who: "Sameer", text: "Bhai office-ghar-office, bas? Dilli dekhi hai? Chandni Chowk ke parathe khaaye hain?" },
       { who: "Ramesh Bhaiya", text: "Ghoomo beta. Dilli dil se dekhi jaati hai, Maaps se nahi." },
     ],
     goal: {
@@ -164,7 +170,7 @@ export const CHAPTERS: readonly Chapter[] = [
     title: "Ghar Badlo",
     where: "Ghar ki talaash",
     scene: [
-      { who: "Bunty", text: "Tu PG chhod raha hai? Bhai mera charger toh de ja. Mera wala. Jo tere paas hai." },
+      { who: "Bunty", text: "Tu {home} chhod raha hai? Bhai mera charger toh de ja. Mera wala. Jo tere paas hai." },
       { who: "Broker", text: "Sir, 1BHK, metro se 'walking distance'. Bas 25 minute. Brokerage ek mahina." },
     ],
     goal: {
@@ -188,9 +194,41 @@ export const CHAPTERS: readonly Chapter[] = [
       all: [[{ fact: "cyberCityVisits", atLeast: 1 }], [{ fact: "promotions", atLeast: 1 }]],
     },
     reward: 2000,
-    outro: "Sector 62 ke PG se Cyber City ki team tak. Dilli ne thakaya bhi, banaya bhi. Kahaani jaari hai.",
+    outro: "Ek chhote se kamre se Cyber City ki team tak. Dilli ne thakaya bhi, banaya bhi. Kahaani jaari hai.",
   },
 ];
+
+/** The Player's real home, for the story's words: what it is, where, and the rent. */
+export type StoryHome = { kind: "single-room" | "pg" | "1rk" | "2bhk-share"; areaName: string; rent: number };
+
+const HOME_WORDS: Record<StoryHome["kind"], { home: string; landlord: string }> = {
+  "single-room": { home: "kamra", landlord: "Makaan-maalik Uncle" },
+  pg: { home: "PG", landlord: "PG Aunty" },
+  "1rk": { home: "1RK", landlord: "Makaan-maalik Uncle" },
+  "2bhk-share": { home: "flat", landlord: "Landlord Uncle" },
+};
+
+/** Fills {area}, {home}, {landlord} and {rent} from the Player's real home. */
+export function tellLine(text: string, home: StoryHome): string {
+  const words = HOME_WORDS[home.kind];
+  return text
+    .replaceAll("{area}", home.areaName)
+    .replaceAll("{home}", words.home)
+    .replaceAll("{landlord}", words.landlord)
+    .replaceAll("{rent}", `₹${home.rent.toLocaleString("en-IN")}`);
+}
+
+/** A chapter as this Player reads it: its words follow where they actually live. */
+export function tellChapter(ch: Chapter, home: StoryHome): Chapter {
+  return {
+    ...ch,
+    title: tellLine(ch.title, home),
+    where: tellLine(ch.where, home),
+    scene: ch.scene.map((l) => ({ who: tellLine(l.who, home), text: tellLine(l.text, home) })),
+    goal: { ...ch.goal, text: tellLine(ch.goal.text, home) },
+    outro: tellLine(ch.outro, home),
+  };
+}
 
 export function chapterByNumber(n: number): Chapter | undefined {
   return CHAPTERS.find((c) => c.n === n);

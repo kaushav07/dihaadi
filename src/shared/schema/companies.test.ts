@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { companySchema, levelIds } from "./companies";
+import { companySchema, FRESHER_CTC_MAX, levelIds } from "./companies";
 
 const files = import.meta.glob("../../../data/companies/*.json", { eager: true, import: "default" });
+
+const skillFiles = import.meta.glob<{ id: string }>("../../../data/skills/*.json", { eager: true, import: "default" });
+const skillIds = new Set(Object.values(skillFiles).map((s) => s.id));
 
 const companies = Object.entries(files).map(([path, data]) => ({ path, company: companySchema.parse(data) }));
 
@@ -39,6 +42,17 @@ describe("data/companies", () => {
           expect(level.ctcMin, `${level.level} min`).toBeGreaterThanOrEqual(prev?.ctcMin ?? 0);
           expect(level.ctcMax, `${level.level} max`).toBeGreaterThanOrEqual(prev?.ctcMax ?? 0);
           prev = level;
+        }
+      });
+
+      it("has fresher openings with real Skills, unique ids and pay below its junior band ceiling", () => {
+        expect(company.freshers.length).toBeGreaterThan(0);
+        const ids = company.freshers.map((f) => f.id);
+        expect(new Set(ids).size).toBe(ids.length);
+        for (const f of company.freshers) {
+          expect(f.ctcMin, f.id).toBeLessThanOrEqual(f.ctcMax);
+          expect(f.ctcMax, f.id).toBeLessThanOrEqual(FRESHER_CTC_MAX);
+          for (const s of f.skills) expect(skillIds.has(s.skillId), `${f.id} ${s.skillId}`).toBe(true);
         }
       });
 

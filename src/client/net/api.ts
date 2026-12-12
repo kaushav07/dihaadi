@@ -256,3 +256,71 @@ export async function finishFilm(ticketId: string): Promise<WatchResult> {
   if (!res.ok) return { ok: false, error: errorOf(res, body) };
   return { ok: true, ...(body as Omit<Extract<WatchResult, { ok: true }>, "ok">) };
 }
+
+/** A study sitting as the API shows it. */
+export type StudySitting = {
+  id: string;
+  kind: "course" | "self";
+  courseId: string | null;
+  name: string;
+  skillId: string;
+  skillName: string;
+  startedAt: number;
+  endsAt: number;
+};
+
+/** GET /api/learning: the institute's courses, self-study, and the open sitting. */
+export type LearningView = {
+  institute: { name: string; tagline: string; open: number; close: number; here: boolean; openNow: boolean };
+  courses: {
+    id: string;
+    name: string;
+    skillId: string;
+    skillName: string;
+    fee: number;
+    hours: number;
+    gain: number;
+    upTo: number;
+    pitch: string;
+    level: number;
+    canLearn: boolean;
+    done: number;
+  }[];
+  selfStudy: {
+    name: string;
+    hours: number;
+    energy: number;
+    gain: number;
+    upTo: number;
+    atHome: boolean;
+    energyNow: number;
+    skills: { skillId: string; name: string; level: number; canLearn: boolean }[];
+  };
+  session: StudySitting | null;
+  /** What a sitting that just finished taught (set once, on the read that finished it). */
+  learned: { skillId: string; skillName: string; from: number; to: number } | null;
+  bankBalance: number;
+  now: number;
+};
+
+/** The learning view; finishes a sitting whose time is up. Null if it cannot be read. */
+export async function fetchLearning(): Promise<LearningView | null> {
+  const res = await apiFetch("/api/learning");
+  return res.ok ? ((await res.json()) as LearningView) : null;
+}
+
+export type StudyResult = { ok: true; session: StudySitting; needs?: Needs } | { ok: false; error: string };
+
+/** Pays for a course at the institute (the server checks the Player is there). */
+export async function enrolCourse(courseId: string, pay: PayVia = "upi"): Promise<StudyResult> {
+  const { res, body } = await postJson("/api/learning/enrol", { courseId, pay });
+  if (!res.ok) return { ok: false, error: errorOf(res, body) };
+  return { ok: true, ...(body as { session: StudySitting }) };
+}
+
+/** Starts a sitting of free tutorials on the laptop at home, for Energy. */
+export async function selfStudy(skillId: string): Promise<StudyResult> {
+  const { res, body } = await postJson("/api/learning/self-study", { skillId });
+  if (!res.ok) return { ok: false, error: errorOf(res, body) };
+  return { ok: true, ...(body as { session: StudySitting; needs: Needs }) };
+}

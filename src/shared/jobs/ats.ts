@@ -46,6 +46,11 @@ const KEYWORD_REJECTIONS = [
 
 const OFFERED = "Congratulations: a machine has found you employable. Accept before it changes its mind.";
 
+/** Whether a CV meets every requirement of a JD (the ATS may still reject it for keywords). */
+export function meetsJd(cv: Cv, jd: Jd): boolean {
+  return cv.tenureMonths >= jd.minTenureMonths && jd.skills.every((s) => (cv.skills[s.skillId] ?? 0) >= s.minLevel);
+}
+
 /** When the ATS decides an application made at `appliedAt`. */
 export function atsDecidesAt(appliedAt: number): number {
   return addGameDays(appliedAt, ATS_DELAY_GAME_DAYS);

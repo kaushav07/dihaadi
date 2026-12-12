@@ -118,7 +118,7 @@ describe("GET /postings", () => {
       postings: { id: string; companyName: string }[];
     };
     expect(body.month).toBe("2027-04");
-    expect(body.pages).toBe(Math.ceil((companies.length * POSTINGS_PER_COMPANY) / POSTINGS_PAGE_SIZE));
+    expect(body.pages).toBe(Math.ceil(postingsInMonth(APRIL).length / POSTINGS_PAGE_SIZE));
     expect(body.postings.map((p) => p.id)).toEqual(
       postingsInMonth(APRIL)
         .slice(0, POSTINGS_PAGE_SIZE)
@@ -132,10 +132,26 @@ describe("GET /postings", () => {
     const body = (await (await api(cookie, "GET", "/postings?company=toggle")).json()) as {
       postings: { companyId: string }[];
     };
-    expect(body.postings).toHaveLength(POSTINGS_PER_COMPANY);
+    const toggle = companies.find((co) => co.id === "toggle");
+    expect(body.postings).toHaveLength(POSTINGS_PER_COMPANY + (toggle?.freshers.length ?? 0));
     expect(body.postings.every((p) => p.companyId === "toggle")).toBe(true);
     expect((await api(cookie, "GET", "/postings?company=nope")).status).toBe(400);
     expect((await api(cookie, "GET", "/postings?page=0")).status).toBe(400);
+  });
+
+  it("lists fresher openings on their own, and says which ones the CV meets", async () => {
+    const cookie = await signedInWithLife();
+    type Page = { postings: { jd: { fresher?: boolean; skills: unknown[] }; youQualify: boolean }[] };
+    const fresher = (await (await api(cookie, "GET", "/postings?track=fresher")).json()) as Page;
+    expect(fresher.postings.length).toBeGreaterThan(0);
+    expect(fresher.postings.every((p) => p.jd.fresher === true)).toBe(true);
+    // Open-to-all openings ask for nothing, so every new Player qualifies.
+    const open = fresher.postings.filter((p) => p.jd.skills.length === 0);
+    expect(open.length).toBeGreaterThan(0);
+    expect(open.every((p) => p.youQualify)).toBe(true);
+    const experienced = (await (await api(cookie, "GET", "/postings?track=experienced")).json()) as Page;
+    expect(experienced.postings.every((p) => p.jd.fresher === undefined)).toBe(true);
+    expect((await api(cookie, "GET", "/postings?track=nope")).status).toBe(400);
   });
 
   it("opens new Postings the next game month", async () => {

@@ -103,6 +103,18 @@ export function CinemaCounter({ bridge, balance }: { bridge: Bridge; balance: nu
     };
   }, [mallId, showId, seat]);
 
+  // Escape walks away from the box office, like the shop counter.
+  useEffect(() => {
+    if (!mallId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMallId(null);
+      bridge.emit("dialogue:closed", undefined);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [bridge, mallId]);
+
   if (!mallId) return null;
 
   function close() {

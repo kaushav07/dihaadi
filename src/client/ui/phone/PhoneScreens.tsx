@@ -17,6 +17,7 @@ import { Jhola } from "./Jhola";
 import { KaamChalu } from "./KaamChalu";
 import { KaamDhanda } from "./KaamDhanda";
 import { OldX } from "./OldX";
+import { Padhai } from "./Padhai";
 import { PhonePaisa } from "./PhonePaisa";
 import { Ubar } from "./Ubar";
 import type { PhoneLife } from "./usePhoneLife";
@@ -61,6 +62,8 @@ export function PhoneScreen({ app, deps }: { app: PhoneApp; deps: PhoneDeps }) {
       return <Ghar bridge={deps.bridge} />;
     case "kaamdhanda":
       return <KaamDhanda bridge={deps.bridge} />;
+    case "padhai":
+      return <Padhai bridge={deps.bridge} />;
     case "zwiggy":
       return <Zwiggy bridge={deps.bridge} />;
     case "ubar":

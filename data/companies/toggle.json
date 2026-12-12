@@ -93,5 +93,45 @@
       "ctcMin": 150000000,
       "ctcMax": 400000000
     }
+  ],
+  "freshers": [
+    {
+      "id": "apprentice-engineer",
+      "title": "Apprentice Software Engineer (1-year contract)",
+      "track": "trainee",
+      "ctcMin": 400000,
+      "ctcMax": 440000,
+      "skills": [
+        {
+          "skillId": "backend",
+          "minLevel": 3
+        },
+        {
+          "skillId": "testing",
+          "minLevel": 2
+        }
+      ]
+    },
+    {
+      "id": "ads-support-associate",
+      "title": "Ads Support Associate (Chat, Gurugram)",
+      "track": "support",
+      "ctcMin": 300000,
+      "ctcMax": 340000,
+      "skills": [
+        {
+          "skillId": "communication",
+          "minLevel": 2
+        }
+      ]
+    },
+    {
+      "id": "content-review-associate",
+      "title": "Content Review Associate (vendor payroll)",
+      "track": "support",
+      "ctcMin": 240000,
+      "ctcMax": 300000,
+      "skills": []
+    }
   ]
 }

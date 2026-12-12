@@ -389,6 +389,14 @@
   right: -9px;
 }
 
+/* Wider screens: the phone stands above the tab bar, so LinkedOut and Kaam stay clickable. */
+@media (min-width: 521px) {
+  .phone {
+    bottom: 100px;
+    height: min(790px, calc(100dvh - 112px));
+  }
+}
+
 @media (max-width: 520px) {
   .phone {
     bottom: 8px;

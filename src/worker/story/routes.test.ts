@@ -9,7 +9,34 @@ describe("/api/story", () => {
     expect((await socialKit().call("GET", "/story", undefined, false)).status).toBe(401);
   });
 
-  it("starts at chapter 1 in the Sector 62 PG", async () => {
+  it("tells chapter 1 in the Player's own room, area and rent", async () => {
+    const k = socialKit();
+    await k.withLife("gurugram", "gurugram-dlf-phase-3");
+    const { body } = await k.call("GET", "/story");
+    const current = body.current as { title: string; where: string; scene: { who: string; text: string }[] };
+    expect(current.title).toBe("DLF Phase 3 ka kamra");
+    expect(current.where).toBe("DLF Phase 3");
+    const words = JSON.stringify(current);
+    expect(words).toContain("₹12,000");
+    expect(words).not.toMatch(/Sector 62|PG|\{(area|home|landlord|rent)\}/);
+    expect((body.chapters as { title: string }[])[0]?.title).toBe("DLF Phase 3 ka kamra");
+  });
+
+  it("follows a move: a PG in Laxmi Nagar is told as one", async () => {
+    const k = socialKit();
+    await k.withLife();
+    const pg = housingOption("pg-laxmi-nagar");
+    if (!pg) throw new Error("no pg");
+    await k.db
+      .insert(playerEconomy)
+      .values({ playerId: await k.playerId(), state: { ...newEconomy(), lease: newLease(pg, "2027-04") }, rev: "r1" });
+    const current = (await k.call("GET", "/story")).body.current as { title: string; scene: { who: string }[] };
+    expect(current.title).toBe("Laxmi Nagar ka PG");
+    expect(current.scene[0]?.who).toBe("PG Aunty");
+    expect(JSON.stringify(current)).toContain(`₹${pg.rent.toLocaleString("en-IN")}`);
+  });
+
+  it("starts at chapter 1", async () => {
     const k = socialKit();
     await k.withLife();
     const { body } = await k.call("GET", "/story");
