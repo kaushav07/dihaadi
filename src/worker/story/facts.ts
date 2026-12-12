@@ -1,7 +1,9 @@
 import { and, count, eq, gt, sum } from "drizzle-orm";
 import { milestonesOf, normalizeEconomy } from "../../shared/economy/state";
+import { ncrMap } from "../../shared/map";
+import { roomRent } from "../../shared/payroll";
 import { levelOf } from "../../shared/social/friends";
-import type { StoryFacts } from "../../shared/social/story";
+import type { StoryFacts, StoryHome } from "../../shared/social/story";
 import type { Db } from "../db";
 import {
   attendanceMonths,
@@ -89,4 +91,21 @@ export const FACT_PROVIDERS: readonly FactProvider[] = [life, job, work, collect
 export async function storyFacts(db: Db, playerId: string): Promise<Partial<StoryFacts>> {
   const parts = await Promise.all(FACT_PROVIDERS.map((p) => p(db, playerId)));
   return Object.assign({}, ...parts);
+}
+
+/**
+ * The Player's real home for the story's words: the lease from the Ghar app if they moved, or
+ * the single room in the Area they chose, at that city's room rent. Null without a Life.
+ */
+export async function storyHome(db: Db, playerId: string): Promise<StoryHome | null> {
+  const [life, economy] = await Promise.all([
+    db.select({ areaId: lives.areaId, cityId: lives.cityId }).from(lives).where(eq(lives.playerId, playerId)).get(),
+    db.select({ state: playerEconomy.state }).from(playerEconomy).where(eq(playerEconomy.playerId, playerId)).get(),
+  ]);
+  if (!life) return null;
+  const lease = normalizeEconomy(economy?.state ?? null).lease;
+  const areaId = lease?.areaId ?? life.areaId;
+  const areaName = ncrMap.areas.find((a) => a.id === areaId)?.name ?? areaId;
+  if (lease) return { kind: lease.kind, areaName, rent: lease.rent };
+  return { kind: "single-room", areaName, rent: roomRent(life.cityId) };
 }
