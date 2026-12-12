@@ -265,14 +265,14 @@
     "cityId": "delhi",
     "nearestStationIds": ["khan-market", "jor-bagh", "jawaharlal-nehru-stadium"],
     "x": 490,
-    "y": 352
+    "y": 346
   },
   {
     "id": "chanakyapuri",
     "name": "Chanakyapuri",
     "cityId": "delhi",
     "nearestStationIds": ["lok-kalyan-marg"],
-    "x": 442,
-    "y": 332
+    "x": 450,
+    "y": 331
   }
 ]
