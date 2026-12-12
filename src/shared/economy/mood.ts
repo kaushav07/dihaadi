@@ -1,3 +1,4 @@
+import { HAGGLE_MOOD_DAILY } from "../haggle";
 import type { StreetEventId } from "../seasons/events";
 import type { Animal } from "../world/animals";
 import { addMood, type MoodRecord } from "./family";
@@ -100,4 +101,29 @@ export function petAnimal(
   const today = Object.keys(kept).filter((k) => k.startsWith(ANIMAL_KEY)).length;
   if (today >= ANIMAL_MOOD_DAILY) return null;
   return { mood: addMood(record, delta, now), log: { ...kept, [key]: dayKey }, delta };
+}
+
+/** Log key prefix for haggles won, so a day's log can be pruned without touching anything else. */
+const HAGGLE_KEY = "haggle:";
+
+/**
+ * A haggle won on game day `dayKey` worth `delta` mood (shared/haggle.ts `haggleMood`): the lift,
+ * for at most {@link HAGGLE_MOOD_DAILY} haggles a day. Null when there is no lift (nothing to
+ * lift, or the day's lot used up). `n` tells one haggle from another the same day.
+ */
+export function haggleLift(
+  record: MoodRecord | null,
+  log: Readonly<Record<string, string>>,
+  delta: number,
+  n: string,
+  dayKey: string,
+  now: number,
+): { mood: MoodRecord; log: Record<string, string>; delta: number } | null {
+  if (delta <= 0) return null;
+  const kept = Object.fromEntries(
+    Object.entries(log).filter(([key, day]) => !key.startsWith(HAGGLE_KEY) || day === dayKey),
+  );
+  const today = Object.keys(kept).filter((k) => k.startsWith(HAGGLE_KEY)).length;
+  if (today >= HAGGLE_MOOD_DAILY) return null;
+  return { mood: addMood(record, delta, now), log: { ...kept, [`${HAGGLE_KEY}${n}`]: dayKey }, delta };
 }

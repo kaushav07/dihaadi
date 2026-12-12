@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
+import { HAGGLE_MOOD_DAILY } from "../haggle";
 import { MOOD_REST, moodAt } from "./family";
-import { ANIMAL_MOOD_DAILY, joinEvent, moodBadge, moodEnergyFactor, moodWorkFactor, petAnimal, withMood } from "./mood";
+import {
+  ANIMAL_MOOD_DAILY,
+  haggleLift,
+  joinEvent,
+  moodBadge,
+  moodEnergyFactor,
+  moodWorkFactor,
+  petAnimal,
+  withMood,
+} from "./mood";
 
 describe("mood effects", () => {
   it("nudges work by 5% either way, and not at all in between", () => {
@@ -60,5 +70,28 @@ describe("animals and the mood", () => {
     expect(petAnimal(null, log, "cat", "pet", "s:cat:99", day, 0)).toBeNull();
     const tomorrow = petAnimal(null, log, "cat", "pet", "s:cat:0", "2027-2-11", 0);
     expect(tomorrow?.log).toEqual({ baraat: day, "animal:s:cat:0": "2027-2-11" });
+  });
+});
+
+describe("haggleLift", () => {
+  it("lifts the mood for a few good haggles a day, then stops until tomorrow", () => {
+    let log: Record<string, string> = { baraat: "2026-1-1" };
+    let mood = null as Parameters<typeof haggleLift>[0];
+    for (let n = 0; n < HAGGLE_MOOD_DAILY; n++) {
+      const won = haggleLift(mood, log, 2, `${n}`, "2026-1-2", 1000);
+      if (!won) throw new Error("expected a lift");
+      expect(won.delta).toBe(2);
+      mood = won.mood;
+      log = won.log;
+    }
+    expect(haggleLift(mood, log, 2, "x", "2026-1-2", 1000)).toBeNull();
+    const tomorrow = haggleLift(mood, log, 4, "y", "2026-1-3", 1000);
+    expect(tomorrow?.delta).toBe(4);
+    expect(tomorrow?.log.baraat).toBe("2026-1-1");
+    expect(Object.keys(tomorrow?.log ?? {}).filter((k) => k.startsWith("haggle:"))).toEqual(["haggle:y"]);
+  });
+
+  it("gives nothing for a deal that was not a good one", () => {
+    expect(haggleLift(null, {}, 0, "a", "2026-1-2", 1000)).toBeNull();
   });
 });
