@@ -2,14 +2,15 @@
 
 The NCR Map (see [ADR 0002](../../docs/adr/0002-stylised-ncr-map.md)): cities, the areas where a Home can be, work hubs, and the Delhi Metro. The schema is in `src/shared/schema/map.ts`; `src/shared/map.ts` loads it all as `ncrMap`.
 
-| File                 | What it holds                                                         |
-| -------------------- | --------------------------------------------------------------------- |
-| `cities.json`        | Delhi, Noida, Greater Noida, Ghaziabad, Gurugram, Faridabad, Meerut   |
-| `stations.json`      | Every metro station: id, name, old names (`aliases`), map position    |
-| `lines/<line>.json`  | One metro line or branch: colour, operator, station ids in order      |
-| `walking-links.json` | Walks between stations that share no line (e.g. Noida Sector 51 - 52) |
-| `areas/<city>.json`  | Areas where a Home can be, with their nearest station(s)              |
-| `hubs/<city>.json`   | Work hubs, with a map position and their nearest station(s)           |
+| File                 | What it holds                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------ |
+| `cities.json`        | Delhi, Noida, Greater Noida, Ghaziabad, Gurugram, Faridabad, Meerut                  |
+| `stations.json`      | Every metro station: id, name, old names (`aliases`), map position                   |
+| `lines/<line>.json`  | One metro line or branch: colour, operator, station ids in order                     |
+| `walking-links.json` | Walks between stations that share no line (e.g. Noida Sector 51 - 52)                |
+| `street-walks.json`  | Streets next door on foot (e.g. Lajpat Nagar - Defence Colony), with the real metres |
+| `areas/<city>.json`  | Areas where a Home can be, with their nearest station(s)                             |
+| `hubs/<city>.json`   | Work hubs, with a map position and their nearest station(s)                          |
 
 ## Rules
 
@@ -18,6 +19,10 @@ The NCR Map (see [ADR 0002](../../docs/adr/0002-stylised-ncr-map.md)): cities, t
 - A branch is its own line file with `branchOf` set (`blue-branch`, `green-branch`, `magenta-north`).
 - A line may end on a station it already passed to close a loop: the Pink Line ends back at Maujpur - Babarpur, Rapid Metro back at Sikanderpur.
 - `npm test` checks the schema, that every reference exists, the interchanges, and that every station can be reached from Rajiv Chowk.
+
+## Street walks
+
+`street-walks.json` joins two streets (`area:<id>`, `hub:<id>` or `station:<id>`) that really are next door, so the Player can walk off one street's edge into the other (`src/shared/walks.ts`). `metres` is the real walking distance; the walk takes one World Clock minute per 80 m (at least 3) and is free. The exit sits on the edge facing the other place on the map; an Area with its own `x`/`y` uses that, else its first station's. Only add a pair when you could walk it in under half an hour without crossing another listed place.
 
 ## Map positions
 

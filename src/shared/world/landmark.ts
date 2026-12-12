@@ -1,5 +1,6 @@
 import type { Landmark } from "../schema/world";
 import { Builder, EMPTY, type GridTile, randomFreeIn, reachableFrom } from "./neighbourhood";
+import { npcCharacter } from "./npc-lines";
 import { type Rng, seededRng } from "./random";
 import { NPC_SPRITES, T } from "./tiles";
 import { exitGate, finish, ZONE_WIDTH, type ZoneLabel, type ZoneMap } from "./zone-map";
@@ -810,7 +811,8 @@ function boulevard(s: Site): void {
     [cx + 3, 19],
     [cx - 4, 28],
   ] as const)
-    if (s.prop(x, y, T.iceCreamCart)) s.stand({ x: x + (x < cx ? 1 : -1), y }, NPC_SPRITES.hawker, "zone.ice-cream");
+    if (s.prop(x, y, T.thandiCart))
+      s.stand({ x: x + (x < cx ? 1 : -1), y }, NPC_SPRITES.hawker, "zone.ice-cream", npcCharacter("zone.ice-cream"));
   for (const [x, y] of [
     [cx + 3, 26],
     [cx - 8, 13],

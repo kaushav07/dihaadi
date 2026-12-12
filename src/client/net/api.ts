@@ -29,15 +29,18 @@ export async function fetchLocation(): Promise<{ location: LocationView; offset:
 }
 
 export type TravelResult =
-  | { ok: true; place: Place; trip: Trip; now: number; bankBalance: number }
+  | { ok: true; place: Place; trip: Trip; now: number; bankBalance: number; minutes?: number }
   | { ok: false; error: string };
 
-/** Starts a metro trip; the server checks the route and takes the fare. */
-export async function travelTo(to: Place): Promise<TravelResult> {
+/**
+ * Starts a trip on foot: to or from a station, or with `mode` "walk" through a street exit to the
+ * place next door. The server checks the way and takes any fare.
+ */
+export async function travelTo(to: Place, mode?: "walk"): Promise<TravelResult> {
   const res = await apiFetch("/api/travel", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ to }),
+    body: JSON.stringify(mode ? { to, mode } : { to }),
   });
   const body = (await res.json().catch(() => ({}))) as { error?: string };
   if (!res.ok) return { ok: false, error: body.error ?? `http_${res.status}` };
@@ -121,7 +124,16 @@ export async function fetchShop(): Promise<ShopState | null> {
 }
 
 export type BuyResult =
-  | { ok: true; item: ShopItem; ate: boolean; needs?: Needs; bankBalance: number; ticked?: string[] }
+  | {
+      ok: true;
+      item: ShopItem;
+      ate: boolean;
+      needs?: Needs;
+      bankBalance: number;
+      ticked?: string[];
+      /** Mood points a treat lifted (an ice cream at India Gate), once a game day. */
+      moodLift?: number;
+    }
   | { ok: false; error: string };
 
 /** Buys at the counter of `shop`; eats it here unless `eat` is false (goods always go in the bag). */

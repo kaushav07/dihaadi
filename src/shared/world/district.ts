@@ -63,6 +63,9 @@ const BY_ID: Record<string, District> = {
   "jawaharlal-nehru-stadium": "lutyens",
   "dhaula-kuan": "lutyens",
   "sir-m-vishweshwaraiah-moti-bagh": "lutyens",
+  // Lutyens' residential Areas: bungalow lanes, Lodhi Colony's flats, embassy row.
+  "lodhi-colony": "lutyens",
+  chanakyapuri: "lutyens",
   // East Delhi, and ITO across the river from it.
   ito: "east-delhi",
   "laxmi-nagar": "east-delhi",

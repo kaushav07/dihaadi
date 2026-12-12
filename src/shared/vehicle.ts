@@ -119,8 +119,8 @@ export function cityOf(map: MapPart, place: Place, homeAreaId: string): string {
     const hub = map.hubs.find((h) => h.id === place.id);
     if (hub) return hub.cityId;
   }
-  if (place.kind === "home") {
-    const area = map.areas.find((a) => a.id === homeAreaId);
+  if (place.kind === "home" || place.kind === "area") {
+    const area = map.areas.find((a) => a.id === (place.kind === "area" ? place.id : homeAreaId));
     if (area) return area.cityId;
   }
   const at = mapPoint(map, place, homeAreaId);

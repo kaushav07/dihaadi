@@ -22,20 +22,34 @@ export type GridTile = { x: number; y: number };
  * Where a door leads: the Player's Home, an office tower, the station interior, an Outlet,
  * a Zone's gate (a market or landmark), or (inside a building or Zone) back out to the street.
  */
-export type DoorTarget = "home" | "interior" | "station" | "outlet" | "exit" | "zone" | "metro" | "shop" | "hall";
+export type DoorTarget =
+  | "home"
+  | "interior"
+  | "station"
+  | "outlet"
+  | "exit"
+  | "zone"
+  | "metro"
+  | "shop"
+  | "hall"
+  | "walk";
 /**
  * `outlet` is the index into the neighbourhood's `outlets` when the target is "outlet".
- * Doors face down (the Player walks up into them) unless `facing` is "up", as an exit in
- * a room's bottom wall is. `zone` is the Zone id when the target is "zone". `metro` names a
+ * Doors face down (the Player walks up into them) unless `facing` says otherwise: "up" for an
+ * exit in a room's bottom wall, "left" or "right" for a street exit in a side wall. `zone` is the Zone id when the target is "zone". `metro` names a
  * fixture inside a metro station when the target is "metro" (see shared/world/station.ts).
  */
+/** Which way a door's front is from it; unset is down. */
+export type DoorFacing = "up" | "left" | "right";
 export type StreetDoor = {
   tile: GridTile;
   target: DoorTarget;
   label: string;
   outlet?: number;
-  facing?: "up";
+  facing?: DoorFacing;
   zone?: string;
+  /** The street next door, e.g. `area:defence-colony`, when the target is "walk" (shared/walks.ts). */
+  walk?: string;
   metro?: string;
   /** A mall shop's name, when the target is "shop" (its door in a mall). */
   shop?: string;
@@ -115,9 +129,12 @@ export function themeOf(kind: StreetPlace["kind"]): Theme {
   return kind === "area" ? "residential" : kind === "hub" ? "office" : "station";
 }
 
-/** The walkable tile in front of a door: below it (GBA style), or above an exit facing up. */
-export function doorFront(door: { tile: GridTile; facing?: "up" }): GridTile {
-  return { x: door.tile.x, y: door.tile.y + (door.facing === "up" ? -1 : 1) };
+/** The walkable tile in front of a door: below it (GBA style), or on the side it faces. */
+export function doorFront(door: { tile: GridTile; facing?: DoorFacing }): GridTile {
+  const { x, y } = door.tile;
+  if (door.facing === "left") return { x: x - 1, y };
+  if (door.facing === "right") return { x: x + 1, y };
+  return { x, y: y + (door.facing === "up" ? -1 : 1) };
 }
 
 const STEPS: GridTile[] = [

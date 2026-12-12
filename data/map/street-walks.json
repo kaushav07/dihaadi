@@ -1,0 +1,116 @@
+[
+  {
+    "a": "area:lajpat-nagar",
+    "b": "area:defence-colony",
+    "metres": 1500,
+    "note": "West over the Ring Road by the Defence Colony flyover"
+  },
+  {
+    "a": "area:defence-colony",
+    "b": "station:south-extension",
+    "metres": 1200,
+    "note": "Past Kotla Mubarakpur to South Ex Part 1"
+  },
+  {
+    "a": "area:jangpura",
+    "b": "area:defence-colony",
+    "metres": 1300,
+    "note": "Down from Jangpura Extension across the Barapullah nala"
+  },
+  {
+    "a": "hub:connaught-place",
+    "b": "station:janpath",
+    "metres": 700,
+    "note": "Off the Outer Circle and down Janpath past the Tibetan market"
+  },
+  {
+    "a": "station:janpath",
+    "b": "station:central-secretariat",
+    "metres": 1300,
+    "note": "Down Janpath past the National Archives to Kartavya Path"
+  },
+  {
+    "a": "hub:chandni-chowk",
+    "b": "station:lal-quila",
+    "metres": 900,
+    "note": "East along Chandni Chowk, past Gauri Shankar Mandir, to the Red Fort"
+  },
+  {
+    "a": "area:hauz-khas",
+    "b": "station:green-park",
+    "metres": 1200,
+    "note": "North up Aurobindo Marg past Green Park market"
+  },
+  {
+    "a": "area:rajouri-garden",
+    "b": "station:tagore-garden",
+    "metres": 1400,
+    "note": "West along Najafgarh Road under the Blue Line"
+  },
+  {
+    "a": "station:rajouri-garden",
+    "b": "station:tagore-garden",
+    "metres": 1300,
+    "note": "One Blue Line stop on foot, under the viaduct"
+  },
+  {
+    "a": "area:noida-sector-15",
+    "b": "station:noida-sector-16",
+    "metres": 1000,
+    "note": "Sector 15 to Sector 16 along the main road"
+  },
+  {
+    "a": "hub:film-city",
+    "b": "hub:noida-sector-18",
+    "metres": 900,
+    "note": "Film City (Sector 16A) across the road to Sector 18 market"
+  },
+  {
+    "a": "area:noida-sector-27",
+    "b": "hub:noida-sector-18",
+    "metres": 700,
+    "note": "Sector 27 borders Sector 18: cross the road to Atta market"
+  },
+  {
+    "a": "hub:noida-sector-62",
+    "b": "hub:noida-sector-63",
+    "metres": 1600,
+    "note": "Sector 62's IT parks run into Sector 63's"
+  },
+  {
+    "a": "area:noida-sector-62",
+    "b": "hub:noida-sector-62",
+    "metres": 800,
+    "note": "From the Sector 62 flats to the office blocks, same sector"
+  },
+  {
+    "a": "hub:noida-sector-142",
+    "b": "area:noida-sector-143",
+    "metres": 1100,
+    "note": "Along the Expressway service road, Sector 142 to 143"
+  },
+  {
+    "a": "area:lodhi-colony",
+    "b": "station:khan-market",
+    "metres": 1000,
+    "note": "North past Lodhi Garden's gate to Khan Market"
+  },
+  {
+    "a": "area:lodhi-colony",
+    "b": "station:jor-bagh",
+    "metres": 1300,
+    "note": "West along Lodhi Road to Jor Bagh"
+  },
+  {
+    "a": "area:lodhi-colony",
+    "b": "station:jawaharlal-nehru-stadium",
+    "metres": 1100,
+    "note": "East past Meharchand Market to the stadium"
+  },
+  {
+    "a": "area:chanakyapuri",
+    "b": "station:lok-kalyan-marg",
+    "metres": 1800,
+    "note": "East down Shanti Path's embassy row to Lok Kalyan Marg"
+  }
+]

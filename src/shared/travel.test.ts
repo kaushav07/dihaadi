@@ -5,19 +5,27 @@ import { metroNetwork } from "./metro";
 import {
   ACCESS_MINUTES,
   arrivalTime,
+  canonicalPlace,
   HOME,
   hasArrived,
   placeFromKey,
   placeKey,
   planTrip,
   presenceLocationId,
+  streetKey,
 } from "./travel";
 
 const net = metroNetwork(ncrMap);
 
 describe("place keys", () => {
   it("round-trips every kind of place", () => {
-    for (const place of [HOME, { kind: "station", id: "rajiv-chowk" }, { kind: "hub", id: "cyber-city" }] as const) {
+    const places = [
+      HOME,
+      { kind: "station", id: "rajiv-chowk" },
+      { kind: "hub", id: "cyber-city" },
+      { kind: "area", id: "lajpat-nagar" },
+    ] as const;
+    for (const place of places) {
       expect(placeFromKey(placeKey(place))).toEqual(place);
     }
     expect(placeFromKey("moon:base")).toBeNull();
@@ -28,6 +36,21 @@ describe("place keys", () => {
     expect(presenceLocationId(HOME)).toBeNull();
     expect(presenceLocationId({ kind: "hub", id: "ito" })).toBe("hub-ito");
     expect(presenceLocationId({ kind: "station", id: "ito" })).toBe("station-ito");
+    expect(presenceLocationId({ kind: "area", id: "lajpat-nagar" })).toBe("area-lajpat-nagar");
+  });
+
+  it("keys Home by its Area's street, the same street a visited Area has", () => {
+    expect(streetKey(HOME, "lajpat-nagar")).toBe("area:lajpat-nagar");
+    expect(streetKey({ kind: "area", id: "lajpat-nagar" }, "laxmi-nagar")).toBe("area:lajpat-nagar");
+    expect(streetKey({ kind: "hub", id: "ito" }, "laxmi-nagar")).toBe("hub:ito");
+  });
+
+  it("stores the Player's own Area as Home and any other Area as itself", () => {
+    expect(canonicalPlace({ kind: "area", id: "laxmi-nagar" }, "laxmi-nagar")).toEqual(HOME);
+    expect(canonicalPlace({ kind: "area", id: "lajpat-nagar" }, "laxmi-nagar")).toEqual({
+      kind: "area",
+      id: "lajpat-nagar",
+    });
   });
 });
 
@@ -54,6 +77,18 @@ describe("planTrip", () => {
     );
     if (typeof plan === "string") throw new Error(plan);
     expect(plan.minutes).toBe(plan.route.minutes);
+  });
+
+  it("rides from another Area's street, walking to its station first", () => {
+    const plan = planTrip(ncrMap, net, "laxmi-nagar", { kind: "area", id: "lajpat-nagar" }, HOME);
+    if (typeof plan === "string") throw new Error(plan);
+    expect(plan.route.fromStationId).toBe("lajpat-nagar");
+    expect(plan.minutes).toBe(plan.route.minutes + 2 * ACCESS_MINUTES);
+  });
+
+  it("treats the Player's own Area as Home", () => {
+    expect(planTrip(ncrMap, net, "laxmi-nagar", HOME, { kind: "area", id: "laxmi-nagar" })).toBe("same_place");
+    expect(planTrip(ncrMap, net, "laxmi-nagar", HOME, { kind: "area", id: "atlantis" })).toBe("unknown_place");
   });
 
   it("refuses unknown places and staying put", () => {

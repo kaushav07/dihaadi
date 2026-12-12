@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { addGameMinutes, gameToReal } from "../../shared/clock";
+import { TREAT_MOOD } from "../../shared/economy/mood";
 import { START_OVER_PHRASE } from "../../shared/life";
 import { NEEDS_START } from "../../shared/needs";
 import { shopItem, ZEPTOH } from "../../shared/shop";
 import { createApp } from "../app";
 import { SESSION_COOKIE } from "../auth/session";
 import type { Db } from "../db";
-import { playerItems, playerNeeds } from "../db/schema";
+import { lives, playerItems, playerLocations, playerNeeds } from "../db/schema";
 import { createTestDb } from "../db/test-db";
 
 const BASE = "https://dihaadi.test";
@@ -242,5 +243,41 @@ describe("/api/shop", () => {
     now += 60_000;
     await state(cookie);
     expect((await db.select().from(playerNeeds).get())?.seenAt?.getTime()).toBe(now);
+  });
+});
+
+describe("ice cream on the India Gate lawns", () => {
+  const cart = { shop: "vendor:Ice-cream Wala", itemId: "ts-chocobar" };
+  const mood = async (cookie: string) =>
+    ((await (await call(cookie, "GET", "/economy/mood")).json()) as { mood: { value: number } }).mood.value;
+
+  /** Out on Central Secretariat's street, whose gate opens onto India Gate. */
+  async function atIndiaGate(cookie: string) {
+    const row = await db.select({ playerId: lives.playerId }).from(lives).get();
+    await db.insert(playerLocations).values({ playerId: row?.playerId ?? "", place: "station:central-secretariat" });
+    return cookie;
+  }
+
+  it("lifts the mood once a day, and more on a Sunday", async () => {
+    const cookie = await atIndiaGate(await withLife());
+    // 4 March 2027 on the World Clock is a Thursday.
+    const before = await mood(cookie);
+    const res = await call(cookie, "POST", "/shop/buy", cart);
+    expect(res.status).toBe(201);
+    expect(await res.json()).toMatchObject({ ate: true, moodLift: TREAT_MOOD["india-gate"].everyday });
+    expect(await mood(cookie)).toBe(before + TREAT_MOOD["india-gate"].everyday);
+    const again = await call(cookie, "POST", "/shop/buy", { ...cart, itemId: "ts-cone" });
+    expect(((await again.json()) as { moodLift?: number }).moodLift).toBeUndefined();
+
+    now = gameToReal({ year: 2027, month: 3, day: 7, hour: 17, minute: 0 });
+    const sunday = await call(cookie, "POST", "/shop/buy", cart);
+    expect(await sunday.json()).toMatchObject({ moodLift: TREAT_MOOD["india-gate"].sunday });
+  });
+
+  it("is just an ice cream anywhere else", async () => {
+    const cookie = await withLife();
+    const res = await call(cookie, "POST", "/shop/buy", cart);
+    expect(res.status).toBe(201);
+    expect(((await res.json()) as { moodLift?: number }).moodLift).toBeUndefined();
   });
 });

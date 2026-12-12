@@ -33,7 +33,7 @@ export function isNightCharge(hour: number): boolean {
   return hour >= 23 || hour < 6;
 }
 
-/** A place's point on the 0-1000 map grid. Home sits just beside its Area's first station. */
+/** A place's point on the 0-1000 map grid. Home (or any Area) sits just beside its Area's first station. */
 export function mapPoint(
   map: Pick<NcrMap, "stations" | "areas" | "hubs">,
   place: Place,
@@ -41,7 +41,8 @@ export function mapPoint(
 ): { x: number; y: number } | null {
   if (place.kind === "station") return map.stations.find((s) => s.id === place.id) ?? null;
   if (place.kind === "hub") return map.hubs.find((h) => h.id === place.id) ?? null;
-  const stationId = map.areas.find((a) => a.id === homeAreaId)?.nearestStationIds[0];
+  const areaId = place.kind === "area" ? place.id : homeAreaId;
+  const stationId = map.areas.find((a) => a.id === areaId)?.nearestStationIds[0];
   const station = map.stations.find((s) => s.id === stationId);
   return station ? { x: station.x + 6, y: station.y + 6 } : null;
 }

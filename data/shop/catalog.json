@@ -3059,6 +3059,56 @@
       "bhookh": 0,
       "energy": 6,
       "minutes": 0
+    },
+    {
+      "id": "ts-orange-bar",
+      "name": "Thandi Sadak Orange Bar",
+      "emoji": "🍊",
+      "price": 20,
+      "kind": "food",
+      "bhookh": 3,
+      "energy": 6,
+      "minutes": 2
+    },
+    {
+      "id": "ts-chocobar",
+      "name": "Thandi Sadak Chocobar",
+      "emoji": "🍫",
+      "price": 30,
+      "kind": "food",
+      "bhookh": 5,
+      "energy": 6,
+      "minutes": 2
+    },
+    {
+      "id": "ts-matka-kulfi",
+      "name": "Matka Kulfi",
+      "emoji": "🍡",
+      "price": 40,
+      "kind": "food",
+      "bhookh": 6,
+      "energy": 6,
+      "minutes": 4
+    },
+    {
+      "id": "ts-cone",
+      "name": "Thandi Sadak Butterscotch Cone",
+      "emoji": "🍦",
+      "price": 50,
+      "kind": "food",
+      "bhookh": 7,
+      "energy": 7,
+      "minutes": 3
+    },
+    {
+      "id": "ts-cassata",
+      "name": "Cassata Slice",
+      "emoji": "🍰",
+      "price": 60,
+      "kind": "food",
+      "bhookh": 8,
+      "energy": 7,
+      "minutes": 4
     }
   ],
   "brands": {
@@ -3191,7 +3241,8 @@
     "Mehendi Wali": ["mehendi", "karva-thali"],
     "Mithai Wala": ["mithai-box", "kaju-katli", "diya-set"],
     "Thekua Wali": ["thekua"],
-    "Prasad Wala": ["patka"]
+    "Prasad Wala": ["patka"],
+    "Ice-cream Wala": ["ts-orange-bar", "ts-chocobar", "ts-matka-kulfi", "ts-cone", "ts-cassata"]
   },
   "zeptoh": [
     "toned-milk",

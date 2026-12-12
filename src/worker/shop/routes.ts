@@ -16,6 +16,7 @@ import { collectionStore } from "../collections/store";
 import type { Db } from "../db";
 import type { PlayerItemRow } from "../db/schema";
 import { cardRefused, PayVia, paymentFor } from "../economy/payment";
+import { treatMood } from "../economy/treat";
 import { lifeStore } from "../life/store";
 import { locationStore } from "../location/store";
 import { needsNow } from "./needs-now";
@@ -68,6 +69,9 @@ function bagView(rows: PlayerItemRow[]): BagItemView[] {
     ];
   });
 }
+
+/** The ice-cream carts on the India Gate lawns (shared/world/landmark.ts). */
+const INDIA_GATE_CART = "vendor:Ice-cream Wala";
 
 /** The street a Place opens onto: Home is the Player's own Area. */
 function streetOf(place: Place, areaId: string) {
@@ -131,7 +135,13 @@ export function shopRoutes(deps: SessionDeps & { newId: () => string }) {
       // Eating a famous dish at its famous place ticks it on the "Dilli ka Khana" checklist.
       const dishes = dishesEatenAt(body.data.shop, street.id).map((d) => ({ kind: "dish" as const, id: d.id }));
       const ticked = (await collectionStore(db).stamp(playerId, dishes, now)).map((s) => s.id);
-      return c.json({ item, ate: true, needs, bankBalance, now, ticked, paidBy: via }, 201);
+      // An ice cream from a cart on the India Gate lawns: a lift, bigger on a Sunday.
+      const treat = body.data.shop === INDIA_GATE_CART && zonesAt(street).some((z) => z.id === "india-gate");
+      const moodLift = treat ? await treatMood(db, playerId, "india-gate", now) : 0;
+      return c.json(
+        { item, ate: true, needs, bankBalance, now, ticked, paidBy: via, ...(moodLift > 0 ? { moodLift } : {}) },
+        201,
+      );
     }
     // Something new to wear lifts the mood a little: a few points of Energy, there and then.
     const lift = buyLift(item);

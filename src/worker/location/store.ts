@@ -39,10 +39,19 @@ export function locationStore(db: Db) {
         where ${playerLocations.playerId} = ${playerId}
         and ${playerLocations.tripFrom} is not null
         and ${playerLocations.arrivesAt} > ${trip.departsAt})`;
+      // A free walk needs no money (a Player in the red can still walk) and leaves no UPI note:
+      // the balance does not change, so nothing would clear it.
+      const costs = trip.fare > 0;
       const charge = db
         .update(lives)
-        .set({ bankBalance: sql`${lives.bankBalance} - ${trip.fare}`, txnNote: "Travel fare" })
-        .where(and(eq(lives.playerId, playerId), gte(lives.bankBalance, trip.fare), sql`not ${inTransit}`))
+        .set({ bankBalance: sql`${lives.bankBalance} - ${trip.fare}`, ...(costs ? { txnNote: "Travel fare" } : {}) })
+        .where(
+          and(
+            eq(lives.playerId, playerId),
+            costs ? gte(lives.bankBalance, trip.fare) : undefined,
+            sql`not ${inTransit}`,
+          ),
+        )
         .returning({ bankBalance: lives.bankBalance });
       const record = db
         .insert(playerLocations)

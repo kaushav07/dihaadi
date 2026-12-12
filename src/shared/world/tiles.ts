@@ -568,6 +568,13 @@ export const T = {
   addaChair: 416,
   /** Friends' adda: a stool with two kulhads of chai. */
   addaStool: 417,
+  // 528-559: walking links between streets, and a Sunday at India Gate.
+  /** A gap in a street's boundary wall, paved through: walk on to the place next door. */
+  walkExit: 528,
+  /** A green Delhi direction board on a pole, beside a walking exit. */
+  walkSign: 529,
+  /** A Thandi Sadak ice-cream cart: white box on a tricycle, red stripe, its own snowflake-cone emblem. */
+  thandiCart: 530,
 } as const;
 
 /**

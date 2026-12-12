@@ -13,6 +13,7 @@
       "Night illumination"
     ],
     "nearestStationIds": ["central-secretariat", "khan-market", "lok-kalyan-marg"],
+    "gateAt": ["khan-market"],
     "city": "Delhi",
     "x": 500,
     "y": 305,
@@ -704,6 +705,7 @@
       "Embassy neighbourhood"
     ],
     "nearestStationIds": ["dhaula-kuan", "lok-kalyan-marg"],
+    "gateAt": ["lok-kalyan-marg"],
     "city": "Delhi",
     "x": 450,
     "y": 335,

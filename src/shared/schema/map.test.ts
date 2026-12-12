@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { ncrMap } from "../map";
-import { AreaSchema, CitySchema, HubSchema, MetroLineSchema, StationSchema, WalkingLinkSchema } from "./map";
+import {
+  AreaSchema,
+  CitySchema,
+  HubSchema,
+  MetroLineSchema,
+  StationSchema,
+  StreetWalkSchema,
+  WalkingLinkSchema,
+} from "./map";
 
 const files = import.meta.glob<unknown>("../../../data/map/**/*.json", { eager: true, import: "default" });
 
@@ -9,6 +17,7 @@ function schemaFor(path: string): z.ZodType {
   if (path.endsWith("/cities.json")) return z.array(CitySchema);
   if (path.endsWith("/stations.json")) return z.array(StationSchema);
   if (path.endsWith("/walking-links.json")) return z.array(WalkingLinkSchema);
+  if (path.endsWith("/street-walks.json")) return z.array(StreetWalkSchema);
   if (path.includes("/lines/")) return MetroLineSchema;
   if (path.includes("/areas/")) return z.array(AreaSchema);
   if (path.includes("/hubs/")) return z.array(HubSchema);

@@ -7518,5 +7518,63 @@
       "name": "Haldiram's",
       "kind": "sweets"
     }
+  ],
+  "defence-colony": [
+    {
+      "name": "Defence Bakery",
+      "kind": "bakery"
+    },
+    {
+      "name": "Moets Sizzlers",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Swagath",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Sagar Ratna",
+      "kind": "restaurant"
+    },
+    {
+      "name": "Defence Colony Market",
+      "kind": "store"
+    }
+  ],
+  "lodhi-colony": [
+    {
+      "name": "Meharchand Market",
+      "kind": "store"
+    },
+    {
+      "name": "Khanna Market",
+      "kind": "store"
+    },
+    {
+      "name": "Blue Tokai",
+      "kind": "cafe"
+    },
+    {
+      "name": "Lodhi Colony Chai Point",
+      "kind": "dhaba"
+    }
+  ],
+  "chanakyapuri": [
+    {
+      "name": "Yashwant Place Momos",
+      "kind": "dhaba"
+    },
+    {
+      "name": "Malcha Marg Market",
+      "kind": "store"
+    },
+    {
+      "name": "Nehru Park Cafe",
+      "kind": "cafe"
+    },
+    {
+      "name": "The Ashok",
+      "kind": "hotel"
+    }
   ]
 }
