@@ -65,14 +65,18 @@ export function SocialWorld({ bridge }: { bridge: Bridge }) {
 
   useEffect(
     () =>
-      bridge.on("world:entered", ({ zone }) => {
-        void stampHere(zone).then((r) => {
-          if (!r.ok) return;
-          const fresh = (r.body.stamped as { kind: string; id: string }[] | undefined) ?? [];
-          const z = fresh.find((s) => s.kind === "zone");
-          if (z) toast(`Dilli Diary: ${zoneById(z.id)?.name ?? z.id} collect hua!`, "blue", "📔");
-        });
-      }),
+      bridge.on(
+        "world:entered",
+        ({ zone }) => {
+          void stampHere(zone).then((r) => {
+            if (!r.ok) return;
+            const fresh = (r.body.stamped as { kind: string; id: string }[] | undefined) ?? [];
+            const z = fresh.find((s) => s.kind === "zone");
+            if (z) toast(`Dilli Diary: ${zoneById(z.id)?.name ?? z.id} collect hua!`, "blue", "📔");
+          });
+        },
+        { replay: true },
+      ),
     [bridge],
   );
 
