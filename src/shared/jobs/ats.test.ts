@@ -4,6 +4,7 @@ import {
   ATS_DELAY_GAME_DAYS,
   atsDecidesAt,
   atsDecision,
+  jdGap,
   KEYWORD_REJECTION_CHANCE,
   meetsJd,
   offerExpiresAt,
@@ -73,6 +74,30 @@ describe("decision timing", () => {
     const due = realToGame(atsDecidesAt(applied));
     expect(due.day).toBe(realToGame(applied).day + ATS_DELAY_GAME_DAYS);
     expect(offerExpiresAt(applied)).toBeGreaterThan(atsDecidesAt(applied));
+  });
+});
+
+describe("jdGap", () => {
+  const jd: Jd = {
+    title: "t",
+    skills: [{ skillId: "excel", minLevel: 2 }],
+    minTenureMonths: 24,
+  } as unknown as Jd;
+
+  it("is 0 when the CV meets the JD", () => {
+    expect(jdGap({ skills: { excel: 3 }, tenureMonths: 30 }, jd)).toBe(0);
+  });
+
+  it("counts skill levels short and a level for each year of tenure short", () => {
+    expect(jdGap({ skills: { excel: 1 }, tenureMonths: 24 }, jd)).toBe(1);
+    expect(jdGap({ skills: {}, tenureMonths: 0 }, jd)).toBe(4);
+  });
+
+  it("puts a one-level near miss ahead of a lead role 66 months away", () => {
+    const lead = { ...jd, skills: [], minTenureMonths: 66 } as Jd;
+    expect(jdGap({ skills: { excel: 1 }, tenureMonths: 0 }, { ...jd, minTenureMonths: 0 } as Jd)).toBeLessThan(
+      jdGap({ skills: { excel: 1 }, tenureMonths: 0 }, lead),
+    );
   });
 });
 

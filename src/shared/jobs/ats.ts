@@ -51,6 +51,15 @@ export function meetsJd(cv: Cv, jd: Jd): boolean {
   return cv.tenureMonths >= jd.minTenureMonths && jd.skills.every((s) => (cv.skills[s.skillId] ?? 0) >= s.minLevel);
 }
 
+/**
+ * How far a CV is from a JD: skill levels short, plus a level for each year of tenure short.
+ * 0 when the CV meets it, so a one-level near miss sorts ahead of a lead role years away.
+ */
+export function jdGap(cv: Cv, jd: Jd): number {
+  const skillsShort = jd.skills.reduce((sum, s) => sum + Math.max(0, s.minLevel - (cv.skills[s.skillId] ?? 0)), 0);
+  return skillsShort + Math.max(0, jd.minTenureMonths - cv.tenureMonths) / 12;
+}
+
 /** When the ATS decides an application made at `appliedAt`. */
 export function atsDecidesAt(appliedAt: number): number {
   return addGameDays(appliedAt, ATS_DELAY_GAME_DAYS);
