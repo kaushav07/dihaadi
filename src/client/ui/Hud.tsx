@@ -4,6 +4,7 @@ import { LOW_NEED, type Needs } from "../../shared/needs";
 import { SEASON_INFO } from "../../shared/seasons/season";
 import type { WorldDay } from "../../shared/seasons/today";
 import { WEATHER_INFO } from "../../shared/seasons/weather";
+import { sfx } from "../audio";
 import { dayHere } from "../game/world-day";
 import { clockNow } from "../game/world-hour";
 import { countUp, floatText, flyCoins, formatRupees, shake } from "../juice";
@@ -110,6 +111,8 @@ export function Hud({
       return;
     }
     const delta = balance - before;
+    // Money in gets a rising "credited"; money out the UPI "ding".
+    sfx(delta > 0 ? "credit" : "upi");
     if (delta > 0 && icon.current) {
       void flyCoins(
         { x: innerWidth / 2, y: innerHeight / 2 },
