@@ -102,6 +102,8 @@ export function economyView(input: {
       amounts: SEND_HOME_AMOUNTS,
     },
     inbox: state.inbox,
+    /** Mol-bhaav: bachat against the hawkers' first quotes, deals struck, the best one. */
+    bazaar: state.bazaar,
   };
 }
 
