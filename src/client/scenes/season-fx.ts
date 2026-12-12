@@ -95,9 +95,21 @@ export function drawSeasonFx(
   }
   if (still) return;
 
+  // An emitter that follows ignores its x/y ops, so drops, petals and leaves come from an emit
+  // zone instead: anywhere over the view round the Player, with a margin.
+  const cam = scene.cameras.main;
+  const viewW = cam.width / cam.zoom + 160;
+  const viewH = cam.height / cam.zoom + 160;
+  const overView = {
+    getRandomPoint: (p: Phaser.Types.Math.Vector2Like) => {
+      p.x = (Math.random() - 0.5) * viewW;
+      p.y = (Math.random() - 0.5) * viewH;
+      return p;
+    },
+  };
   const fall = (key: string, config: Phaser.Types.GameObjects.Particles.ParticleEmitterConfig) => {
     const emitter = scene.add
-      .particles(0, 0, key, { x: { min: -260, max: 260 }, y: { min: -200, max: -140 }, ...config })
+      .particles(0, 0, key, { emitZone: { type: "random", source: overView }, ...config })
       .setDepth(DEPTH + 0.5);
     emitter.startFollow(follow);
   };
@@ -106,7 +118,8 @@ export function drawSeasonFx(
       lifespan: 1100,
       speedY: { min: 260, max: 340 },
       speedX: -40,
-      quantity: day.weather === "rain" ? 9 : 2,
+      // Enough drops for the whole view: about one per 40 by 40 pixels at any moment.
+      quantity: Math.ceil(((viewW * viewH) / 1600 / 1100) * 30 * (day.weather === "rain" ? 1 : 0.25)),
       frequency: 30,
       alpha: { start: 0.8, end: 0.3 },
     });
