@@ -14,6 +14,11 @@ describe("districtOf", () => {
     expect(districtOf({ kind: "hub", id: "ito" })).toBe("east-delhi");
   });
 
+  it("builds Lutyens' bungalow lanes for its residential Areas", () => {
+    expect(districtOf({ kind: "area", id: "lodhi-colony" })).toBe("lutyens");
+    expect(districtOf({ kind: "area", id: "chanakyapuri" })).toBe("lutyens");
+  });
+
   it("uses the city outside Delhi", () => {
     expect(districtOf({ kind: "hub", id: "cyber-city" })).toBe("gurugram");
     expect(districtOf({ kind: "area", id: "gurugram-dlf-phase-1" })).toBe("gurugram");
